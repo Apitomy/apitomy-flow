@@ -38,7 +38,7 @@ The visual editor requires:
 
 - React 19+
 - React DOM 19+
-- [@xyflow/react](https://reactflow.dev/) 12+
+- [@xyflow/react](https://reactflow.dev/) 13+
 - [@patternfly/react-core](https://www.patternfly.org/) 6+
 - [@patternfly/react-icons](https://www.patternfly.org/) 6+
 - `@patternfly/patternfly` 6+

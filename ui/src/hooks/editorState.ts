@@ -1,4 +1,4 @@
-import { applyNodeChanges, applyEdgeChanges, type Connection, type Edge, type EdgeChange, type Node, type NodeChange } from '@xyflow/react';
+import { EdgeChangeset, NodeChangeset, type Connection, type Edge, type EdgeChange, type Node, type NodeChange } from '@xyflow/react';
 import type { Workflow, WorkflowNode } from '../types/workflow.ts';
 import { TIMEOUT_HANDLE, toReactFlowEdges, toReactFlowNodes, type FlowNodeData } from '../utils/conversion.ts';
 import { layoutForImport, layoutWorkflow } from '../layout/layoutWorkflow.ts';
@@ -166,7 +166,7 @@ function reduceCommand(state: EditorState, command: Exclude<EditorCommand, { typ
     if (command.type === 'nodesChange') {
         const changes = command.changes.filter(change => change.type === 'dimensions'
             || change.type === 'select' || (canvasEnabled && change.type === 'position'));
-        let next = changes.length ? { ...state, nodes: applyNodeChanges(changes, state.nodes) } : state;
+        let next = changes.length ? { ...state, nodes: new NodeChangeset(changes).applyTo(state.nodes) } : state;
         if (canvasEnabled) {
             const nodeIds = command.changes.filter(change => change.type === 'remove').map(change => change.id);
             if (nodeIds.length) next = reduceCommand(next, { type: 'delete', nodeIds });
@@ -179,7 +179,7 @@ function reduceCommand(state: EditorState, command: Exclude<EditorCommand, { typ
     }
     if (command.type === 'edgesChange') {
         const changes = command.changes.filter(change => change.type === 'select');
-        const next = changes.length ? { ...state, edges: applyEdgeChanges(changes, state.edges) } : state;
+        const next = changes.length ? { ...state, edges: new EdgeChangeset(changes).applyTo(state.edges) } : state;
         const edgeIds = command.changes.filter(change => change.type === 'remove').map(change => change.id);
         return canvasEnabled && edgeIds.length ? reduceCommand(next, { type: 'delete', edgeIds }) : next;
     }

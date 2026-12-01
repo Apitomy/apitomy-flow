@@ -109,3 +109,10 @@
   --flow-input-bg: #222;
   --flow-input-text: #e0e0e0;
 }
+
+/* React Flow 13 ships its styles in a cascade layer, so a host's unlayered link styles (e.g. PatternFly's) would
+   otherwise restyle the attribution link. */
+[data-flow-theme] .react-flow__attribution a {
+  color: #999;
+  text-decoration: none;
+}

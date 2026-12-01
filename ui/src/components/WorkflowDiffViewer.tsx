@@ -164,7 +164,10 @@ function WorkflowDiffViewerInner({
             edgeTypes={edgeTypes}
             nodesDraggable={false}
             nodesConnectable={false}
-            colorMode={theme}
+            forceColorMode={theme}
+            // React Flow 13 raises selected edges above the label layer by default, which lets an edge's
+            // invisible hit area cover its own condition badge; keep edges below their labels.
+            elevateEdgesOnSelect={false}
             onNodeClick={onNodeClick}
             onEdgeClick={onEdgeClick}
             onPaneClick={onPaneClick}

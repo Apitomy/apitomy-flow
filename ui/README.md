@@ -36,7 +36,7 @@ npm install @apitomy/flow-ui
 
 - `react` ^19.0.0
 - `react-dom` ^19.0.0
-- `@xyflow/react` ^12.0.0
+- `@xyflow/react` ^13.0.0
 - `@patternfly/react-core` ^6.0.0
 - `@patternfly/react-icons` ^6.0.0
 - `@patternfly/patternfly` ^6.0.0
