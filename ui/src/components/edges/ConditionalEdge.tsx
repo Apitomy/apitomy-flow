@@ -1,9 +1,10 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
-  BaseEdge, EdgeLabelRenderer, getBezierPath, useStore,
-  type EdgeProps, type InternalNode, type ReactFlowState,
+  BaseEdge, EdgeLabelRenderer, getBezierPath, useEdgesStore, useNodesStore, useShallow,
+  type EdgeProps, type EdgesStore, type NodesStore,
 } from '@xyflow/react';
-import { isLoopBack, loopBackPath, loopLaneY, type Box } from './loopBackRouting.ts';
+import { isLoopBack, loopBackPath } from './loopBackRouting.ts';
+import { computeLaneY, edgeTopology, parseEdgeTopology } from './loopBackLane.ts';
 import { resolveEdgeStyle, type SimEdgeStyle } from './edgeStyle.ts';
 import './ConditionalEdge.css';
 
@@ -16,51 +17,24 @@ const SIM_EDGE_STYLE: Record<string, SimEdgeStyle | undefined> = {
   error: { stroke: 'var(--flow-status-danger, #c9190b)', strokeWidth: 2.5 },
 };
 
-function boxOf(node: InternalNode): Box {
-  const { x, y } = node.internals.positionAbsolute;
-  return { x, y, width: node.measured.width ?? 0, height: node.measured.height ?? 0 };
-}
-
-/**
- * Lane for a loop-back edge: below every node its span overlaps, and below any loop-back
- * edges nested inside it so stacked loops stay distinguishable.
- */
-function computeLaneY(
-  s: ReactFlowState, id: string, source: string, target: string, sourceY: number, targetY: number,
-): number {
-  const span = (src: string, tgt: string): [number, number] | undefined => {
-    const a = s.nodeLookup.get(src);
-    const b = s.nodeLookup.get(tgt);
-    if (!a || !b) return undefined;
-    const right = boxOf(a).x + boxOf(a).width;
-    const left = boxOf(b).x;
-    return isLoopBack(right, left) ? [left, right] : undefined;
-  };
-  const own = span(source, target);
-  if (!own) return Math.max(sourceY, targetY);
-  const [minX, maxX] = own;
-  const nested = s.edges.filter(edge => {
-    if (edge.id === id) return false;
-    const other = span(edge.source, edge.target);
-    if (!other) return false;
-    const inside = other[0] >= minX && other[1] <= maxX;
-    const same = other[0] === minX && other[1] === maxX;
-    return inside && (!same || edge.id < id);
-  }).length;
-  const boxes = [...s.nodeLookup.values()].map(boxOf);
-  return loopLaneY(minX, maxX, Math.max(sourceY, targetY), boxes, nested);
-}
+const NO_EDGES: string[] = [];
 
 export function ConditionalEdge({
   id, source, target, sourceX, sourceY, targetX, targetY,
   sourcePosition, targetPosition, data, style, markerEnd, selected,
 }: EdgeProps) {
   const loopBack = isLoopBack(sourceX, targetX);
-  // Only loop-back edges subscribe to a derived number, so forward edges never re-render on
-  // unrelated node moves.
-  const laneY = useStore(useCallback(
-    (s: ReactFlowState) => (loopBack ? computeLaneY(s, id, source, target, sourceY, targetY) : 0),
-    [loopBack, id, source, target, sourceY, targetY],
+  // Only loop-back edges subscribe, and only to derived values, so forward edges never re-render on
+  // unrelated node moves. Nodes and edges live in separate stores (React Flow 13): the edge
+  // subscription is a shallow-compared topology so selecting or restyling an edge is not a change.
+  const topology = useEdgesStore(useShallow(
+    (s: EdgesStore) => (loopBack ? edgeTopology(s.edges) : NO_EDGES),
+  ));
+  const laneEdges = useMemo(() => parseEdgeTopology(topology), [topology]);
+  const laneY = useNodesStore(useCallback(
+    (s: NodesStore) => (loopBack
+      ? computeLaneY(s.nodeLookup, laneEdges, id, source, target, sourceY, targetY) : 0),
+    [loopBack, laneEdges, id, source, target, sourceY, targetY],
   ));
   const [edgePath, labelX, labelY] = loopBack
     ? loopBackPath(sourceX, sourceY, targetX, targetY, laneY)

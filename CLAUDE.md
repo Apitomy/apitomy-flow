@@ -6,7 +6,7 @@ visualizing (`WorkflowViewer`) Apitomy workflow definitions. The library source 
 ## Tech Stack
 
 - TypeScript + React 19
-- `@xyflow/react` (React Flow v12) for the node/edge canvas
+- `@xyflow/react` (React Flow v13) for the node/edge canvas
 - Vite for the dev app and library build
 - vitest for tests (no `@testing-library/react` / jsdom — testable logic is kept pure)
 

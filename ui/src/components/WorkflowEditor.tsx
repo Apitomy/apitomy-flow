@@ -8,8 +8,8 @@ import {
   type Connection,
   type Node,
   type Edge,
-  type NodeChange,
-  type EdgeChange,
+  type NodeChangeset,
+  type EdgeChangeset,
   useReactFlow,
   ReactFlowProvider,
 } from '@xyflow/react';
@@ -311,8 +311,10 @@ function WorkflowEditorInner({
   // the ghosts hidden.
   const [ghostSizes, setGhostSizes] = useState<{ proposalId: string; sizes: GhostSizes } | null>(null);
   const proposalId = state.proposal?.changeSet.id;
-  const handleNodesChange = useCallback((changes: NodeChange<Node<FlowNodeData>>[]) => {
-    const { ghostSizes: measured, rest } = splitGhostChanges(changes, new Set(nodes.map(node => node.id)));
+  // React Flow 13 reports changes as a changeset; the reducer works on plain change arrays.
+  const handleNodesChange = useCallback((changes: NodeChangeset<Node<FlowNodeData>>) => {
+    const { ghostSizes: measured, rest } = splitGhostChanges(changes.toArray(),
+      new Set(nodes.map(node => node.id)));
     if (proposalId && Object.keys(measured).length) {
       setGhostSizes(previous => ({ proposalId,
         sizes: { ...(previous?.proposalId === proposalId ? previous.sizes : {}), ...measured } }));
@@ -320,8 +322,8 @@ function WorkflowEditorInner({
     if (rest.length) dispatch({ type: 'nodesChange', changes: rest });
   }, [dispatch, nodes, proposalId]);
 
-  const handleEdgesChange = useCallback((changes: EdgeChange[]) => {
-    dispatch({ type: 'edgesChange', changes });
+  const handleEdgesChange = useCallback((changes: EdgeChangeset<Edge>) => {
+    dispatch({ type: 'edgesChange', changes: changes.toArray() });
   }, [dispatch]);
 
   const onConnect = useCallback((connection: Connection) => {
@@ -846,7 +848,10 @@ function WorkflowEditorInner({
             nodesConnectable={interactivityEnabled}
             elementsSelectable={readOnly || interactivityEnabled}
             edgesReconnectable={interactivityEnabled}
-            colorMode={theme}
+            forceColorMode={theme}
+            // React Flow 13 raises selected edges above the label layer by default, which lets an edge's
+            // invisible hit area cover its own condition badge; keep edges below their labels.
+            elevateEdgesOnSelect={false}
             fitView
           >
             <Background />
