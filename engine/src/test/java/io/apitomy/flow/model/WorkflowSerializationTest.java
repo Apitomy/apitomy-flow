@@ -1,7 +1,7 @@
 package io.apitomy.flow.model;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.apitomy.flow.TestWorkflows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,8 +24,7 @@ class WorkflowSerializationTest {
 
     @BeforeEach
     void setUp() {
-        mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
+        mapper = new JsonMapper();
     }
 
     @Test
@@ -90,5 +89,45 @@ class WorkflowSerializationTest {
         WorkflowNode deserialized = mapper.readValue(json, WorkflowNode.class);
         assertNotNull(deserialized.config());
         assertTrue(deserialized.config().isEmpty());
+    }
+
+    /**
+     * Jackson 3 enables {@code FAIL_ON_NULL_FOR_PRIMITIVES} by default; edges written without the
+     * {@code NON_DEFAULT} {@code isTimeout} flag (or by older hosts) must still deserialize.
+     */
+    @Test
+    void edgeWithoutPrimitiveFlagsDeserializesWithJackson3Defaults() throws Exception {
+        WorkflowEdge edge = mapper.readValue("""
+            {"id":"e","source":"a","target":"b"}
+            """, WorkflowEdge.class);
+        assertEquals(0, edge.priority());
+        assertFalse(edge.isDefault());
+        assertFalse(edge.isTimeout());
+        assertFalse(mapper.writeValueAsString(edge).contains("isTimeout"));
+        WorkflowEdge nulls = mapper.readValue("""
+            {"id":"e","source":"a","target":"b","priority":null,"isDefault":null,"isTimeout":null}
+            """, WorkflowEdge.class);
+        assertEquals(edge, nulls);
+        assertEquals(new Position(0, 0), mapper.readValue("{}", Position.class));
+        assertFalse(mapper.readValue("{\"name\":\"n\",\"type\":\"string\"}", OutputDefinition.class).required());
+    }
+
+    /** Wire format written by Jackson 2 hosts must remain readable and be re-written identically. */
+    @Test
+    void instanceWireFormatIsStableAcrossJacksonVersions() throws Exception {
+        String json = """
+            {"id":"i","workflowId":"w","currentNodeId":"task","status":"waiting","context":{"k":"v"},\
+            "history":[{"nodeId":"start","nodeName":"Start","enteredOn":"2026-01-02T03:04:05Z",\
+            "completedOn":"2026-01-02T03:04:06Z","output":{}}],\
+            "createdOn":"2026-01-02T03:04:05Z","updatedOn":"2026-01-02T03:04:06.123Z"}
+            """;
+        WorkflowInstance instance = mapper.readValue(json, WorkflowInstance.class);
+        assertEquals(InstanceStatus.WAITING, instance.status());
+        assertEquals(Instant.parse("2026-01-02T03:04:06.123Z"), instance.updatedOn());
+        String written = mapper.writeValueAsString(instance);
+        assertTrue(written.contains("\"status\":\"waiting\""), written);
+        assertTrue(written.contains("\"createdOn\":\"2026-01-02T03:04:05Z\""), written);
+        assertTrue(written.contains("\"enteredOn\":\"2026-01-02T03:04:05Z\""), written);
+        assertEquals(instance, mapper.readValue(written, WorkflowInstance.class));
     }
 }

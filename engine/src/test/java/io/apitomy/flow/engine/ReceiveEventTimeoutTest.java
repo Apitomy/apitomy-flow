@@ -1,5 +1,6 @@
 package io.apitomy.flow.engine;
 
+import tools.jackson.databind.json.JsonMapper;
 import io.apitomy.flow.model.*;
 import io.apitomy.flow.spi.*;
 import io.apitomy.flow.validation.ValidationProblem;
@@ -276,7 +277,7 @@ class ReceiveEventTimeoutTest {
 
     @Test
     void timeoutEdgeRoundTripsThroughJson() throws Exception {
-        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        tools.jackson.databind.ObjectMapper mapper = new JsonMapper();
         Workflow workflow = timeoutWorkflow("PT1H");
         String json = mapper.writeValueAsString(workflow);
         Workflow read = mapper.readValue(json, Workflow.class);

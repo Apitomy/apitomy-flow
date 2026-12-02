@@ -1,7 +1,7 @@
 package io.apitomy.flow.engine;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 import jakarta.el.ELContext;
 import jakarta.el.ELResolver;
 
@@ -32,7 +32,7 @@ public class JsonNodeELResolver extends ELResolver {
             context.setPropertyResolved(true);
             JsonNode child = node.get(property.toString());
             if (child == null || child.isNull()) return null;
-            if (child.isTextual()) return String.class;
+            if (child.isString()) return String.class;
             if (child.isInt() || child.isLong()) return Long.class;
             if (child.isDouble() || child.isFloat()) return Double.class;
             if (child.isBoolean()) return Boolean.class;
@@ -62,7 +62,7 @@ public class JsonNodeELResolver extends ELResolver {
 
     private Object unwrap(JsonNode node) {
         if (node == null || node.isNull()) return null;
-        if (node.isTextual()) return node.asText();
+        if (node.isString()) return node.asString();
         if (node.isInt()) return node.asInt();
         if (node.isLong()) return node.asLong();
         if (node.isDouble() || node.isFloat()) return node.asDouble();

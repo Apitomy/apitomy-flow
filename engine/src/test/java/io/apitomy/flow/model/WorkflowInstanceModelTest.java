@@ -1,6 +1,7 @@
 package io.apitomy.flow.model;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -71,8 +72,7 @@ class WorkflowInstanceModelTest {
 
     @Test
     void serializesActiveBranchesToJson() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
+        ObjectMapper mapper = new JsonMapper();
         WorkflowInstance instance = WorkflowInstance.builder()
             .id("i").workflowId("w").currentNodeId("a")
             .status(InstanceStatus.RUNNING)
@@ -103,8 +103,7 @@ class WorkflowInstanceModelTest {
             }
             """;
 
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
+        ObjectMapper mapper = new JsonMapper();
         WorkflowInstance instance = mapper.readValue(oldFormatJson, WorkflowInstance.class);
 
         // Accessors should return empty collections, not null

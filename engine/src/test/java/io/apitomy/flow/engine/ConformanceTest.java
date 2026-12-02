@@ -1,9 +1,9 @@
 package io.apitomy.flow.engine;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.apitomy.flow.model.*;
 import io.apitomy.flow.validation.WorkflowValidator;
 import io.apitomy.flow.spi.*;
@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ConformanceTest {
-    private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new JavaTimeModule());
+    private static final ObjectMapper MAPPER = new JsonMapper();
     private static final ConditionEvaluator EVALUATOR = new ConditionEvaluator();
 
     record Fixture(String name, JsonNode data) {
@@ -37,7 +37,7 @@ class ConformanceTest {
     private static Stream<Fixture> fixtures(String file) throws Exception {
         List<Fixture> fixtures = new ArrayList<>();
         MAPPER.readTree(Path.of("../conformance/" + file + ".json").toFile())
-            .forEach(data -> fixtures.add(new Fixture(data.path("name").asText(), data)));
+            .forEach(data -> fixtures.add(new Fixture(data.path("name").asString(), data)));
         return fixtures.stream();
     }
 
@@ -49,7 +49,7 @@ class ConformanceTest {
     @MethodSource("expressions")
     void expressionContract(Fixture fixture) {
         JsonNode data = fixture.data();
-        String expression = data.path("expression").asText();
+        String expression = data.path("expression").asString();
         if (data.path("invalid").asBoolean()) {
             assertFalse(EVALUATOR.isValid(expression));
             assertThrows(ConditionEvaluationException.class,
@@ -71,7 +71,7 @@ class ConformanceTest {
     @ParameterizedTest(name = "validation: {0}")
     @MethodSource("expressions")
     void expressionValidationContract(Fixture fixture) {
-        String expression = fixture.data().path("expression").asText();
+        String expression = fixture.data().path("expression").asString();
         if (expression.isBlank()) return;
         Workflow workflow = new Workflow("expression", "Expression", null, null, List.of(
             new WorkflowNode("start", NodeType.START, "Start", Map.of("inputs", List.of()), new Position(0, 0)),
@@ -117,7 +117,7 @@ class ConformanceTest {
         for (JsonNode step : data.path("steps")) {
             instance = MAPPER.readValue(MAPPER.writeValueAsString(instance), WorkflowInstance.class);
             if (step.has("resume")) {
-                instance = engine.completeNode(workflow, instance, step.path("resume").asText(),
+                instance = engine.completeNode(workflow, instance, step.path("resume").asString(),
                     new NodeResult(NodeResultStatus.COMPLETED, map(step.path("output"))));
             }
             assertEquals(step.path("completed").asBoolean() ? InstanceStatus.COMPLETED : InstanceStatus.WAITING,
@@ -163,7 +163,7 @@ class ConformanceTest {
             instance = engine.completeNode(workflow, instance, "task", new NodeResult(NodeResultStatus.COMPLETED,
                 Map.of("repeat", i < data.path("resumes").asInt() - 1)));
         }
-        assertEquals(data.path("status").asText(), instance.status().toString().toLowerCase());
+        assertEquals(data.path("status").asString(), instance.status().toString().toLowerCase());
         if (instance.status() == InstanceStatus.FAILED) assertTrue(instance.failureReason().contains("transition limit"));
     }
 
@@ -205,7 +205,7 @@ class ConformanceTest {
         };
         WorkflowEngine engine = new WorkflowEngine(NodeExecutorProvider.fromList(executor), List.of(), null);
         WorkflowInstance instance = engine.startWorkflow(workflow, Map.of("retained", "context"));
-        assertEquals(data.path("status").asText().equals("blocked") ? InstanceStatus.WAITING : InstanceStatus.FAILED,
+        assertEquals(data.path("status").asString().equals("blocked") ? InstanceStatus.WAITING : InstanceStatus.FAILED,
             instance.status());
         List<ActiveBranch> branches = java.util.stream.IntStream.range(0, arrived)
             .mapToObj(i -> new ActiveBranch("root." + i, "task" + i)).toList();
@@ -234,7 +234,7 @@ class ConformanceTest {
         JsonNode data = fixture.data();
         Workflow workflow = new Workflow("duration", "Duration", null, null, List.of(
             node("start", NodeType.START, Map.of("inputs", List.of())),
-            node("wait", NodeType.WAIT, data.has("duration") ? Map.of("duration", data.path("duration").asText()) : Map.of()),
+            node("wait", NodeType.WAIT, data.has("duration") ? Map.of("duration", data.path("duration").asString()) : Map.of()),
             node("end", NodeType.END, Map.of())
         ), List.of(new WorkflowEdge("begin", "start", "wait", null, 0, false, null),
             new WorkflowEdge("finish", "wait", "end", null, 0, false, null)));

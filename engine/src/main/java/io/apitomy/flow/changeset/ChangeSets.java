@@ -1,8 +1,8 @@
 package io.apitomy.flow.changeset;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -61,7 +61,7 @@ public final class ChangeSets {
                 "Change set must be a JSON object"));
         }
         String current = ContentRevision.of(workflow);
-        String base = changeSet.path("baseRevision").asText(null);
+        String base = changeSet.path("baseRevision").asString(null);
         if (!current.equals(base)) {
             return new ChangeSetResult.Rejected(new ChangeSetError("stale", null,
                 "Change set is based on " + base + " but the workflow is at " + current));
@@ -83,12 +83,12 @@ public final class ChangeSets {
     }
 
     private static boolean isString(JsonNode node) {
-        return node != null && node.isTextual() && !node.asText().isEmpty();
+        return node != null && node.isString() && !node.asString().isEmpty();
     }
 
     /** Strict id comparison matching the editor's {@code ===}: only JSON strings can equal an id. */
     private static boolean hasId(JsonNode value, String id) {
-        return value != null && value.isTextual() && value.asText().equals(id);
+        return value != null && value.isString() && value.asString().equals(id);
     }
 
     private static ObjectNode requireObject(JsonNode node, String label) {
@@ -103,7 +103,7 @@ public final class ChangeSets {
         if (!isString(value)) {
             throw fail("malformed", "\"" + key + "\" must be a non-empty string");
         }
-        return value.asText();
+        return value.asString();
     }
 
     private static ObjectNode optionalPatch(ObjectNode op) {
@@ -123,7 +123,7 @@ public final class ChangeSets {
             if (!isString(key)) {
                 throw fail("malformed", "\"unset\" must be an array of strings");
             }
-            keys.add(key.asText());
+            keys.add(key.asString());
         }
         return keys;
     }
@@ -163,7 +163,7 @@ public final class ChangeSets {
 
     private static void applyOp(ObjectNode draft, JsonNode raw) {
         ObjectNode op = requireObject(raw, "Each op");
-        String kind = op.path("op").asText("");
+        String kind = op.path("op").asString("");
         switch (kind) {
             case "addNode" -> addNode(draft, op);
             case "updateNode" -> updateNode(draft, op);
@@ -185,12 +185,12 @@ public final class ChangeSets {
 
     private static void addNode(ObjectNode draft, ObjectNode op) {
         ObjectNode node = requireObject(op.get("node"), "\"node\"");
-        if (!isString(node.get("id")) || !node.path("type").isTextual() || !NODE_TYPES.contains(node.path("type").asText())
+        if (!isString(node.get("id")) || !node.path("type").isString() || !NODE_TYPES.contains(node.path("type").asString())
             || !isString(node.get("name")) || !node.path("config").isObject()) {
             throw fail("malformed", "addNode requires a node with id, a known type, name and an object config");
         }
-        if (findById(nodes(draft), node.get("id").asText()) != null) {
-            throw fail("duplicate-id", "Node \"" + node.get("id").asText() + "\" already exists");
+        if (findById(nodes(draft), node.get("id").asString()) != null) {
+            throw fail("duplicate-id", "Node \"" + node.get("id").asString() + "\" already exists");
         }
         nodes(draft).add(node.deepCopy());
     }
@@ -199,7 +199,7 @@ public final class ChangeSets {
         String id = requireString(op, "id");
         ObjectNode patch = optionalPatch(op);
         List<String> unset = unsetList(op);
-        for (Iterator<String> it = patch.fieldNames(); it.hasNext();) {
+        for (Iterator<String> it = patch.propertyNames().iterator(); it.hasNext();) {
             String key = it.next();
             if (!key.equals("name") && !key.equals("config")) {
                 throw fail("malformed", "updateNode patch may only contain \"name\" and \"config\", not \"" + key + "\"");
@@ -272,10 +272,10 @@ public final class ChangeSets {
             || !edge.path("priority").isNumber() || !edge.path("isDefault").isBoolean()) {
             throw fail("malformed", "addEdge requires id, source, target, a numeric priority and a boolean isDefault");
         }
-        if (findById(edges(draft), edge.get("id").asText()) != null) {
-            throw fail("duplicate-id", "Edge \"" + edge.get("id").asText() + "\" already exists");
+        if (findById(edges(draft), edge.get("id").asString()) != null) {
+            throw fail("duplicate-id", "Edge \"" + edge.get("id").asString() + "\" already exists");
         }
-        requireEndpoints(draft, edge.get("source").asText(), edge.get("target").asText());
+        requireEndpoints(draft, edge.get("source").asString(), edge.get("target").asString());
         edges(draft).add(edge.deepCopy());
     }
 
@@ -308,21 +308,21 @@ public final class ChangeSets {
         ObjectNode merged = edge.deepCopy();
         merged.setAll(patch.deepCopy());
         unset.forEach(merged::remove);
-        requireEndpoints(draft, merged.path("source").asText(), merged.path("target").asText());
+        requireEndpoints(draft, merged.path("source").asString(), merged.path("target").asString());
         edge.removeAll();
         edge.setAll(merged);
     }
 
     private static void metadata(ObjectNode draft, ObjectNode op) {
         ObjectNode patch = requireObject(op.get("patch"), "\"patch\"");
-        for (Iterator<String> it = patch.fieldNames(); it.hasNext();) {
+        for (Iterator<String> it = patch.propertyNames().iterator(); it.hasNext();) {
             String key = it.next();
             if (!METADATA_KEYS.contains(key)) {
                 throw fail("malformed", "metadata patch may only contain name, description and version, not \"" + key + "\"");
             }
         }
         if ((patch.has("name") && !isString(patch.get("name")))
-            || (patch.has("description") && !patch.get("description").isTextual())
+            || (patch.has("description") && !patch.get("description").isString())
             || (patch.has("version") && !patch.get("version").isNumber())) {
             throw fail("malformed", "metadata patch has a field of the wrong type");
         }

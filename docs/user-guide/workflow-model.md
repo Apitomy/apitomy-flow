@@ -210,7 +210,7 @@ values it received (declared workflow inputs for a start node, resolved inputs f
 nodes) and, for human-task nodes, the computed task `title` and, when the node configures a `body`, the
 rendered `body`; all are omitted when absent, so viewers can
 show per-visit values even after later nodes change the context. Java timestamps serialize as ISO strings
-with the Jackson Java Time module. Old instances missing branch collections normalize to empty collections
+with Jackson 3 (built-in `java.time` support; no module registration). Old instances missing branch collections normalize to empty collections
 in Java; that alone does not synthesize parked branches for safe resume. Hosts must migrate legacy runtime
 state and retain the correct definition. See [current contracts](current-contracts.md).
 

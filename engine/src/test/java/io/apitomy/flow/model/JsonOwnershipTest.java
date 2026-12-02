@@ -1,13 +1,13 @@
 package io.apitomy.flow.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.BinaryNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.POJONode;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.BinaryNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.POJONode;
 import io.apitomy.flow.spi.NodeExecutionContext;
 import io.apitomy.flow.spi.NodeResult;
 import io.apitomy.flow.spi.NodeResultStatus;
@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
 
 class JsonOwnershipTest {
-    private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+    private final ObjectMapper mapper = new JsonMapper();
 
     @Test
     void constructorsOwnNestedMapsListsAndNulls() {
@@ -181,7 +181,7 @@ class JsonOwnershipTest {
     @Test
     void keyIterationDoesNotCopyTreeValuesOrAllowSnapshotMutation() {
         AtomicInteger treeCreations = new AtomicInteger();
-        JsonNodeFactory factory = new JsonNodeFactory(false) {
+        JsonNodeFactory factory = new JsonNodeFactory() {
             /** Counts tree creation while preserving normal Jackson object-node behavior. */
             @Override
             public ObjectNode objectNode() {
