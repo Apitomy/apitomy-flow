@@ -1,7 +1,8 @@
 package io.apitomy.flow.model;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -12,7 +13,7 @@ import io.apitomy.flow.validation.WorkflowValidator;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NodeConfigTest {
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
 
     @Test
     void sharedInvalidConfigsAreRejectedBeforeTypedSemanticAccess() throws Exception {
@@ -20,10 +21,10 @@ class NodeConfigTest {
         for (JsonNode example : cases) {
             WorkflowNode node = new WorkflowNode("bad", mapper.treeToValue(example.get("type"), NodeType.class),
                 "Bad", mapper.convertValue(example.get("config"),
-                    new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}), null);
+                    new tools.jackson.core.type.TypeReference<Map<String, Object>>() {}), null);
             Workflow workflow = new Workflow("bad", "Bad", null, 1, List.of(node), List.of());
             assertTrue(new WorkflowValidator().validate(workflow).stream()
-                .anyMatch(problem -> problem.code().equals(example.get("code").asText())));
+                .anyMatch(problem -> problem.code().equals(example.get("code").asString())));
         }
     }
 

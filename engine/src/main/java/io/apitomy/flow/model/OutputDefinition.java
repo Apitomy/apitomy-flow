@@ -1,5 +1,7 @@
 package io.apitomy.flow.model;
 
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import java.util.List;
 
 /**
@@ -26,7 +28,7 @@ import java.util.List;
 public record OutputDefinition(
     String name,
     String type,
-    boolean required,
+    @JsonSetter(nulls = Nulls.AS_EMPTY) boolean required,
     String label,
     String description,
     String widget,

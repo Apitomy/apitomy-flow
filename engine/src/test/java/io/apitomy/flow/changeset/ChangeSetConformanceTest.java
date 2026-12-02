@@ -3,9 +3,10 @@ package io.apitomy.flow.changeset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +18,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 /** Runs the shared change-set vectors against {@link ChangeSets}. */
 class ChangeSetConformanceTest {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = new JsonMapper();
     private static JsonNode fixtures;
 
     record Case(String name, JsonNode data) {
@@ -30,16 +31,16 @@ class ChangeSetConformanceTest {
     static Stream<Case> cases() throws Exception {
         fixtures = MAPPER.readTree(Path.of("../conformance/changesets.json").toFile());
         List<Case> cases = new ArrayList<>();
-        fixtures.path("cases").forEach(data -> cases.add(new Case(data.path("name").asText(), data)));
+        fixtures.path("cases").forEach(data -> cases.add(new Case(data.path("name").asString(), data)));
         return cases.stream();
     }
 
     @ParameterizedTest
     @MethodSource("cases")
     void matchesSharedVector(Case fixture) {
-        JsonNode input = fixtures.path("workflows").path(fixture.data().path("workflow").asText());
+        JsonNode input = fixtures.path("workflows").path(fixture.data().path("workflow").asString());
         ObjectNode changeSet = (ObjectNode) fixture.data().path("changeSet").deepCopy();
-        if ("@current".equals(changeSet.path("baseRevision").asText())) {
+        if ("@current".equals(changeSet.path("baseRevision").asString())) {
             changeSet.put("baseRevision", ContentRevision.of(input));
         }
         ChangeSetResult result = ChangeSets.applyChecked(input, changeSet);
@@ -50,7 +51,7 @@ class ChangeSetConformanceTest {
         } else {
             ChangeSetResult.Rejected rejected = assertInstanceOf(ChangeSetResult.Rejected.class, result);
             JsonNode error = fixture.data().path("error");
-            assertEquals(error.path("code").asText(), rejected.error().code());
+            assertEquals(error.path("code").asString(), rejected.error().code());
             assertEquals(error.has("opIndex") ? error.path("opIndex").asInt() : null, rejected.error().opIndex());
         }
     }

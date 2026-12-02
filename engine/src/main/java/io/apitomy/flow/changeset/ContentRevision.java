@@ -1,10 +1,6 @@
 package io.apitomy.flow.changeset;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.apitomy.flow.model.Workflow;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -12,6 +8,10 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import org.erdtman.jcs.JsonCanonicalizer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Computes workflow content revisions identical to {@code computeContentRevision} in {@code @apitomy/flow-ui}:
@@ -19,10 +19,10 @@ import org.erdtman.jcs.JsonCanonicalizer;
  */
 public final class ContentRevision {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper()
-        .registerModule(new JavaTimeModule())
-        .setDefaultPropertyInclusion(
-            JsonInclude.Value.construct(JsonInclude.Include.NON_NULL, JsonInclude.Include.ALWAYS));
+    private static final JsonMapper MAPPER = JsonMapper.builder()
+        .changeDefaultPropertyInclusion(incl ->
+            JsonInclude.Value.construct(JsonInclude.Include.NON_NULL, JsonInclude.Include.ALWAYS))
+        .build();
 
     private ContentRevision() {
     }
@@ -44,7 +44,7 @@ public final class ContentRevision {
                 .getEncodedString();
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(canonical.getBytes(StandardCharsets.UTF_8));
             return "sha256:" + HexFormat.of().formatHex(digest);
-        } catch (IOException | NoSuchAlgorithmException e) {
+        } catch (JacksonException | IOException | NoSuchAlgorithmException e) {
             throw new IllegalStateException("Unable to compute content revision", e);
         }
     }

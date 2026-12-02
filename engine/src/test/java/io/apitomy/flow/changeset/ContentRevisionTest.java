@@ -3,9 +3,9 @@ package io.apitomy.flow.changeset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.apitomy.flow.model.Workflow;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -18,7 +18,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 /** Verifies {@link ContentRevision} against the shared conformance vectors. */
 class ContentRevisionTest {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new JavaTimeModule());
+    private static final ObjectMapper MAPPER = new JsonMapper();
 
     record Vector(String name, JsonNode data) {
         @Override
@@ -30,14 +30,14 @@ class ContentRevisionTest {
     static Stream<Vector> vectors() throws Exception {
         List<Vector> vectors = new ArrayList<>();
         MAPPER.readTree(Path.of("../conformance/content-revision.json").toFile())
-            .forEach(data -> vectors.add(new Vector(data.path("name").asText(), data)));
+            .forEach(data -> vectors.add(new Vector(data.path("name").asString(), data)));
         return vectors.stream();
     }
 
     @ParameterizedTest
     @MethodSource("vectors")
     void matchesSharedVector(Vector vector) {
-        assertEquals(vector.data().path("revision").asText(), ContentRevision.of(vector.data().path("workflow")));
+        assertEquals(vector.data().path("revision").asString(), ContentRevision.of(vector.data().path("workflow")));
     }
 
     @Test

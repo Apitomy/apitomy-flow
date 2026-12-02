@@ -1,13 +1,14 @@
 package io.apitomy.flow.validation;
 
 import io.apitomy.flow.model.*;
+import tools.jackson.databind.json.JsonMapper;
 import io.apitomy.flow.engine.WorkflowEngine;
 import io.apitomy.flow.engine.WorkflowValidationException;
 import io.apitomy.flow.spi.NodeExecutorProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.DynamicTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -113,7 +114,7 @@ class WorkflowBoundaryTest {
 
     @Test
     void rejectsJsonNullEntriesAfterDeserialization() throws Exception {
-        Workflow workflow = new ObjectMapper().readValue("""
+        Workflow workflow = new JsonMapper().readValue("""
             {"id":"w","name":"W","nodes":[null],"edges":[null]}
             """, Workflow.class);
         assertError(workflow, "INVALID_NODE");

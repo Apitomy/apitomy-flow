@@ -1,7 +1,8 @@
 package io.apitomy.flow.engine;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -159,7 +160,7 @@ class ConditionEvaluatorTest {
 
     @Test
     void jacksonObjectNodeNestedAccess() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = new JsonMapper();
         JsonNode payload = mapper.readTree("""
             {
                 "repository": "apitomy/flow",
@@ -181,7 +182,7 @@ class ConditionEvaluatorTest {
 
     @Test
     void jacksonArrayAccessBracketNotation() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = new JsonMapper();
         JsonNode payload = mapper.readTree("""
             {
                 "labels": ["bug", "urgent"]
@@ -196,7 +197,7 @@ class ConditionEvaluatorTest {
 
     @Test
     void jacksonArrayAccessDotNotationUnsupported() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = new JsonMapper();
         JsonNode payload = mapper.readTree("""
             {
                 "labels": ["bug", "urgent"]

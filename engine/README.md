@@ -26,7 +26,9 @@ announcement. See [current contracts](../docs/user-guide/current-contracts.md) b
   fail/retry/transition strategies, and `WorkflowEventListener` for lifecycle hooks.
 - **Validation** -- shape and semantic checks run before execution; `startWorkflow` rejects definitions
   with error-level problems. The [validator sources](../docs/user-guide/validation.md) are authoritative.
-- **JSON serialization** -- workflows and instances serialize to/from JSON via Jackson.
+- **JSON serialization** -- workflows and instances serialize to/from JSON via Jackson 3
+  (`tools.jackson.databind`). Public APIs such as `ChangeSets` and `ContentRevision` take Jackson 3
+  `JsonNode`s; use a `JsonMapper` (`java.time` support is built in).
 
 ## Installation
 

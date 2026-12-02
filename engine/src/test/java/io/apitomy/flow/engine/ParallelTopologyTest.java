@@ -1,8 +1,9 @@
 package io.apitomy.flow.engine;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.core.type.TypeReference;
 import io.apitomy.flow.model.*;
 import io.apitomy.flow.spi.*;
 import io.apitomy.flow.validation.WorkflowValidator;
@@ -27,9 +28,9 @@ class ParallelTopologyTest {
     }
 
     static Stream<Fixture> fixtures() throws Exception {
-        JsonNode cases = new ObjectMapper().readTree(Path.of("../conformance/parallel-topology.json").toFile());
+        JsonNode cases = new JsonMapper().readTree(Path.of("../conformance/parallel-topology.json").toFile());
         List<Fixture> fixtures = new ArrayList<>();
-        cases.forEach(data -> fixtures.add(new Fixture(data.path("name").asText(), data)));
+        cases.forEach(data -> fixtures.add(new Fixture(data.path("name").asString(), data)));
         return fixtures.stream();
     }
 
@@ -39,17 +40,17 @@ class ParallelTopologyTest {
 
     private Workflow workflow(JsonNode data) {
         List<WorkflowNode> nodes = new ArrayList<>();
-        data.path("nodes").forEach(id -> nodes.add(switch (id.asText()) {
+        data.path("nodes").forEach(id -> nodes.add(switch (id.asString()) {
             case "start" -> startNode("start");
             case "end" -> endNode("end");
-            default -> actionNode(id.asText(), "record");
+            default -> actionNode(id.asString(), "record");
         }));
         List<WorkflowEdge> edges = new ArrayList<>();
         data.path("edges").forEach(e -> {
             String id = "e" + edges.size();
-            String source = e.get(0).asText();
-            String target = e.get(1).asText();
-            String condition = e.path(2).asText("");
+            String source = e.get(0).asString();
+            String target = e.get(1).asString();
+            String condition = e.path(2).asString("");
             edges.add(condition.equals("default") ? defaultEdge(id, source, target)
                 : edge(id, source, target, condition, edges.size()));
         });
@@ -65,9 +66,9 @@ class ParallelTopologyTest {
         if (fixture.data().has("problem")) {
             JsonNode problem = fixture.data().path("problem");
             assertTrue(regions.problems().contains(new ParallelRegions.Problem(
-                problem.path("code").asText(), problem.path("nodeId").asText())), regions.problems().toString());
+                problem.path("code").asString(), problem.path("nodeId").asString())), regions.problems().toString());
             assertTrue(validator.validate(workflow).stream().anyMatch(p ->
-                p.code().equals(problem.path("code").asText()) && p.nodeId().equals(problem.path("nodeId").asText())));
+                p.code().equals(problem.path("code").asString()) && p.nodeId().equals(problem.path("nodeId").asString())));
         } else {
             assertEquals(List.of(), regions.problems());
             assertFalse(validator.hasErrors(validator.validate(workflow)), validator.validate(workflow).toString());
@@ -96,7 +97,7 @@ class ParallelTopologyTest {
                 WorkflowValidationException exception = assertThrows(WorkflowValidationException.class,
                     () -> engine.startWorkflow(workflow, Map.of("choose", choose)));
                 assertTrue(exception.getProblems().stream().anyMatch(p ->
-                    p.code().equals(fixture.data().path("problem").path("code").asText())));
+                    p.code().equals(fixture.data().path("problem").path("code").asString())));
                 assertEquals(Map.of(), visits, "invalid topology must not execute any actions");
             } else {
                 WorkflowInstance result = assertDoesNotThrow(
@@ -143,18 +144,18 @@ class ParallelTopologyTest {
     }
 
     private static Map<String, Object> output(Fixture fixture, String id, long count) {
-        if (id.equals(fixture.data().path("repeatAt").asText())) return Map.of("repeat", count < 2);
+        if (id.equals(fixture.data().path("repeatAt").asString())) return Map.of("repeat", count < 2);
         JsonNode output = fixture.data().path("outputs").path(id);
-        return output.isMissingNode() ? Map.of() : new ObjectMapper().convertValue(output, new TypeReference<>() {});
+        return output.isMissingNode() ? Map.of() : new JsonMapper().convertValue(output, new TypeReference<>() {});
     }
 
     private static void assertOutcome(Fixture fixture, boolean choose, WorkflowInstance result) {
         for (JsonNode expected : fixture.data().path("cases")) {
             if (expected.path("choose").asBoolean() != choose) continue;
             Map<String, Integer> visits = new HashMap<>();
-            fixture.data().path("nodes").forEach(id -> visits.put(id.asText(), 0));
+            fixture.data().path("nodes").forEach(id -> visits.put(id.asString(), 0));
             result.history().forEach(entry -> visits.merge(entry.nodeId(), 1, Integer::sum));
-            ObjectMapper mapper = new ObjectMapper();
+            ObjectMapper mapper = new JsonMapper();
             assertEquals(expected.path("visits"), mapper.valueToTree(visits));
             assertEquals(expected.path("context"), mapper.valueToTree(result.context()));
             return;
