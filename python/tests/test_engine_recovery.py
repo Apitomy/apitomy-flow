@@ -258,6 +258,8 @@ def test_handler_error_chains_handler_cause_and_original_failure() -> None:
     assert error.original is not None
     assert error.original.phase is WorkflowErrorPhase.EXECUTION
     assert isinstance(error.original.__cause__, RuntimeError)
+    assert error.__context__ is error.original
+    assert error.__notes__ == ["original: " + error.original.diagnostic()]
     assert "original: EXECUTION node=a: boom" in error.diagnostic()
 
 

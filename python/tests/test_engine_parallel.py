@@ -297,6 +297,16 @@ def test_branch_failure_fails_the_whole_instance_before_sibling_continuations() 
     assert result.status is InstanceStatus.FAILED
     assert host.visits == ["a1", "a2"]
     assert dict(result.join_arrivals) == {}
+    # Java failWorkflow retains branch/history state as of the failure (fork children entered first).
+    assert branches(result) == [("root.0", "a1"), ("root.1", "a2")]
+    assert [
+        (n, b, e, h.completed_on is not None) for (n, b, e), h in zip(visits(result), result.history or (), strict=True)
+    ] == [
+        ("start", "root", None, True),
+        ("a1", "root.0", "e1", True),
+        ("a2", "root.1", "e2", False),
+    ]
+    assert dict(result.context or {}) == {"left": 1}
 
 
 def test_convenience_completion_rejects_multiple_branches_but_explicit_completion_succeeds() -> None:
@@ -340,3 +350,97 @@ def test_excess_fork_fails_with_only_the_entered_prefix_and_no_fabricated_child(
     assert dict(result.context or {}) == {"retained": "context"}
     assert dict(result.join_arrivals) == {}
     assert round_trip(result) == result
+
+
+def conditional_region(chooser: dict[str, Any]) -> Workflow:
+    """start forks to human h1 and ``chooser`` c; c routes exclusively to x or y, merging at m before join j."""
+    return workflow(
+        [
+            start(),
+            human("h1"),
+            chooser,
+            action("x", "x"),
+            action("y", "y"),
+            action("m", "merge"),
+            action("j", "join"),
+            end(),
+        ],
+        [
+            edge("e1", "start", "h1"),
+            edge("e2", "start", "c"),
+            edge("cx", "c", "x", condition="context.pick == 'x'"),
+            edge("cy", "c", "y", isDefault=True, priority=1),
+            edge("xm", "x", "m"),
+            edge("ym", "y", "m"),
+            edge("h1j", "h1", "j"),
+            edge("mj", "m", "j"),
+            edge("e5", "j", "end"),
+        ],
+    )
+
+
+@pytest.mark.parametrize("pick", ["x", "y"])
+@pytest.mark.parametrize("humanFirst", [True, False])
+def test_conditional_exclusive_paths_inside_a_region_reach_the_join(pick: str, humanFirst: bool) -> None:
+    other = "y" if pick == "x" else "x"
+    host = Outputs({"choose": done(), "x": done(xOut=1), "y": done(yOut=2), "merge": done(), "join": done()})
+    engine = WorkflowEngine(host)
+    if humanFirst:
+        # c is parked too, so h1 completes (arrives) before the conditional branch routes.
+        flow = conditional_region(human("c"))
+        parked = engine.start_workflow(flow, {"pick": pick}, "i")
+        assert branches(parked) == [("root.0", "h1"), ("root.1", "c")]
+        waiting = engine.complete_node(flow, parked, "h1", done())
+        assert {k: list(v) for k, v in waiting.join_arrivals.items()} == {"j": ["h1j"]}
+        final = engine.complete_node(flow, waiting, "c", done())
+    else:
+        # c routes synchronously, so the conditional branch arrives before h1 completes.
+        flow = conditional_region(action("c", "choose"))
+        parked = engine.start_workflow(flow, {"pick": pick}, "i")
+        assert branches(parked) == [("root.0", "h1")]
+        assert {k: list(v) for k, v in parked.join_arrivals.items()} == {"j": ["mj"]}
+        final = engine.complete_node(flow, parked, "h1", done())
+
+    assert final.status is InstanceStatus.COMPLETED
+    assert host.visits.count(pick) == 1
+    assert host.visits.count(other) == 0
+    assert host.visits.count("m") == 1
+    assert host.visits.count("j") == 1
+    assert [n for n, _, _ in visits(final)].count(other) == 0
+    outputs = {"x": "xOut", "y": "yOut"}
+    assert outputs[pick] in (final.context or {})
+    assert outputs[other] not in (final.context or {})
+
+
+def test_partially_arrived_join_persists_ordered_arrivals_then_completes() -> None:
+    flow = workflow(
+        [start(), action("a1", "sync"), action("a2", "sync"), human("h"), action("j", "join"), end()],
+        [
+            edge("e1", "start", "a1"),
+            edge("e2", "start", "a2"),
+            edge("e3", "start", "h"),
+            edge("a1j", "a1", "j"),
+            edge("a2j", "a2", "j"),
+            edge("hj", "h", "j"),
+            edge("e5", "j", "end"),
+        ],
+    )
+    host = Outputs({"sync": done(), "join": done(joined=True)})
+    engine = WorkflowEngine(host)
+
+    partial = engine.start_workflow(flow, {}, "i")
+
+    assert partial.status is InstanceStatus.WAITING
+    assert branches(partial) == [("root.2", "h")]
+    assert {k: list(v) for k, v in partial.join_arrivals.items()} == {"j": ["a1j", "a2j"]}
+    restored = round_trip(partial)
+    assert restored == partial
+    assert {k: list(v) for k, v in restored.join_arrivals.items()} == {"j": ["a1j", "a2j"]}
+    assert "j" not in host.visits
+
+    final = engine.complete_node(flow, restored, "h", done())
+
+    assert final.status is InstanceStatus.COMPLETED
+    assert host.visits.count("j") == 1
+    assert dict(final.join_arrivals) == {}
+    assert [(n, b) for n, b, _ in visits(final)][-2:] == [("j", "j#join"), ("end", "j#join")]

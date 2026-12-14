@@ -64,7 +64,8 @@ class WorkflowError(Exception):
     """Structured runtime failure carrying the phase and the offending node, edge, expression, and field.
 
     ``cause`` is chained as ``__cause__``. ``original`` holds the failure that was being recovered when an
-    error handler itself failed (Java records it as a suppressed exception).
+    error handler itself failed (Java records it as a suppressed exception); it is also linked as
+    ``__context__`` and summarized in an exception note.
     """
 
     Phase = WorkflowErrorPhase
@@ -104,6 +105,11 @@ class WorkflowError(Exception):
         self.cause = cause
         self.original = original
         self.__cause__ = cause
+        if original is not None:
+            # Java records the original as a suppressed exception; Python links it as the implicit context
+            # (shown by traceback via the note, since an explicit __cause__ suppresses context display).
+            self.__context__ = original
+            self.add_note("original: " + original.diagnostic())
 
     def diagnostic(self) -> str:
         """Return a one-line diagnostic with identity fields and the full cause chain."""
