@@ -204,3 +204,31 @@ Interchange directions and passed scenario counts:
 Installed wheel/sdist verification:
 Links/paths to JSON, JUnit, and native test reports:
 ```
+
+## 8. Completion notes
+
+### Task 06: runtime execution and recovery scenarios
+
+Every Java runtime family in section 3 from `WorkflowEngineStartTest` through `LoanApprovalEndToEndTest`
+(except `ConditionEvaluatorTest`, `GraphReuseTest`, `ParallelRegionsTest` and `ArchitectureBenchmarkTest`,
+which are other tasks' scope) now has a disposition. Expectations were written from the Java assertions and
+engine source, then run against the Java adapter; every difference was investigated against source before
+the case was changed (for example, timeouts fire `nodeCompleted` with an empty result, `RESULT_VALIDATION`
+carries `field` `result`/`status`/`output`, and fork children are all entered before any continuation).
+
+| Case file | Cases | Scope |
+| --- | --- | --- |
+| `cases/lifecycle.json` | 19 authored | start/complete/cancel, callback order and listener isolation, loan approval |
+| `cases/actions.json` | 40 | PENDING/partial output, required output, FAILED results, local and routing retries, inputs, extensions, context keys |
+| `cases/recovery.json` | 73 | every `WorkflowError.Phase`, transitions, malformed handlers, external FAILED/invalid output, shared budgets |
+| `cases/events.json` | 56 | matching, correlation keys, lookback, output mappings, timeouts (runtime, validation, topology, wire) |
+| `cases/introspection.json` | 24 | eligibility by kind, siblings, convenience selection, terminal states, unresolved inputs, metadata |
+| `cases/history.json` | 43 | title/body scalar, null, failure, escaping, containers, per-visit capture, recorded inputs, wire |
+| `cases/parallel.json` | 37 authored | fork/join, async retry and recovery with parked siblings of every kind, shared budget, nested joins |
+
+Migration map: pending records fell from 604 to 419. Runtime records moved to `shared` (165) or `native`
+with reasons (20, of which 7 are split records whose JSON-observable parts are shared and whose object
+identity, null-key, legacy-dispatch or same-reference assertions stay native). Vocabulary added: the
+`nodeInfo` observation contract (lowercase lookback mode, canonical `java.time.Duration` ISO text).
+Deviations added: `runtime-instance-identity`, `java-container-text-rendering`; `browser-wait-advances` now
+also names the runtime profiles that carry the parking expectation.

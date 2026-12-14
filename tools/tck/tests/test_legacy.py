@@ -165,10 +165,10 @@ def test_budget_cases_dispatch_the_materialized_workflows(corpus: Corpus) -> Non
     for row in _read(CONFORMANCE / "fork-budgets.json"):
         parameters = BudgetParameters(kind="fork", prefixMoves=row["prefixMoves"], children=row["children"])
         runtime = next(c for c in cases.values() if c["id"].startswith("budget.fork.")
-                       and c["provenance"] == [f"conformance/fork-budgets.json#{row['name']}"]
+                       and c.get("provenance") == [f"conformance/fork-budgets.json#{row['name']}"]
                        and "simulation-step-v1" not in c["requires"])
         assert runtime["program"][0]["workflow"] == materialize_budget_fixture(parameters, JAVA)
-        simulations = [c for c in cases.values() if c["provenance"] == runtime["provenance"] and c is not runtime]
+        simulations = [c for c in cases.values() if c.get("provenance") == runtime["provenance"] and c is not runtime]
         assert {c["id"].rsplit(".", 1)[1] for c in simulations} == {"simulation-run", "simulation-step"}
         for simulation in simulations:
             assert simulation["program"][0]["workflow"] == materialize_budget_fixture(parameters, BROWSER)

@@ -697,6 +697,167 @@
             ]
         },
         {
+            "id": "recovery.external-output.retry-pending-is-bounded-and-keeps-sibling-parked",
+            "description": "Invalid COMPLETED output from an external completion uses the same bounded recovery as synchronous validation; nothing merges and the parked sibling is untouched.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.invalidAsyncOutputUsesBoundedRecoveryAndPreservesParkedSibling"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}, {"kind": "result", "status": "pending", "output": {}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "retry"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "sibling", "name": "sibling", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "start-sibling", "source": "start", "target": "sibling", "priority": 0}, {"id": "action-repair", "source": "action", "target": "repair", "priority": 0}, {"id": "repair-end", "source": "repair", "target": "end", "priority": 0}, {"id": "sibling-end", "source": "sibling", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"unrelated": "rejected"}}, "nodeId": "action"},
+                {"id": "sibling", "op": "info", "kind": "human-task", "nodeId": "sibling"},
+                {"id": "action", "op": "info", "kind": "action", "nodeId": "action"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "deliver", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "deliver", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "deliver", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-validation", "nodeId": "action", "field": "answer", "handlerNodeId": "action", "resultStatus": "completed", "hasCause": false}},
+                {"at": "deliver", "path": "/state/activeBranches", "op": "containsElement", "value": {"branchId": "root.1", "nodeId": "sibling"}},
+                {"at": "deliver", "path": "/state/history/2/nodeId", "op": "equals", "value": "sibling"},
+                {"at": "deliver", "path": "/state/history/2/completed", "op": "equals", "value": false},
+                {"at": "deliver", "path": "/state/history/2/branchId", "op": "equals", "value": "root.1"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "sibling", "path": "/info/nodeId", "op": "equals", "value": "sibling"},
+                {"at": "action", "path": "/info/nodeId", "op": "equals", "value": "action"},
+                {"at": "deliver", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "deliver", "path": "/state/history/1/completed", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "recovery.external-output.retry-success-is-bounded-and-keeps-sibling-parked",
+            "description": "Invalid COMPLETED output from an external completion uses the same bounded recovery as synchronous validation; nothing merges and the parked sibling is untouched.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.invalidAsyncOutputUsesBoundedRecoveryAndPreservesParkedSibling"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}, {"kind": "result", "status": "completed", "output": {"answer": "recovered"}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "retry"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "sibling", "name": "sibling", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "start-sibling", "source": "start", "target": "sibling", "priority": 0}, {"id": "action-repair", "source": "action", "target": "repair", "priority": 0}, {"id": "repair-end", "source": "repair", "target": "end", "priority": 0}, {"id": "sibling-end", "source": "sibling", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"unrelated": "rejected"}}, "nodeId": "action"},
+                {"id": "sibling", "op": "info", "kind": "human-task", "nodeId": "sibling"},
+                {"id": "repair", "op": "info", "kind": "human-task", "nodeId": "repair"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "deliver", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "deliver", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "deliver", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-validation", "nodeId": "action", "field": "answer", "handlerNodeId": "action", "resultStatus": "completed", "hasCause": false}},
+                {"at": "deliver", "path": "/state/activeBranches", "op": "containsElement", "value": {"branchId": "root.1", "nodeId": "sibling"}},
+                {"at": "deliver", "path": "/state/history/2/nodeId", "op": "equals", "value": "sibling"},
+                {"at": "deliver", "path": "/state/history/2/completed", "op": "equals", "value": false},
+                {"at": "deliver", "path": "/state/history/2/branchId", "op": "equals", "value": "root.1"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {"savedAnswer": "recovered"}},
+                {"at": "sibling", "path": "/info/nodeId", "op": "equals", "value": "sibling"},
+                {"at": "repair", "path": "/info/nodeId", "op": "equals", "value": "repair"},
+                {"at": "deliver", "path": "/state/history/1/completed", "op": "equals", "value": true},
+                {"at": "deliver", "path": "/state/history/3/nodeId", "op": "equals", "value": "repair"},
+                {"at": "deliver", "path": "/state/history/3/branchId", "op": "equals", "value": "root.0"}
+            ]
+        },
+        {
+            "id": "recovery.external-output.transition-is-bounded-and-keeps-sibling-parked",
+            "description": "Invalid COMPLETED output from an external completion uses the same bounded recovery as synchronous validation; nothing merges and the parked sibling is untouched.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.invalidAsyncOutputUsesBoundedRecoveryAndPreservesParkedSibling"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "repair"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "sibling", "name": "sibling", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "start-sibling", "source": "start", "target": "sibling", "priority": 0}, {"id": "action-repair", "source": "action", "target": "repair", "priority": 0}, {"id": "repair-end", "source": "repair", "target": "end", "priority": 0}, {"id": "sibling-end", "source": "sibling", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"unrelated": "rejected"}}, "nodeId": "action"},
+                {"id": "sibling", "op": "info", "kind": "human-task", "nodeId": "sibling"},
+                {"id": "repair", "op": "info", "kind": "human-task", "nodeId": "repair"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "deliver", "path": "/executorCalls", "op": "length", "value": 0},
+                {"at": "deliver", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "deliver", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-validation", "nodeId": "action", "field": "answer", "handlerNodeId": "action", "resultStatus": "completed", "hasCause": false}},
+                {"at": "deliver", "path": "/state/activeBranches", "op": "containsElement", "value": {"branchId": "root.1", "nodeId": "sibling"}},
+                {"at": "deliver", "path": "/state/history/2/nodeId", "op": "equals", "value": "sibling"},
+                {"at": "deliver", "path": "/state/history/2/completed", "op": "equals", "value": false},
+                {"at": "deliver", "path": "/state/history/2/branchId", "op": "equals", "value": "root.1"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "sibling", "path": "/info/nodeId", "op": "equals", "value": "sibling"},
+                {"at": "repair", "path": "/info/nodeId", "op": "equals", "value": "repair"},
+                {"at": "deliver", "path": "/state/history/1/completed", "op": "equals", "value": true},
+                {"at": "deliver", "path": "/state/history/3/nodeId", "op": "equals", "value": "repair"},
+                {"at": "deliver", "path": "/state/history/3/branchId", "op": "equals", "value": "root.0"}
+            ]
+        },
+        {
+            "id": "recovery.external-output.retry-exhausted-is-bounded-and-keeps-sibling-parked",
+            "description": "Invalid COMPLETED output from an external completion uses the same bounded recovery as synchronous validation; nothing merges and the parked sibling is untouched.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.invalidAsyncOutputUsesBoundedRecoveryAndPreservesParkedSibling"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}, {"kind": "result", "status": "completed", "output": {"unrelated": "rejected"}}], "repeatLast": true}}, "recovery": {"responses": [{"kind": "resolution", "action": "retry"}], "repeatLast": true}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "sibling", "name": "sibling", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "start-sibling", "source": "start", "target": "sibling", "priority": 0}, {"id": "action-repair", "source": "action", "target": "repair", "priority": 0}, {"id": "repair-end", "source": "repair", "target": "end", "priority": 0}, {"id": "sibling-end", "source": "sibling", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"unrelated": "rejected"}}, "nodeId": "action"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "deliver", "path": "/executorCalls", "op": "length", "value": 11},
+                {"at": "deliver", "path": "/recoveryCalls", "op": "length", "value": 12},
+                {"at": "deliver", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-validation", "nodeId": "action", "field": "answer", "handlerNodeId": "action", "resultStatus": "completed", "hasCause": false}},
+                {"at": "deliver", "path": "/state/activeBranches", "op": "containsElement", "value": {"branchId": "root.1", "nodeId": "sibling"}},
+                {"at": "deliver", "path": "/state/history/2/nodeId", "op": "equals", "value": "sibling"},
+                {"at": "deliver", "path": "/state/history/2/completed", "op": "equals", "value": false},
+                {"at": "deliver", "path": "/state/history/2/branchId", "op": "equals", "value": "root.1"},
+                {"at": "deliver", "path": "/state/failureReason", "op": "matchesPattern", "value": "retry limit"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {}}
+            ]
+        },
+        {
+            "id": "recovery.external-output.cycle-is-bounded-and-keeps-sibling-parked",
+            "description": "Invalid COMPLETED output from an external completion uses the same bounded recovery as synchronous validation; nothing merges and the parked sibling is untouched.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.invalidAsyncOutputUsesBoundedRecoveryAndPreservesParkedSibling"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}, {"kind": "result", "status": "completed", "output": {"unrelated": "rejected"}}], "repeatLast": true}}, "recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "action"}], "repeatLast": true}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "sibling", "name": "sibling", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "start-sibling", "source": "start", "target": "sibling", "priority": 0}, {"id": "action-repair", "source": "action", "target": "repair", "priority": 0}, {"id": "repair-end", "source": "repair", "target": "end", "priority": 0}, {"id": "sibling-end", "source": "sibling", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"unrelated": "rejected"}}, "nodeId": "action"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "deliver", "path": "/executorCalls", "op": "length", "value": 100},
+                {"at": "deliver", "path": "/recoveryCalls", "op": "length", "value": 101},
+                {"at": "deliver", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-validation", "nodeId": "action", "field": "answer", "handlerNodeId": "action", "resultStatus": "completed", "hasCause": false}},
+                {"at": "deliver", "path": "/state/activeBranches", "op": "containsElement", "value": {"branchId": "root.1", "nodeId": "sibling"}},
+                {"at": "deliver", "path": "/state/history/2/nodeId", "op": "equals", "value": "sibling"},
+                {"at": "deliver", "path": "/state/history/2/completed", "op": "equals", "value": false},
+                {"at": "deliver", "path": "/state/history/2/branchId", "op": "equals", "value": "root.1"},
+                {"at": "deliver", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {}}
+            ]
+        },
+        {
+            "id": "recovery.external-output.throw-is-bounded-and-keeps-sibling-parked",
+            "description": "Invalid COMPLETED output from an external completion uses the same bounded recovery as synchronous validation; nothing merges and the parked sibling is untouched.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.invalidAsyncOutputUsesBoundedRecoveryAndPreservesParkedSibling"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}, "recovery": {"responses": [{"kind": "throw", "message": "handler exploded"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "sibling", "name": "sibling", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "start-sibling", "source": "start", "target": "sibling", "priority": 0}, {"id": "action-repair", "source": "action", "target": "repair", "priority": 0}, {"id": "repair-end", "source": "repair", "target": "end", "priority": 0}, {"id": "sibling-end", "source": "sibling", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"unrelated": "rejected"}}, "nodeId": "action"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "deliver", "path": "/executorCalls", "op": "length", "value": 0},
+                {"at": "deliver", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "deliver", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-validation", "nodeId": "action", "field": "answer", "handlerNodeId": "action", "resultStatus": "completed", "hasCause": false}},
+                {"at": "deliver", "path": "/state/activeBranches", "op": "containsElement", "value": {"branchId": "root.1", "nodeId": "sibling"}},
+                {"at": "deliver", "path": "/state/history/2/nodeId", "op": "equals", "value": "sibling"},
+                {"at": "deliver", "path": "/state/history/2/completed", "op": "equals", "value": false},
+                {"at": "deliver", "path": "/state/history/2/branchId", "op": "equals", "value": "root.1"},
+                {"at": "deliver", "path": "/state/failureReason", "op": "matchesPattern", "value": "Error handler threw"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {}}
+            ]
+        },
+        {
             "id": "recovery.budget.self-transition-cycle-exhausts-budget",
             "description": "TRANSITION recovery cycles share the 100-unit driver budget: the first move plus 99 recovery entries.",
             "requires": ["runtime-host-v1", "runtime-recovery-v1"],

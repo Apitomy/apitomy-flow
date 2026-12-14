@@ -150,9 +150,23 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.asyncRequiredOutputUsesSameValidationAsSync",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "actions.required-output.omitted.synchronous-result-fails",
+                "actions.required-output.omitted.external-completion-fails-without-merging",
+                "actions.required-output.null.synchronous-result-fails",
+                "actions.required-output.null.external-completion-fails-without-merging",
+                "actions.required-output.context-key.synchronous-result-fails",
+                "actions.required-output.context-key.external-completion-fails-without-merging"
+            ],
+            "caseIds": [
+                "actions.required-output.omitted.synchronous-result-fails",
+                "actions.required-output.omitted.external-completion-fails-without-merging",
+                "actions.required-output.null.synchronous-result-fails",
+                "actions.required-output.null.external-completion-fails-without-merging",
+                "actions.required-output.context-key.synchronous-result-fails",
+                "actions.required-output.context-key.external-completion-fails-without-merging"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"omitted\", \"null\", \"context-key\"})",
@@ -168,18 +182,36 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.partialPendingOutputRemainsAllowedAndValidCompletionUsesDeclaredNames",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.pending.partial-output-then-declared-output-alias"
+            ],
+            "caseIds": [
+                "actions.pending.partial-output-then-declared-output-alias"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.invalidAsyncOutputUsesBoundedRecoveryAndPreservesParkedSibling",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.invalidAsyncOutputUsesBoundedRecoveryAndPreservesParkedSibling",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "recovery.external-output.retry-pending-is-bounded-and-keeps-sibling-parked",
+                "recovery.external-output.retry-success-is-bounded-and-keeps-sibling-parked",
+                "recovery.external-output.transition-is-bounded-and-keeps-sibling-parked",
+                "recovery.external-output.retry-exhausted-is-bounded-and-keeps-sibling-parked",
+                "recovery.external-output.cycle-is-bounded-and-keeps-sibling-parked",
+                "recovery.external-output.throw-is-bounded-and-keeps-sibling-parked"
+            ],
+            "caseIds": [
+                "recovery.external-output.retry-pending-is-bounded-and-keeps-sibling-parked",
+                "recovery.external-output.retry-success-is-bounded-and-keeps-sibling-parked",
+                "recovery.external-output.transition-is-bounded-and-keeps-sibling-parked",
+                "recovery.external-output.retry-exhausted-is-bounded-and-keeps-sibling-parked",
+                "recovery.external-output.cycle-is-bounded-and-keeps-sibling-parked",
+                "recovery.external-output.throw-is-bounded-and-keeps-sibling-parked"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"retry-pending\", \"retry-success\", \"retry-exhausted\", \"transition\", \"cycle\", \"throw\"})",
@@ -198,108 +230,156 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.pendingResultPausesAtActionNode",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.pending.parks-and-merges-partial-output"
+            ],
+            "caseIds": [
+                "actions.pending.parks-and-merges-partial-output"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.pendingResultMergesOutputIntoContext",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.pendingResultMergesOutputIntoContext",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.pending.parks-and-merges-partial-output"
+            ],
+            "caseIds": [
+                "actions.pending.parks-and-merges-partial-output"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.completeCurrentNodeResumesFromPendingAction",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.completeCurrentNodeResumesFromPendingAction",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.pending.external-completion-resumes-to-end"
+            ],
+            "caseIds": [
+                "actions.pending.external-completion-resumes-to-end"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.getActionInfoReturnsPendingActionDetails",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.getActionInfoReturnsPendingActionDetails",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.action.pending-action-details"
+            ],
+            "caseIds": [
+                "introspection.action.pending-action-details"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.getActionInfoReturnsNullForHumanTask",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.getActionInfoReturnsNullForHumanTask",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.action.null-for-parked-human-task"
+            ],
+            "caseIds": [
+                "introspection.action.null-for-parked-human-task"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.getActionInfoReturnsNullForNonWaiting",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.getActionInfoReturnsNullForNonWaiting",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.terminal.completed-instance-has-no-info"
+            ],
+            "caseIds": [
+                "introspection.terminal.completed-instance-has-no-info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.pendingActionThenSyncActionChains",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.pendingActionThenSyncActionChains",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.pending.then-synchronous-action-chains"
+            ],
+            "caseIds": [
+                "actions.pending.then-synchronous-action-chains"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.failedResultFailsWorkflowWithDefaultHandler",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.failedResultFailsWorkflowWithDefaultHandler",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.failed-result.external-default-handler-fails"
+            ],
+            "caseIds": [
+                "actions.failed-result.external-default-handler-fails"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.failedResultRoutesToErrorNodeViaTransition",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.failedResultRoutesToErrorNodeViaTransition",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.failed-result.external-transition-to-error-end"
+            ],
+            "caseIds": [
+                "actions.failed-result.external-transition-to-error-end"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.failedResultWithRetryReDispatchesAction",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.failedResultWithRetryReDispatchesAction",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.failed-result.external-retry-redispatches-action"
+            ],
+            "caseIds": [
+                "actions.failed-result.external-retry-redispatches-action"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.pendingResultDeliveredToCompleteCurrentNodeReparks",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.pendingResultDeliveredToCompleteCurrentNodeReparks",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.pending.redelivered-pending-reparks-and-merges"
+            ],
+            "caseIds": [
+                "actions.pending.redelivered-pending-reparks-and-merges"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.pendingWithEmptyOutputDoesNotFail",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java",
             "sourceSymbol": "AsyncActionNodeTest.pendingWithEmptyOutputDoesNotFail",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.pending.empty-output-parks"
+            ],
+            "caseIds": [
+                "actions.pending.empty-output-parks"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.nullConditionReturnsTrue",
@@ -886,63 +966,91 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java",
             "sourceSymbol": "LoanApprovalEndToEndTest.loanApproved",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.loan.approved-end-to-end-with-persistence"
+            ],
+            "caseIds": [
+                "lifecycle.loan.approved-end-to-end-with-persistence"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java#LoanApprovalEndToEndTest.loanRejected",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java",
             "sourceSymbol": "LoanApprovalEndToEndTest.loanRejected",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.loan.rejected-takes-default-edge"
+            ],
+            "caseIds": [
+                "lifecycle.loan.rejected-takes-default-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java#LoanApprovalEndToEndTest.missingRequiredInputThrows",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java",
             "sourceSymbol": "LoanApprovalEndToEndTest.missingRequiredInputThrows",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.loan.missing-required-input-is-rejected"
+            ],
+            "caseIds": [
+                "lifecycle.loan.missing-required-input-is-rejected"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java#LoanApprovalEndToEndTest.getHumanTaskInfoReturnsNullForNonHumanTask",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java",
             "sourceSymbol": "LoanApprovalEndToEndTest.getHumanTaskInfoReturnsNullForNonHumanTask",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.loan.approved-end-to-end-with-persistence"
+            ],
+            "caseIds": [
+                "lifecycle.loan.approved-end-to-end-with-persistence"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java#LoanApprovalEndToEndTest.getReceiveEventInfoReturnsNullForHumanTask",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java",
             "sourceSymbol": "LoanApprovalEndToEndTest.getReceiveEventInfoReturnsNullForHumanTask",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.loan.approved-end-to-end-with-persistence"
+            ],
+            "caseIds": [
+                "lifecycle.loan.approved-end-to-end-with-persistence"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java#LoanApprovalEndToEndTest.getWaitInfoReturnsNullForCompletedInstance",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java",
             "sourceSymbol": "LoanApprovalEndToEndTest.getWaitInfoReturnsNullForCompletedInstance",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.loan.rejected-takes-default-edge"
+            ],
+            "caseIds": [
+                "lifecycle.loan.rejected-takes-default-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java#LoanApprovalEndToEndTest.missingRequiredOutputFailsWorkflow",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java",
             "sourceSymbol": "LoanApprovalEndToEndTest.missingRequiredOutputFailsWorkflow",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.loan.missing-required-action-output-fails"
+            ],
+            "caseIds": [
+                "lifecycle.loan.missing-required-action-output-fails"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.classifiesForkAndJoin",
@@ -1125,270 +1233,407 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.receiveEventInfoExposesTimeout",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.info-exposes-configured-timeout"
+            ],
+            "caseIds": [
+                "events.timeout.info-exposes-configured-timeout"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.receiveEventInfoTimeoutIsNullWhenNotConfigured",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.receiveEventInfoTimeoutIsNullWhenNotConfigured",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.info-timeout-null-when-unconfigured"
+            ],
+            "caseIds": [
+                "events.timeout.info-timeout-null-when-unconfigured"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.eventDeliveryFollowsNormalEdgeNotTimeoutEdge",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.eventDeliveryFollowsNormalEdgeNotTimeoutEdge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.event-delivery-follows-normal-edge"
+            ],
+            "caseIds": [
+                "events.timeout.event-delivery-follows-normal-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutFollowsTimeoutEdge",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.timeoutFollowsTimeoutEdge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.timeout-follows-timeout-edge"
+            ],
+            "caseIds": [
+                "events.timeout.timeout-follows-timeout-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutAfterEventDeliveryIsNoOp",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.timeoutAfterEventDeliveryIsNoOp",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.stale-timeout-after-delivery-is-a-no-op"
+            ],
+            "caseIds": [
+                "events.timeout.stale-timeout-after-delivery-is-a-no-op"
+            ],
+            "disposition": "native",
+            "reason": "The unchanged state and absence of callbacks are shared; same-reference return (assertSame) stays native."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutForNonParkedOrUnknownNodeIsNoOp",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.timeoutForNonParkedOrUnknownNodeIsNoOp",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.non-parked-unknown-or-cancelled-node-is-a-no-op"
+            ],
+            "caseIds": [
+                "events.timeout.non-parked-unknown-or-cancelled-node-is-a-no-op"
+            ],
+            "disposition": "native",
+            "reason": "The unchanged state and absence of callbacks are shared; same-reference return (assertSame) stays native."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutForNonReceiveEventParkedNodeIsNoOp",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.timeoutForNonReceiveEventParkedNodeIsNoOp",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.parked-wait-node-is-a-no-op"
+            ],
+            "caseIds": [
+                "events.timeout.parked-wait-node-is-a-no-op"
+            ],
+            "disposition": "native",
+            "reason": "The unchanged parked state is shared; same-reference return (assertSame) stays native."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutOnParkedNodeWithoutTimeoutEdgeThrows",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.timeoutOnParkedNodeWithoutTimeoutEdgeThrows",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.parked-node-without-timeout-edge-is-an-invalid-call"
+            ],
+            "caseIds": [
+                "events.timeout.parked-node-without-timeout-edge-is-an-invalid-call"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutInsideParallelBranchLeavesSiblingParked",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.timeoutInsideParallelBranchLeavesSiblingParked",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.parallel-branch-timeout-leaves-sibling-parked"
+            ],
+            "caseIds": [
+                "events.timeout.parallel-branch-timeout-leaves-sibling-parked"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutsOnConcurrentReceiveEventsAreIndependent",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.timeoutsOnConcurrentReceiveEventsAreIndependent",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.concurrent-timeouts-are-independent"
+            ],
+            "caseIds": [
+                "events.timeout.concurrent-timeouts-are-independent"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.receiveEventWithTimeoutIsNotTreatedAsFork",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.receiveEventWithTimeoutIsNotTreatedAsFork",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.receive-event-with-timeout-is-not-a-fork"
+            ],
+            "caseIds": [
+                "events.timeout.receive-event-with-timeout-is-not-a-fork"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutInsideLoopOnlyAffectsCurrentActivation",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.timeoutInsideLoopOnlyAffectsCurrentActivation",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.loop-re-entry-times-out-only-the-current-activation"
+            ],
+            "caseIds": [
+                "events.timeout.loop-re-entry-times-out-only-the-current-activation"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.validWorkflowHasNoTimeoutProblems",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.validWorkflowHasNoTimeoutProblems",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.valid-configuration-has-no-timeout-problems"
+            ],
+            "caseIds": [
+                "events.timeout.valid-configuration-has-no-timeout-problems"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.invalid-duration-pt0s",
+                "events.timeout.invalid-duration-negative-pt1m",
+                "events.timeout.invalid-duration-p1m",
+                "events.timeout.invalid-duration-soon"
+            ],
+            "caseIds": [
+                "events.timeout.invalid-duration-pt0s",
+                "events.timeout.invalid-duration-negative-pt1m",
+                "events.timeout.invalid-duration-p1m",
+                "events.timeout.invalid-duration-soon"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.nonStringTimeoutIsAShapeError",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.nonStringTimeoutIsAShapeError",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.non-string-timeout-is-a-shape-error"
+            ],
+            "caseIds": [
+                "events.timeout.non-string-timeout-is-a-shape-error"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutRequiresExactlyOneTimeoutEdge",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.timeoutRequiresExactlyOneTimeoutEdge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.validation-missing-timeout-edge",
+                "events.timeout.validation-multiple-timeout-edges",
+                "events.timeout.validation-missing-event-edge"
+            ],
+            "caseIds": [
+                "events.timeout.validation-missing-timeout-edge",
+                "events.timeout.validation-multiple-timeout-edges",
+                "events.timeout.validation-missing-event-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutEdgeFromInvalidSourceIsRejected",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.timeoutEdgeFromInvalidSourceIsRejected",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.validation-timeout-edge-without-timeout",
+                "events.timeout.validation-timeout-edge-from-start"
+            ],
+            "caseIds": [
+                "events.timeout.validation-timeout-edge-without-timeout",
+                "events.timeout.validation-timeout-edge-from-start"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutEdgeRoundTripsThroughJson",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java",
             "sourceSymbol": "ReceiveEventTimeoutTest.timeoutEdgeRoundTripsThroughJson",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.timeout-edge-round-trips"
+            ],
+            "caseIds": [
+                "events.timeout.timeout-edge-round-trips"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.enginePausesAtWaitNode",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java",
             "sourceSymbol": "WaitNodeTest.enginePausesAtWaitNode",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.wait.parks-and-exposes-duration",
+                "introspection.wait.runtime-parks-at-wait-node"
+            ],
+            "caseIds": [
+                "introspection.wait.parks-and-exposes-duration",
+                "introspection.wait.runtime-parks-at-wait-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.getWaitInfoReturnsDuration",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java",
             "sourceSymbol": "WaitNodeTest.getWaitInfoReturnsDuration",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.wait.parks-and-exposes-duration"
+            ],
+            "caseIds": [
+                "introspection.wait.parks-and-exposes-duration"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.completeWaitNodeResumesExecution",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java",
             "sourceSymbol": "WaitNodeTest.completeWaitNodeResumesExecution",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.wait.parks-and-exposes-duration"
+            ],
+            "caseIds": [
+                "introspection.wait.parks-and-exposes-duration"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.getWaitInfoReturnsNullForHumanTask",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java",
             "sourceSymbol": "WaitNodeTest.getWaitInfoReturnsNullForHumanTask",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.action.null-for-parked-human-task"
+            ],
+            "caseIds": [
+                "introspection.action.null-for-parked-human-task"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.getWaitInfoReturnsNullForCompletedInstance",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java",
             "sourceSymbol": "WaitNodeTest.getWaitInfoReturnsNullForCompletedInstance",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.terminal.completed-wait-has-no-info"
+            ],
+            "caseIds": [
+                "introspection.terminal.completed-wait-has-no-info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.waitNodeChainedWithActions",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java",
             "sourceSymbol": "WaitNodeTest.waitNodeChainedWithActions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.wait.after-synchronous-action"
+            ],
+            "caseIds": [
+                "introspection.wait.after-synchronous-action"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.completeHumanTaskAdvancesToEnd",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java",
             "sourceSymbol": "WorkflowEngineCompleteTest.completeHumanTaskAdvancesToEnd",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.complete.human-task-advances-to-end"
+            ],
+            "caseIds": [
+                "lifecycle.complete.human-task-advances-to-end"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.completeNodeChainsActions",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java",
             "sourceSymbol": "WorkflowEngineCompleteTest.completeNodeChainsActions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.complete.human-task-then-synchronous-action"
+            ],
+            "caseIds": [
+                "lifecycle.complete.human-task-then-synchronous-action"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.completeNonWaitingThrows",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java",
             "sourceSymbol": "WorkflowEngineCompleteTest.completeNonWaitingThrows",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.complete.terminal-instance-is-an-invalid-call"
+            ],
+            "caseIds": [
+                "lifecycle.complete.terminal-instance-is-an-invalid-call"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.cancelWaitingWorkflow",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java",
             "sourceSymbol": "WorkflowEngineCompleteTest.cancelWaitingWorkflow",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.cancel.waiting-instance-notifies-listener"
+            ],
+            "caseIds": [
+                "lifecycle.cancel.waiting-instance-notifies-listener"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.cancelTerminalWorkflowIsNoOp",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java",
             "sourceSymbol": "WorkflowEngineCompleteTest.cancelTerminalWorkflowIsNoOp",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.cancel.terminal-instance-is-a-no-op"
+            ],
+            "caseIds": [
+                "lifecycle.cancel.terminal-instance-is-a-no-op"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.nonStringInputValuesPassedThroughUnchanged",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java",
             "sourceSymbol": "WorkflowEngineCompleteTest.nonStringInputValuesPassedThroughUnchanged",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.complete.literal-inputs-pass-through-and-strings-resolve"
+            ],
+            "caseIds": [
+                "lifecycle.complete.literal-inputs-pass-through-and-strings-resolve"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.inputInstanceNotMutated",
@@ -1397,169 +1642,248 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Caller-held instance immutability is a native object-ownership guarantee; JSON checkpoints cannot observe mutation of a previous Java object."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.actionNodeSuccessMergesOutputUnderContextKeyOverride",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java",
             "sourceSymbol": "WorkflowEngineContextKeyTest.actionNodeSuccessMergesOutputUnderContextKeyOverride",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.context-key.alias-replaces-declared-name"
+            ],
+            "caseIds": [
+                "actions.context-key.alias-replaces-declared-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.actionNodeWithoutContextKeyMergesUnderDeclaredName",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java",
             "sourceSymbol": "WorkflowEngineContextKeyTest.actionNodeWithoutContextKeyMergesUnderDeclaredName",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.context-key.declared-name-without-alias"
+            ],
+            "caseIds": [
+                "actions.context-key.declared-name-without-alias"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.twoActionsOfSameTypeDoNotShadowEachOtherWithDistinctContextKeys",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java",
             "sourceSymbol": "WorkflowEngineContextKeyTest.twoActionsOfSameTypeDoNotShadowEachOtherWithDistinctContextKeys",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.context-key.same-type-actions-do-not-shadow"
+            ],
+            "caseIds": [
+                "actions.context-key.same-type-actions-do-not-shadow"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.humanTaskCompletionMergesOutputUnderContextKeyOverride",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java",
             "sourceSymbol": "WorkflowEngineContextKeyTest.humanTaskCompletionMergesOutputUnderContextKeyOverride",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.context-key.human-task-alias-replaces-declared-name"
+            ],
+            "caseIds": [
+                "actions.context-key.human-task-alias-replaces-declared-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.getActionInfoParsesContextKey",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java",
             "sourceSymbol": "WorkflowEngineContextKeyTest.getActionInfoParsesContextKey",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.action.expected-output-context-key"
+            ],
+            "caseIds": [
+                "introspection.action.expected-output-context-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.getHumanTaskInfoParsesContextKey",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java",
             "sourceSymbol": "WorkflowEngineContextKeyTest.getHumanTaskInfoParsesContextKey",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.human-task.output-context-key"
+            ],
+            "caseIds": [
+                "introspection.human-task.output-context-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.exposesEvaluatedSubscriptionKey",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java",
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.exposesEvaluatedSubscriptionKey",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.key.subscription-key-is-evaluated-against-context"
+            ],
+            "caseIds": [
+                "events.key.subscription-key-is-evaluated-against-context"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.subscriptionKeyIsNullWithoutCorrelationKey",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java",
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.subscriptionKeyIsNullWithoutCorrelationKey",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.key.absent-correlation-key-yields-null-keys"
+            ],
+            "caseIds": [
+                "events.key.absent-correlation-key-yields-null-keys"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.evaluatesEventKey",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java",
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.evaluatesEventKey",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.key.event-key-is-evaluated-for-a-node"
+            ],
+            "caseIds": [
+                "events.key.event-key-is-evaluated-for-a-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.supportsCompositeKeysViaConcatenation",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java",
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.supportsCompositeKeysViaConcatenation",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.key.composite-keys-by-concatenation"
+            ],
+            "caseIds": [
+                "events.key.composite-keys-by-concatenation"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.matchesEventRequiresEqualKeys",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java",
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.matchesEventRequiresEqualKeys",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.key.matching-requires-equal-keys"
+            ],
+            "caseIds": [
+                "events.key.matching-requires-equal-keys"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.matchExpressionsStillApplyAsExtraFilter",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java",
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.matchExpressionsStillApplyAsExtraFilter",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.key.match-expressions-still-filter"
+            ],
+            "caseIds": [
+                "events.key.match-expressions-still-filter"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.nullSubscriptionKeyNeverMatches",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java",
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.nullSubscriptionKeyNeverMatches",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.key.null-keys-never-match"
+            ],
+            "caseIds": [
+                "events.key.null-keys-never-match"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.validatorRequiresBothExpressions",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java",
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.validatorRequiresBothExpressions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.validation.correlation-key-missing-event-expression"
+            ],
+            "caseIds": [
+                "events.validation.correlation-key-missing-event-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.validatorRejectsUnparseableExpressions",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java",
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.validatorRejectsUnparseableExpressions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.validation.correlation-key-unparseable-expression"
+            ],
+            "caseIds": [
+                "events.validation.correlation-key-unparseable-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.validatorAcceptsValidKey",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java",
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.validatorAcceptsValidKey",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.validation.correlation-key-valid-key"
+            ],
+            "caseIds": [
+                "events.validation.correlation-key-valid-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.shapeRejectsNonObjectKey",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java",
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.shapeRejectsNonObjectKey",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.validation.correlation-key-non-object-key"
+            ],
+            "caseIds": [
+                "events.validation.correlation-key-non-object-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.futureAndPreviouslyCompletedNodesAreIneligible",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java",
             "sourceSymbol": "WorkflowEngineEligibilityTest.futureAndPreviouslyCompletedNodesAreIneligible",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "introspection.eligibility.action-future-and-completed-nodes-are-ineligible",
+                "introspection.eligibility.human-task-future-and-completed-nodes-are-ineligible",
+                "introspection.eligibility.receive-event-future-and-completed-nodes-are-ineligible",
+                "introspection.eligibility.wait-future-and-completed-nodes-are-ineligible"
+            ],
+            "caseIds": [
+                "introspection.eligibility.action-future-and-completed-nodes-are-ineligible",
+                "introspection.eligibility.human-task-future-and-completed-nodes-are-ineligible",
+                "introspection.eligibility.receive-event-future-and-completed-nodes-are-ineligible",
+                "introspection.eligibility.wait-future-and-completed-nodes-are-ineligible"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeType.class, names = {\"ACTION\", \"HUMAN_TASK\", \"RECEIVE_EVENT\", \"WAIT\"})",
@@ -1576,9 +1900,19 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java",
             "sourceSymbol": "WorkflowEngineEligibilityTest.activeSiblingQueriesRespectNodeTypeAndRemainEligibleAfterOtherBranchCompletes",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "introspection.eligibility.action-parallel-siblings-remain-addressable",
+                "introspection.eligibility.human-task-parallel-siblings-remain-addressable",
+                "introspection.eligibility.receive-event-parallel-siblings-remain-addressable",
+                "introspection.eligibility.wait-parallel-siblings-remain-addressable"
+            ],
+            "caseIds": [
+                "introspection.eligibility.action-parallel-siblings-remain-addressable",
+                "introspection.eligibility.human-task-parallel-siblings-remain-addressable",
+                "introspection.eligibility.receive-event-parallel-siblings-remain-addressable",
+                "introspection.eligibility.wait-parallel-siblings-remain-addressable"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeType.class, names = {\"ACTION\", \"HUMAN_TASK\", \"RECEIVE_EVENT\", \"WAIT\"})",
@@ -1597,7 +1931,7 @@
             "category": "parameterized-family",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending",
+            "disposition": "native",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeType.class, names = {\"ACTION\", \"HUMAN_TASK\", \"RECEIVE_EVENT\", \"WAIT\"})",
@@ -1607,16 +1941,23 @@
                     "RECEIVE_EVENT",
                     "WAIT"
                 ]
-            }
+            },
+            "reason": "Builds inconsistent instances with toBuilder (closed latest entry, foreign branch, forced statuses) that no public operation sequence can produce; kept as a native guard."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.edgeOnlyRetryExhaustsTransitionBudget",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.edgeOnlyRetryExhaustsTransitionBudget",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "actions.retry.routing-retry-edge-error-never-re-executes-completed-action",
+                "actions.retry.routing-retry-no-matching-edge-never-re-executes-completed-action"
+            ],
+            "caseIds": [
+                "actions.retry.routing-retry-edge-error-never-re-executes-completed-action",
+                "actions.retry.routing-retry-no-matching-edge-never-re-executes-completed-action"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"1 +\", \"false\"})",
@@ -1631,9 +1972,15 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.mergeErrorRetryPreservesParkedStateUntilAnotherDelivery",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "recovery.retry.mapping-error-completed-awaits-another-delivery",
+                "recovery.retry.mapping-error-pending-awaits-another-delivery"
+            ],
+            "caseIds": [
+                "recovery.retry.mapping-error-completed-awaits-another-delivery",
+                "recovery.retry.mapping-error-pending-awaits-another-delivery"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeResultStatus.class, names = {\"COMPLETED\", \"PENDING\"})",
@@ -1648,9 +1995,15 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.recoveryCyclesExhaustTransitionBudget",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "recovery.budget.self-transition-cycle-exhausts-budget",
+                "recovery.budget.two-action-transition-cycle-exhausts-budget"
+            ],
+            "caseIds": [
+                "recovery.budget.self-transition-cycle-exhausts-budget",
+                "recovery.budget.two-action-transition-cycle-exhausts-budget"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(booleans = {false, true})",
@@ -1665,9 +2018,27 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.everyRecoveryEntryPointUsesTheDriverBudget",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "recovery.budget.entry-point-exception",
+                "recovery.budget.entry-point-invalid-output",
+                "recovery.budget.entry-point-async-transition",
+                "recovery.budget.entry-point-async-retry",
+                "recovery.budget.entry-point-merge-completed",
+                "recovery.budget.entry-point-merge-pending",
+                "recovery.budget.entry-point-edge-error",
+                "recovery.budget.entry-point-no-edge"
+            ],
+            "caseIds": [
+                "recovery.budget.entry-point-exception",
+                "recovery.budget.entry-point-invalid-output",
+                "recovery.budget.entry-point-async-transition",
+                "recovery.budget.entry-point-async-retry",
+                "recovery.budget.entry-point-merge-completed",
+                "recovery.budget.entry-point-merge-pending",
+                "recovery.budget.entry-point-edge-error",
+                "recovery.budget.entry-point-no-edge"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"exception\", \"invalid-output\", \"async-transition\", \"async-retry\", \"merge-completed\", \"merge-pending\", \"edge-error\", \"no-edge\"})",
@@ -1688,27 +2059,45 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.recoveryAndOrdinaryEdgesShareOneBudget",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.budget.recovery-entries-and-edges-share-one-budget"
+            ],
+            "caseIds": [
+                "recovery.budget.recovery-entries-and-edges-share-one-budget"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.eachExternalCompletionStartsAFreshRecoveryBudget",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.eachExternalCompletionStartsAFreshRecoveryBudget",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.budget.each-external-completion-gets-a-fresh-budget"
+            ],
+            "caseIds": [
+                "recovery.budget.each-external-completion-gets-a-fresh-budget"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.directRecoveryTargetsParkUntilExternalCompletion",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.directRecoveryTargetsParkUntilExternalCompletion",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "recovery.transition.direct-human-task-target-parks",
+                "recovery.transition.direct-wait-target-parks",
+                "recovery.transition.direct-receive-event-target-parks",
+                "recovery.transition.direct-action-target-parks"
+            ],
+            "caseIds": [
+                "recovery.transition.direct-human-task-target-parks",
+                "recovery.transition.direct-wait-target-parks",
+                "recovery.transition.direct-receive-event-target-parks",
+                "recovery.transition.direct-action-target-parks"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeType.class, names = {\"HUMAN_TASK\", \"WAIT\", \"RECEIVE_EVENT\", \"ACTION\"})",
@@ -1725,9 +2114,21 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.mergeErrorRecoveryRunsMultiStepChainThenEntersTarget",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "recovery.transition.mapping-error-chain-enters-human-task-target",
+                "recovery.transition.mapping-error-chain-enters-wait-target",
+                "recovery.transition.mapping-error-chain-enters-receive-event-target",
+                "recovery.transition.mapping-error-chain-enters-action-target",
+                "recovery.transition.mapping-error-chain-enters-end-target"
+            ],
+            "caseIds": [
+                "recovery.transition.mapping-error-chain-enters-human-task-target",
+                "recovery.transition.mapping-error-chain-enters-wait-target",
+                "recovery.transition.mapping-error-chain-enters-receive-event-target",
+                "recovery.transition.mapping-error-chain-enters-action-target",
+                "recovery.transition.mapping-error-chain-enters-end-target"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeType.class, names = {\"HUMAN_TASK\", \"WAIT\", \"RECEIVE_EVENT\", \"ACTION\", \"END\"})",
@@ -1745,297 +2146,453 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.defaultHandlerFailsWorkflowOnNodeError",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.default.failed-result-fails-without-handler"
+            ],
+            "caseIds": [
+                "recovery.default.failed-result-fails-without-handler"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.defaultHandlerFailsWorkflowOnException",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.defaultHandlerFailsWorkflowOnException",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.default.executor-throw-fails-without-handler"
+            ],
+            "caseIds": [
+                "recovery.default.executor-throw-fails-without-handler"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.retryReExecutesNode",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.retryReExecutesNode",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.retry.throw-then-success-pins-invocations-and-inputs",
+                "actions.retry.two-failures-then-success"
+            ],
+            "caseIds": [
+                "actions.retry.throw-then-success-pins-invocations-and-inputs",
+                "actions.retry.two-failures-then-success"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.transitionToErrorNode",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.transitionToErrorNode",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.transition.to-error-end-records-history-and-callbacks"
+            ],
+            "caseIds": [
+                "recovery.transition.to-error-end-records-history-and-callbacks"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.transitionToInvalidNodeFailsWorkflow",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.transitionToInvalidNodeFailsWorkflow",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.transition.unknown-target-fails"
+            ],
+            "caseIds": [
+                "recovery.transition.unknown-target-fails"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.errorHandlerExceptionFailsWorkflow",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.errorHandlerExceptionFailsWorkflow",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.handler-throw-fails-workflow"
+            ],
+            "caseIds": [
+                "recovery.handler-throw-fails-workflow"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.handleNodeErrorReceivesResultOnFailed",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.handleNodeErrorReceivesResultOnFailed",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.handler.receives-failed-result-without-cause"
+            ],
+            "caseIds": [
+                "recovery.handler.receives-failed-result-without-cause"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.handleNodeErrorReceivesExceptionOnThrow",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.handleNodeErrorReceivesExceptionOnThrow",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.handler.receives-executor-exception-as-cause"
+            ],
+            "caseIds": [
+                "recovery.handler.receives-executor-exception-as-cause"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.transitionToActionNodeExecutesAction",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.transitionToActionNodeExecutesAction",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.transition.to-action-executes-it-once"
+            ],
+            "caseIds": [
+                "recovery.transition.to-action-executes-it-once"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.transitionToActionNodeCreatesHistoryEntry",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.transitionToActionNodeCreatesHistoryEntry",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.transition.to-action-executes-it-once"
+            ],
+            "caseIds": [
+                "recovery.transition.to-action-executes-it-once"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.transitionToEndNodeCreatesHistoryAndFiresEvents",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.transitionToEndNodeCreatesHistoryAndFiresEvents",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.transition.to-error-end-records-history-and-callbacks"
+            ],
+            "caseIds": [
+                "recovery.transition.to-error-end-records-history-and-callbacks"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.transitionToMultiStepRecoveryChainRunsEntireChain",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.transitionToMultiStepRecoveryChainRunsEntireChain",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.transition.multi-step-chain-follows-target-successors"
+            ],
+            "caseIds": [
+                "recovery.transition.multi-step-chain-follows-target-successors"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.transitionToStartNodeFailsWorkflow",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.transitionToStartNodeFailsWorkflow",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.transition.start-target-fails"
+            ],
+            "caseIds": [
+                "recovery.transition.start-target-fails"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.conditionEvaluationFailureReportsFailingExpression",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.conditionEvaluationFailureReportsFailingExpression",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "recovery.edge-condition-failure-reports-expression"
+            ],
+            "caseIds": [
+                "recovery.edge-condition-failure-reports-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.retryLimitExceededOnFailedResult",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.retryLimitExceededOnFailedResult",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.retry.eleventh-failed-result-exceeds-local-retry-limit",
+                "actions.retry.tenth-retry-may-still-succeed"
+            ],
+            "caseIds": [
+                "actions.retry.eleventh-failed-result-exceeds-local-retry-limit",
+                "actions.retry.tenth-retry-may-still-succeed"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.retryLimitExceededOnException",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java",
             "sourceSymbol": "WorkflowEngineErrorTest.retryLimitExceededOnException",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.retry.eleventh-exception-exceeds-local-retry-limit"
+            ],
+            "caseIds": [
+                "actions.retry.eleventh-exception-exceeds-local-retry-limit"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventByType",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java",
             "sourceSymbol": "WorkflowEngineEventCorrelationTest.matchesEventByType",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.match.by-event-type"
+            ],
+            "caseIds": [
+                "events.match.by-event-type"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventWithELExpressions",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java",
             "sourceSymbol": "WorkflowEngineEventCorrelationTest.matchesEventWithELExpressions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.match.expressions-compare-event-and-context"
+            ],
+            "caseIds": [
+                "events.match.expressions-compare-event-and-context"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventWithNestedEventData",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java",
             "sourceSymbol": "WorkflowEngineEventCorrelationTest.matchesEventWithNestedEventData",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.match.nested-event-data"
+            ],
+            "caseIds": [
+                "events.match.nested-event-data"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventReturnsFalseForNonWaiting",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java",
             "sourceSymbol": "WorkflowEngineEventCorrelationTest.matchesEventReturnsFalseForNonWaiting",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.match.false-once-not-waiting"
+            ],
+            "caseIds": [
+                "events.match.false-once-not-waiting"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventReturnsFalseForNonReceiveEventNode",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java",
             "sourceSymbol": "WorkflowEngineEventCorrelationTest.matchesEventReturnsFalseForNonReceiveEventNode",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.match.false-for-non-receive-event-node"
+            ],
+            "caseIds": [
+                "events.match.false-for-non-receive-event-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventWithEmptyMatchListMatchesAnyOfType",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java",
             "sourceSymbol": "WorkflowEngineEventCorrelationTest.matchesEventWithEmptyMatchListMatchesAnyOfType",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.match.by-event-type"
+            ],
+            "caseIds": [
+                "events.match.by-event-type"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.completeReceiveEventWithoutOutputsDoesNotMergeEventPayload",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java",
             "sourceSymbol": "WorkflowEngineEventCorrelationTest.completeReceiveEventWithoutOutputsDoesNotMergeEventPayload",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.mapping.none-declared-does-not-merge-event-payload"
+            ],
+            "caseIds": [
+                "events.mapping.none-declared-does-not-merge-event-payload"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.rejectsNonStringEventTypeBeforeStarting",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java",
             "sourceSymbol": "WorkflowEngineEventCorrelationTest.rejectsNonStringEventTypeBeforeStarting",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.validation.non-string-event-type-is-rejected",
+                "events.validation.non-string-event-type-prevents-start"
+            ],
+            "caseIds": [
+                "events.validation.non-string-event-type-is-rejected",
+                "events.validation.non-string-event-type-prevents-start"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHistoryInputTest.java#WorkflowEngineHistoryInputTest.recordsStartAndActionInputsAsOfEntry",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHistoryInputTest.java",
             "sourceSymbol": "WorkflowEngineHistoryInputTest.recordsStartAndActionInputsAsOfEntry",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.inputs.start-action-and-human-inputs-as-of-entry",
+                "history.inputs.preserved-through-wire-round-trip"
+            ],
+            "caseIds": [
+                "history.inputs.start-action-and-human-inputs-as-of-entry",
+                "history.inputs.preserved-through-wire-round-trip"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHistoryInputTest.java#WorkflowEngineHistoryInputTest.unresolvableInputsRecordNothing",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHistoryInputTest.java",
             "sourceSymbol": "WorkflowEngineHistoryInputTest.unresolvableInputsRecordNothing",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.inputs.unresolvable-inputs-record-nothing"
+            ],
+            "caseIds": [
+                "history.inputs.unresolvable-inputs-record-nothing"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.interpolatesEmbeddedExpressionsIntoMarkdown",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskBodyTest.interpolatesEmbeddedExpressionsIntoMarkdown",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.body.markdown-interpolation"
+            ],
+            "caseIds": [
+                "history.body.markdown-interpolation",
+                "history.body.markdown-interpolation.info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.returnsLiteralBodyUnchanged",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskBodyTest.returnsLiteralBodyUnchanged",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.body.literal"
+            ],
+            "caseIds": [
+                "history.body.literal",
+                "history.body.literal.info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.convertsNonStringResultsToText",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskBodyTest.convertsNonStringResultsToText",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.body.number-result"
+            ],
+            "caseIds": [
+                "history.body.number-result",
+                "history.body.number-result.info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.handlesBracesAndQuotesInsideExpressions",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskBodyTest.handlesBracesAndQuotesInsideExpressions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.body.braces-and-quotes"
+            ],
+            "caseIds": [
+                "history.body.braces-and-quotes",
+                "history.body.braces-and-quotes.info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.replacesFailingOrNullExpressionsWithEmptyString",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskBodyTest.replacesFailingOrNullExpressionsWithEmptyString",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.body.null-result-is-empty",
+                "history.body.failure-is-empty"
+            ],
+            "caseIds": [
+                "history.body.null-result-is-empty",
+                "history.body.null-result-is-empty.info",
+                "history.body.failure-is-empty",
+                "history.body.failure-is-empty.info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.fallsBackToDescriptionWhenAbsentOrBlank",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskBodyTest.fallsBackToDescriptionWhenAbsentOrBlank",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.body.absent-falls-back-to-description",
+                "history.body.blank-falls-back-to-description",
+                "history.body.absent-without-description"
+            ],
+            "caseIds": [
+                "history.body.absent-falls-back-to-description",
+                "history.body.absent-falls-back-to-description.info",
+                "history.body.blank-falls-back-to-description",
+                "history.body.blank-falls-back-to-description.info",
+                "history.body.absent-without-description",
+                "history.body.absent-without-description.info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.fallsBackToDescriptionWhenTemplateCannotBeParsed",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskBodyTest.fallsBackToDescriptionWhenTemplateCannotBeParsed",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.body.unparseable-falls-back-to-description"
+            ],
+            "caseIds": [
+                "history.body.unparseable-falls-back-to-description",
+                "history.body.unparseable-falls-back-to-description.info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.legacyConstructorsUseDescriptionAsBody",
@@ -2044,88 +2601,138 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Exercises Java HumanTaskInfo convenience constructors, not engine behavior."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.recordsResolvedBodyOnHistoryOnlyWhenABodyIsConfigured",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskBodyTest.recordsResolvedBodyOnHistoryOnlyWhenABodyIsConfigured",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.title-and-body.captured-at-entry-per-node"
+            ],
+            "caseIds": [
+                "history.title-and-body.captured-at-entry-per-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java#WorkflowEngineHumanTaskOutputTest.minimalOutputAppliesDefaults",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskOutputTest.minimalOutputAppliesDefaults",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.human-task.minimal-output-applies-defaults"
+            ],
+            "caseIds": [
+                "introspection.human-task.minimal-output-applies-defaults"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java#WorkflowEngineHumanTaskOutputTest.widgetInferredFromType",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskOutputTest.widgetInferredFromType",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.human-task.widget-inferred-from-type"
+            ],
+            "caseIds": [
+                "introspection.human-task.widget-inferred-from-type"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java#WorkflowEngineHumanTaskOutputTest.explicitMetadataPassesThrough",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskOutputTest.explicitMetadataPassesThrough",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.human-task.explicit-metadata-passes-through"
+            ],
+            "caseIds": [
+                "introspection.human-task.explicit-metadata-passes-through"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java#WorkflowEngineHumanTaskOutputTest.selectOptionsAreParsed",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskOutputTest.selectOptionsAreParsed",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.human-task.select-options"
+            ],
+            "caseIds": [
+                "introspection.human-task.select-options"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.resolvesTitleExpressionAgainstContext",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskTitleTest.resolvesTitleExpressionAgainstContext",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.title.expression"
+            ],
+            "caseIds": [
+                "history.title.expression",
+                "history.title.expression.info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.convertsNonStringResultsToText",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskTitleTest.convertsNonStringResultsToText",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.title.number-result"
+            ],
+            "caseIds": [
+                "history.title.number-result",
+                "history.title.number-result.info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenAbsentOrBlank",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenAbsentOrBlank",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.title.absent",
+                "history.title.blank"
+            ],
+            "caseIds": [
+                "history.title.absent",
+                "history.title.absent.info",
+                "history.title.blank",
+                "history.title.blank.info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenExpressionFailsOrIsNull",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenExpressionFailsOrIsNull",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.title.null-operand-failure",
+                "history.title.null-result",
+                "history.title.unparseable"
+            ],
+            "caseIds": [
+                "history.title.null-operand-failure",
+                "history.title.null-operand-failure.info",
+                "history.title.null-result",
+                "history.title.null-result.info",
+                "history.title.unparseable",
+                "history.title.unparseable.info"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.legacyConstructorUsesNodeNameAsTitle",
@@ -2134,16 +2741,21 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Exercises a Java HumanTaskInfo convenience constructor, not engine behavior."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.recordsComputedTitleOnTheHumanTaskHistoryEntryOnly",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java",
             "sourceSymbol": "WorkflowEngineHumanTaskTitleTest.recordsComputedTitleOnTheHumanTaskHistoryEntryOnly",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.title-and-body.captured-at-entry-per-node"
+            ],
+            "caseIds": [
+                "history.title-and-body.captured-at-entry-per-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineOwnershipTest.java#WorkflowEngineOwnershipTest.initialAndCompletionPayloadsCannotChangeReturnedSnapshots",
@@ -2152,7 +2764,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Mutates caller-owned maps after the call; aliasing/ownership is a native object guarantee with no JSON-observable form."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineOwnershipTest.java#WorkflowEngineOwnershipTest.executorAndListenersCannotMutateEachOthersSnapshots",
@@ -2161,61 +2774,92 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Executors/listeners mutate Jackson ObjectNode trees in place; cross-callback aliasing is a native object guarantee."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.forkRunsBothBranchesThenJoinsOnce",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.forkRunsBothBranchesThenJoinsOnce",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "parallel.runtime.fork-runs-both-branches-then-joins-once"
+            ],
+            "caseIds": [
+                "parallel.runtime.fork-runs-both-branches-then-joins-once"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.joinWaitsForBothBranches",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.joinWaitsForBothBranches",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "parallel.runtime.join-waits-for-parked-branch"
+            ],
+            "caseIds": [
+                "parallel.runtime.join-waits-for-parked-branch"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.branchFailureFailsWholeInstance",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.branchFailureFailsWholeInstance",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "parallel.runtime.branch-failure-fails-whole-instance"
+            ],
+            "caseIds": [
+                "parallel.runtime.branch-failure-fails-whole-instance"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.historyIsBranchAttributed",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.historyIsBranchAttributed",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "parallel.runtime.fork-runs-both-branches-then-joins-once"
+            ],
+            "caseIds": [
+                "parallel.runtime.fork-runs-both-branches-then-joins-once"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.resumingOneBranchLeavesSiblingWaiting",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.resumingOneBranchLeavesSiblingWaiting",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "parallel.runtime.resuming-one-branch-leaves-sibling-waiting"
+            ],
+            "caseIds": [
+                "parallel.runtime.resuming-one-branch-leaves-sibling-waiting"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.successfulAsyncRetryLeavesSiblingParked",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.successfulAsyncRetryLeavesSiblingParked",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "parallel.recovery.async-retry-success-leaves-human-task-sibling-parked",
+                "parallel.recovery.async-retry-success-leaves-receive-event-sibling-parked",
+                "parallel.recovery.async-retry-success-leaves-wait-sibling-parked",
+                "parallel.recovery.async-retry-success-leaves-action-sibling-parked"
+            ],
+            "caseIds": [
+                "parallel.recovery.async-retry-success-leaves-human-task-sibling-parked",
+                "parallel.recovery.async-retry-success-leaves-receive-event-sibling-parked",
+                "parallel.recovery.async-retry-success-leaves-wait-sibling-parked",
+                "parallel.recovery.async-retry-success-leaves-action-sibling-parked"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeType.class, names = {\"HUMAN_TASK\", \"RECEIVE_EVENT\", \"WAIT\", \"ACTION\"})",
@@ -2232,9 +2876,75 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.recoveryQueuesPreserveParkedBranches",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "parallel.recovery.transition-synchronous-recovery-keeps-human-task-sibling",
+                "parallel.recovery.transition-synchronous-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.transition-synchronous-recovery-keeps-wait-sibling",
+                "parallel.recovery.transition-synchronous-recovery-keeps-action-sibling",
+                "parallel.recovery.transition-blocking-recovery-keeps-human-task-sibling",
+                "parallel.recovery.transition-blocking-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.transition-blocking-recovery-keeps-wait-sibling",
+                "parallel.recovery.transition-blocking-recovery-keeps-action-sibling",
+                "parallel.recovery.retry-transition-synchronous-recovery-keeps-human-task-sibling",
+                "parallel.recovery.retry-transition-synchronous-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.retry-transition-synchronous-recovery-keeps-wait-sibling",
+                "parallel.recovery.retry-transition-synchronous-recovery-keeps-action-sibling",
+                "parallel.recovery.retry-transition-blocking-recovery-keeps-human-task-sibling",
+                "parallel.recovery.retry-transition-blocking-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.retry-transition-blocking-recovery-keeps-wait-sibling",
+                "parallel.recovery.retry-transition-blocking-recovery-keeps-action-sibling",
+                "parallel.recovery.edge-error-synchronous-recovery-keeps-human-task-sibling",
+                "parallel.recovery.edge-error-synchronous-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.edge-error-synchronous-recovery-keeps-wait-sibling",
+                "parallel.recovery.edge-error-synchronous-recovery-keeps-action-sibling",
+                "parallel.recovery.edge-error-blocking-recovery-keeps-human-task-sibling",
+                "parallel.recovery.edge-error-blocking-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.edge-error-blocking-recovery-keeps-wait-sibling",
+                "parallel.recovery.edge-error-blocking-recovery-keeps-action-sibling",
+                "parallel.recovery.no-matching-edge-synchronous-recovery-keeps-human-task-sibling",
+                "parallel.recovery.no-matching-edge-synchronous-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.no-matching-edge-synchronous-recovery-keeps-wait-sibling",
+                "parallel.recovery.no-matching-edge-synchronous-recovery-keeps-action-sibling",
+                "parallel.recovery.no-matching-edge-blocking-recovery-keeps-human-task-sibling",
+                "parallel.recovery.no-matching-edge-blocking-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.no-matching-edge-blocking-recovery-keeps-wait-sibling",
+                "parallel.recovery.no-matching-edge-blocking-recovery-keeps-action-sibling"
+            ],
+            "caseIds": [
+                "parallel.recovery.transition-synchronous-recovery-keeps-human-task-sibling",
+                "parallel.recovery.transition-synchronous-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.transition-synchronous-recovery-keeps-wait-sibling",
+                "parallel.recovery.transition-synchronous-recovery-keeps-action-sibling",
+                "parallel.recovery.transition-blocking-recovery-keeps-human-task-sibling",
+                "parallel.recovery.transition-blocking-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.transition-blocking-recovery-keeps-wait-sibling",
+                "parallel.recovery.transition-blocking-recovery-keeps-action-sibling",
+                "parallel.recovery.retry-transition-synchronous-recovery-keeps-human-task-sibling",
+                "parallel.recovery.retry-transition-synchronous-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.retry-transition-synchronous-recovery-keeps-wait-sibling",
+                "parallel.recovery.retry-transition-synchronous-recovery-keeps-action-sibling",
+                "parallel.recovery.retry-transition-blocking-recovery-keeps-human-task-sibling",
+                "parallel.recovery.retry-transition-blocking-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.retry-transition-blocking-recovery-keeps-wait-sibling",
+                "parallel.recovery.retry-transition-blocking-recovery-keeps-action-sibling",
+                "parallel.recovery.edge-error-synchronous-recovery-keeps-human-task-sibling",
+                "parallel.recovery.edge-error-synchronous-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.edge-error-synchronous-recovery-keeps-wait-sibling",
+                "parallel.recovery.edge-error-synchronous-recovery-keeps-action-sibling",
+                "parallel.recovery.edge-error-blocking-recovery-keeps-human-task-sibling",
+                "parallel.recovery.edge-error-blocking-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.edge-error-blocking-recovery-keeps-wait-sibling",
+                "parallel.recovery.edge-error-blocking-recovery-keeps-action-sibling",
+                "parallel.recovery.no-matching-edge-synchronous-recovery-keeps-human-task-sibling",
+                "parallel.recovery.no-matching-edge-synchronous-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.no-matching-edge-synchronous-recovery-keeps-wait-sibling",
+                "parallel.recovery.no-matching-edge-synchronous-recovery-keeps-action-sibling",
+                "parallel.recovery.no-matching-edge-blocking-recovery-keeps-human-task-sibling",
+                "parallel.recovery.no-matching-edge-blocking-recovery-keeps-receive-event-sibling",
+                "parallel.recovery.no-matching-edge-blocking-recovery-keeps-wait-sibling",
+                "parallel.recovery.no-matching-edge-blocking-recovery-keeps-action-sibling"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@MethodSource(\"recoveryCases\")",
@@ -2279,9 +2989,15 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.edgeRecoveryKeepsAlreadyRunnableSiblings",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "parallel.recovery.edge-error-keeps-already-runnable-siblings",
+                "parallel.recovery.no-matching-edge-keeps-already-runnable-siblings"
+            ],
+            "caseIds": [
+                "parallel.recovery.edge-error-keeps-already-runnable-siblings",
+                "parallel.recovery.no-matching-edge-keeps-already-runnable-siblings"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"1 +\", \"false\"})",
@@ -2296,261 +3012,391 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.recoveryToEndStopsForkBeforeLaterSiblingExecutes",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "parallel.recovery.transition-to-end-stops-fork-before-later-sibling-executes"
+            ],
+            "caseIds": [
+                "parallel.recovery.transition-to-end-stops-fork-before-later-sibling-executes"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.recoveryBudgetIsSharedAcrossParallelBranches",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.recoveryBudgetIsSharedAcrossParallelBranches",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "parallel.recovery.budget-is-shared-across-parallel-branches"
+            ],
+            "caseIds": [
+                "parallel.recovery.budget-is-shared-across-parallel-branches"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionRecoveryTargetsFailingBranchInsideParallelRegion",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.transitionRecoveryTargetsFailingBranchInsideParallelRegion",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "parallel.recovery.transition-targets-the-failing-fork-child"
+            ],
+            "caseIds": [
+                "parallel.recovery.transition-targets-the-failing-fork-child"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.concurrentReceiveEventsAreBranchAddressable",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.concurrentReceiveEventsAreBranchAddressable",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.convenience.first-eligible-branch-of-the-requested-kind",
+                "parallel.events.concurrent-receive-events-are-branch-addressable"
+            ],
+            "caseIds": [
+                "introspection.convenience.first-eligible-branch-of-the-requested-kind",
+                "parallel.events.concurrent-receive-events-are-branch-addressable"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.nestedForkJoinCompletesOnce",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.nestedForkJoinCompletesOnce",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "parallel.runtime.nested-fork-join-fires-each-join-once"
+            ],
+            "caseIds": [
+                "parallel.runtime.nested-fork-join-fires-each-join-once"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.forkIntoPendingActionNodesActivatesBothBranches",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.forkIntoPendingActionNodesActivatesBothBranches",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "parallel.runtime.fork-into-pending-actions-parks-both"
+            ],
+            "caseIds": [
+                "parallel.runtime.fork-into-pending-actions-parks-both"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.forkWithOnePendingAndOneCompletingBranchLeavesOnlyThePendingOneParked",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
             "sourceSymbol": "WorkflowEngineParallelTest.forkWithOnePendingAndOneCompletingBranchLeavesOnlyThePendingOneParked",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "parallel.runtime.one-pending-and-one-completing-branch"
+            ],
+            "caseIds": [
+                "parallel.runtime.one-pending-and-one-completing-branch"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.getReceiveEventInfoParsesOutputMappings",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java",
             "sourceSymbol": "WorkflowEngineReceiveEventOutputMappingsTest.getReceiveEventInfoParsesOutputMappings",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.info.output-mappings-and-default-run-start-lookback"
+            ],
+            "caseIds": [
+                "events.info.output-mappings-and-default-run-start-lookback"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.getReceiveEventInfoReturnsEmptyOutputMappingsWhenNoneDeclared",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java",
             "sourceSymbol": "WorkflowEngineReceiveEventOutputMappingsTest.getReceiveEventInfoReturnsEmptyOutputMappingsWhenNoneDeclared",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.info.no-output-mappings"
+            ],
+            "caseIds": [
+                "events.info.no-output-mappings"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.getReceiveEventInfoExposesParsedLookback",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java",
             "sourceSymbol": "WorkflowEngineReceiveEventOutputMappingsTest.getReceiveEventInfoExposesParsedLookback",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.info.lookback-pt10m"
+            ],
+            "caseIds": [
+                "events.info.lookback-pt10m"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.getReceiveEventInfoExposesNoneLookback",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java",
             "sourceSymbol": "WorkflowEngineReceiveEventOutputMappingsTest.getReceiveEventInfoExposesNoneLookback",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.info.lookback-none"
+            ],
+            "caseIds": [
+                "events.info.lookback-none"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.completingWithNoMappingsWritesNothingToContext",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java",
             "sourceSymbol": "WorkflowEngineReceiveEventOutputMappingsTest.completingWithNoMappingsWritesNothingToContext",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.mapping.none-declared-does-not-merge-event-payload"
+            ],
+            "caseIds": [
+                "events.mapping.none-declared-does-not-merge-event-payload"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.eventToEventMappingStoresWholePayloadUnderEvent",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java",
             "sourceSymbol": "WorkflowEngineReceiveEventOutputMappingsTest.eventToEventMappingStoresWholePayloadUnderEvent",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.mapping.event-expression-stores-whole-payload"
+            ],
+            "caseIds": [
+                "events.mapping.event-expression-stores-whole-payload"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.completingWithMappingsStoresOnlyMappedContextKeys",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java",
             "sourceSymbol": "WorkflowEngineReceiveEventOutputMappingsTest.completingWithMappingsStoresOnlyMappedContextKeys",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.mapping.only-mapped-keys-are-stored"
+            ],
+            "caseIds": [
+                "events.mapping.only-mapped-keys-are-stored"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.mappingExpressionCanReferenceExistingContext",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java",
             "sourceSymbol": "WorkflowEngineReceiveEventOutputMappingsTest.mappingExpressionCanReferenceExistingContext",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.mapping.expression-reads-existing-context"
+            ],
+            "caseIds": [
+                "events.mapping.expression-reads-existing-context"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.twoReceiveEventNodesOfTheSameTypeDoNotCollideWithDistinctContextKeys",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java",
             "sourceSymbol": "WorkflowEngineReceiveEventOutputMappingsTest.twoReceiveEventNodesOfTheSameTypeDoNotCollideWithDistinctContextKeys",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.mapping.same-type-nodes-use-distinct-keys"
+            ],
+            "caseIds": [
+                "events.mapping.same-type-nodes-use-distinct-keys"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.mappingExpressionResolvingToNullIsStoredInContextWithoutCrashing",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java",
             "sourceSymbol": "WorkflowEngineReceiveEventOutputMappingsTest.mappingExpressionResolvingToNullIsStoredInContextWithoutCrashing",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.mapping.null-result-is-stored"
+            ],
+            "caseIds": [
+                "events.mapping.null-result-is-stored"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.mappingEvaluationFailureRoutesThroughErrorHandlerInsteadOfThrowing",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java",
             "sourceSymbol": "WorkflowEngineReceiveEventOutputMappingsTest.mappingEvaluationFailureRoutesThroughErrorHandlerInsteadOfThrowing",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.mapping.later-error-leaves-no-partial-merge"
+            ],
+            "caseIds": [
+                "events.mapping.later-error-leaves-no-partial-merge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.rejectsNonStringMappingExpressionBeforeStarting",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java",
             "sourceSymbol": "WorkflowEngineReceiveEventOutputMappingsTest.rejectsNonStringMappingExpressionBeforeStarting",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.validation.non-string-mapping-expression-prevents-start"
+            ],
+            "caseIds": [
+                "events.validation.non-string-mapping-expression-prevents-start"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startSimpleWorkflowReachesHumanTask",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java",
             "sourceSymbol": "WorkflowEngineStartTest.startSimpleWorkflowReachesHumanTask",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.start.human-task-parks-with-caller-instance-id"
+            ],
+            "caseIds": [
+                "lifecycle.start.human-task-parks-with-caller-instance-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowChainsActionNodes",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java",
             "sourceSymbol": "WorkflowEngineStartTest.startWorkflowChainsActionNodes",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.start.chains-synchronous-actions-to-end"
+            ],
+            "caseIds": [
+                "lifecycle.start.chains-synchronous-actions-to-end"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowWithConditionalEdges",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java",
             "sourceSymbol": "WorkflowEngineStartTest.startWorkflowWithConditionalEdges",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.start.conditional-edge-selects-left",
+                "lifecycle.start.conditional-edge-selects-right"
+            ],
+            "caseIds": [
+                "lifecycle.start.conditional-edge-selects-left",
+                "lifecycle.start.conditional-edge-selects-right"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowValidatesDefinition",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java",
             "sourceSymbol": "WorkflowEngineStartTest.startWorkflowValidatesDefinition",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.start.invalid-definition-is-rejected"
+            ],
+            "caseIds": [
+                "lifecycle.start.invalid-definition-is-rejected"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowValidatesRequiredInputs",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java",
             "sourceSymbol": "WorkflowEngineStartTest.startWorkflowValidatesRequiredInputs",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.start.missing-required-input-is-rejected"
+            ],
+            "caseIds": [
+                "lifecycle.start.missing-required-input-is-rejected"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowWithCallerProvidedId",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java",
             "sourceSymbol": "WorkflowEngineStartTest.startWorkflowWithCallerProvidedId",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.start.human-task-parks-with-caller-instance-id"
+            ],
+            "caseIds": [
+                "lifecycle.start.human-task-parks-with-caller-instance-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowFiresEvents",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java",
             "sourceSymbol": "WorkflowEngineStartTest.startWorkflowFiresEvents",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.callbacks.start-to-end-order-and-snapshot-status"
+            ],
+            "caseIds": [
+                "lifecycle.callbacks.start-to-end-order-and-snapshot-status"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.safetyLimitPreventsInfiniteLoops",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java",
             "sourceSymbol": "WorkflowEngineStartTest.safetyLimitPreventsInfiniteLoops",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.start.self-loop-exhausts-transition-limit"
+            ],
+            "caseIds": [
+                "lifecycle.start.self-loop-exhausts-transition-limit"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.historyRecordsEdgeInfo",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java",
             "sourceSymbol": "WorkflowEngineStartTest.historyRecordsEdgeInfo",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.start.human-task-parks-with-caller-instance-id"
+            ],
+            "caseIds": [
+                "lifecycle.start.human-task-parks-with-caller-instance-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.budgetFailureRetainsLatestEdgeErrorWithRetriesBehindSiblings",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.budgetFailureRetainsLatestEdgeErrorWithRetriesBehindSiblings",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "recovery.budget.latest-edge-error-retained-with-99-siblings",
+                "recovery.budget.latest-no-matching-edge-retained-with-99-siblings",
+                "recovery.budget.latest-edge-error-retained-with-98-siblings",
+                "recovery.budget.latest-no-matching-edge-retained-with-98-siblings",
+                "recovery.budget.latest-edge-error-retained-with-2-siblings",
+                "recovery.budget.latest-no-matching-edge-retained-with-2-siblings"
+            ],
+            "caseIds": [
+                "recovery.budget.latest-edge-error-retained-with-99-siblings",
+                "recovery.budget.latest-no-matching-edge-retained-with-99-siblings",
+                "recovery.budget.latest-edge-error-retained-with-98-siblings",
+                "recovery.budget.latest-no-matching-edge-retained-with-98-siblings",
+                "recovery.budget.latest-edge-error-retained-with-2-siblings",
+                "recovery.budget.latest-no-matching-edge-retained-with-2-siblings"
+            ],
+            "disposition": "native",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@CsvSource({\"1 +, 99, 1, a0\", \"false, 99, 1, a0\", \"1 +, 98, 2, a1\", \"false, 98, 2, a1\", \"1 +, 2, 98, a1\", \"false, 2, 98, a1\"})",
@@ -2562,16 +3408,37 @@
                     "1 +, 2, 98, a1",
                     "false, 2, 98, a1"
                 ]
-            }
+            },
+            "reason": "Counts, ordering, latest phase/node and diagnostic are shared; assertSame of the notified WorkflowError object and the ConditionEvaluationException cause type stay native (object identity)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.structuredCallbackAndFailureListenerRetainIdentityAndCause",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.structuredCallbackAndFailureListenerRetainIdentityAndCause",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "recovery.phase.input-resolution",
+                "recovery.phase.output-validation",
+                "recovery.phase.edge-condition",
+                "recovery.phase.output-mapping",
+                "recovery.phase.execution",
+                "recovery.phase.executor-lookup",
+                "recovery.phase.edge-selection",
+                "recovery.phase.result-validation",
+                "recovery.phase.error-handler"
+            ],
+            "caseIds": [
+                "recovery.phase.input-resolution",
+                "recovery.phase.output-validation",
+                "recovery.phase.edge-condition",
+                "recovery.phase.output-mapping",
+                "recovery.phase.execution",
+                "recovery.phase.executor-lookup",
+                "recovery.phase.edge-selection",
+                "recovery.phase.result-validation",
+                "recovery.phase.error-handler"
+            ],
+            "disposition": "native",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"input\", \"output\", \"edge\", \"mapping\", \"execution\", \"lookup\", \"no-edge\"})",
@@ -2584,16 +3451,25 @@
                     "lookup",
                     "no-edge"
                 ]
-            }
+            },
+            "reason": "Every phase, identity field and listener notification is shared; assertSame of the handler and listener WorkflowError objects and of the host cause object stay native (object identity)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidHumanInputsAreRecoverableOnEntryWithoutWakingSibling",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.invalidHumanInputsAreRecoverableOnEntryWithoutWakingSibling",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "recovery.human-input.fail-on-entry-keeps-sibling-parked",
+                "recovery.human-input.retry-on-entry-keeps-sibling-parked",
+                "recovery.human-input.transition-on-entry-keeps-sibling-parked"
+            ],
+            "caseIds": [
+                "recovery.human-input.fail-on-entry-keeps-sibling-parked",
+                "recovery.human-input.retry-on-entry-keeps-sibling-parked",
+                "recovery.human-input.transition-on-entry-keeps-sibling-parked"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"fail\", \"retry\", \"transition\"})",
@@ -2611,7 +3487,7 @@
             "category": "parameterized-family",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending",
+            "disposition": "native",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"null\", \"null-status\"})",
@@ -2619,16 +3495,27 @@
                     "null",
                     "null-status"
                 ]
-            }
+            },
+            "reason": "Delivers a null NodeResult / null status to completeNode; the complete command always carries a status, so this API-boundary input is native."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.failedExternalCompletionPreservesRecoveryWhenOutputFormattingThrows",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.failedExternalCompletionPreservesRecoveryWhenOutputFormattingThrows",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "recovery.external-failed.with-output-fail",
+                "recovery.external-failed.with-output-transition",
+                "recovery.external-failed.without-output-fail",
+                "recovery.external-failed.without-output-transition"
+            ],
+            "caseIds": [
+                "recovery.external-failed.with-output-fail",
+                "recovery.external-failed.with-output-transition",
+                "recovery.external-failed.without-output-fail",
+                "recovery.external-failed.without-output-transition"
+            ],
+            "disposition": "native",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@CsvSource({\"throwing, fail\", \"throwing, transition\", \"normal, fail\", \"normal, transition\", \"null, fail\", \"null, transition\"})",
@@ -2640,7 +3527,8 @@
                     "null, fail",
                     "null, transition"
                 ]
-            }
+            },
+            "reason": "normal/null output rows with fail/transition are shared; the throwing toString() host value, legacy handleNodeError dispatch through DefaultErrorHandler and Java Map text in the diagnostic message stay native."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.malformedHumanCompletionRetryAwaitsAnotherDelivery",
@@ -2649,7 +3537,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Delivers a null NodeResult to completeNode and checks the same-instance return; native API boundary."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.listenerRegistrationIsSnapshottedAndRejectsNullEntries",
@@ -2658,7 +3547,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Constructor-time list snapshot and null-entry rejection are Java API mechanics."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.nestedCauseMessageSurvivesFinalStateAndHandlerFailure",
@@ -2667,7 +3557,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Requires a nested Java cause chain and suppressed-exception object identity; scripted throws carry one message only."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.executorThrownStructuredErrorStillIdentifiesExecutingNode",
@@ -2676,25 +3567,36 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "The host throws a Java WorkflowError object; preserving it as the cause by identity is native."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.legitimateNullInputIsNotAnExpressionFailure",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.legitimateNullInputIsNotAnExpressionFailure",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.inputs.missing-context-value-resolves-to-null"
+            ],
+            "caseIds": [
+                "actions.inputs.missing-context-value-resolves-to-null"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.actionInputRecoveryIsBoundedAndNeverExecutesInvalidInputs",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.actionInputRecoveryIsBoundedAndNeverExecutesInvalidInputs",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "actions.inputs.retry-recovery-never-executes-invalid-inputs",
+                "actions.inputs.transition-recovery-never-executes-invalid-inputs"
+            ],
+            "caseIds": [
+                "actions.inputs.retry-recovery-never-executes-invalid-inputs",
+                "actions.inputs.transition-recovery-never-executes-invalid-inputs"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"retry\", \"transition\"})",
@@ -2709,9 +3611,15 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.malformedOutputKeysCannotLeakOrEscapeRecovery",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "actions.extension.non-string-output-key-is-recoverable",
+                "actions.extension.non-string-output-key-fails-result-validation"
+            ],
+            "caseIds": [
+                "actions.extension.non-string-output-key-is-recoverable",
+                "actions.extension.non-string-output-key-fails-result-validation"
+            ],
+            "disposition": "native",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"null-key\", \"numeric-key\"})",
@@ -2719,7 +3627,8 @@
                     "null-key",
                     "numeric-key"
                 ]
-            }
+            },
+            "reason": "The numeric-key row is shared (nonStringOutputKey); a null map key has no JSON form and stays native."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.malformedRegistrationsAreRejectedBeforeExecution",
@@ -2728,7 +3637,7 @@
             "category": "parameterized-family",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending",
+            "disposition": "native",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"null-actionType\", \"blank-actionType\", \"null-element\", \"null-list\"})",
@@ -2738,16 +3647,25 @@
                     "null-element",
                     "null-list"
                 ]
-            }
+            },
+            "reason": "NodeExecutorProvider.fromList registration validation is a Java SPI construction concern."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidRecoveryIsCheckedAcrossRoutingAndCompletionPaths",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.invalidRecoveryIsCheckedAcrossRoutingAndCompletionPaths",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "recovery.malformed-handler.null-resolution-on-edge-condition",
+                "recovery.malformed-handler.null-resolution-on-edge-selection",
+                "recovery.malformed-handler.null-resolution-on-output-mapping"
+            ],
+            "caseIds": [
+                "recovery.malformed-handler.null-resolution-on-edge-condition",
+                "recovery.malformed-handler.null-resolution-on-edge-selection",
+                "recovery.malformed-handler.null-resolution-on-output-mapping"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"edge\", \"no-edge\", \"mapping\"})",
@@ -2763,9 +3681,13 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.readOnlyInputIntrospectionReportsFailureWithoutMutatingParkedState",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "introspection.inputs.unresolvable-inputs-fail-the-info-call-only"
+            ],
+            "caseIds": [
+                "introspection.inputs.unresolvable-inputs-fail-the-info-call-only"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"action\", \"human\"})",
@@ -2780,9 +3702,15 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.missingRequiredOutputReachesLegacyHandlerAndFinalState",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "actions.required-output.synchronous-diagnostic-reaches-handler-and-final-state",
+                "actions.required-output.external-completion-diagnostic-reaches-handler-and-final-state"
+            ],
+            "caseIds": [
+                "actions.required-output.synchronous-diagnostic-reaches-handler-and-final-state",
+                "actions.required-output.external-completion-diagnostic-reaches-handler-and-final-state"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(booleans = {false, true})",
@@ -2797,18 +3725,36 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.invalidInputFailsBeforeExecutorSideEffects",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "actions.inputs.resolution-failure-precedes-executor-lookup",
+                "actions.inputs.resolution-failure-precedes-provider-lookup"
+            ],
+            "caseIds": [
+                "actions.inputs.resolution-failure-precedes-executor-lookup",
+                "actions.inputs.resolution-failure-precedes-provider-lookup"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidExtensionsBecomeRecoverableFailures",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.invalidExtensionsBecomeRecoverableFailures",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "actions.extension.null-result-is-recoverable",
+                "actions.extension.null-status-is-recoverable",
+                "actions.extension.provider-throw-is-recoverable",
+                "actions.extension.missing-executor-is-recoverable",
+                "actions.extension.executor-throw-is-recoverable"
+            ],
+            "caseIds": [
+                "actions.extension.null-result-is-recoverable",
+                "actions.extension.null-status-is-recoverable",
+                "actions.extension.provider-throw-is-recoverable",
+                "actions.extension.missing-executor-is-recoverable",
+                "actions.extension.executor-throw-is-recoverable"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"null-result\", \"null-status\", \"provider-throw\", \"missing-executor\", \"executor-throw\"})",
@@ -2826,9 +3772,27 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.malformedHandlerResponsesFailWithOriginalDiagnostic",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "recovery.malformed-handler.null-resolution-fails-with-original-diagnostic",
+                "recovery.malformed-handler.null-action-fails-with-original-diagnostic",
+                "recovery.malformed-handler.missing-target-fails-with-original-diagnostic",
+                "recovery.malformed-handler.blank-target-fails-with-original-diagnostic",
+                "recovery.malformed-handler.unknown-target-fails-with-original-diagnostic",
+                "recovery.malformed-handler.fail-with-target-fails-with-original-diagnostic",
+                "recovery.malformed-handler.retry-with-target-fails-with-original-diagnostic",
+                "recovery.malformed-handler.throw-fails-with-original-diagnostic"
+            ],
+            "caseIds": [
+                "recovery.malformed-handler.null-resolution-fails-with-original-diagnostic",
+                "recovery.malformed-handler.null-action-fails-with-original-diagnostic",
+                "recovery.malformed-handler.missing-target-fails-with-original-diagnostic",
+                "recovery.malformed-handler.blank-target-fails-with-original-diagnostic",
+                "recovery.malformed-handler.unknown-target-fails-with-original-diagnostic",
+                "recovery.malformed-handler.fail-with-target-fails-with-original-diagnostic",
+                "recovery.malformed-handler.retry-with-target-fails-with-original-diagnostic",
+                "recovery.malformed-handler.throw-fails-with-original-diagnostic"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"null\", \"null-action\", \"null-target\", \"blank-target\", \"unknown-target\", \"extra-target\", \"throw\"})",
@@ -2850,16 +3814,21 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "NodeExecutorProvider.fromList duplicate detection is a Java SPI construction concern."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.throwingListenersDoNotStopLaterListenersOrExecution",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java",
             "sourceSymbol": "WorkflowEngineStructuredErrorTest.throwingListenersDoNotStopLaterListenersOrExecution",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.callbacks.throwing-listener-does-not-stop-later-listeners"
+            ],
+            "caseIds": [
+                "lifecycle.callbacks.throwing-listener-does-not-stop-later-listeners"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.nullDefaultsToRunStart",
@@ -11014,6 +11983,16 @@
             "sourceId": "engine/src/test/java/io/apitomy/flow/tck/TckAdapterTest.java#TckAdapterTest.launchedAdapterSpeaksOnlyProtocolOnStdout",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/tck/TckAdapterTest.java",
             "sourceSymbol": "TckAdapterTest.launchedAdapterSpeaksOnlyProtocolOnStdout",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native TCK adapter harness test: verifies the Java adapter protocol loop, request isolation and scripted-host plumbing, not engine semantics."
+        },
+        {
+            "sourceId": "engine/src/test/java/io/apitomy/flow/tck/TckAdapterTest.java#TckAdapterTest.infoObservationsUseTheLanguageNeutralLookbackSpelling",
+            "sourceFile": "engine/src/test/java/io/apitomy/flow/tck/TckAdapterTest.java",
+            "sourceSymbol": "TckAdapterTest.infoObservationsUseTheLanguageNeutralLookbackSpelling",
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
