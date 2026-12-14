@@ -66,12 +66,17 @@ def _observe(command: dict[str, Any]) -> dict[str, Any]:
         return observation
     observation = {"classification": classify_template(source)}
     try:
-        observation["segments"] = [
-            {"kind": "expression" if s.expression else "literal", "text": s.text} for s in parse_template(source)
-        ]
-        observation["text"] = render_template(source, lambda e: resolve_expression(e, context))
-    except (ValueError, ExpressionError) as error:
+        segments = parse_template(source)
+    except ValueError as error:
+        observation["text"] = None
         observation["error"] = {"category": "template-syntax", "message": str(error)}
+        return observation
+    observation["segments"] = [{"kind": "expression" if s.expression else "literal", "text": s.text} for s in segments]
+    try:
+        observation["text"] = render_template(source, lambda e: resolve_expression(e, context))
+    except ExpressionError as error:
+        observation["text"] = None
+        observation["error"] = {"category": "expression", "expression": error.expression, "message": str(error)}
     return observation
 
 
@@ -136,4 +141,6 @@ def test_tck_case(case: dict[str, Any], commands: dict[str, dict[str, Any]]) -> 
 
 
 def test_corpus_has_expression_cases() -> None:
-    assert len(_applicable_cases()) >= 50
+    cases = _applicable_cases()
+    assert len(cases) >= 70
+    assert any(str(c.id).startswith("template.") for c in cases)

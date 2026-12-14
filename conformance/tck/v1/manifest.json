@@ -61,7 +61,21 @@
                 "expression.common.concatenation-binds-looser-than-addition",
                 "expression.common.concatenation-binds-tighter-than-equality",
                 "expression.common.concatenation-in-ternary-arm",
-                "expression.common.missing-concatenation-operand"
+                "expression.common.missing-concatenation-operand",
+                "expression.common.negative-remainder",
+                "expression.common.non-boolean-results-are-not-true-conditions",
+                "expression.common.number-is-not-a-boolean",
+                "expression.common.non-finite-results-are-tagged",
+                "expression.common.division-by-negative-zero",
+                "expression.common.utf16-string-ordering",
+                "expression.common.integer-division-yields-fraction",
+                "expression.subset.numeric-string-forms",
+                "expression.subset.rejected-numeric-strings",
+                "expression.subset.nan-comparisons",
+                "expression.subset.remainder-by-zero",
+                "expression.subset.number-text-in-concatenation",
+                "expression.subset.index-coercion",
+                "expression.subset.container-string-equality"
             ]
         },
         {
@@ -574,6 +588,23 @@
                 "history.inputs.unresolvable-inputs-record-nothing",
                 "history.inputs.preserved-through-wire-round-trip",
                 "history.title-and-body.preserved-through-wire-round-trip"
+            ]
+        },
+        {
+            "path": "cases/templates.json",
+            "category": "templates",
+            "caseIds": [
+                "template.parse.quotes-escapes-and-literal-braces",
+                "template.parse.quoted-braces-inside-expression",
+                "template.parse.plain-text-and-lone-delimiters",
+                "template.parse.empty-source",
+                "template.parse.unterminated-expression",
+                "template.parse.empty-expression",
+                "template.parse.unterminated-quote-in-expression",
+                "template.classify.invalid-expression",
+                "template.render.scalars-null-and-booleans",
+                "template.render.containers",
+                "template.classify.engine-only-syntax"
             ]
         }
     ],

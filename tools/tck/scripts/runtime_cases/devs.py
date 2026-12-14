@@ -15,4 +15,12 @@ DEVIATIONS = [
                  "engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java:377 (title String.valueOf)",
                  "ui/src/simulation/textTemplate.ts:99 (JSON.stringify for objects)",
                  "docs/superpowers/specs/2026-12-14-python-engine-tck-design.md:446-449"]},
+    {"id": "java-integer-negative-zero", "kind": "intentional",
+     "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+     "summary": "Integer literals are Long in Jakarta EL, so -0 and 0 * -1 are integer zero and 1 / -0 yields +Infinity in Java; the browser and Python evaluate in binary64, keep negative zero and yield -Infinity.",
+     "rationale": "Design section 4 (expression numeric boundary): Python follows the browser's binary64 arithmetic. Negative zero only differs in the sign of a non-finite result and is outside the portable finite corpus.",
+     "sources": ["ui/src/simulation/elEvaluator.ts:532-533 (unary minus on JavaScript numbers)",
+                 "python/src/apitomy_flow/expressions/coercion.py (normalize_number keeps -0.0)",
+                 "engine/src/main/java/io/apitomy/flow/engine/ConditionEvaluator.java (Jakarta EL ELProcessor)",
+                 "Java adapter characterization 2026-12-14: '1 / -0' and '1 / (0 * -1)' observe nonFinite Infinity"]},
 ]

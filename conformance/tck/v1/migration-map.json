@@ -8480,9 +8480,13 @@
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > non-boolean result coerces to false (matches Boolean.TRUE.equals)",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.common.non-boolean-results-are-not-true-conditions"
+            ],
+            "caseIds": [
+                "expression.common.non-boolean-results-are-not-true-conditions"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve returns value",
@@ -9078,54 +9082,82 @@
             "sourceFile": "ui/src/simulation/textTemplate.test.ts",
             "sourceSymbol": "parseTextTemplate > splits literal text and expressions, honoring quotes, nested braces and \\${ escapes",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "template.parse.quotes-escapes-and-literal-braces"
+            ],
+            "caseIds": [
+                "template.parse.quotes-escapes-and-literal-braces"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/textTemplate.test.ts#parseTextTemplate > throws on unterminated or empty expressions",
             "sourceFile": "ui/src/simulation/textTemplate.test.ts",
             "sourceSymbol": "parseTextTemplate > throws on unterminated or empty expressions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "template.parse.unterminated-expression",
+                "template.parse.empty-expression"
+            ],
+            "caseIds": [
+                "template.parse.unterminated-expression",
+                "template.parse.empty-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/textTemplate.test.ts#classifyTextTemplate > accepts plain text and valid expressions",
             "sourceFile": "ui/src/simulation/textTemplate.test.ts",
             "sourceSymbol": "classifyTextTemplate > accepts plain text and valid expressions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "template.parse.plain-text-and-lone-delimiters"
+            ],
+            "caseIds": [
+                "template.parse.plain-text-and-lone-delimiters"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/textTemplate.test.ts#classifyTextTemplate > rejects unterminated templates and invalid expressions",
             "sourceFile": "ui/src/simulation/textTemplate.test.ts",
             "sourceSymbol": "classifyTextTemplate > rejects unterminated templates and invalid expressions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "template.parse.unterminated-expression",
+                "template.classify.invalid-expression"
+            ],
+            "caseIds": [
+                "template.parse.unterminated-expression",
+                "template.classify.invalid-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/textTemplate.test.ts#classifyTextTemplate > reports engine-only syntax as unsupported",
             "sourceFile": "ui/src/simulation/textTemplate.test.ts",
             "sourceSymbol": "classifyTextTemplate > reports engine-only syntax as unsupported",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "template.classify.engine-only-syntax"
+            ],
+            "caseIds": [
+                "template.classify.engine-only-syntax"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/textTemplate.test.ts#renderTextTemplate > renders null results as empty strings and converts other values to text",
             "sourceFile": "ui/src/simulation/textTemplate.test.ts",
             "sourceSymbol": "renderTextTemplate > renders null results as empty strings and converts other values to text",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "template.render.scalars-null-and-booleans"
+            ],
+            "caseIds": [
+                "template.render.scalars-null-and-booleans"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/textTemplate.test.ts#taskBody > interpolates the body against the context",

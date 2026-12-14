@@ -883,6 +883,333 @@
                 {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_CONDITION", "severity": "warning", "edgeId": "condition"}},
                 {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "event", "edgeId": null}}
             ]
+        },
+        {
+            "id": "expression.common.negative-remainder",
+            "description": "Remainder takes the dividend's sign (not Python's floor modulo).",
+            "requires": ["expression-common-v1"],
+            "program": [
+                {"id": "e0", "op": "expression", "source": "-5 % 2"},
+                {"id": "e1", "op": "expression", "source": "-5 mod 2"},
+                {"id": "e2", "op": "expression", "source": "5 % -2"},
+                {"id": "e3", "op": "expression", "source": "10 mod 3"}
+            ],
+            "assertions": [
+                {"at": "e0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": -1}},
+                {"at": "e0", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e0", "path": "/error", "op": "absent"},
+                {"at": "e1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e1", "path": "/value", "op": "equals", "value": {"kind": "json", "value": -1}},
+                {"at": "e1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e1", "path": "/error", "op": "absent"},
+                {"at": "e2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e2", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 1}},
+                {"at": "e2", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e2", "path": "/error", "op": "absent"},
+                {"at": "e3", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e3", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 1}},
+                {"at": "e3", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e3", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.common.non-boolean-results-are-not-true-conditions",
+            "requires": ["expression-common-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > non-boolean result coerces to false (matches Boolean.TRUE.equals)"],
+            "program": [
+                {"id": "number", "op": "expression", "source": "1"},
+                {"id": "text", "op": "expression", "source": "'true'"},
+                {"id": "name", "op": "expression", "source": "context.name", "context": {"name": "Alice"}}
+            ],
+            "assertions": [
+                {"at": "number", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "number", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 1}},
+                {"at": "number", "path": "/condition", "op": "equals", "value": false},
+                {"at": "number", "path": "/error", "op": "absent"},
+                {"at": "text", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "text", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "true"}},
+                {"at": "text", "path": "/condition", "op": "equals", "value": false},
+                {"at": "text", "path": "/error", "op": "absent"},
+                {"at": "name", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "name", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "Alice"}},
+                {"at": "name", "path": "/condition", "op": "equals", "value": false},
+                {"at": "name", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.common.number-is-not-a-boolean",
+            "description": "Numbers never coerce to booleans (in Python, bool is an int subclass).",
+            "requires": ["expression-common-v1"],
+            "program": [
+                {"id": "ternary", "op": "expression", "source": "1 ? 'y' : 'n'"},
+                {"id": "equality", "op": "expression", "source": "1 == true"}
+            ],
+            "assertions": [
+                {"at": "ternary", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "ternary", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "ternary", "path": "/value", "op": "absent"},
+                {"at": "ternary", "path": "/condition", "op": "absent"},
+                {"at": "equality", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "equality", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "equality", "path": "/value", "op": "absent"},
+                {"at": "equality", "path": "/condition", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.common.non-finite-results-are-tagged",
+            "requires": ["expression-common-v1"],
+            "program": [
+                {"id": "nan", "op": "expression", "source": "0 / 0"},
+                {"id": "inf", "op": "expression", "source": "1 / 0"},
+                {"id": "negInf", "op": "expression", "source": "-1 / 0"},
+                {"id": "overflow", "op": "expression", "source": "1e308 * 10"}
+            ],
+            "assertions": [
+                {"at": "nan", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "nan", "path": "/value", "op": "equals", "value": {"kind": "nonFinite", "value": "NaN"}},
+                {"at": "nan", "path": "/condition", "op": "equals", "value": false},
+                {"at": "nan", "path": "/error", "op": "absent"},
+                {"at": "inf", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "inf", "path": "/value", "op": "equals", "value": {"kind": "nonFinite", "value": "Infinity"}},
+                {"at": "inf", "path": "/condition", "op": "equals", "value": false},
+                {"at": "inf", "path": "/error", "op": "absent"},
+                {"at": "negInf", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "negInf", "path": "/value", "op": "equals", "value": {"kind": "nonFinite", "value": "-Infinity"}},
+                {"at": "negInf", "path": "/condition", "op": "equals", "value": false},
+                {"at": "negInf", "path": "/error", "op": "absent"},
+                {"at": "overflow", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "overflow", "path": "/value", "op": "equals", "value": {"kind": "nonFinite", "value": "Infinity"}},
+                {"at": "overflow", "path": "/condition", "op": "equals", "value": false},
+                {"at": "overflow", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.common.division-by-negative-zero",
+            "requires": ["expression-common-v1"],
+            "program": [
+                {"id": "literal", "op": "expression", "source": "1 / -0"},
+                {"id": "product", "op": "expression", "source": "1 / (0 * -1)"}
+            ],
+            "assertions": [
+                {"at": "literal", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "product", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "literal", "path": "/error", "op": "absent"},
+                {"at": "product", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "java-integer-negative-zero", "assertions": [{"at": "literal", "path": "/value", "op": "equals", "value": {"kind": "nonFinite", "value": "Infinity"}}, {"at": "product", "path": "/value", "op": "equals", "value": {"kind": "nonFinite", "value": "Infinity"}}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "java-integer-negative-zero", "assertions": [{"at": "literal", "path": "/value", "op": "equals", "value": {"kind": "nonFinite", "value": "-Infinity"}}, {"at": "product", "path": "/value", "op": "equals", "value": {"kind": "nonFinite", "value": "-Infinity"}}]}
+            ]
+        },
+        {
+            "id": "expression.common.utf16-string-ordering",
+            "description": "Strings order by UTF-16 code units (U+FFFF sorts after a surrogate pair).",
+            "requires": ["expression-common-v1"],
+            "program": [
+                {"id": "e0", "op": "expression", "source": "'B' < 'a'"},
+                {"id": "e1", "op": "expression", "source": "'￿' < '😀'"},
+                {"id": "e2", "op": "expression", "source": "'abc' < 'abd'"}
+            ],
+            "assertions": [
+                {"at": "e0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "e0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "e0", "path": "/error", "op": "absent"},
+                {"at": "e1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e1", "path": "/value", "op": "equals", "value": {"kind": "json", "value": false}},
+                {"at": "e1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e1", "path": "/error", "op": "absent"},
+                {"at": "e2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e2", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "e2", "path": "/condition", "op": "equals", "value": true},
+                {"at": "e2", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.common.integer-division-yields-fraction",
+            "requires": ["expression-common-v1"],
+            "program": [
+                {"id": "e0", "op": "expression", "source": "10 / 4"},
+                {"id": "e1", "op": "expression", "source": "7 div 2"}
+            ],
+            "assertions": [
+                {"at": "e0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 2.5}},
+                {"at": "e0", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e0", "path": "/error", "op": "absent"},
+                {"at": "e1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e1", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 3.5}},
+                {"at": "e1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e1", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.subset.numeric-string-forms",
+            "description": "Numeric strings follow JavaScript Number(string): hex, surrounding whitespace, exponents and blank-as-zero. Java rejects hex and whitespace.",
+            "requires": ["expression-subset-v1"],
+            "program": [
+                {"id": "e0", "op": "expression", "source": "'0x10' + 0"},
+                {"id": "e1", "op": "expression", "source": "' 12 ' + 0"},
+                {"id": "e2", "op": "expression", "source": "'1e3' + 0"},
+                {"id": "e3", "op": "expression", "source": "'' + 1"}
+            ],
+            "assertions": [
+                {"at": "e0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 16}},
+                {"at": "e0", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e0", "path": "/error", "op": "absent"},
+                {"at": "e1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e1", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 12}},
+                {"at": "e1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e1", "path": "/error", "op": "absent"},
+                {"at": "e2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e2", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 1000}},
+                {"at": "e2", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e2", "path": "/error", "op": "absent"},
+                {"at": "e3", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e3", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 1}},
+                {"at": "e3", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e3", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.subset.rejected-numeric-strings",
+            "requires": ["expression-subset-v1"],
+            "program": [
+                {"id": "underscore", "op": "expression", "source": "'1_0' + 0"},
+                {"id": "word", "op": "expression", "source": "'inf' + 0"}
+            ],
+            "assertions": [
+                {"at": "underscore", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "underscore", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "underscore", "path": "/value", "op": "absent"},
+                {"at": "underscore", "path": "/condition", "op": "absent"},
+                {"at": "word", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "word", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "word", "path": "/value", "op": "absent"},
+                {"at": "word", "path": "/condition", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.subset.nan-comparisons",
+            "description": "NaN is never equal; the browser comparator orders NaN as equal for <=/>= (Java: NaN == NaN is true and NaN <= 1 is false).",
+            "requires": ["expression-subset-v1"],
+            "program": [
+                {"id": "e0", "op": "expression", "source": "(0/0) == (0/0)"},
+                {"id": "e1", "op": "expression", "source": "(0/0) < 1"},
+                {"id": "e2", "op": "expression", "source": "(0/0) <= 1"}
+            ],
+            "assertions": [
+                {"at": "e0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": false}},
+                {"at": "e0", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e0", "path": "/error", "op": "absent"},
+                {"at": "e1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e1", "path": "/value", "op": "equals", "value": {"kind": "json", "value": false}},
+                {"at": "e1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e1", "path": "/error", "op": "absent"},
+                {"at": "e2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e2", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "e2", "path": "/condition", "op": "equals", "value": true},
+                {"at": "e2", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.subset.remainder-by-zero",
+            "description": "Java raises an evaluation error.",
+            "requires": ["expression-subset-v1"],
+            "program": [
+                {"id": "zero", "op": "expression", "source": "5 % 0"}
+            ],
+            "assertions": [
+                {"at": "zero", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "zero", "path": "/value", "op": "equals", "value": {"kind": "nonFinite", "value": "NaN"}},
+                {"at": "zero", "path": "/condition", "op": "equals", "value": false},
+                {"at": "zero", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.subset.number-text-in-concatenation",
+            "description": "Numbers concatenate in JavaScript String(number) form (Java: 1.0E21, 2.0).",
+            "requires": ["expression-subset-v1"],
+            "program": [
+                {"id": "e0", "op": "expression", "source": "1e21 += ''"},
+                {"id": "e1", "op": "expression", "source": "1e-7 += ''"},
+                {"id": "e2", "op": "expression", "source": "10 / 5 += ''"},
+                {"id": "e3", "op": "expression", "source": "-0 += ''"}
+            ],
+            "assertions": [
+                {"at": "e0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "1e+21"}},
+                {"at": "e0", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e0", "path": "/error", "op": "absent"},
+                {"at": "e1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e1", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "1e-7"}},
+                {"at": "e1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e1", "path": "/error", "op": "absent"},
+                {"at": "e2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e2", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "2"}},
+                {"at": "e2", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e2", "path": "/error", "op": "absent"},
+                {"at": "e3", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e3", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "0"}},
+                {"at": "e3", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e3", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.subset.index-coercion",
+            "description": "Array indexes use Number(index) (non-integers miss); object keys use String(index); arrays expose length. Java truncates 1.5, rejects boolean indexes and length, and does not convert numeric object keys.",
+            "requires": ["expression-subset-v1"],
+            "program": [
+                {"id": "e0", "op": "expression", "source": "context.l[true]", "context": {"l": [10, 20]}},
+                {"id": "e1", "op": "expression", "source": "context.l['1']", "context": {"l": [10, 20]}},
+                {"id": "e2", "op": "expression", "source": "context.l[1.5]", "context": {"l": [10, 20]}},
+                {"id": "e3", "op": "expression", "source": "context.l.length", "context": {"l": [10, 20]}},
+                {"id": "e4", "op": "expression", "source": "context.o[1]", "context": {"o": {"1": "one"}}}
+            ],
+            "assertions": [
+                {"at": "e0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 20}},
+                {"at": "e0", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e0", "path": "/error", "op": "absent"},
+                {"at": "e1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e1", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 20}},
+                {"at": "e1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e1", "path": "/error", "op": "absent"},
+                {"at": "e2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e2", "path": "/value", "op": "equals", "value": {"kind": "json", "value": null}},
+                {"at": "e2", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e2", "path": "/error", "op": "absent"},
+                {"at": "e3", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e3", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 2}},
+                {"at": "e3", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e3", "path": "/error", "op": "absent"},
+                {"at": "e4", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e4", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "one"}},
+                {"at": "e4", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e4", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.subset.container-string-equality",
+            "description": "Comparing a container with a string uses JavaScript String(container).",
+            "requires": ["expression-subset-v1"],
+            "program": [
+                {"id": "e0", "op": "expression", "source": "context.l == '1,2'", "context": {"l": [1, 2]}},
+                {"id": "e1", "op": "expression", "source": "context.o == '[object Object]'", "context": {"o": {"a": 1}}}
+            ],
+            "assertions": [
+                {"at": "e0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "e0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "e0", "path": "/error", "op": "absent"},
+                {"at": "e1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e1", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "e1", "path": "/condition", "op": "equals", "value": true},
+                {"at": "e1", "path": "/error", "op": "absent"}
+            ]
         }
     ]
 }

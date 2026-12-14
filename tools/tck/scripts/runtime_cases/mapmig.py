@@ -57,7 +57,7 @@ NATIVE = {
         "Exercises Java HumanTaskInfo convenience constructors, not engine behavior.",
 }
 
-MODULES = ["g_lifecycle", "g_loan", "g_actions", "g_recovery", "g_events", "g_info", "g_history", "g_parallel"]
+MODULES = ["g_lifecycle", "g_loan", "g_actions", "g_recovery", "g_events", "g_info", "g_history", "g_parallel", "g_expressions", "g_templates"]
 
 
 def main():
