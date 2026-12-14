@@ -52,3 +52,13 @@ ui/browser/consumer/artifacts/
 
 # Browser TCK adapter bundle
 ui/.tck-dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+python/build/
+*.egg-info/
