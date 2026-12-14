@@ -78,12 +78,12 @@ NATIVE_UI_REASON: str = (
     "behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
 )
 
-def javaId(path: str, symbol: str) -> str:
+def _java_id(path: str, symbol: str) -> str:
     """Return the source ID of a Java test below ``engine/src/test/java/io/apitomy/flow/``."""
     return f"{JAVA_PACKAGE}{path}#{symbol}"
 
 
-def vitestId(path: str, symbol: str) -> str:
+def _vitest_id(path: str, symbol: str) -> str:
     """Return the source ID of a Vitest test below ``ui/src/``."""
     return f"ui/src/{path}#{symbol}"
 
@@ -92,50 +92,50 @@ FORK_BUDGET_TITLE: str = "shared advancement budgets > ${fixture.name}: ${steppi
 
 #: Fixture-driven generated families: sourceId -> (fixture file, selection rule).
 FIXTURE_FAMILIES: dict[str, tuple[str, str]] = {
-    javaId("engine/ConformanceTest.java", "ConformanceTest.expressionContract"):
+    _java_id("engine/ConformanceTest.java", "ConformanceTest.expressionContract"):
         ("conformance/expressions.json", "all"),
-    javaId("engine/ConformanceTest.java", "ConformanceTest.expressionValidationContract"):
+    _java_id("engine/ConformanceTest.java", "ConformanceTest.expressionValidationContract"):
         ("conformance/expressions.json", "nonBlankExpression"),
-    javaId("engine/ConformanceTest.java", "ConformanceTest.routingContract"): ("conformance/routing.json", "all"),
-    javaId("engine/ConformanceTest.java", "ConformanceTest.budgetContract"): ("conformance/budgets.json", "all"),
-    javaId("engine/ConformanceTest.java", "ConformanceTest.forkBudgetContract"):
+    _java_id("engine/ConformanceTest.java", "ConformanceTest.routingContract"): ("conformance/routing.json", "all"),
+    _java_id("engine/ConformanceTest.java", "ConformanceTest.budgetContract"): ("conformance/budgets.json", "all"),
+    _java_id("engine/ConformanceTest.java", "ConformanceTest.forkBudgetContract"):
         ("conformance/fork-budgets.json", "all"),
-    javaId("engine/ConformanceTest.java", "ConformanceTest.durationContract"): ("conformance/validation.json", "all"),
-    javaId("engine/ParallelTopologyTest.java", "ParallelTopologyTest.analyzerAndValidatorAgree"):
+    _java_id("engine/ConformanceTest.java", "ConformanceTest.durationContract"): ("conformance/validation.json", "all"),
+    _java_id("engine/ParallelTopologyTest.java", "ParallelTopologyTest.analyzerAndValidatorAgree"):
         ("conformance/parallel-topology.json", "all"),
-    javaId("engine/ParallelTopologyTest.java",
+    _java_id("engine/ParallelTopologyTest.java",
            "ParallelTopologyTest.rejectsBeforeSideEffectsOrCompletesBalancedRegions"):
         ("conformance/parallel-topology.json", "all"),
-    javaId("engine/ParallelTopologyTest.java", "ParallelTopologyTest.balancedRegionsResumeInEitherOrder"):
+    _java_id("engine/ParallelTopologyTest.java", "ParallelTopologyTest.balancedRegionsResumeInEitherOrder"):
         ("conformance/parallel-topology.json", "withoutProblem"),
-    javaId("changeset/ContentRevisionTest.java", "ContentRevisionTest.matchesSharedVector"):
+    _java_id("changeset/ContentRevisionTest.java", "ContentRevisionTest.matchesSharedVector"):
         ("conformance/content-revision.json", "all"),
-    javaId("changeset/ChangeSetConformanceTest.java", "ChangeSetConformanceTest.matchesSharedVector"):
+    _java_id("changeset/ChangeSetConformanceTest.java", "ChangeSetConformanceTest.matchesSharedVector"):
         ("conformance/changesets.json", "all"),
-    vitestId("simulation/conformance.test.ts", "shared expression conformance > ${fixture.name}: evaluation"):
+    _vitest_id("simulation/conformance.test.ts", "shared expression conformance > ${fixture.name}: evaluation"):
         ("conformance/expressions.json", "all"),
-    vitestId("simulation/conformance.test.ts",
+    _vitest_id("simulation/conformance.test.ts",
              "shared expression conformance > ${fixture.name}: condition and event mapping validation"):
         ("conformance/expressions.json", "nonBlankExpression"),
-    vitestId("simulation/conformance.test.ts", "shared routing and serialization conformance > <expr:fixture.name>"):
+    _vitest_id("simulation/conformance.test.ts", "shared routing and serialization conformance > <expr:fixture.name>"):
         ("conformance/routing.json", "all"),
-    vitestId("simulation/conformance.test.ts", FORK_BUDGET_TITLE):
+    _vitest_id("simulation/conformance.test.ts", FORK_BUDGET_TITLE):
         ("conformance/fork-budgets.json", "all x {step, run}"),
-    vitestId("simulation/conformance.test.ts", FORK_BUDGET_TITLE + "~2"):
+    _vitest_id("simulation/conformance.test.ts", FORK_BUDGET_TITLE + "~2"):
         ("conformance/budgets.json", "all x {step, run}"),
-    vitestId("simulation/conformance.test.ts", "shared duration validation > <expr:fixture.name>"):
+    _vitest_id("simulation/conformance.test.ts", "shared duration validation > <expr:fixture.name>"):
         ("conformance/validation.json", "all"),
-    vitestId("simulation/parallelTopology.test.ts",
+    _vitest_id("simulation/parallelTopology.test.ts",
              "shared parallel topology fixtures > ${fixture.name}: analyzer and validator agree"):
         ("conformance/parallel-topology.json", "all"),
-    vitestId("simulation/parallelTopology.test.ts",
+    _vitest_id("simulation/parallelTopology.test.ts",
              "shared parallel topology fixtures > ${fixture.name}: rejects before entry or completes balanced regions"):
         ("conformance/parallel-topology.json", "all"),
-    vitestId("changeset/contentRevision.test.ts", "shared content revision vectors > <expr:vector.name>"):
+    _vitest_id("changeset/contentRevision.test.ts", "shared content revision vectors > <expr:vector.name>"):
         ("conformance/content-revision.json", "all"),
-    vitestId("changeset/changesets.conformance.test.ts", "shared change-set vectors > <expr:fixture.name>"):
+    _vitest_id("changeset/changesets.conformance.test.ts", "shared change-set vectors > <expr:fixture.name>"):
         ("conformance/changesets.json", "all"),
-    vitestId("types/schema.contract.test.ts",
+    _vitest_id("types/schema.contract.test.ts",
              "version 1 shared wire contract > rejects structurally invalid $type config"):
         ("conformance/config-invalid-v1.json", "all"),
 }
@@ -168,16 +168,16 @@ def inventory_sources(root: Path) -> list[SourceTest]:
     javaRoot = root / JAVA_TEST_ROOT
     if javaRoot.is_dir():
         for path in sorted(javaRoot.rglob("*.java")):
-            sources.extend(scanJava(path.relative_to(root).as_posix(), path.read_text(encoding="utf-8")))
+            sources.extend(_scan_java(path.relative_to(root).as_posix(), path.read_text(encoding="utf-8")))
     vitestRoot = root / VITEST_ROOT
     if vitestRoot.is_dir():
         for path in sorted(vitestRoot.rglob("*")):
             if path.is_file() and path.name.endswith(VITEST_SUFFIXES):
-                sources.extend(scanVitest(path.relative_to(root).as_posix(), path.read_text(encoding="utf-8")))
+                sources.extend(_scan_vitest(path.relative_to(root).as_posix(), path.read_text(encoding="utf-8")))
     return sources
 
 
-def withIds(file: str, entries: list[tuple[str, str, str, str | None]]) -> list[SourceTest]:
+def _with_ids(file: str, entries: list[tuple[str, str, str, str | None]]) -> list[SourceTest]:
     """Assign stable IDs; repeated symbols in one file get ``~n`` suffixes in declaration order."""
     counts: dict[str, int] = {}
     result: list[SourceTest] = []
@@ -194,7 +194,7 @@ JAVA_METHOD = re.compile(r"^\s*(?:(?:public|protected|private|static|final)\s+)*
 JAVA_CLASS = re.compile(r"\b(?:class|record|interface)\s+(\w+)")
 
 
-def scanJava(file: str, text: str) -> list[SourceTest]:
+def _scan_java(file: str, text: str) -> list[SourceTest]:
     """Scan one Java source for test methods."""
     lines = text.splitlines()
     classMatch = JAVA_CLASS.search(text)
@@ -224,7 +224,7 @@ def scanJava(file: str, text: str) -> list[SourceTest]:
                     "TestFactory": CATEGORY_DYNAMIC}[kind]
         entries.append((f"{className}.{method.group(1)}", category, "java",
                         " ".join(parameters) if parameters else None))
-    return withIds(file, entries)
+    return _with_ids(file, entries)
 
 
 VITEST_CALL = re.compile(r"(?<![\w.$])(describe|it|test)\b")
@@ -232,7 +232,7 @@ VITEST_MODIFIER = re.compile(r"\s*\.\s*(\w+)")
 VITEST_CALL_MODIFIERS: frozenset[str] = frozenset({"each", "skipIf", "runIf", "for"})
 
 
-def skipString(text: str, index: int) -> int:
+def _skip_string(text: str, index: int) -> int:
     """Return the index just past the string/template literal starting at ``index``."""
     quote = text[index]
     index += 1
@@ -254,14 +254,14 @@ def skipString(text: str, index: int) -> int:
     return index
 
 
-def matchingParen(text: str, openIndex: int) -> int:
+def _matching_paren(text: str, openIndex: int) -> int:
     """Return the index of the parenthesis closing the one at ``openIndex`` (string/comment aware)."""
     depth = 0
     index = openIndex
     while index < len(text):
         char = text[index]
         if char in "'\"`":
-            index = skipString(text, index)
+            index = _skip_string(text, index)
             continue
         if text.startswith("//", index):
             newline = text.find("\n", index)
@@ -281,15 +281,15 @@ def matchingParen(text: str, openIndex: int) -> int:
     return len(text) - 1
 
 
-def firstArgument(text: str, start: int) -> tuple[str, bool]:
+def _first_argument(text: str, start: int) -> tuple[str, bool]:
     """Return the title expression starting at ``start`` and whether it is a static string literal."""
     while text[start].isspace():
         start += 1
     if text[start] in "'\"`":
-        end = skipString(text, start)
+        end = _skip_string(text, start)
         raw = text[start + 1:end - 1]
         isStatic = not (text[start] == "`" and "${" in raw)
-        return (raw if not isStatic else unescape(raw)), isStatic
+        return (raw if not isStatic else _unescape(raw)), isStatic
     end = start
     while end < len(text) and text[end] not in ",)":
         end += 1
@@ -299,7 +299,7 @@ def firstArgument(text: str, start: int) -> tuple[str, bool]:
 ESCAPES: dict[str, str] = {"n": "\n", "t": "\t", "r": "\r", "0": "\0"}
 
 
-def unescape(raw: str) -> str:
+def _unescape(raw: str) -> str:
     """Decode the simple JavaScript escape sequences that appear in literal test titles."""
     result: list[str] = []
     index = 0
@@ -313,18 +313,19 @@ def unescape(raw: str) -> str:
     return "".join(result)
 
 
-def scanVitest(file: str, text: str) -> list[SourceTest]:
+def _scan_vitest(file: str, text: str) -> list[SourceTest]:
     """Scan one Vitest source for ``it``/``test`` titles nested in ``describe`` blocks."""
     describes: list[tuple[int, int, str]] = []
     tests: list[tuple[int, str, str, str | None]] = []
-    for name, openIndex, parameters in iterCalls(text):
-        title, isStatic = firstArgument(text, openIndex + 1)
+    for name, openIndex, parameters in _iter_calls(text):
+        title, isStatic = _first_argument(text, openIndex + 1)
         if name == "describe":
-            describes.append((openIndex, matchingParen(text, openIndex), title))
+            describes.append((openIndex, _matching_paren(text, openIndex), title))
             continue
         if parameters is not None:
+            parameters = _resolve_identifier(text, parameters)
             category = CATEGORY_PARAMETERIZED
-        elif isStatic and not insideLoop(text, describes, openIndex):
+        elif isStatic and not _inside_loop(text, describes, openIndex):
             category = CATEGORY_TEST
         else:
             category = CATEGORY_DYNAMIC
@@ -333,10 +334,21 @@ def scanVitest(file: str, text: str) -> list[SourceTest]:
     for offset, title, category, parameters in tests:
         path = [d[2] for d in describes if d[0] < offset <= d[1]]
         entries.append((" > ".join(path + [title]), category, "vitest", parameters))
-    return withIds(file, entries)
+    return _with_ids(file, entries)
 
 
-def parseCall(text: str, index: int) -> tuple[int, str | None] | None:
+def _resolve_identifier(text: str, parameters: str) -> str:
+    """Replace a bare identifier passed to ``each`` with its ``const`` array initializer from the same file."""
+    if not re.fullmatch(r"[A-Za-z_$][\w$]*", parameters):
+        return parameters
+    declaration = re.search(r"\bconst\s+" + re.escape(parameters) + r"\b[^\n]*?=\s*\[", text)
+    if declaration is None:
+        return parameters
+    openIndex = declaration.end() - 1
+    return f"{parameters} = " + text[openIndex:_matching_paren(text, openIndex) + 1]
+
+
+def _parse_call(text: str, index: int) -> tuple[int, str | None] | None:
     """Parse ``.modifier`` chains after describe/it/test; return the title call's open paren and each() rows."""
     parameters: str | None = None
     while True:
@@ -349,7 +361,7 @@ def parseCall(text: str, index: int) -> tuple[int, str | None] | None:
                 index += 1
             if index >= len(text) or text[index] != "(":
                 return None
-            closeIndex = matchingParen(text, index)
+            closeIndex = _matching_paren(text, index)
             if modifier.group(1) in ("each", "for"):
                 parameters = text[index + 1:closeIndex].strip()
             index = closeIndex + 1
@@ -360,13 +372,13 @@ def parseCall(text: str, index: int) -> tuple[int, str | None] | None:
     return index, parameters
 
 
-def iterCalls(text: str) -> Iterator[tuple[str, int, str | None]]:
+def _iter_calls(text: str) -> Iterator[tuple[str, int, str | None]]:
     """Yield (name, title-call open paren, each() rows) for describe/it/test calls outside strings/comments."""
     index = 0
     while index < len(text):
         char = text[index]
         if char in "'\"`":
-            index = skipString(text, index)
+            index = _skip_string(text, index)
             continue
         if text.startswith("//", index):
             newline = text.find("\n", index)
@@ -378,7 +390,7 @@ def iterCalls(text: str) -> Iterator[tuple[str, int, str | None]]:
             continue
         match = VITEST_CALL.match(text, index)
         if match:
-            call = parseCall(text, match.end())
+            call = _parse_call(text, match.end())
             if call is not None:
                 yield match.group(1), call[0], call[1]
                 index = call[0] + 1
@@ -395,18 +407,18 @@ def iterCalls(text: str) -> Iterator[tuple[str, int, str | None]]:
 LOOP = re.compile(r"\b(for|while)\s*\(|\.(forEach|map)\s*\(")
 
 
-def insideLoop(text: str, describes: list[tuple[int, int, str]], offset: int) -> bool:
+def _inside_loop(text: str, describes: list[tuple[int, int, str]], offset: int) -> bool:
     """Return whether a static title sits inside a loop within its innermost describe (a generated family)."""
     enclosing = [d for d in describes if d[0] < offset <= d[1]]
     start = enclosing[-1][0] if enclosing else 0
     for loop in LOOP.finditer(text, start, offset):
         bodyOpen = text.find("{", loop.end())
-        if 0 <= bodyOpen < offset and matchingParen(text, bodyOpen) > offset:
+        if 0 <= bodyOpen < offset and _matching_paren(text, bodyOpen) > offset:
             return True
     return False
 
 
-def fixtureIds(root: Path, fixtureSource: str, selection: str) -> list[str]:
+def _fixture_ids(root: Path, fixtureSource: str, selection: str) -> list[str]:
     """Return the fixture names a generated family expands over, honoring its selection rule."""
     names: list[str] = []
     for relativePath in fixtureSource.split("+"):
@@ -421,26 +433,115 @@ def fixtureIds(root: Path, fixtureSource: str, selection: str) -> list[str]:
     return names
 
 
-STRING_LIST = re.compile(r"""^\s*(?:strings\s*=\s*)?[\[{]\s*((?:(?:'[^'\\]*'|"[^"\\]*")\s*,?\s*)*)[\]}]""")
-STRING_LITERAL = re.compile(r"""'([^'\\]*)'|"([^"\\]*)\"""")
+def _split_top_level(text: str) -> list[str]:
+    """Split a bracketed list body on top-level commas (string, bracket and brace aware)."""
+    parts: list[str] = []
+    depth = 0
+    start = 0
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if char in "'\"`":
+            index = _skip_string(text, index)
+            continue
+        if char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+        elif char == "," and depth == 0:
+            parts.append(text[start:index])
+            start = index + 1
+        index += 1
+    parts.append(text[start:])
+    return [part.strip() for part in parts if part.strip()]
 
 
-def literalStrings(parameters: str | None) -> list[str]:
-    """Return row IDs for an inline parameter list made only of string literals, else an empty list."""
+ROW_LABEL = re.compile(r"""\b(?:label|type|state|name)\s*:\s*(?:'([^']*)'|"([^"]*)")""")
+
+
+def _element_id(element: str) -> str:
+    """Return a readable row ID for one inline parameter element."""
+    if element[0] in "'\"" and _skip_string(element, 0) == len(element):
+        return _unescape(element[1:-1])
+    if element.startswith("[") and element.endswith("]"):
+        inner = _split_top_level(element[1:-1])
+        return _element_id(inner[0]) if inner else "[]"
+    if element.startswith("{"):
+        label = ROW_LABEL.search(element)
+        if label:
+            return label.group(1) if label.group(1) is not None else label.group(2)
+    return " ".join(element.split())
+
+
+def _list_body(text: str) -> str | None:
+    """Return the body of the leading ``[...]`` or ``{...}`` list in ``text``, if any."""
+    text = text.strip()
+    if not text or text[0] not in "[{":
+        return None
+    return text[1:_matching_paren(text, 0)]
+
+
+def family_row_ids(parameters: str | None) -> list[str]:
+    """Return row IDs for an inline parameter source.
+
+    Supports ``@ValueSource`` (strings/booleans/ints/longs/doubles), ``@EnumSource(names = ...)``,
+    ``@CsvSource`` rows and Vitest ``each`` arrays (primitives, tuples keyed by their first element, objects
+    keyed by ``label``/``type``/``state``/``name``). Returns an empty list for anything else.
+    """
     if not parameters:
         return []
-    text = parameters
-    valueSource = re.match(r"@ValueSource\((.*)\)\s*$", text)
-    if valueSource:
-        text = valueSource.group(1)
-    elif text.startswith("@"):
+    text = parameters.strip()
+    annotation = re.match(r"@(\w+)\((.*)\)\s*$", text, re.DOTALL)
+    if annotation:
+        kind, arguments = annotation.groups()
+        if kind == "ValueSource":
+            body = re.match(r"\s*(?:strings|booleans|ints|longs|doubles)\s*=\s*(.*)$", arguments, re.DOTALL)
+            text = body.group(1) if body else ""
+        elif kind == "EnumSource":
+            names = re.search(r"\bnames\s*=\s*(\{.*?\}|\"[^\"]*\")", arguments, re.DOTALL)
+            text = names.group(1) if names else ""
+        elif kind == "CsvSource":
+            text = arguments
+        else:
+            return []
+        if text.strip().startswith('"'):
+            text = "{" + text + "}"
+    text = re.sub(r"^[A-Za-z_$][\w$]*\s*=\s*", "", text.strip())
+    text = re.sub(r"\]\s*(?:as\s+const|satisfies\s+[\w<>\[\]]+)\s*$", "]", text.strip())
+    body = _list_body(text)
+    if body is None:
         return []
-    text = re.sub(r"\]\s*as\s+const\s*$", "]", text.strip())
-    match = STRING_LIST.match(text)
-    if not match or text[match.end():].strip():
-        return []
-    return [literal.group(1) if literal.group(1) is not None else literal.group(2)
-            for literal in STRING_LITERAL.finditer(match.group(1))]
+    return [_element_id(element) for element in _split_top_level(body)]
+
+
+#: Hand-authored row IDs for families whose rows are computed in code (method sources, dynamic factories).
+HAND_FIXTURE_IDS: dict[str, list[str]] = {
+    _java_id("engine/WorkflowEngineParallelTest.java",
+             "WorkflowEngineParallelTest.recoveryQueuesPreserveParkedBranches"): [
+        f"{path}, blocking={blocking}, sibling={sibling}"
+        for path in ("transition", "retry-transition", "edge-error", "no-matching-edge")
+        for blocking in ("false", "true")
+        for sibling in ("HUMAN_TASK", "RECEIVE_EVENT", "WAIT", "ACTION")
+    ],
+    _java_id("validation/WorkflowBoundaryTest.java",
+             "WorkflowBoundaryTest.rejectsNonStringDeclarationMappingAndOptionKeysBeforeAdaptation"): [
+        f"{nodeType} {kind} key={key}"
+        for nodeType in ("START", "ACTION", "HUMAN_TASK", "RECEIVE_EVENT")
+        for kind in (("declaration",) if nodeType == "RECEIVE_EVENT" else ("declaration", "option"))
+        for key in ("42", "null")
+    ],
+    _java_id("validation/WorkflowBoundaryTest.java",
+             "WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"): [
+        "ACTION inputs list: INVALID_INPUTS_TYPE", "ACTION outputs map: INVALID_OUTPUTS_TYPE",
+        "ACTION null output: INVALID_OUTPUT_DEFINITION", "ACTION numeric output name: INVALID_OUTPUT_DEFINITION",
+        "START inputs map: INVALID_INPUTS_TYPE", "START null input: INVALID_INPUT_DEFINITION",
+        "START string required: INVALID_INPUT_DEFINITION", "HUMAN_TASK object description: INVALID_TASK_DESCRIPTION",
+        "HUMAN_TASK numeric title: INVALID_TASK_TITLE", "HUMAN_TASK numeric body: INVALID_TASK_BODY",
+        "HUMAN_TASK options map: INVALID_OUTPUT_DEFINITION", "HUMAN_TASK null option: MALFORMED_OUTPUT_OPTION",
+        "RECEIVE_EVENT match map: INVALID_MATCH_TYPE", "RECEIVE_EVENT null match entry: INVALID_MATCH_TYPE",
+        "WAIT numeric duration: INVALID_WAIT_DURATION",
+    ],
+}
 
 
 def draft_migration_records(sources: list[SourceTest], root: Path | None = None) -> list[dict[str, Any]]:
@@ -466,10 +567,11 @@ def draft_migration_records(sources: list[SourceTest], root: Path | None = None)
             if fixture is not None:
                 family: dict[str, Any] = {"fixtureSource": fixture[0], "selection": fixture[1], "fixtureIds": []}
                 if root is not None:
-                    family["fixtureIds"] = fixtureIds(root, fixture[0], fixture[1].split(" ")[0])
+                    family["fixtureIds"] = _fixture_ids(root, fixture[0], fixture[1].split(" ")[0])
             else:
                 family = {"fixtureSource": "inline", "selection": source.parameters or "generated in test source",
-                          "fixtureIds": literalStrings(source.parameters)}
+                          "fixtureIds": HAND_FIXTURE_IDS.get(source.sourceId)
+                          or family_row_ids(source.parameters)}
             record["family"] = family
         records.append(record)
     return records
@@ -481,7 +583,8 @@ def validate_inventory(corpus: Corpus, sources: list[SourceTest]) -> list[Invent
     Problem kinds: ``unmapped`` (source without record), ``deleted`` (record without source),
     ``duplicate-record``, ``pending`` (allowed during migration, forbidden at final acceptance),
     ``missing-reason`` (native without reason), ``shared-without-cases``, ``unknown-case`` and
-    ``missing-family`` (generated family without a fixture record).
+    ``missing-family`` (generated family without a fixture record) and ``family-without-fixtures``
+    (family record with no fixture IDs).
     """
     problems: list[InventoryProblem] = []
     records: list[dict[str, Any]] = corpus.migration_map.get("records", [])
@@ -499,6 +602,9 @@ def validate_inventory(corpus: Corpus, sources: list[SourceTest]) -> list[Invent
         elif source.category != CATEGORY_TEST and "family" not in record:
             problems.append(InventoryProblem("missing-family", sourceId,
                                              "generated family needs a fixture record"))
+        if "family" in record and not record["family"]["fixtureIds"]:
+            problems.append(InventoryProblem("family-without-fixtures", sourceId,
+                                             "generated family must list its fixture IDs"))
         disposition = record["disposition"]
         if disposition == "pending":
             problems.append(InventoryProblem("pending", sourceId, "disposition is still pending"))

@@ -5,7 +5,8 @@ from pathlib import Path
 from typing import Any
 
 from flow_tck.corpus import load_corpus
-from flow_tck.inventory import SourceTest, draft_migration_records, inventory_sources, validate_inventory
+from flow_tck.inventory import (SourceTest, draft_migration_records, family_row_ids, inventory_sources,
+                                validate_inventory)
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[3]
 CORPUS_ROOT: Path = REPO_ROOT / "conformance" / "tck" / "v1"
@@ -176,3 +177,48 @@ def test_draft_records_mark_matrix_sources_pending_and_ui_remainder_native() -> 
     assert records["ui/src/simulation/simulate.test.ts"]["disposition"] == "pending"
     benchmark = records["engine/src/test/java/io/apitomy/flow/engine/ArchitectureBenchmarkTest.java"]
     assert benchmark["disposition"] == "native"
+
+
+def test_families_require_fixture_ids(tmp_path: Path) -> None:
+    corpus = load_corpus(CORPUS_ROOT)
+    sources = inventory_sources(scratchRepo(tmp_path))
+    records = draft_migration_records(sources)
+    family = next(r for r in records if "family" in r)
+    family["family"]["fixtureIds"] = []
+    mapCorpus = copy.copy(corpus)
+    object.__setattr__(mapCorpus, "migration_map", {"schemaVersion": 1, "records": records})
+    problems = {(p.kind, p.sourceId) for p in validate_inventory(mapCorpus, sources)}
+    assert ("family-without-fixtures", family["sourceId"]) in problems
+
+
+def test_family_row_ids_cover_java_parameter_sources() -> None:
+    assert family_row_ids('@ValueSource(strings = {"", "RUN-START"})') == ["", "RUN-START"]
+    assert family_row_ids("@ValueSource(booleans = {false, true})") == ["false", "true"]
+    assert family_row_ids("@ValueSource(ints = {1, 2})") == ["1", "2"]
+    assert family_row_ids('@EnumSource(value = NodeType.class, names = {"ACTION", "WAIT"})') == ["ACTION", "WAIT"]
+    assert family_row_ids('@CsvSource({"1 +, 99, 1, a0", "false, 98, 2, a1"})') == [
+        "1 +, 99, 1, a0", "false, 98, 2, a1"]
+    assert family_row_ids('@MethodSource("cases")') == []
+
+
+def test_family_row_ids_cover_vitest_each_arrays() -> None:
+    assert family_row_ids("['apply', 'propose'] as const") == ["apply", "propose"]
+    assert family_row_ids("[NaN, Infinity, -Infinity]") == ["NaN", "Infinity", "-Infinity"]
+    assert family_row_ids("[{ label: 'omitted', position: undefined }, { type: 'tidy' }]") == ["omitted", "tidy"]
+    assert family_row_ids("[['unknown kind', raw => raw, 'CODE'], ['null node', r => r, 'X']]") == [
+        "unknown kind", "null node"]
+    assert family_row_ids("[{ nodeIds: ['node'] }]") == ["{ nodeIds: ['node'] }"]
+
+
+def test_each_identifier_resolves_to_const_array(tmp_path: Path) -> None:
+    writeFile(tmp_path, "ui/src/a.test.ts",
+              "const rows: [string, (x: number) => void][] = [\n    ['first', x => x],\n    ['second', x => x],\n];\n"
+              "it.each(rows)('row %s', () => {});\n")
+    records = draft_migration_records(inventory_sources(tmp_path))
+    assert records[0]["family"]["fixtureIds"] == ["first", "second"]
+
+
+def test_committed_families_all_list_fixture_ids() -> None:
+    corpus = load_corpus(CORPUS_ROOT)
+    assert [r["sourceId"] for r in corpus.migration_map["records"]
+            if "family" in r and not r["family"]["fixtureIds"]] == []

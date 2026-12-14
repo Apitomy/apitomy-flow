@@ -1359,7 +1359,12 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeType.class, names = {\"ACTION\", \"HUMAN_TASK\", \"RECEIVE_EVENT\", \"WAIT\"})",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "ACTION",
+                    "HUMAN_TASK",
+                    "RECEIVE_EVENT",
+                    "WAIT"
+                ]
             }
         },
         {
@@ -1373,7 +1378,12 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeType.class, names = {\"ACTION\", \"HUMAN_TASK\", \"RECEIVE_EVENT\", \"WAIT\"})",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "ACTION",
+                    "HUMAN_TASK",
+                    "RECEIVE_EVENT",
+                    "WAIT"
+                ]
             }
         },
         {
@@ -1387,7 +1397,12 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeType.class, names = {\"ACTION\", \"HUMAN_TASK\", \"RECEIVE_EVENT\", \"WAIT\"})",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "ACTION",
+                    "HUMAN_TASK",
+                    "RECEIVE_EVENT",
+                    "WAIT"
+                ]
             }
         },
         {
@@ -1418,7 +1433,10 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeResultStatus.class, names = {\"COMPLETED\", \"PENDING\"})",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "COMPLETED",
+                    "PENDING"
+                ]
             }
         },
         {
@@ -1432,7 +1450,10 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(booleans = {false, true})",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "false",
+                    "true"
+                ]
             }
         },
         {
@@ -1487,7 +1508,12 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeType.class, names = {\"HUMAN_TASK\", \"WAIT\", \"RECEIVE_EVENT\", \"ACTION\"})",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "HUMAN_TASK",
+                    "WAIT",
+                    "RECEIVE_EVENT",
+                    "ACTION"
+                ]
             }
         },
         {
@@ -1501,7 +1527,13 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeType.class, names = {\"HUMAN_TASK\", \"WAIT\", \"RECEIVE_EVENT\", \"ACTION\", \"END\"})",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "HUMAN_TASK",
+                    "WAIT",
+                    "RECEIVE_EVENT",
+                    "ACTION",
+                    "END"
+                ]
             }
         },
         {
@@ -1983,7 +2015,12 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@EnumSource(value = NodeType.class, names = {\"HUMAN_TASK\", \"RECEIVE_EVENT\", \"WAIT\", \"ACTION\"})",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "HUMAN_TASK",
+                    "RECEIVE_EVENT",
+                    "WAIT",
+                    "ACTION"
+                ]
             }
         },
         {
@@ -1997,7 +2034,40 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@MethodSource(\"recoveryCases\")",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "transition, blocking=false, sibling=HUMAN_TASK",
+                    "transition, blocking=false, sibling=RECEIVE_EVENT",
+                    "transition, blocking=false, sibling=WAIT",
+                    "transition, blocking=false, sibling=ACTION",
+                    "transition, blocking=true, sibling=HUMAN_TASK",
+                    "transition, blocking=true, sibling=RECEIVE_EVENT",
+                    "transition, blocking=true, sibling=WAIT",
+                    "transition, blocking=true, sibling=ACTION",
+                    "retry-transition, blocking=false, sibling=HUMAN_TASK",
+                    "retry-transition, blocking=false, sibling=RECEIVE_EVENT",
+                    "retry-transition, blocking=false, sibling=WAIT",
+                    "retry-transition, blocking=false, sibling=ACTION",
+                    "retry-transition, blocking=true, sibling=HUMAN_TASK",
+                    "retry-transition, blocking=true, sibling=RECEIVE_EVENT",
+                    "retry-transition, blocking=true, sibling=WAIT",
+                    "retry-transition, blocking=true, sibling=ACTION",
+                    "edge-error, blocking=false, sibling=HUMAN_TASK",
+                    "edge-error, blocking=false, sibling=RECEIVE_EVENT",
+                    "edge-error, blocking=false, sibling=WAIT",
+                    "edge-error, blocking=false, sibling=ACTION",
+                    "edge-error, blocking=true, sibling=HUMAN_TASK",
+                    "edge-error, blocking=true, sibling=RECEIVE_EVENT",
+                    "edge-error, blocking=true, sibling=WAIT",
+                    "edge-error, blocking=true, sibling=ACTION",
+                    "no-matching-edge, blocking=false, sibling=HUMAN_TASK",
+                    "no-matching-edge, blocking=false, sibling=RECEIVE_EVENT",
+                    "no-matching-edge, blocking=false, sibling=WAIT",
+                    "no-matching-edge, blocking=false, sibling=ACTION",
+                    "no-matching-edge, blocking=true, sibling=HUMAN_TASK",
+                    "no-matching-edge, blocking=true, sibling=RECEIVE_EVENT",
+                    "no-matching-edge, blocking=true, sibling=WAIT",
+                    "no-matching-edge, blocking=true, sibling=ACTION"
+                ]
             }
         },
         {
@@ -2280,7 +2350,14 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@CsvSource({\"1 +, 99, 1, a0\", \"false, 99, 1, a0\", \"1 +, 98, 2, a1\", \"false, 98, 2, a1\", \"1 +, 2, 98, a1\", \"false, 2, 98, a1\"})",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "1 +, 99, 1, a0",
+                    "false, 99, 1, a0",
+                    "1 +, 98, 2, a1",
+                    "false, 98, 2, a1",
+                    "1 +, 2, 98, a1",
+                    "false, 2, 98, a1"
+                ]
             }
         },
         {
@@ -2351,7 +2428,14 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@CsvSource({\"throwing, fail\", \"throwing, transition\", \"normal, fail\", \"normal, transition\", \"null, fail\", \"null, transition\"})",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "throwing, fail",
+                    "throwing, transition",
+                    "normal, fail",
+                    "normal, transition",
+                    "null, fail",
+                    "null, transition"
+                ]
             }
         },
         {
@@ -2498,7 +2582,10 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(booleans = {false, true})",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "false",
+                    "true"
+                ]
             }
         },
         {
@@ -2936,7 +3023,22 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "generated in test source",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "START declaration key=42",
+                    "START declaration key=null",
+                    "START option key=42",
+                    "START option key=null",
+                    "ACTION declaration key=42",
+                    "ACTION declaration key=null",
+                    "ACTION option key=42",
+                    "ACTION option key=null",
+                    "HUMAN_TASK declaration key=42",
+                    "HUMAN_TASK declaration key=null",
+                    "HUMAN_TASK option key=42",
+                    "HUMAN_TASK option key=null",
+                    "RECEIVE_EVENT declaration key=42",
+                    "RECEIVE_EVENT declaration key=null"
+                ]
             }
         },
         {
@@ -2968,7 +3070,23 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "generated in test source",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "ACTION inputs list: INVALID_INPUTS_TYPE",
+                    "ACTION outputs map: INVALID_OUTPUTS_TYPE",
+                    "ACTION null output: INVALID_OUTPUT_DEFINITION",
+                    "ACTION numeric output name: INVALID_OUTPUT_DEFINITION",
+                    "START inputs map: INVALID_INPUTS_TYPE",
+                    "START null input: INVALID_INPUT_DEFINITION",
+                    "START string required: INVALID_INPUT_DEFINITION",
+                    "HUMAN_TASK object description: INVALID_TASK_DESCRIPTION",
+                    "HUMAN_TASK numeric title: INVALID_TASK_TITLE",
+                    "HUMAN_TASK numeric body: INVALID_TASK_BODY",
+                    "HUMAN_TASK options map: INVALID_OUTPUT_DEFINITION",
+                    "HUMAN_TASK null option: MALFORMED_OUTPUT_OPTION",
+                    "RECEIVE_EVENT match map: INVALID_MATCH_TYPE",
+                    "RECEIVE_EVENT null match entry: INVALID_MATCH_TYPE",
+                    "WAIT numeric duration: INVALID_WAIT_DURATION"
+                ]
             }
         },
         {
@@ -4142,7 +4260,11 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "[\n        { label: 'omitted', position: undefined },\n        { label: 'null', position: null },\n        { label: 'nonfinite', position: { x: NaN, y: Infinity } },\n    ]",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "omitted",
+                    "null",
+                    "nonfinite"
+                ]
             }
         },
         {
@@ -5451,7 +5573,23 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "[\n        { label: 'scalar value', before: { value: 1 }, after: { value: 2 } },\n        { label: 'scalar type', before: { value: 1 }, after: { value: '1' } },\n        { label: 'null value', before: { value: null }, after: { value: false } },\n        { label: 'added key', before: {}, after: { value: null } },\n        { label: 'removed key', before: { value: null }, after: {} },\n        { label: 'undefined property versus null', before: { value: undefined }, after: { value: null } },\n        { label: 'different defined keys', before: { first: 1, second: undefined }, after: { first: undefined, second: 1 } },\n        { label: 'array order', before: [1, 2], after: [2, 1] },\n        { label: 'array length', before: [1], after: [1, 2] },\n        { label: 'undefined array element versus null', before: [undefined], after: [null] },\n        { label: 'undefined array element versus omission', before: [undefined], after: [] },\n        { label: 'array hole versus null', before: Array(1), after: [null] },\n        { label: 'null versus array hole', before: [null], after: Array(1) },\n        { label: 'object array order', before: [{ id: 'a' }, { id: 'b' }], after: [{ id: 'b' }, { id: 'a' }] },\n        { label: 'array versus object', before: [], after: {} },\n    ]",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "scalar value",
+                    "scalar type",
+                    "null value",
+                    "added key",
+                    "removed key",
+                    "undefined property versus null",
+                    "different defined keys",
+                    "array order",
+                    "array length",
+                    "undefined array element versus null",
+                    "undefined array element versus omission",
+                    "array hole versus null",
+                    "null versus array hole",
+                    "object array order",
+                    "array versus object"
+                ]
             }
         },
         {
@@ -5574,7 +5712,10 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "[{ nodeIds: ['node'] }, { edgeIds: ['edge'] }]",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "{ nodeIds: ['node'] }",
+                    "{ edgeIds: ['edge'] }"
+                ]
             }
         },
         {
@@ -6066,8 +6207,24 @@
             "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4).",
             "family": {
                 "fixtureSource": "inline",
-                "selection": "mutations",
-                "fixtureIds": []
+                "selection": "mutations = [\n    { type: 'addNode', node: { ...workflow.nodes[1], id: 'added' } },\n    { type: 'cloneNode', id: 'end', newId: 'copy' },\n    { type: 'delete', nodeIds: ['end'], edgeIds: ['edge'] },\n    { type: 'connect', id: 'e2', connection: { source: 'end', target: 'start', sourceHandle: null, targetHandle: null } },\n    { type: 'nodeData', id: 'start', data: { name: 'Renamed' } },\n    { type: 'edgeData', id: 'edge', data: { condition: 'x' } },\n    { type: 'renameNode', id: 'start', newId: 'begin' },\n    { type: 'import', workflow: { ...workflow, nodes: [] } },\n    { type: 'tidy' },\n    { type: 'positions', positions: { start: { x: 50, y: 50 } } },\n    { type: 'commitPositions' },\n    { type: 'undo' },\n    { type: 'redo' },\n    { type: 'mode', interactive: false },\n    { type: 'mode', simulating: true },\n]",
+                "fixtureIds": [
+                    "addNode",
+                    "cloneNode",
+                    "delete",
+                    "connect",
+                    "nodeData",
+                    "edgeData",
+                    "renameNode",
+                    "import",
+                    "tidy",
+                    "positions",
+                    "commitPositions",
+                    "undo",
+                    "redo",
+                    "mode",
+                    "mode"
+                ]
             }
         },
         {
@@ -6232,7 +6389,10 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "[\n        { type: 'cloneNode', id: 'end', newId: 'copy' },\n        { type: 'addNode', node: { ...workflow.nodes[1], id: 'copy' } },\n    ] satisfies EditorCommand[]",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "cloneNode",
+                    "addNode"
+                ]
             }
         },
         {
@@ -8211,7 +8371,10 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "[\n            { state: 'null', fields: { config: null } },\n            { state: 'omitted', fields: {} },\n        ]",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "null",
+                    "omitted"
+                ]
             }
         },
         {
@@ -9138,7 +9301,16 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "[null, 3, true, 'workflow', [], {}, { id: 'x', name: 'X', nodes: {}, edges: [] },\n        { id: 'x', name: 'X', nodes: [], edges: null }]",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "null",
+                    "3",
+                    "true",
+                    "workflow",
+                    "[]",
+                    "{}",
+                    "X",
+                    "X"
+                ]
             }
         },
         {
@@ -9152,7 +9324,11 @@
             "family": {
                 "fixtureSource": "inline",
                 "selection": "[NaN, Infinity, -Infinity]",
-                "fixtureIds": []
+                "fixtureIds": [
+                    "NaN",
+                    "Infinity",
+                    "-Infinity"
+                ]
             }
         },
         {
@@ -9191,8 +9367,37 @@
             "disposition": "pending",
             "family": {
                 "fixtureSource": "inline",
-                "selection": "malformed",
-                "fixtureIds": []
+                "selection": "malformed = [\n        ['unknown kind', raw => Object.assign(raw.nodes[1], { type: 'unknown' }), 'INVALID_NODE_TYPE'],\n        ['null node', raw => Object.assign(raw.nodes, { 1: null }), 'INVALID_NODE'],\n        ['null edge', raw => Object.assign(raw.edges, { 0: null }), 'INVALID_EDGE'],\n        ['missing endpoints', raw => raw.edges.push({ id: 'bad' } as never), 'MISSING_EDGE_SOURCE'],\n        ['blank target', raw => raw.edges[0].target = ' ', 'MISSING_EDGE_TARGET'],\n        ['numeric id', raw => Object.assign(raw.nodes[1], { id: 42 }), 'MISSING_NODE_ID'],\n        ['object name', raw => Object.assign(raw.nodes[1], { name: {} }), 'INVALID_NODE_NAME'],\n        ['array config', raw => Object.assign(raw.nodes[1], { config: [] }), 'INVALID_NODE_CONFIG'],\n        ['array inputs', raw => raw.nodes[1].config.inputs = [], 'INVALID_INPUTS_TYPE'],\n        ['object outputs', raw => Object.assign(raw.nodes[1].config, { outputs: {} }), 'INVALID_OUTPUTS_TYPE'],\n        ['null output', raw => Object.assign(raw.nodes[1].config, { outputs: [null] }), 'INVALID_OUTPUT_DEFINITION'],\n        ['object output name', raw => Object.assign(raw.nodes[1].config, { outputs: [{ name: {} }] }), 'INVALID_OUTPUT_DEFINITION'],\n        ['string required', raw => Object.assign(raw.nodes[0].config, { inputs: [{ name: 'x', required: 'false' }] }), 'INVALID_INPUT_DEFINITION'],\n        ['object start inputs', raw => Object.assign(raw.nodes[0].config, { inputs: {} }), 'INVALID_INPUTS_TYPE'],\n        ['null start input', raw => Object.assign(raw.nodes[0].config, { inputs: [null] }), 'INVALID_INPUT_DEFINITION'],\n        ['object match', raw => Object.assign(raw.nodes[1], { type: 'receive-event', config: { match: {} } }), 'INVALID_MATCH_TYPE'],\n        ['null match entry', raw => Object.assign(raw.nodes[1], { type: 'receive-event', config: { match: [null] } }), 'INVALID_MATCH_TYPE'],\n        ['numeric duration', raw => Object.assign(raw.nodes[1], { type: 'wait', config: { duration: 3 } }), 'INVALID_WAIT_DURATION'],\n        ['object description', raw => Object.assign(raw.nodes[1], { type: 'human-task', config: { description: {} } }), 'INVALID_TASK_DESCRIPTION'],\n        ['null option', raw => Object.assign(raw.nodes[1], { type: 'human-task', config: { outputs: [{ name: 'x', options: [null] }] } }), 'MALFORMED_OUTPUT_OPTION'],\n        ['object option label', raw => Object.assign(raw.nodes[1], { type: 'human-task', config: { outputs: [{ name: 'x', options: [{ label: {}, value: 'x' }] }] } }), 'MALFORMED_OUTPUT_OPTION'],\n        ['object options', raw => Object.assign(raw.nodes[1], { type: 'human-task', config: { outputs: [{ name: 'x', options: {} }] } }), 'INVALID_OUTPUT_DEFINITION'],\n        ['object condition', raw => Object.assign(raw.edges[0], { condition: {} }), 'INVALID_EDGE_CONDITION'],\n        ['string priority', raw => Object.assign(raw.edges[0], { priority: '1' }), 'INVALID_EDGE_PRIORITY'],\n        ['string default', raw => Object.assign(raw.edges[0], { isDefault: 'false' }), 'INVALID_EDGE_DEFAULT'],\n        ['object label', raw => Object.assign(raw.edges[0], { label: {} }), 'INVALID_EDGE_LABEL'],\n        ['partial position', raw => Object.assign(raw.nodes[1], { position: { x: 1 } }), 'INVALID_NODE_POSITION'],\n        ['string position', raw => Object.assign(raw.nodes[1], { position: 'origin' }), 'INVALID_NODE_POSITION'],\n    ]",
+                "fixtureIds": [
+                    "unknown kind",
+                    "null node",
+                    "null edge",
+                    "missing endpoints",
+                    "blank target",
+                    "numeric id",
+                    "object name",
+                    "array config",
+                    "array inputs",
+                    "object outputs",
+                    "null output",
+                    "object output name",
+                    "string required",
+                    "object start inputs",
+                    "null start input",
+                    "object match",
+                    "null match entry",
+                    "numeric duration",
+                    "object description",
+                    "null option",
+                    "object option label",
+                    "object options",
+                    "object condition",
+                    "string priority",
+                    "string default",
+                    "object label",
+                    "partial position",
+                    "string position"
+                ]
             }
         },
         {

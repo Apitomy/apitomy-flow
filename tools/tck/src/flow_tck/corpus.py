@@ -53,7 +53,7 @@ class Corpus:
 
     def applicable_profiles(self, case: Mapping[str, Any]) -> list[str]:
         """Return the profile IDs for which every capability the case requires has status ``required``."""
-        return applicableProfiles(self.profiles, case)
+        return _applicable_profiles(self.profiles, case)
 
 
 def canonical_bytes(data: Any) -> bytes:
@@ -71,7 +71,7 @@ def compute_digest(documents: Mapping[str, Any]) -> str:
     return hasher.hexdigest()
 
 
-def applicableProfiles(profiles: Mapping[str, Any], case: Mapping[str, Any]) -> list[str]:
+def _applicable_profiles(profiles: Mapping[str, Any], case: Mapping[str, Any]) -> list[str]:
     """Return profiles in which every required capability of ``case`` has status ``required``."""
     result: list[str] = []
     for profileId, profile in profiles.get("profiles", {}).items():
@@ -111,7 +111,7 @@ def load_corpus(root: Path) -> Corpus:
             problems.append(f"{name}: invalid schema: {error.message}")
     if problems:
         raise CorpusError(problems)
-    registry = buildRegistry(caseSchema, protocolSchema)
+    registry = _build_registry(caseSchema, protocolSchema)
     caseSchemaId: str = caseSchema["$id"]
 
     def check(relativePath: str, data: Any, definition: str) -> bool:
@@ -137,7 +137,7 @@ def load_corpus(root: Path) -> Corpus:
     if not (manifestOk and profilesOk and deviationsOk):
         raise CorpusError(problems)
 
-    problems.extend(checkProfiles(profiles))
+    problems.extend(_check_profiles(profiles))
     profileIds = set(profiles["profiles"])
     capabilityIds = set(profiles["capabilities"])
     deviationProfiles = {d["id"]: set(d["profiles"]) for d in deviations["deviations"]}
@@ -170,8 +170,8 @@ def load_corpus(root: Path) -> Corpus:
         if case["id"] in seenCaseIds:
             problems.append(f"duplicate case id '{case['id']}'")
         seenCaseIds.add(case["id"])
-        problems.extend(checkCase(case, profiles, capabilityIds, profileIds, deviationProfiles))
-    problems.extend(checkDeviations(deviations, profileIds, seenCaseIds))
+        problems.extend(_check_case(case, profiles, capabilityIds, profileIds, deviationProfiles))
+    problems.extend(_check_deviations(deviations, profileIds, seenCaseIds))
 
     if problems:
         raise CorpusError(problems)
@@ -179,7 +179,7 @@ def load_corpus(root: Path) -> Corpus:
                   migration_map=migrationMap, digest=compute_digest(documents))
 
 
-def buildRegistry(caseSchema: dict[str, Any], protocolSchema: dict[str, Any]) -> Registry:
+def _build_registry(caseSchema: dict[str, Any], protocolSchema: dict[str, Any]) -> Registry:
     """Register both schemas by ``$id`` so cross-file references resolve."""
     return Registry().with_resources([
         (caseSchema["$id"], Resource.from_contents(caseSchema)),
@@ -187,7 +187,7 @@ def buildRegistry(caseSchema: dict[str, Any], protocolSchema: dict[str, Any]) ->
     ])
 
 
-def checkProfiles(profiles: Mapping[str, Any]) -> list[str]:
+def _check_profiles(profiles: Mapping[str, Any]) -> list[str]:
     """Every profile must declare a status for exactly the declared capabilities."""
     problems: list[str] = []
     capabilityIds = set(profiles["capabilities"])
@@ -200,7 +200,7 @@ def checkProfiles(profiles: Mapping[str, Any]) -> list[str]:
     return problems
 
 
-def checkDeviations(deviations: Mapping[str, Any], profileIds: set[str], caseIds: set[str]) -> list[str]:
+def _check_deviations(deviations: Mapping[str, Any], profileIds: set[str], caseIds: set[str]) -> list[str]:
     """Deviation IDs are unique and reference known profiles and cases."""
     problems: list[str] = []
     seen: set[str] = set()
@@ -219,7 +219,7 @@ def checkDeviations(deviations: Mapping[str, Any], profileIds: set[str], caseIds
     return problems
 
 
-def checkCase(case: Mapping[str, Any], profiles: Mapping[str, Any], capabilityIds: set[str],
+def _check_case(case: Mapping[str, Any], profiles: Mapping[str, Any], capabilityIds: set[str],
               profileIds: set[str], deviationProfiles: Mapping[str, set[str]]) -> list[str]:
     """Apply the semantic rules for one schema-valid case."""
     caseId: str = case["id"]
@@ -241,7 +241,7 @@ def checkCase(case: Mapping[str, Any], profiles: Mapping[str, Any], capabilityId
         if assertion["at"] not in commandIds:
             problems.append(f"case '{caseId}': assertion targets unknown command '{assertion['at']}'")
 
-    applicable = applicableProfiles(profiles, case)
+    applicable = _applicable_profiles(profiles, case)
     for variant in variants:
         deviationId = variant["deviationId"]
         if deviationId not in deviationProfiles:
@@ -254,17 +254,17 @@ def checkCase(case: Mapping[str, Any], profiles: Mapping[str, Any], capabilityId
             elif deviationId in deviationProfiles and profileId not in deviationProfiles[deviationId]:
                 problems.append(f"case '{caseId}': deviation '{deviationId}' does not cover profile '{profileId}'")
 
-    problems.extend(conflicts(caseId, "base", case["assertions"]))
+    problems.extend(_conflicts(caseId, "base", case["assertions"]))
     for profileId in applicable:
         effective = list(case["assertions"]) + [
             a for v in variants if profileId in v["profiles"] for a in v["assertions"]]
         if not effective:
             problems.append(f"case '{caseId}': no expectations for applicable profile '{profileId}'")
-        problems.extend(conflicts(caseId, profileId, effective))
+        problems.extend(_conflicts(caseId, profileId, effective))
     return problems
 
 
-def conflicts(caseId: str, scope: str, assertions: Iterable[Mapping[str, Any]]) -> list[str]:
+def _conflicts(caseId: str, scope: str, assertions: Iterable[Mapping[str, Any]]) -> list[str]:
     """Report assertions on the same command/path that are not identical."""
     byTarget: dict[tuple[str, str], set[bytes]] = {}
     for assertion in assertions:
