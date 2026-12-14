@@ -36,6 +36,9 @@ export type AdapterResponse = JsonObject;
 
 type ExecutionMode = 'run' | 'step';
 
+/** Safety bound for `step.untilSettled`; far above any advancement budget. */
+const MAX_SETTLE_STEPS = 100_000;
+
 /** Signals a command or input the browser profile cannot express. */
 class UnsupportedCommand extends Error {}
 
@@ -90,7 +93,7 @@ class Session {
                 return;
             case 'applyChanges': return this.applyChanges(command, observation);
             case 'start': return this.start(command, observation);
-            case 'step': return this.advance(observation, state => stepSimulation(this.requireWorkflow(), state));
+            case 'step': return this.advance(observation, state => this.step(state, command.untilSettled === true));
             case 'run': return this.advance(observation, state => runSimulation(this.requireWorkflow(), state));
             case 'complete': return this.complete(command, observation);
             case 'roundTrip': return this.advance(observation, state => JSON.parse(JSON.stringify(state)) as SimState);
@@ -185,6 +188,17 @@ class Session {
         this.mode = command.executionMode === 'step' ? 'step' : 'run';
         const started = startSimulation(workflow, objectOrEmpty(command.context));
         this.observe(this.mode === 'run' ? runSimulation(workflow, started) : started, observation);
+    }
+
+    /** Takes one step, or keeps stepping while the simulation is running when `untilSettled` is set. */
+    private step(state: SimState, untilSettled: boolean): SimState {
+        const workflow = this.requireWorkflow();
+        let next = stepSimulation(workflow, state);
+        for (let steps = 1; untilSettled && next.status === 'running'; steps++) {
+            if (steps >= MAX_SETTLE_STEPS) throw new AdapterFailure(`simulation still running after ${steps} steps`);
+            next = stepSimulation(workflow, next);
+        }
+        return next;
     }
 
     private complete(command: JsonObject, observation: JsonObject): void {

@@ -191,7 +191,11 @@
                 "workflow": {"$ref": "#/$defs/openObject"},
                 "context": {"$ref": "#/$defs/openObject"},
                 "instanceId": {"type": "string", "minLength": 1},
-                "executionMode": {"enum": ["run", "step"]}
+                "executionMode": {"enum": ["run", "step"]},
+                "parkActions": {
+                    "description": "Every action node without an executor/provider script parks with a pending result; runtime adapters record the call. The browser simulator always parks actions.",
+                    "type": "boolean"
+                }
             }
         },
         "command-complete": {
@@ -243,7 +247,13 @@
         },
         "command-step": {
             "type": "object", "additionalProperties": false, "required": ["id", "op"],
-            "properties": {"id": {"$ref": "#/$defs/commandId"}, "op": {"const": "step"}}
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "step"},
+                "untilSettled": {
+                    "description": "Repeat single steps while the simulation status is 'running'; observe the final state.",
+                    "type": "boolean"
+                }
+            }
         },
         "command-run": {
             "type": "object", "additionalProperties": false, "required": ["id", "op"],

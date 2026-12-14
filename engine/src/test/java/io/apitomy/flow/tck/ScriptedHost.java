@@ -93,6 +93,7 @@ final class ScriptedHost {
     private int recoveryMark;
     private int callbackMark;
     private String commandId;
+    private boolean parkActions;
 
     /**
      * Creates a host from a case's {@code host} object.
@@ -134,7 +135,7 @@ final class ScriptedHost {
         return actionType -> {
             Script script = providerScripts.get(actionType);
             if (script == null) {
-                return executorScripts.containsKey(actionType) ? executor(actionType) : null;
+                return executorScripts.containsKey(actionType) || parkActions ? executor(actionType) : null;
             }
             JsonNode response = next(script);
             return switch (response.path("kind").asString()) {
@@ -144,6 +145,14 @@ final class ScriptedHost {
                 default -> throw invalidScript(script.name, response);
             };
         };
+    }
+
+    /**
+     * Makes every action type without an executor or provider script resolve to an executor that records
+     * its call and parks the node with a {@code pending} result ({@code start.parkActions}).
+     */
+    void parkUnscriptedActions() {
+        parkActions = true;
     }
 
     /**
@@ -295,6 +304,10 @@ final class ScriptedHost {
             call.put("nodeId", context.node().id());
             call.set("inputs", MAPPER.valueToTree(context.inputs()));
             Script script = executorScripts.get(actionType);
+            if (script == null && parkActions) {
+                call.put("response", "result");
+                return new NodeResult(NodeResultStatus.PENDING, Map.of());
+            }
             JsonNode response = script == null ? null : script.next();
             if (response == null) {
                 call.put("response", "exhausted");

@@ -1,19 +1,887 @@
 {
     "schemaVersion": 1,
-    "description": "Expression evaluation cases. Full migration of conformance/expressions.json happens in a later task.",
+    "description": "Expression evaluation and two-site validation (migrated from conformance/expressions.json).",
     "cases": [
         {
-            "id": "expression.common.numeric-string-addition",
-            "requires": ["expression-common-v1"],
-            "program": [{
-                "id": "evaluate", "op": "expression",
-                "source": "context.amount + 2", "context": {"amount": "40"}
-            }],
+            "id": "expression.common.integer",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#integer"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "42"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "42"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "42", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
             "assertions": [
                 {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
-                {"at": "evaluate", "path": "/value", "op": "equals",
-                 "value": {"kind": "json", "value": 42}},
-                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false}
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 42}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.null-literal",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#null literal"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "null"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "null"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "null", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": null}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.blank",
+            "requires": ["expression-common-v1"],
+            "provenance": ["conformance/expressions.json#blank"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": " "}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": null}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": true},
+                {"at": "evaluate", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.common.numeric-string-addition",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#numeric coercion"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context.amount + 2", "context": {"amount": "40"}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context.amount + 2"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context.amount + 2", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 42}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.null-arithmetic",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#null arithmetic"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "null + 2"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "null + 2"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "null + 2", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 2}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.numeric-comparison",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#numeric comparison"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context.amount eq 42", "context": {"amount": "42"}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context.amount eq 42"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context.amount eq 42", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": true},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.string-is-not-a-condition",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#string is not a condition"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "'true'"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "'true'"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "'true'", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "true"}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.array-and-property-access",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#array and property access"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context.items[0].value", "context": {"items": [{"value": 7}]}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context.items[0].value"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context.items[0].value", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 7}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.missing-property",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#missing property"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context.missing"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context.missing"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context.missing", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": null}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.dialect.unicode-latin-member",
+            "requires": ["expression-common-v1", "validation-v1", "definition-v1"],
+            "provenance": ["conformance/expressions.json#Unicode Latin member"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context.café", "context": {"café": 42}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context.café"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context.café", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context.café"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context.café", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 42}}, {"at": "evaluate", "path": "/condition", "op": "equals", "value": false}, {"at": "evaluate", "path": "/error", "op": "absent"}, {"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}, {"at": "evaluate", "path": "/value", "op": "absent"}, {"at": "evaluate", "path": "/condition", "op": "absent"}, {"at": "import", "path": "/document/edges/0/condition", "op": "equals", "value": "context.café"}, {"at": "import", "path": "/document/nodes/1/config/outputs", "op": "equals", "value": [{"contextKey": "result", "expression": "context.café"}]}, {"at": "validate", "path": "/problems", "op": "length", "value": 2}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "edgeId": "condition"}}, {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "event", "edgeId": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/error/message", "op": "matchesPattern", "value": "(?i)unsupported.*browser"}]}
+            ]
+        },
+        {
+            "id": "expression.dialect.unicode-han-member",
+            "requires": ["expression-common-v1", "validation-v1", "definition-v1"],
+            "provenance": ["conformance/expressions.json#Unicode Han member"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context.变量", "context": {"变量": 7}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context.变量"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context.变量", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context.变量"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context.变量", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 7}}, {"at": "evaluate", "path": "/condition", "op": "equals", "value": false}, {"at": "evaluate", "path": "/error", "op": "absent"}, {"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}, {"at": "evaluate", "path": "/value", "op": "absent"}, {"at": "evaluate", "path": "/condition", "op": "absent"}, {"at": "import", "path": "/document/edges/0/condition", "op": "equals", "value": "context.变量"}, {"at": "import", "path": "/document/nodes/1/config/outputs", "op": "equals", "value": [{"contextKey": "result", "expression": "context.变量"}]}, {"at": "validate", "path": "/problems", "op": "length", "value": 2}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "edgeId": "condition"}}, {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "event", "edgeId": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/error/message", "op": "matchesPattern", "value": "(?i)unsupported.*browser"}]}
+            ]
+        },
+        {
+            "id": "expression.dialect.unicode-member-in-lazy-ternary-arm",
+            "requires": ["expression-common-v1", "validation-v1", "definition-v1"],
+            "provenance": ["conformance/expressions.json#Unicode member in lazy ternary arm"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "true ? 1 : context.café", "context": {"café": 42}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "true ? 1 : context.café"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "true ? 1 : context.café", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "true ? 1 : context.café"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "true ? 1 : context.café", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 1}}, {"at": "evaluate", "path": "/condition", "op": "equals", "value": false}, {"at": "evaluate", "path": "/error", "op": "absent"}, {"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}, {"at": "evaluate", "path": "/value", "op": "absent"}, {"at": "evaluate", "path": "/condition", "op": "absent"}, {"at": "import", "path": "/document/edges/0/condition", "op": "equals", "value": "true ? 1 : context.café"}, {"at": "import", "path": "/document/nodes/1/config/outputs", "op": "equals", "value": [{"contextKey": "result", "expression": "true ? 1 : context.café"}]}, {"at": "validate", "path": "/problems", "op": "length", "value": 2}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "edgeId": "condition"}}, {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "event", "edgeId": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/error/message", "op": "matchesPattern", "value": "(?i)unsupported.*browser"}]}
+            ]
+        },
+        {
+            "id": "expression.dialect.parenthesized-unicode-event-member",
+            "requires": ["expression-common-v1", "validation-v1", "definition-v1"],
+            "provenance": ["conformance/expressions.json#parenthesized Unicode event member"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "(event.变量)", "event": {"变量": 7}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "(event.变量)"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "(event.变量)", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "(event.变量)"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "(event.变量)", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 7}}, {"at": "evaluate", "path": "/condition", "op": "equals", "value": false}, {"at": "evaluate", "path": "/error", "op": "absent"}, {"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}, {"at": "evaluate", "path": "/value", "op": "absent"}, {"at": "evaluate", "path": "/condition", "op": "absent"}, {"at": "import", "path": "/document/edges/0/condition", "op": "equals", "value": "(event.变量)"}, {"at": "import", "path": "/document/nodes/1/config/outputs", "op": "equals", "value": [{"contextKey": "result", "expression": "(event.变量)"}]}, {"at": "validate", "path": "/problems", "op": "length", "value": 2}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "edgeId": "condition"}}, {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "event", "edgeId": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/error/message", "op": "matchesPattern", "value": "(?i)unsupported.*browser"}]}
+            ]
+        },
+        {
+            "id": "expression.common.unicode-bracket-key",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#Unicode bracket key"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context['café']", "context": {"café": 42}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context['café']"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context['café']", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 42}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.unicode-event-bracket-key",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#Unicode event bracket key"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "event['变量']", "event": {"变量": 7}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "event['变量']"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "event['变量']", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 7}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.empty-collection",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#empty collection"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "empty context.items", "context": {"items": []}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "empty context.items"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "empty context.items", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": true},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.event-scope",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#event scope"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "event.total + context.offset", "context": {"offset": 2}, "event": {"total": 40}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "event.total + context.offset"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "event.total + context.offset", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 42}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.logical-short-circuit",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#logical short circuit"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "true or unknown.value"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "true or unknown.value"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "true or unknown.value", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": true},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.exponent",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#exponent"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "1.5e+2"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "1.5e+2"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "1.5e+2", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 150}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.negative-exponent",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#negative exponent"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "1E-2"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "1E-2"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "1E-2", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 0.01}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.ternary",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#ternary"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "true ? 1 : 2"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "true ? 1 : 2"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "true ? 1 : 2", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 1}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.ternary-is-lazy",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#ternary is lazy"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "false ? unknown.value : 2"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "false ? unknown.value : 2"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "false ? unknown.value : 2", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 2}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.nested-ternary",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#nested ternary"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "false ? 1 : true ? 2 : 3"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "false ? 1 : true ? 2 : 3"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "false ? 1 : true ? 2 : 3", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 2}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.nested-true-arm",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#nested true arm"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "true ? false ? 1 : 2 : 3"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "true ? false ? 1 : 2 : 3"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "true ? false ? 1 : 2 : 3", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 2}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.ternary-precedence",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#ternary precedence"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "false or true ? 1 + 2 : 0"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "false or true ? 1 + 2 : 0"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "false or true ? 1 + 2 : 0", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 3}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.ternary-index",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#ternary index"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context.items[true ? 0 : 1]", "context": {"items": [7, 8]}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context.items[true ? 0 : 1]"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context.items[true ? 0 : 1]", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 7}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.parenthesized-ternary",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#parenthesized ternary"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "(true ? 1 : 2) + 3"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "(true ? 1 : 2) + 3"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "(true ? 1 : 2) + 3", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 4}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.string-boolean-coercion",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#string boolean coercion"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "'TRUE' ? true : false"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "'TRUE' ? true : false"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "'TRUE' ? true : false", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": true},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.engine-syntax-inside-string-is-literal",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#engine syntax inside string is literal"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "'[]{}; -> += method()'"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "'[]{}; -> += method()'"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "'[]{}; -> += method()'", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "[]{}; -> += method()"}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.dialect.empty-engine-list",
+            "requires": ["expression-common-v1", "validation-v1", "definition-v1"],
+            "provenance": ["conformance/expressions.json#empty engine list"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "empty []"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "empty []"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "empty []", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "empty []"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "empty []", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}}, {"at": "evaluate", "path": "/condition", "op": "equals", "value": true}, {"at": "evaluate", "path": "/error", "op": "absent"}, {"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}, {"at": "evaluate", "path": "/value", "op": "absent"}, {"at": "evaluate", "path": "/condition", "op": "absent"}, {"at": "import", "path": "/document/edges/0/condition", "op": "equals", "value": "empty []"}, {"at": "import", "path": "/document/nodes/1/config/outputs", "op": "equals", "value": [{"contextKey": "result", "expression": "empty []"}]}, {"at": "validate", "path": "/problems", "op": "length", "value": 2}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "edgeId": "condition"}}, {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "event", "edgeId": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/error/message", "op": "matchesPattern", "value": "(?i)unsupported.*browser"}]}
+            ]
+        },
+        {
+            "id": "expression.common.missing-exponent",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#missing exponent"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "1e"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "1e"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "1e", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "length", "value": 2},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_CONDITION", "severity": "warning", "edgeId": "condition"}},
+                {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "event", "edgeId": null}}
+            ]
+        },
+        {
+            "id": "expression.common.missing-signed-exponent",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#missing signed exponent"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "1e+"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "1e+"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "1e+", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "length", "value": 2},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_CONDITION", "severity": "warning", "edgeId": "condition"}},
+                {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "event", "edgeId": null}}
+            ]
+        },
+        {
+            "id": "expression.common.missing-negative-exponent",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#missing negative exponent"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "1E-"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "1E-"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "1E-", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "length", "value": 2},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_CONDITION", "severity": "warning", "edgeId": "condition"}},
+                {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "event", "edgeId": null}}
+            ]
+        },
+        {
+            "id": "expression.common.missing-operand",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#missing operand"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "1 +"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "1 +"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "1 +", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "length", "value": 2},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_CONDITION", "severity": "warning", "edgeId": "condition"}},
+                {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "event", "edgeId": null}}
+            ]
+        },
+        {
+            "id": "expression.common.missing-ternary-alternative",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#missing ternary alternative"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "true ? 1 :"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "true ? 1 :"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "true ? 1 :", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "length", "value": 2},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_CONDITION", "severity": "warning", "edgeId": "condition"}},
+                {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "event", "edgeId": null}}
+            ]
+        },
+        {
+            "id": "expression.common.missing-ternary-colon",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#missing ternary colon"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "true ? 1"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "true ? 1"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "true ? 1", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "length", "value": 2},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_CONDITION", "severity": "warning", "edgeId": "condition"}},
+                {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "event", "edgeId": null}}
+            ]
+        },
+        {
+            "id": "expression.common.malformed-lazy-branch-is-still-invalid",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#malformed lazy branch is still invalid"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "false ? 1e : 2"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "false ? 1e : 2"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "false ? 1e : 2", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "length", "value": 2},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_CONDITION", "severity": "warning", "edgeId": "condition"}},
+                {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "event", "edgeId": null}}
+            ]
+        },
+        {
+            "id": "expression.common.unclosed-bracket",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#unclosed bracket"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context.items[0"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context.items[0"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context.items[0", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "length", "value": 2},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_CONDITION", "severity": "warning", "edgeId": "condition"}},
+                {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "event", "edgeId": null}}
+            ]
+        },
+        {
+            "id": "expression.common.unclosed-quote",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#unclosed quote"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "'abc"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "'abc"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "'abc", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "length", "value": 2},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_CONDITION", "severity": "warning", "edgeId": "condition"}},
+                {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "event", "edgeId": null}}
+            ]
+        },
+        {
+            "id": "expression.dialect.method-invocation",
+            "requires": ["expression-common-v1", "validation-v1", "definition-v1"],
+            "provenance": ["conformance/expressions.json#method invocation"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "'abc'.length()"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "'abc'.length()"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "'abc'.length()", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "'abc'.length()"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "'abc'.length()", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 3}}, {"at": "evaluate", "path": "/condition", "op": "equals", "value": false}, {"at": "evaluate", "path": "/error", "op": "absent"}, {"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}, {"at": "evaluate", "path": "/value", "op": "absent"}, {"at": "evaluate", "path": "/condition", "op": "absent"}, {"at": "import", "path": "/document/edges/0/condition", "op": "equals", "value": "'abc'.length()"}, {"at": "import", "path": "/document/nodes/1/config/outputs", "op": "equals", "value": [{"contextKey": "result", "expression": "'abc'.length()"}]}, {"at": "validate", "path": "/problems", "op": "length", "value": 2}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "edgeId": "condition"}}, {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "event", "edgeId": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/error/message", "op": "matchesPattern", "value": "(?i)unsupported.*browser"}]}
+            ]
+        },
+        {
+            "id": "expression.dialect.static-invocation",
+            "requires": ["expression-common-v1", "validation-v1", "definition-v1"],
+            "provenance": ["conformance/expressions.json#static invocation"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "Math.max(1, 2)"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "Math.max(1, 2)"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "Math.max(1, 2)", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "Math.max(1, 2)"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "Math.max(1, 2)", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 2}}, {"at": "evaluate", "path": "/condition", "op": "equals", "value": false}, {"at": "evaluate", "path": "/error", "op": "absent"}, {"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}, {"at": "evaluate", "path": "/value", "op": "absent"}, {"at": "evaluate", "path": "/condition", "op": "absent"}, {"at": "import", "path": "/document/edges/0/condition", "op": "equals", "value": "Math.max(1, 2)"}, {"at": "import", "path": "/document/nodes/1/config/outputs", "op": "equals", "value": [{"contextKey": "result", "expression": "Math.max(1, 2)"}]}, {"at": "validate", "path": "/problems", "op": "length", "value": 2}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "edgeId": "condition"}}, {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "event", "edgeId": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/error/message", "op": "matchesPattern", "value": "(?i)unsupported.*browser"}]}
+            ]
+        },
+        {
+            "id": "expression.dialect.collection-literal",
+            "requires": ["expression-common-v1", "validation-v1", "definition-v1"],
+            "provenance": ["conformance/expressions.json#collection literal"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "[1, 2][0]"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "[1, 2][0]"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "[1, 2][0]", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "[1, 2][0]"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "[1, 2][0]", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 1}}, {"at": "evaluate", "path": "/condition", "op": "equals", "value": false}, {"at": "evaluate", "path": "/error", "op": "absent"}, {"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}, {"at": "evaluate", "path": "/value", "op": "absent"}, {"at": "evaluate", "path": "/condition", "op": "absent"}, {"at": "import", "path": "/document/edges/0/condition", "op": "equals", "value": "[1, 2][0]"}, {"at": "import", "path": "/document/nodes/1/config/outputs", "op": "equals", "value": [{"contextKey": "result", "expression": "[1, 2][0]"}]}, {"at": "validate", "path": "/problems", "op": "length", "value": 2}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "edgeId": "condition"}}, {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "event", "edgeId": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/error/message", "op": "matchesPattern", "value": "(?i)unsupported.*browser"}]}
+            ]
+        },
+        {
+            "id": "expression.dialect.map-literal",
+            "requires": ["expression-common-v1", "validation-v1", "definition-v1"],
+            "provenance": ["conformance/expressions.json#map literal"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "{'key': 7}['key']"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "{'key': 7}['key']"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "{'key': 7}['key']", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "{'key': 7}['key']"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "{'key': 7}['key']", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 7}}, {"at": "evaluate", "path": "/condition", "op": "equals", "value": false}, {"at": "evaluate", "path": "/error", "op": "absent"}, {"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}, {"at": "evaluate", "path": "/value", "op": "absent"}, {"at": "evaluate", "path": "/condition", "op": "absent"}, {"at": "import", "path": "/document/edges/0/condition", "op": "equals", "value": "{'key': 7}['key']"}, {"at": "import", "path": "/document/nodes/1/config/outputs", "op": "equals", "value": [{"contextKey": "result", "expression": "{'key': 7}['key']"}]}, {"at": "validate", "path": "/problems", "op": "length", "value": 2}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "edgeId": "condition"}}, {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "event", "edgeId": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/error/message", "op": "matchesPattern", "value": "(?i)unsupported.*browser"}]}
+            ]
+        },
+        {
+            "id": "expression.dialect.lambda",
+            "requires": ["expression-common-v1", "validation-v1", "definition-v1"],
+            "provenance": ["conformance/expressions.json#lambda"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "(x -> x + 1)(2)"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "(x -> x + 1)(2)"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "(x -> x + 1)(2)", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "(x -> x + 1)(2)"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "(x -> x + 1)(2)", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 3}}, {"at": "evaluate", "path": "/condition", "op": "equals", "value": false}, {"at": "evaluate", "path": "/error", "op": "absent"}, {"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}, {"at": "evaluate", "path": "/value", "op": "absent"}, {"at": "evaluate", "path": "/condition", "op": "absent"}, {"at": "import", "path": "/document/edges/0/condition", "op": "equals", "value": "(x -> x + 1)(2)"}, {"at": "import", "path": "/document/nodes/1/config/outputs", "op": "equals", "value": [{"contextKey": "result", "expression": "(x -> x + 1)(2)"}]}, {"at": "validate", "path": "/problems", "op": "length", "value": 2}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "edgeId": "condition"}}, {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "event", "edgeId": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/error/message", "op": "matchesPattern", "value": "(?i)unsupported.*browser"}]}
+            ]
+        },
+        {
+            "id": "expression.dialect.assignment-and-sequence",
+            "requires": ["expression-common-v1", "validation-v1", "definition-v1"],
+            "provenance": ["conformance/expressions.json#assignment and sequence"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "x = 1; x + 2"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "x = 1; x + 2"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "x = 1; x + 2", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "x = 1; x + 2"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "x = 1; x + 2", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 3}}, {"at": "evaluate", "path": "/condition", "op": "equals", "value": false}, {"at": "evaluate", "path": "/error", "op": "absent"}, {"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}, {"at": "evaluate", "path": "/value", "op": "absent"}, {"at": "evaluate", "path": "/condition", "op": "absent"}, {"at": "import", "path": "/document/edges/0/condition", "op": "equals", "value": "x = 1; x + 2"}, {"at": "import", "path": "/document/nodes/1/config/outputs", "op": "equals", "value": [{"contextKey": "result", "expression": "x = 1; x + 2"}]}, {"at": "validate", "path": "/problems", "op": "length", "value": 2}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "edgeId": "condition"}}, {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "event", "edgeId": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "evaluate", "path": "/error/message", "op": "matchesPattern", "value": "(?i)unsupported.*browser"}]}
+            ]
+        },
+        {
+            "id": "expression.common.string-concatenation",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#string concatenation"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "'a' += 'b'"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "'a' += 'b'"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "'a' += 'b'", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "ab"}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.concatenation-with-context",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#concatenation with context"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "'Review ' += context.id", "context": {"id": "CVE-1"}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "'Review ' += context.id"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "'Review ' += context.id", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "Review CVE-1"}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.concatenation-chain",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#concatenation chain"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context.a += ':' += context.b", "context": {"a": "x", "b": "y"}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context.a += ':' += context.b"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context.a += ':' += context.b", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "x:y"}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.concatenation-with-null-fails",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#concatenation with null fails"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "'a' += context.missing"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "'a' += context.missing"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "'a' += context.missing", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.concatenation-with-number-and-boolean",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#concatenation with number and boolean"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "'n' += 42 += true"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "'n' += 42 += true"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "'n' += 42 += true", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "n42true"}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.concatenation-binds-looser-than-addition",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#concatenation binds looser than addition"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "1 + 2 += 3"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "1 + 2 += 3"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "1 + 2 += 3", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "33"}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.concatenation-binds-tighter-than-equality",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#concatenation binds tighter than equality"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "'a' += 'b' == 'ab'"},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "'a' += 'b' == 'ab'"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "'a' += 'b' == 'ab'", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": true},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.concatenation-in-ternary-arm",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#concatenation in ternary arm"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context.urgent ? 'URGENT: ' += context.id : context.id", "context": {"urgent": true, "id": "T-1"}},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "context.urgent ? 'URGENT: ' += context.id : context.id"}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "context.urgent ? 'URGENT: ' += context.id : context.id", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "URGENT: T-1"}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false},
+                {"at": "evaluate", "path": "/error", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "expression.common.missing-concatenation-operand",
+            "requires": ["expression-common-v1", "validation-v1"],
+            "provenance": ["conformance/expressions.json#missing concatenation operand"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "'a' +="},
+                {"id": "validate", "op": "validate", "workflow": {"id": "expression", "name": "Expression", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "position": {"x": 100, "y": 0}, "config": {"eventType": "test", "outputs": [{"contextKey": "result", "expression": "'a' +="}]}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "condition", "source": "start", "target": "event", "condition": "'a' +=", "priority": 0, "isDefault": false}, {"id": "fallback", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "finish", "source": "event", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"},
+                {"at": "validate", "path": "/problems", "op": "length", "value": 2},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_CONDITION", "severity": "warning", "edgeId": "condition"}},
+                {"at": "validate", "path": "/problems/1", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "event", "edgeId": null}}
             ]
         }
     ]

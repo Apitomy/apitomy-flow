@@ -286,6 +286,9 @@ final class TckSession {
         if (workflow == null) {
             return;
         }
+        if (command.path("parkActions").asBoolean(false)) {
+            host.parkUnscriptedActions();
+        }
         String instanceId = command.has("instanceId") ? command.path("instanceId").asString()
             : UUID.randomUUID().toString();
         instance = engine.startWorkflow(workflow, map(command.path("context")), instanceId);

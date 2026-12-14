@@ -1,4 +1,4 @@
-"""Command-line entry point: ``python -m flow_tck {validate,inventory,run,compare}``.
+"""Command-line entry point: ``python -m flow_tck {validate,inventory,run,compare,legacy}``.
 
 Exit codes: 0 success, 1 conformance/validation failure, 2 usage or configuration error.
 """
@@ -11,6 +11,7 @@ from pathlib import Path
 
 from flow_tck.corpus import CorpusError, load_corpus
 from flow_tck.inventory import inventory_sources, validate_inventory
+from flow_tck.legacy import check_legacy_cases, write_legacy_cases
 from flow_tck.process import DEFAULT_TIMEOUT
 from flow_tck.report import compare_reports, render_summary, write_reports
 from flow_tck.runner import ConfigError, load_adapter_configs, run_cases
@@ -41,6 +42,10 @@ def _parser() -> argparse.ArgumentParser:
                      help="release gate: reject pending inventory and uncovered required categories")
     compare = commands.add_parser("compare", help="compare observations across JSON reports")
     compare.add_argument("reports", nargs="+", type=Path)
+    legacy = commands.add_parser("legacy", help="regenerate or check cases migrated from conformance/*.json")
+    legacy.add_argument("--conformance", type=Path, default=REPO_ROOT / "conformance",
+                        help="legacy conformance directory")
+    legacy.add_argument("--write", action="store_true", help="rewrite the generated cases and manifest IDs")
     return parser
 
 
@@ -71,6 +76,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"{problem.kind}: {problem.sourceId}: {problem.message}")
             print(f"{len(problems)} inventory problems ({len(blocking)} blocking)")
             return 1 if blocking else 0
+        if args.command == "legacy":
+            if args.write:
+                for written in write_legacy_cases(args.conformance):
+                    print(f"wrote {written}")
+                return 0
+            drift = check_legacy_cases(args.conformance)
+            for problem in drift:
+                print(problem)
+            print(f"{len(drift)} legacy drift problems")
+            return 1 if drift else 0
         if args.command == "compare":
             reports = [json.loads(path.read_text(encoding="utf-8")) for path in args.reports]
             differences = compare_reports(reports)

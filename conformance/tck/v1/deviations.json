@@ -34,8 +34,8 @@
         {
             "id": "subset-unsupported-expression",
             "kind": "intentional",
-            "profiles": ["browser-simulation-v1", "python-runtime-v1"],
-            "summary": "Expressions outside the supported subset (for example unquoted Unicode identifiers, method calls, lambdas) classify as 'unsupported' and fail evaluation in browser/Python; Java evaluates them as Jakarta EL.",
+            "profiles": ["java-runtime-v1", "browser-simulation-v1", "python-runtime-v1"],
+            "summary": "Expressions outside the supported subset (for example unquoted Unicode identifiers, method calls, lambdas) classify as 'unsupported' and fail evaluation in browser/Python; Java evaluates them as Jakarta EL. Java variants carry the positive Jakarta expectation; browser/Python variants carry the rejection.",
             "rationale": "Python and browser deliberately implement the browser expression subset; 'unsupported' is conservative and does not certify valid Jakarta EL.",
             "sources": [
                 "ui/src/simulation/elEvaluator.ts:54-64 (classifyExpression)",
@@ -43,21 +43,34 @@
                 "ui/src/simulation/conformance.test.ts:35-50",
                 "engine/src/test/java/io/apitomy/flow/engine/ConformanceTest.java:48-70"
             ],
-            "caseIds": []
+            "caseIds": [
+                "expression.dialect.unicode-latin-member",
+                "expression.dialect.unicode-han-member",
+                "expression.dialect.unicode-member-in-lazy-ternary-arm",
+                "expression.dialect.parenthesized-unicode-event-member",
+                "expression.dialect.empty-engine-list",
+                "expression.dialect.method-invocation",
+                "expression.dialect.static-invocation",
+                "expression.dialect.collection-literal",
+                "expression.dialect.map-literal",
+                "expression.dialect.lambda",
+                "expression.dialect.assignment-and-sequence"
+            ]
         },
         {
             "id": "browser-duration-grammar",
             "kind": "intentional",
-            "profiles": ["browser-simulation-v1"],
-            "summary": "Browser duration validation rejects signed and lowercase ISO-8601 durations that Java (java.time.Duration) accepts.",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "Browser duration validation rejects signed and lowercase ISO-8601 durations that Java (java.time.Duration) accepts. Java/Python variants expect no problem; browser variants expect INVALID_WAIT_DURATION.",
             "rationale": "The browser validator implements a narrower duration grammar; existing fixtures pin the difference via browserProblems.",
             "sources": [
                 "conformance/validation.json:5-6 (engine signed/lowercase duration with browserProblems)",
                 "ui/src/validation/validateWorkflow.ts:392-396",
                 "ui/src/simulation/conformance.test.ts:204-215",
-                "engine/src/test/java/io/apitomy/flow/engine/ConformanceTest.java:231-247"
+                "engine/src/test/java/io/apitomy/flow/engine/ConformanceTest.java:231-247",
+                "docs/superpowers/specs/2026-12-14-python-engine-tck-design.md:399-400 (signed/case-insensitive forms receive Java/Python tests)"
             ],
-            "caseIds": []
+            "caseIds": ["validation.duration.engine-signed-duration", "validation.duration.engine-lowercase-duration"]
         },
         {
             "id": "browser-unknown-top-level-fields",
@@ -85,6 +98,110 @@
                 "engine/src/main/java/io/apitomy/flow/model/HistoryEntry.java:30-38 (enteredOn/completedOn)"
             ],
             "caseIds": []
+        },
+        {
+            "id": "budget-automatic-node-substitution",
+            "kind": "intentional",
+            "profiles": ["browser-simulation-v1"],
+            "summary": "Browser budget cases replace the immediately completing Java/Python ACTION nodes with WAIT nodes. They are equivalent-control-flow coverage of the same budget rules, not same-document coverage.",
+            "rationale": "Browser actions always park and browser waits route immediately; Java/Python waits always park and scripted actions complete immediately. The concrete per-profile workflows are produced by flow_tck.legacy.materialize_budget_fixture and stored in cases/budgets.json for review.",
+            "sources": [
+                "ui/src/simulation/simulate.ts:23 (BLOCKING_KINDS excludes wait)",
+                "ui/src/simulation/conformance.test.ts:104-120 (budgetWorkflow: 'browser waits stand in for completed engine actions')",
+                "engine/src/test/java/io/apitomy/flow/engine/ConformanceTest.java:126-145 (immediate 'complete' actions)",
+                "conformance/README.md:58-60"
+            ],
+            "caseIds": [
+                "budget.resume.exact-budget-is-allowed.simulation-run",
+                "budget.resume.exact-budget-is-allowed.simulation-step",
+                "budget.resume.one-excess-transition-fails.simulation-run",
+                "budget.resume.one-excess-transition-fails.simulation-step",
+                "budget.fork.partial-budget-exact-fork-parks-remaining-97-children.simulation-run",
+                "budget.fork.partial-budget-exact-fork-parks-remaining-97-children.simulation-step",
+                "budget.fork.partial-budget-excess-fork-retains-only-first-97-children.simulation-run",
+                "budget.fork.partial-budget-excess-fork-retains-only-first-97-children.simulation-step"
+            ]
+        },
+        {
+            "id": "browser-actions-not-executed",
+            "kind": "intentional",
+            "profiles": ["java-runtime-v1", "python-runtime-v1"],
+            "summary": "Only runtime profiles execute actions: Java/Python variants assert the resolved inputs delivered to the (parking) executor; the browser simulator never invokes a host executor and reports no executor calls.",
+            "rationale": "The simulator pauses every action for mock output. Browser action inputs are covered by import/edit/export preservation and the retained native pairs round trip.",
+            "sources": [
+                "conformance/README.md:60-62 ('Simulation never executes host actions')",
+                "engine/src/test/java/io/apitomy/flow/engine/ConformanceTest.java:93-101 (executor asserts resolved inputs)",
+                "ui/src/simulation/conformance.test.ts:93-99 (browser checks pairs round trip and expression resolution instead)"
+            ],
+            "caseIds": ["parallel.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"]
+        },
+        {
+            "id": "invalid-topology-start",
+            "kind": "intentional",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "Starting an invalid C2 topology throws a validation error in Java/Python, while the browser returns a failed SimState whose message names the problem; neither enters any node.",
+            "rationale": "Java startWorkflow validates and throws WorkflowValidationException; the simulator reports failures as state. Both reject before side effects, which both variants assert.",
+            "sources": [
+                "engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java:79-81 (throw WorkflowValidationException)",
+                "engine/src/test/java/io/apitomy/flow/engine/ParallelTopologyTest.java:96-100",
+                "ui/src/simulation/simulate.ts:90-100 (startSimulation returns status 'failed')",
+                "ui/src/simulation/parallelTopology.test.ts:35-42"
+            ],
+            "caseIds": [
+                "parallel.topology.exclusive-arrivals-at-join.rejected-chosen",
+                "parallel.topology.exclusive-arrivals-at-join.rejected-default",
+                "parallel.topology.exclusive-parallel-edges-directly-into-join.rejected-chosen",
+                "parallel.topology.exclusive-parallel-edges-directly-into-join.rejected-default",
+                "parallel.topology.outside-arrival-at-join.rejected-chosen",
+                "parallel.topology.outside-arrival-at-join.rejected-default",
+                "parallel.topology.outside-arrival-into-branch-interior.rejected-chosen",
+                "parallel.topology.outside-arrival-into-branch-interior.rejected-default",
+                "parallel.topology.unjoined-fork-reentry.rejected-chosen",
+                "parallel.topology.unjoined-fork-reentry.rejected-default",
+                "parallel.topology.nested-forks-sharing-a-join.rejected-chosen",
+                "parallel.topology.nested-forks-sharing-a-join.rejected-default"
+            ]
+        },
+        {
+            "id": "browser-change-set-layout",
+            "kind": "intentional",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "Browser change-set application places nodes (adds a position to every node); Java/Python return the document without layout. The legacy contract compares documents with layout stripped, so Java/Python variants assert exact equality and browser variants assert exact equality apart from one position member per node.",
+            "rationale": "Layout is not content (content revisions strip it). The difference is pinned per profile rather than normalized by the comparator.",
+            "sources": [
+                "ui/src/changeset/applyChangeSet.ts:160-180 (placeNewNodes)",
+                "ui/src/changeset/changesets.conformance.test.ts:30 (stripLayout before comparison)",
+                "engine/src/test/java/io/apitomy/flow/changeset/ChangeSetConformanceTest.java:52 (stripLayout before comparison)"
+            ],
+            "caseIds": [
+                "document-tools.change-set.insert-wait-between-action-and-end",
+                "document-tools.change-set.updatenode-merges-config-shallowly-and-renames-label",
+                "document-tools.change-set.updatenode-unset-removes-a-config-key",
+                "document-tools.change-set.updatenode-unset-of-an-inherited-property-name-is-a-no-op",
+                "document-tools.change-set.nested-mapping-is-replaced-whole",
+                "document-tools.change-set.null-in-patch-is-stored-as-a-value",
+                "document-tools.change-set.renamenode-rewrites-attached-edges",
+                "document-tools.change-set.renamenode-to-the-same-id-is-a-no-op",
+                "document-tools.change-set.removenode-cascades-attached-edges",
+                "document-tools.change-set.ops-apply-in-order-and-updateedge-unset-removes-a-field",
+                "document-tools.change-set.metadata-patch",
+                "document-tools.change-set.later-ops-see-earlier-ops"
+            ]
+        },
+        {
+            "id": "browser-advisory-validation-warnings",
+            "kind": "intentional",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "The browser validator emits advisory warnings Java does not: MISSING_TASK_DESCRIPTION for a null/blank description (Java only checks key presence) and DEFAULT_VALUE_TYPE_MISMATCH for start-input defaults (Java checks output defaults). Neither is an error; Java/Python variants expect Java's list.",
+            "rationale": "Existing advisory-warning differences are pinned exactly per profile instead of being filtered away.",
+            "sources": [
+                "engine/src/main/java/io/apitomy/flow/validation/WorkflowValidator.java:406-409",
+                "ui/src/validation/validateWorkflow.ts:368-369",
+                "engine/src/main/java/io/apitomy/flow/validation/WorkflowValidator.java:619-623",
+                "ui/src/validation/validateWorkflow.ts:423-428",
+                "engine/src/test/java/io/apitomy/flow/model/NodeConfigTest.java:36 (Java asserts no errors only)"
+            ],
+            "caseIds": ["definition.config.all-built-in-configs"]
         }
     ]
 }

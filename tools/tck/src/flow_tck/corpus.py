@@ -44,7 +44,9 @@ COMMAND_CAPABILITIES: dict[str, frozenset[str]] = {
     "matchesEvent": frozenset(["runtime-events-v1"]),
     "eventKey": frozenset(["runtime-events-v1"]),
     "info": frozenset(["routing-pending-v1", "runtime-host-v1", "runtime-events-v1"]),
-    "roundTrip": frozenset(["runtime-wire-v1"]),
+    # Persisting and resuming a parked instance is part of routing; runtime adapters round-trip the wire form,
+    # the browser round-trips its SimState.
+    "roundTrip": frozenset(["runtime-wire-v1", "routing-pending-v1"]),
     "step": frozenset(["simulation-step-v1"]),
     "run": frozenset(["simulation-step-v1"]),
     "revision": frozenset(["document-tools-v1"]),

@@ -1,0 +1,46 @@
+{
+    "schemaVersion": 1,
+    "description": "Routing lifecycle checkpoints (migrated from conformance/routing.json).",
+    "cases": [
+        {
+            "id": "lifecycle.routing.priority-strict-boolean-lazy-ternary-default-fallback",
+            "description": "Routing checkpoints after every resume, with a serialization round trip before each completion.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["conformance/routing.json#priority, strict boolean conditions, lazy ternary and default fallback"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "routing", "name": "Routing", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Task", "type": "human-task", "config": {"description": "Loop", "outputs": []}, "position": {"x": 100, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 200, "y": 0}}], "edges": [{"id": "begin", "source": "start", "target": "task", "priority": 0}, {"id": "default", "source": "task", "target": "end", "priority": -10, "isDefault": true}, {"id": "repeat", "source": "task", "target": "task", "priority": 2, "condition": "context.repeat ? true : false"}, {"id": "nonboolean", "source": "task", "target": "end", "priority": 0, "condition": "1"}, {"id": "later", "source": "task", "target": "end", "priority": 3, "condition": "context.repeat ? unknown.value : false"}]}, "context": {}},
+                {"id": "persist0", "op": "roundTrip"},
+                {"id": "persist1", "op": "roundTrip"},
+                {"id": "resume1", "op": "complete", "nodeId": "task", "result": {"status": "completed", "output": {"repeat": true}}},
+                {"id": "persist2", "op": "roundTrip"},
+                {"id": "resume2", "op": "complete", "nodeId": "task", "result": {"status": "completed", "output": {"repeat": false}}}
+            ],
+            "assertions": [
+                {"at": "persist0", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "persist0", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "task"}]},
+                {"at": "persist0", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "persist0", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "persist0", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "persist0", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "persist0", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "resume1", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "resume1", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "task"}]},
+                {"at": "resume1", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "resume1", "path": "/state/context", "op": "equals", "value": {"repeat": true}},
+                {"at": "resume1", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "resume1", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "resume1", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "resume1", "path": "/state/history/2/nodeId", "op": "equals", "value": "task"},
+                {"at": "resume2", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "resume2", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "resume2", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "resume2", "path": "/state/context", "op": "equals", "value": {"repeat": false}},
+                {"at": "resume2", "path": "/state/history", "op": "length", "value": 4},
+                {"at": "resume2", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "resume2", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "resume2", "path": "/state/history/2/nodeId", "op": "equals", "value": "task"},
+                {"at": "resume2", "path": "/state/history/3/nodeId", "op": "equals", "value": "end"}
+            ]
+        }
+    ]
+}

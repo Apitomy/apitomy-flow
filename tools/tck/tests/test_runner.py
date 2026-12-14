@@ -1,13 +1,13 @@
 """End-to-end runner tests against deliberately correct and broken fake adapters."""
 
 import json
-import shutil
 import sys
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 from typing import Any
 
 import pytest
+from test_corpus import STARTER_CASE, withCases
 
 from flow_tck.__main__ import main
 from flow_tck.corpus import Corpus, CorpusError, load_corpus
@@ -15,7 +15,6 @@ from flow_tck.runner import AdapterConfig, ConfigError, load_adapter_configs, ru
 
 TESTS_DIR: Path = Path(__file__).resolve().parent
 REPO_ROOT: Path = TESTS_DIR.parents[2]
-CORPUS_ROOT: Path = REPO_ROOT / "conformance" / "tck" / "v1"
 FAKE: str = str(TESTS_DIR / "fake_adapter.py")
 
 
@@ -24,8 +23,14 @@ def _adapter(mode: str, profile: str = "java-runtime-v1", adapterId: str = "fake
 
 
 @pytest.fixture(scope="module")
-def corpus() -> Corpus:
-    return load_corpus(CORPUS_ROOT)
+def starterRoot(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The committed contract files with only the starter case, so runner behavior is tested in isolation."""
+    return withCases(tmp_path_factory.mktemp("starter"), [STARTER_CASE])
+
+
+@pytest.fixture(scope="module")
+def corpus(starterRoot: Path) -> Corpus:
+    return load_corpus(starterRoot)
 
 
 def _statuses(report: Any) -> dict[str, str]:
@@ -84,17 +89,7 @@ def test_zero_applicable_cases_is_not_green(corpus: Corpus) -> None:
 
 
 def _scratch_corpus(tmpPath: Path, extraCases: list[dict[str, Any]]) -> Path:
-    root = tmpPath / "v1"
-    shutil.copytree(CORPUS_ROOT, root)
-    casePath = root / "cases" / "expressions.json"
-    data = json.loads(casePath.read_text(encoding="utf-8"))
-    data["cases"].extend(extraCases)
-    casePath.write_text(json.dumps(data), encoding="utf-8")
-    manifestPath = root / "manifest.json"
-    manifest = json.loads(manifestPath.read_text(encoding="utf-8"))
-    manifest["caseFiles"][0]["caseIds"] = [case["id"] for case in data["cases"]]
-    manifestPath.write_text(json.dumps(manifest), encoding="utf-8")
-    return root
+    return withCases(tmpPath, [STARTER_CASE, *extraCases])
 
 
 def test_not_applicable_is_explicit_and_unsupported_negative_cases_run(tmp_path: Path) -> None:
@@ -152,9 +147,10 @@ def _write_config(tmpPath: Path, mode: str) -> Path:
     return configPath
 
 
-def test_cli_run_writes_reports_and_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_run_writes_reports_and_exit_codes(tmp_path: Path, starterRoot: Path,
+                                               capsys: pytest.CaptureFixture[str]) -> None:
     reportDir = tmp_path / "reports"
-    assert main(["run", "--adapter-config", str(_write_config(tmp_path, "correct")),
+    assert main(["run", "--root", str(starterRoot), "--adapter-config", str(_write_config(tmp_path, "correct")),
                  "--report-dir", str(reportDir)]) == 0
     data = json.loads((reportDir / "fake.json").read_text(encoding="utf-8"))
     assert data["corpusDigest"] and data["profile"] == "java-runtime-v1" and data["revision"] == "fake-revision"
@@ -163,18 +159,20 @@ def test_cli_run_writes_reports_and_exit_codes(tmp_path: Path, capsys: pytest.Ca
     suite = ElementTree.parse(reportDir / "fake.xml").getroot()
     assert suite.get("tests") == "1" and suite.get("failures") == "0"
 
-    assert main(["run", "--adapter-config", str(_write_config(tmp_path, "wrong-result")),
-                 "--report-dir", str(reportDir)]) == 1
+    assert main(["run", "--root", str(starterRoot), "--adapter-config",
+                 str(_write_config(tmp_path, "wrong-result")), "--report-dir", str(reportDir)]) == 1
     suite = ElementTree.parse(reportDir / "fake.xml").getroot()
     assert suite.get("failures") == "1"
     assert "/value" in capsys.readouterr().out
 
 
-def test_cli_compare_reports_observation_differences(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_compare_reports_observation_differences(tmp_path: Path, starterRoot: Path,
+                                                      capsys: pytest.CaptureFixture[str]) -> None:
     good = tmp_path / "good"
     bad = tmp_path / "bad"
-    main(["run", "--adapter-config", str(_write_config(tmp_path, "correct")), "--report-dir", str(good)])
-    main(["run", "--adapter-config", str(_write_config(tmp_path, "wrong-result")), "--report-dir", str(bad)])
+    root = ["--root", str(starterRoot)]
+    main(["run", *root, "--adapter-config", str(_write_config(tmp_path, "correct")), "--report-dir", str(good)])
+    main(["run", *root, "--adapter-config", str(_write_config(tmp_path, "wrong-result")), "--report-dir", str(bad)])
     capsys.readouterr()
     assert main(["compare", str(good / "fake.json"), str(good / "fake.json")]) == 0
     assert main(["compare", str(good / "fake.json"), str(bad / "fake.json")]) == 1

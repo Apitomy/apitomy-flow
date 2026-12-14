@@ -161,6 +161,17 @@ describe('browser TCK adapter: simulation', () => {
         expect((observation(response, 2).state as JsonObject).status).toBe('waiting');
     });
 
+    it('step untilSettled keeps stepping while running and accepts parkActions', () => {
+        const response = execute([
+            { id: 's', op: 'start', workflow: linear, executionMode: 'step', parkActions: true },
+            { id: 'settle', op: 'step', untilSettled: true },
+        ]);
+        expect(response.harnessErrors).toBeUndefined();
+        const state = observation(response, 1).state as JsonObject;
+        expect(state.status).toBe('waiting');
+        expect((state.history as JsonObject[]).map(visit => visit.nodeId)).toEqual(['start', 'work']);
+    });
+
     it('complete delivers a completed mock and runs to the end in run mode', () => {
         const response = execute([
             { id: 's', op: 'start', workflow: linear },

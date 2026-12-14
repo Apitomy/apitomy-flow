@@ -168,4 +168,23 @@ class ScriptedHostTest {
         JsonNode problem = new TckSession().execute(request).path("observations").get(0).path("problems").get(0);
         assertTrue(problem.has("field") && problem.path("field").isNull(), problem.toString());
     }
+
+    @Test
+    void parkActionsParksUnscriptedActionsAndRecordsResolvedInputs() throws Exception {
+        ObjectNode request = MAPPER.createObjectNode();
+        request.put("protocolVersion", 1).put("requestId", "r").put("operation", "execute").put("caseId", "a.b");
+        request.set("host", MAPPER.createObjectNode());
+        ObjectNode start = MAPPER.createObjectNode().put("id", "begin").put("op", "start").put("parkActions", true);
+        start.set("workflow", MAPPER.readTree(WORKFLOW));
+        start.set("context", MAPPER.readTree("{\"amount\":7}"));
+        request.set("program", MAPPER.createArrayNode().add(start));
+        JsonNode response = new TckSession().execute(request);
+        assertFalse(response.has("harnessErrors"), response.toString());
+        JsonNode observation = begin(response);
+        assertEquals("waiting", observation.path("state").path("status").asString());
+        JsonNode call = observation.path("executorCalls").get(0);
+        assertEquals("charge", call.path("nodeId").asString());
+        assertEquals(7, call.path("inputs").path("amount").asInt());
+        assertEquals("result", call.path("response").asString());
+    }
 }

@@ -25,6 +25,18 @@ See [typed configuration](../docs/user-guide/typed-configuration.md) for schema 
 Focused runners are `ConformanceTest`/`ParallelTopologyTest` and
 `src/simulation/conformance.test.ts`/`src/simulation/parallelTopology.test.ts`.
 
+## Versioned TCK
+
+Every vector here is also migrated into the versioned TCK (`tck/v1/`), where the Java and browser adapters
+(and later Python) run it through the central comparator. The migration is generated, never hand-copied:
+`uv run --project tools/tck python -m flow_tck legacy --write` regenerates the `tck/v1/cases` entries whose
+`provenance` names a file in this directory, and `tools/tck` tests fail when they drift. Values the legacy
+runners obtained from an engine at test time (change-set base revisions, parallel resume drivers, pinned
+problem lists) live in `tck/v1/legacy-characterization.json`, derived by
+`tools/tck/scripts/characterize_legacy.py` only when the Java and browser adapters agree, and re-asserted
+by the generated cases. Profile-specific expectations reference `tck/v1/deviations.json`. Edit the fixtures
+here, then regenerate; the legacy runners above stay in place until the migration map retires them.
+
 ## Expression subset and engine-only syntax
 
 The browser supports JSON object/array navigation from `context` and `event`, string/number/boolean/null
@@ -33,7 +45,9 @@ and lazy right-associative `condition ? yes : no`. Exponents require digits afte
 Only an actual boolean `true` selects a conditional edge; a blank edge is unconditional.
 
 Java uses Jakarta EL. Browser parsing is not a complete Jakarta EL validator. Method/function calls,
-collection literals, lambdas, assignment, sequencing and concatenation are outside the browser dialect.
+collection literals, lambdas, assignment and sequencing are outside the browser dialect. String
+concatenation (`+=`) is part of the supported subset in every implementation: it binds looser than `+` and
+tighter than equality, stringifies numbers and booleans, and a null operand is an evaluation error.
 Fixtures marked `browser: "unsupported"` must compile and evaluate to their expected values in Java;
 the browser must warn with `UNSUPPORTED_EXPRESSION_DIALECT` and refuse evaluation with an explicit
 unsupported-dialect error. Import retains these expressions verbatim, including event-output mappings.

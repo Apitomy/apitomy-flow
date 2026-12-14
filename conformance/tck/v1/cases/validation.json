@@ -1,0 +1,299 @@
+{
+    "schemaVersion": 1,
+    "description": "Duration and structural config validation (migrated from conformance/validation.json and conformance/config-invalid-v1.json).",
+    "cases": [
+        {
+            "id": "validation.duration.duration-seconds",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/validation.json#duration seconds"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "duration", "name": "Duration", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "wait", "config": {"duration": "PT30S"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "begin", "source": "start", "target": "wait", "priority": 0, "isDefault": false}, {"id": "finish", "source": "wait", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "length", "value": 0}
+            ]
+        },
+        {
+            "id": "validation.duration.duration-fractional-seconds",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/validation.json#duration fractional seconds"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "duration", "name": "Duration", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "wait", "config": {"duration": "P1DT2H3M4.5S"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "begin", "source": "start", "target": "wait", "priority": 0, "isDefault": false}, {"id": "finish", "source": "wait", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "length", "value": 0}
+            ]
+        },
+        {
+            "id": "validation.duration.duration-zero",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/validation.json#duration zero"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "duration", "name": "Duration", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "wait", "config": {"duration": "PT0S"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "begin", "source": "start", "target": "wait", "priority": 0, "isDefault": false}, {"id": "finish", "source": "wait", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "length", "value": 0}
+            ]
+        },
+        {
+            "id": "validation.duration.engine-signed-duration",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/validation.json#engine signed duration"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "duration", "name": "Duration", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "wait", "config": {"duration": "-PT1S"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "begin", "source": "start", "target": "wait", "priority": 0, "isDefault": false}, {"id": "finish", "source": "wait", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-duration-grammar", "assertions": [{"at": "validate", "path": "/problems", "op": "length", "value": 0}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-duration-grammar", "assertions": [{"at": "validate", "path": "/problems", "op": "length", "value": 1}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_WAIT_DURATION", "severity": "error", "nodeId": "wait"}}]}
+            ]
+        },
+        {
+            "id": "validation.duration.engine-lowercase-duration",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/validation.json#engine lowercase duration"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "duration", "name": "Duration", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "wait", "config": {"duration": "pt1s"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "begin", "source": "start", "target": "wait", "priority": 0, "isDefault": false}, {"id": "finish", "source": "wait", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-duration-grammar", "assertions": [{"at": "validate", "path": "/problems", "op": "length", "value": 0}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-duration-grammar", "assertions": [{"at": "validate", "path": "/problems", "op": "length", "value": 1}, {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_WAIT_DURATION", "severity": "error", "nodeId": "wait"}}]}
+            ]
+        },
+        {
+            "id": "validation.duration.duration-no-units",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/validation.json#duration no units"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "duration", "name": "Duration", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "wait", "config": {"duration": "PT"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "begin", "source": "start", "target": "wait", "priority": 0, "isDefault": false}, {"id": "finish", "source": "wait", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "length", "value": 1},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_WAIT_DURATION", "severity": "error", "nodeId": "wait"}}
+            ]
+        },
+        {
+            "id": "validation.duration.duration-months-unsupported",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/validation.json#duration months unsupported"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "duration", "name": "Duration", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "wait", "config": {"duration": "P1M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "begin", "source": "start", "target": "wait", "priority": 0, "isDefault": false}, {"id": "finish", "source": "wait", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "length", "value": 1},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_WAIT_DURATION", "severity": "error", "nodeId": "wait"}}
+            ]
+        },
+        {
+            "id": "validation.duration.duration-missing",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/validation.json#duration missing"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "duration", "name": "Duration", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "wait", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "begin", "source": "start", "target": "wait", "priority": 0, "isDefault": false}, {"id": "finish", "source": "wait", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "length", "value": 1},
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "MISSING_WAIT_DURATION", "severity": "warning", "nodeId": "wait"}}
+            ]
+        },
+        {
+            "id": "validation.config.01-action-invalid-inputs-type",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#0"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "action", "name": "Bad", "config": {"inputs": []}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_INPUTS_TYPE", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.02-start-invalid-inputs-type",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#1"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "start", "name": "Bad", "config": {"inputs": {}}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_INPUTS_TYPE", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.03-wait-invalid-wait-duration",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#2"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "wait", "name": "Bad", "config": {"duration": 123}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_WAIT_DURATION", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.04-receive-event-invalid-match-type",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#3"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "receive-event", "name": "Bad", "config": {"match": [null]}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_MATCH_TYPE", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.05-receive-event-invalid-lookback",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#4"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "receive-event", "name": "Bad", "config": {"lookback": 10}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.06-human-task-invalid-output-definition",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#5"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "human-task", "name": "Bad", "config": {"outputs": [null]}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.07-human-task-invalid-task-title",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#6"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "human-task", "name": "Bad", "config": {"title": 42}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_TASK_TITLE", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.08-human-task-invalid-task-body",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#7"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "human-task", "name": "Bad", "config": {"body": 42}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_TASK_BODY", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.09-start-invalid-input-definition",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#8"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "start", "name": "Bad", "config": {"inputs": [{"name": "id", "contextKey": 42}]}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.10-start-invalid-input-definition",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#9"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "start", "name": "Bad", "config": {"inputs": [{"name": "id", "label": 42}]}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.11-start-invalid-input-definition",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#10"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "start", "name": "Bad", "config": {"inputs": [{"name": "id", "widget": []}]}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.12-start-malformed-output-option",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#11"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "start", "name": "Bad", "config": {"inputs": [{"name": "id", "options": [null]}]}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.13-start-malformed-output-option",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#12"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "start", "name": "Bad", "config": {"inputs": [{"name": "id", "options": [{"value": 42}]}]}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.14-action-invalid-output-definition",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#13"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "action", "name": "Bad", "config": {"outputs": [{"name": "result", "label": 42}]}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.15-action-invalid-output-definition",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#14"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "action", "name": "Bad", "config": {"outputs": [{"name": "result", "description": {"bad": true}}]}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.16-action-invalid-output-definition",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#15"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "action", "name": "Bad", "config": {"outputs": [{"name": "result", "widget": []}]}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.17-action-malformed-output-option",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#16"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "action", "name": "Bad", "config": {"outputs": [{"name": "result", "options": [null]}]}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad"}}
+            ]
+        },
+        {
+            "id": "validation.config.18-action-malformed-output-option",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#17"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "action", "name": "Bad", "config": {"outputs": [{"name": "result", "options": [{"label": 42}]}]}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad"}}
+            ]
+        }
+    ]
+}

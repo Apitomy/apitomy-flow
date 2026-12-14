@@ -1,0 +1,973 @@
+{
+    "schemaVersion": 1,
+    "description": "Parallel routing, parked-branch resume orders and invalid-topology starts (migrated from conformance/routing.json and conformance/parallel-topology.json).",
+    "cases": [
+        {
+            "id": "parallel.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals",
+            "description": "Routing checkpoints after every resume, with a serialization round trip before each completion.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/routing.json#event mappings, nulls, literal inputs, aliases and persisted fork arrivals"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "shared", "name": "Shared", "version": 1, "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "Event", "type": "receive-event", "config": {"eventType": "test", "outputs": [{"contextKey": "total", "expression": "event.amount + context.offset"}, {"contextKey": "optional", "expression": "null"}, {"contextKey": "old", "expression": "context.total"}]}, "position": {"x": 100, "y": 0}}, {"id": "fork", "name": "Fork", "type": "action", "config": {"actionType": "pending", "inputs": {"number": 42, "boolean": false, "object": {"nested": null}, "array": [1, null], "expression": "context.total"}, "outputs": [], "hostExtension": {"keep": true}}, "position": {"x": 200, "y": 0}}, {"id": "left", "name": "Left", "type": "human-task", "config": {"description": "Left", "outputs": [{"name": "answer", "contextKey": "leftAnswer", "type": "boolean"}]}, "position": {"x": 300, "y": 0}}, {"id": "right", "name": "Right", "type": "human-task", "config": {"description": "Right", "outputs": [{"name": "answer", "contextKey": "rightAnswer", "type": "number"}]}, "position": {"x": 300, "y": 100}}, {"id": "join", "name": "Join", "type": "action", "config": {"actionType": "pending", "outputs": []}, "position": {"x": 400, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 500, "y": 0}}], "edges": [{"id": "begin", "source": "start", "target": "event", "priority": 0}, {"id": "mapped", "source": "event", "target": "fork", "priority": 0}, {"id": "fork-left", "source": "fork", "target": "left", "priority": 0}, {"id": "fork-right", "source": "fork", "target": "right", "priority": 1}, {"id": "left-join", "source": "left", "target": "join", "priority": 0}, {"id": "right-join", "source": "right", "target": "join", "priority": 0}, {"id": "done", "source": "join", "target": "end", "priority": 0}]}, "context": {"offset": 2, "total": 10}, "parkActions": true},
+                {"id": "persist0", "op": "roundTrip"},
+                {"id": "persist1", "op": "roundTrip"},
+                {"id": "resume1", "op": "complete", "nodeId": "event", "result": {"status": "completed", "output": {"amount": 40}}},
+                {"id": "persist2", "op": "roundTrip"},
+                {"id": "resume2", "op": "complete", "nodeId": "fork", "result": {"status": "completed", "output": {}}},
+                {"id": "persist3", "op": "roundTrip"},
+                {"id": "resume3", "op": "complete", "nodeId": "right", "result": {"status": "completed", "output": {"answer": 7}}},
+                {"id": "persist4", "op": "roundTrip"},
+                {"id": "resume4", "op": "complete", "nodeId": "left", "result": {"status": "completed", "output": {"answer": false}}},
+                {"id": "persist5", "op": "roundTrip"},
+                {"id": "resume5", "op": "complete", "nodeId": "join", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "persist0", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "persist0", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "event"}]},
+                {"at": "persist0", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "persist0", "path": "/state/context", "op": "equals", "value": {"offset": 2, "total": 10}},
+                {"at": "persist0", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "persist0", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "persist0", "path": "/state/history/1/nodeId", "op": "equals", "value": "event"},
+                {"at": "resume1", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "resume1", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "fork"}]},
+                {"at": "resume1", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "resume1", "path": "/state/context", "op": "equals", "value": {"offset": 2, "total": 42, "optional": null, "old": 10}},
+                {"at": "resume1", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "resume1", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "resume1", "path": "/state/history/1/nodeId", "op": "equals", "value": "event"},
+                {"at": "resume1", "path": "/state/history/2/nodeId", "op": "equals", "value": "fork"},
+                {"at": "resume2", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "resume2", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "left"}, {"branchId": "root.1", "nodeId": "right"}]},
+                {"at": "resume2", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "resume2", "path": "/state/context", "op": "equals", "value": {"offset": 2, "total": 42, "optional": null, "old": 10}},
+                {"at": "resume2", "path": "/state/history", "op": "length", "value": 5},
+                {"at": "resume2", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "resume2", "path": "/state/history/1/nodeId", "op": "equals", "value": "event"},
+                {"at": "resume2", "path": "/state/history/2/nodeId", "op": "equals", "value": "fork"},
+                {"at": "resume2", "path": "/state/history/3/nodeId", "op": "equals", "value": "left"},
+                {"at": "resume2", "path": "/state/history/4/nodeId", "op": "equals", "value": "right"},
+                {"at": "resume3", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "resume3", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "left"}]},
+                {"at": "resume3", "path": "/state/joinArrivals", "op": "equals", "value": {"join": ["right-join"]}},
+                {"at": "resume3", "path": "/state/context", "op": "equals", "value": {"offset": 2, "total": 42, "optional": null, "old": 10, "rightAnswer": 7}},
+                {"at": "resume3", "path": "/state/history", "op": "length", "value": 5},
+                {"at": "resume3", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "resume3", "path": "/state/history/1/nodeId", "op": "equals", "value": "event"},
+                {"at": "resume3", "path": "/state/history/2/nodeId", "op": "equals", "value": "fork"},
+                {"at": "resume3", "path": "/state/history/3/nodeId", "op": "equals", "value": "left"},
+                {"at": "resume3", "path": "/state/history/4/nodeId", "op": "equals", "value": "right"},
+                {"at": "resume4", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "resume4", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "join#join", "nodeId": "join"}]},
+                {"at": "resume4", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "resume4", "path": "/state/context", "op": "equals", "value": {"offset": 2, "total": 42, "optional": null, "old": 10, "rightAnswer": 7, "leftAnswer": false}},
+                {"at": "resume4", "path": "/state/history", "op": "length", "value": 6},
+                {"at": "resume4", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "resume4", "path": "/state/history/1/nodeId", "op": "equals", "value": "event"},
+                {"at": "resume4", "path": "/state/history/2/nodeId", "op": "equals", "value": "fork"},
+                {"at": "resume4", "path": "/state/history/3/nodeId", "op": "equals", "value": "left"},
+                {"at": "resume4", "path": "/state/history/4/nodeId", "op": "equals", "value": "right"},
+                {"at": "resume4", "path": "/state/history/5/nodeId", "op": "equals", "value": "join"},
+                {"at": "resume5", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "resume5", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "resume5", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "resume5", "path": "/state/context", "op": "equals", "value": {"offset": 2, "total": 42, "optional": null, "old": 10, "rightAnswer": 7, "leftAnswer": false}},
+                {"at": "resume5", "path": "/state/history", "op": "length", "value": 7},
+                {"at": "resume5", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "resume5", "path": "/state/history/1/nodeId", "op": "equals", "value": "event"},
+                {"at": "resume5", "path": "/state/history/2/nodeId", "op": "equals", "value": "fork"},
+                {"at": "resume5", "path": "/state/history/3/nodeId", "op": "equals", "value": "left"},
+                {"at": "resume5", "path": "/state/history/4/nodeId", "op": "equals", "value": "right"},
+                {"at": "resume5", "path": "/state/history/5/nodeId", "op": "equals", "value": "join"},
+                {"at": "resume5", "path": "/state/history/6/nodeId", "op": "equals", "value": "end"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-actions-not-executed", "assertions": [{"at": "resume1", "path": "/executorCalls/0", "op": "containsFields", "value": {"actionType": "pending", "nodeId": "fork", "response": "result"}}, {"at": "resume1", "path": "/executorCalls/0/inputs", "op": "equals", "value": {"number": 42, "boolean": false, "object": {"nested": null}, "array": [1, null], "expression": 42}}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.exclusive-arrivals-at-join.rejected-chosen",
+            "description": "Invalid topology is rejected before any node runs.",
+            "requires": ["parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#exclusive arrivals at join"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false, "condition": "context.choose"}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": true}, {"id": "e4", "source": "x", "target": "end", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "end", "priority": 5, "isDefault": false}, {"id": "e6", "source": "b", "target": "end", "priority": 6, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/5", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "UNBALANCED_PARALLEL"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.exclusive-arrivals-at-join.rejected-default",
+            "description": "Invalid topology is rejected before any node runs.",
+            "requires": ["parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#exclusive arrivals at join"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false, "condition": "context.choose"}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": true}, {"id": "e4", "source": "x", "target": "end", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "end", "priority": 5, "isDefault": false}, {"id": "e6", "source": "b", "target": "end", "priority": 6, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/5", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "UNBALANCED_PARALLEL"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.exclusive-parallel-edges-directly-into-join.rejected-chosen",
+            "description": "Invalid topology is rejected before any node runs.",
+            "requires": ["parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#exclusive parallel edges directly into join"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 2, "isDefault": false, "condition": "context.choose"}, {"id": "e3", "source": "a", "target": "end", "priority": 3, "isDefault": true}, {"id": "e4", "source": "b", "target": "end", "priority": 4, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/4", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "UNBALANCED_PARALLEL"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.exclusive-parallel-edges-directly-into-join.rejected-default",
+            "description": "Invalid topology is rejected before any node runs.",
+            "requires": ["parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#exclusive parallel edges directly into join"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 2, "isDefault": false, "condition": "context.choose"}, {"id": "e3", "source": "a", "target": "end", "priority": 3, "isDefault": true}, {"id": "e4", "source": "b", "target": "end", "priority": 4, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/4", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "UNBALANCED_PARALLEL"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.outside-arrival-at-join.rejected-chosen",
+            "description": "Invalid topology is rejected before any node runs.",
+            "requires": ["parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#outside arrival at join"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "outside", "name": "outside", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false, "condition": "context.choose"}, {"id": "e1", "source": "start", "target": "outside", "priority": 1, "isDefault": true}, {"id": "e2", "source": "f", "target": "a", "priority": 2, "isDefault": false}, {"id": "e3", "source": "f", "target": "b", "priority": 3, "isDefault": false}, {"id": "e4", "source": "a", "target": "j", "priority": 4, "isDefault": false}, {"id": "e5", "source": "b", "target": "j", "priority": 5, "isDefault": false}, {"id": "e6", "source": "outside", "target": "j", "priority": 6, "isDefault": false}, {"id": "e7", "source": "j", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/6", "op": "containsFields", "value": {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f", "severity": "error"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "CROSSING_PARALLEL_REGIONS"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.outside-arrival-at-join.rejected-default",
+            "description": "Invalid topology is rejected before any node runs.",
+            "requires": ["parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#outside arrival at join"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "outside", "name": "outside", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false, "condition": "context.choose"}, {"id": "e1", "source": "start", "target": "outside", "priority": 1, "isDefault": true}, {"id": "e2", "source": "f", "target": "a", "priority": 2, "isDefault": false}, {"id": "e3", "source": "f", "target": "b", "priority": 3, "isDefault": false}, {"id": "e4", "source": "a", "target": "j", "priority": 4, "isDefault": false}, {"id": "e5", "source": "b", "target": "j", "priority": 5, "isDefault": false}, {"id": "e6", "source": "outside", "target": "j", "priority": 6, "isDefault": false}, {"id": "e7", "source": "j", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/6", "op": "containsFields", "value": {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f", "severity": "error"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "CROSSING_PARALLEL_REGIONS"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.outside-arrival-into-branch-interior.rejected-chosen",
+            "description": "Invalid topology is rejected before any node runs.",
+            "requires": ["parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#outside arrival into branch interior"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "outside", "name": "outside", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false, "condition": "context.choose"}, {"id": "e1", "source": "start", "target": "outside", "priority": 1, "isDefault": true}, {"id": "e2", "source": "f", "target": "a", "priority": 2, "isDefault": false}, {"id": "e3", "source": "f", "target": "b", "priority": 3, "isDefault": false}, {"id": "e4", "source": "a", "target": "j", "priority": 4, "isDefault": false}, {"id": "e5", "source": "b", "target": "j", "priority": 5, "isDefault": false}, {"id": "e6", "source": "outside", "target": "a", "priority": 6, "isDefault": false}, {"id": "e7", "source": "j", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/6", "op": "containsFields", "value": {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f", "severity": "error"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "CROSSING_PARALLEL_REGIONS"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.outside-arrival-into-branch-interior.rejected-default",
+            "description": "Invalid topology is rejected before any node runs.",
+            "requires": ["parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#outside arrival into branch interior"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "outside", "name": "outside", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false, "condition": "context.choose"}, {"id": "e1", "source": "start", "target": "outside", "priority": 1, "isDefault": true}, {"id": "e2", "source": "f", "target": "a", "priority": 2, "isDefault": false}, {"id": "e3", "source": "f", "target": "b", "priority": 3, "isDefault": false}, {"id": "e4", "source": "a", "target": "j", "priority": 4, "isDefault": false}, {"id": "e5", "source": "b", "target": "j", "priority": 5, "isDefault": false}, {"id": "e6", "source": "outside", "target": "a", "priority": 6, "isDefault": false}, {"id": "e7", "source": "j", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/6", "op": "containsFields", "value": {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f", "severity": "error"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "CROSSING_PARALLEL_REGIONS"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.unjoined-fork-reentry.rejected-chosen",
+            "description": "Invalid topology is rejected before any node runs.",
+            "requires": ["parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#unjoined fork reentry"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false}, {"id": "e1", "source": "f", "target": "a", "priority": 1, "isDefault": false}, {"id": "e2", "source": "f", "target": "b", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "f", "priority": 3, "isDefault": false, "condition": "context.choose"}, {"id": "e4", "source": "a", "target": "j", "priority": 4, "isDefault": true}, {"id": "e5", "source": "b", "target": "j", "priority": 5, "isDefault": false}, {"id": "e6", "source": "j", "target": "end", "priority": 6, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/6", "op": "containsFields", "value": {"code": "PARALLEL_REGION_CYCLE", "nodeId": "f", "severity": "error"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "PARALLEL_REGION_CYCLE"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.unjoined-fork-reentry.rejected-default",
+            "description": "Invalid topology is rejected before any node runs.",
+            "requires": ["parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#unjoined fork reentry"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false}, {"id": "e1", "source": "f", "target": "a", "priority": 1, "isDefault": false}, {"id": "e2", "source": "f", "target": "b", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "f", "priority": 3, "isDefault": false, "condition": "context.choose"}, {"id": "e4", "source": "a", "target": "j", "priority": 4, "isDefault": true}, {"id": "e5", "source": "b", "target": "j", "priority": 5, "isDefault": false}, {"id": "e6", "source": "j", "target": "end", "priority": 6, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/6", "op": "containsFields", "value": {"code": "PARALLEL_REGION_CYCLE", "nodeId": "f", "severity": "error"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "PARALLEL_REGION_CYCLE"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.nested-forks-sharing-a-join.rejected-chosen",
+            "description": "Invalid topology is rejected before any node runs.",
+            "requires": ["parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#nested forks sharing a join"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": false}, {"id": "e4", "source": "x", "target": "end", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "end", "priority": 5, "isDefault": false}, {"id": "e6", "source": "b", "target": "end", "priority": 6, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/5", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "UNBALANCED_PARALLEL"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.nested-forks-sharing-a-join.rejected-default",
+            "description": "Invalid topology is rejected before any node runs.",
+            "requires": ["parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#nested forks sharing a join"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": false}, {"id": "e4", "source": "x", "target": "end", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "end", "priority": 5, "isDefault": false}, {"id": "e6", "source": "b", "target": "end", "priority": 6, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/5", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "UNBALANCED_PARALLEL"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "parallel.topology.exclusive-paths-merge-before-join.chosen-first",
+            "description": "Parked branches resumed first-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#exclusive paths merge before join"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "merge", "name": "merge", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false, "condition": "context.choose"}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": true}, {"id": "e4", "source": "x", "target": "merge", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "merge", "priority": 5, "isDefault": false}, {"id": "e6", "source": "merge", "target": "end", "priority": 6, "isDefault": false}, {"id": "e7", "source": "b", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {"selected": "x", "xOnly": 42}}},
+                {"id": "complete3", "op": "complete", "nodeId": "merge", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete3", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete3", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete3", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete3", "path": "/state/history", "op": "length", "value": 6},
+                {"at": "complete3", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete3", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete3", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete3", "path": "/state/history/3/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete3", "path": "/state/history/4/nodeId", "op": "equals", "value": "merge"},
+                {"at": "complete3", "path": "/state/history/5/nodeId", "op": "equals", "value": "end"},
+                {"at": "complete3", "path": "/state/context", "op": "equals", "value": {"choose": true, "selected": "x", "xOnly": 42}}
+            ]
+        },
+        {
+            "id": "parallel.topology.exclusive-paths-merge-before-join.chosen-last",
+            "description": "Parked branches resumed last-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#exclusive paths merge before join"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "merge", "name": "merge", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false, "condition": "context.choose"}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": true}, {"id": "e4", "source": "x", "target": "merge", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "merge", "priority": 5, "isDefault": false}, {"id": "e6", "source": "merge", "target": "end", "priority": 6, "isDefault": false}, {"id": "e7", "source": "b", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {"selected": "x", "xOnly": 42}}},
+                {"id": "complete3", "op": "complete", "nodeId": "merge", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete3", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete3", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete3", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete3", "path": "/state/history", "op": "length", "value": 6},
+                {"at": "complete3", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete3", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete3", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete3", "path": "/state/history/3/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete3", "path": "/state/history/4/nodeId", "op": "equals", "value": "merge"},
+                {"at": "complete3", "path": "/state/history/5/nodeId", "op": "equals", "value": "end"},
+                {"at": "complete3", "path": "/state/context", "op": "equals", "value": {"choose": true, "selected": "x", "xOnly": 42}}
+            ]
+        },
+        {
+            "id": "parallel.topology.exclusive-paths-merge-before-join.default-first",
+            "description": "Parked branches resumed first-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#exclusive paths merge before join"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "merge", "name": "merge", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false, "condition": "context.choose"}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": true}, {"id": "e4", "source": "x", "target": "merge", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "merge", "priority": 5, "isDefault": false}, {"id": "e6", "source": "merge", "target": "end", "priority": 6, "isDefault": false}, {"id": "e7", "source": "b", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {"selected": "y", "yOnly": 7}}},
+                {"id": "complete3", "op": "complete", "nodeId": "merge", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete3", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete3", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete3", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete3", "path": "/state/history", "op": "length", "value": 6},
+                {"at": "complete3", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete3", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete3", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete3", "path": "/state/history/3/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete3", "path": "/state/history/4/nodeId", "op": "equals", "value": "merge"},
+                {"at": "complete3", "path": "/state/history/5/nodeId", "op": "equals", "value": "end"},
+                {"at": "complete3", "path": "/state/context", "op": "equals", "value": {"choose": false, "selected": "y", "yOnly": 7}}
+            ]
+        },
+        {
+            "id": "parallel.topology.exclusive-paths-merge-before-join.default-last",
+            "description": "Parked branches resumed last-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#exclusive paths merge before join"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "merge", "name": "merge", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false, "condition": "context.choose"}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": true}, {"id": "e4", "source": "x", "target": "merge", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "merge", "priority": 5, "isDefault": false}, {"id": "e6", "source": "merge", "target": "end", "priority": 6, "isDefault": false}, {"id": "e7", "source": "b", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {"selected": "y", "yOnly": 7}}},
+                {"id": "complete3", "op": "complete", "nodeId": "merge", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete3", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete3", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete3", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete3", "path": "/state/history", "op": "length", "value": 6},
+                {"at": "complete3", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete3", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete3", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete3", "path": "/state/history/3/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete3", "path": "/state/history/4/nodeId", "op": "equals", "value": "merge"},
+                {"at": "complete3", "path": "/state/history/5/nodeId", "op": "equals", "value": "end"},
+                {"at": "complete3", "path": "/state/context", "op": "equals", "value": {"choose": false, "selected": "y", "yOnly": 7}}
+            ]
+        },
+        {
+            "id": "parallel.topology.direct-fork-to-join-branch.chosen-first",
+            "description": "Parked branches resumed first-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#direct fork to join branch"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "end", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "a", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 2, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete0", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete0", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete0", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete0", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "complete0", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete0", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete0", "path": "/state/history/2/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.direct-fork-to-join-branch.chosen-last",
+            "description": "Parked branches resumed last-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#direct fork to join branch"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "end", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "a", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 2, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete0", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete0", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete0", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete0", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "complete0", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete0", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete0", "path": "/state/history/2/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.direct-fork-to-join-branch.default-first",
+            "description": "Parked branches resumed first-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#direct fork to join branch"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "end", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "a", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 2, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete0", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete0", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete0", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete0", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "complete0", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete0", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete0", "path": "/state/history/2/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.direct-fork-to-join-branch.default-last",
+            "description": "Parked branches resumed last-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#direct fork to join branch"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "end", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "a", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 2, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete0", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete0", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete0", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete0", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "complete0", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete0", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete0", "path": "/state/history/2/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.nested-balanced-regions.chosen-first",
+            "description": "Parked branches resumed first-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#nested balanced regions"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": false}, {"id": "e4", "source": "x", "target": "inner", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "inner", "priority": 5, "isDefault": false}, {"id": "e6", "source": "inner", "target": "end", "priority": 6, "isDefault": false}, {"id": "e7", "source": "b", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete4", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete4", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete4", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete4", "path": "/state/history", "op": "length", "value": 7},
+                {"at": "complete4", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete4", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete4", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete4", "path": "/state/history/3/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete4", "path": "/state/history/4/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete4", "path": "/state/history/5/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete4", "path": "/state/history/6/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.nested-balanced-regions.chosen-last",
+            "description": "Parked branches resumed last-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#nested balanced regions"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": false}, {"id": "e4", "source": "x", "target": "inner", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "inner", "priority": 5, "isDefault": false}, {"id": "e6", "source": "inner", "target": "end", "priority": 6, "isDefault": false}, {"id": "e7", "source": "b", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete4", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete4", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete4", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete4", "path": "/state/history", "op": "length", "value": 7},
+                {"at": "complete4", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete4", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete4", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete4", "path": "/state/history/3/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete4", "path": "/state/history/4/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete4", "path": "/state/history/5/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete4", "path": "/state/history/6/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.nested-balanced-regions.default-first",
+            "description": "Parked branches resumed first-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#nested balanced regions"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": false}, {"id": "e4", "source": "x", "target": "inner", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "inner", "priority": 5, "isDefault": false}, {"id": "e6", "source": "inner", "target": "end", "priority": 6, "isDefault": false}, {"id": "e7", "source": "b", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete4", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete4", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete4", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete4", "path": "/state/history", "op": "length", "value": 7},
+                {"at": "complete4", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete4", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete4", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete4", "path": "/state/history/3/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete4", "path": "/state/history/4/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete4", "path": "/state/history/5/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete4", "path": "/state/history/6/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.nested-balanced-regions.default-last",
+            "description": "Parked branches resumed last-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#nested balanced regions"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": false}, {"id": "e4", "source": "x", "target": "inner", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "inner", "priority": 5, "isDefault": false}, {"id": "e6", "source": "inner", "target": "end", "priority": 6, "isDefault": false}, {"id": "e7", "source": "b", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete4", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete4", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete4", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete4", "path": "/state/history", "op": "length", "value": 7},
+                {"at": "complete4", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete4", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete4", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete4", "path": "/state/history/3/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete4", "path": "/state/history/4/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete4", "path": "/state/history/5/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete4", "path": "/state/history/6/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.chosen-first",
+            "description": "Parked branches resumed first-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#repeated nested balanced regions with asymmetric branches"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false}, {"id": "e1", "source": "f", "target": "a", "priority": 1, "isDefault": false}, {"id": "e2", "source": "f", "target": "b", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "x", "priority": 3, "isDefault": false}, {"id": "e4", "source": "a", "target": "y", "priority": 4, "isDefault": false}, {"id": "e5", "source": "x", "target": "inner", "priority": 5, "isDefault": false}, {"id": "e6", "source": "y", "target": "inner", "priority": 6, "isDefault": false}, {"id": "e7", "source": "inner", "target": "j", "priority": 7, "isDefault": false}, {"id": "e8", "source": "b", "target": "j", "priority": 8, "isDefault": false}, {"id": "e9", "source": "j", "target": "f", "priority": 9, "isDefault": false, "condition": "context.repeat"}, {"id": "e10", "source": "j", "target": "end", "priority": 10, "isDefault": true}]}, "context": {"choose": true}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "f", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete5", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {}}},
+                {"id": "complete6", "op": "complete", "nodeId": "j", "result": {"status": "completed", "output": {"repeat": true}}},
+                {"id": "complete7", "op": "complete", "nodeId": "f", "result": {"status": "completed", "output": {}}},
+                {"id": "complete8", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete9", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete10", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete11", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete12", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {}}},
+                {"id": "complete13", "op": "complete", "nodeId": "j", "result": {"status": "completed", "output": {"repeat": false}}}
+            ],
+            "assertions": [
+                {"at": "complete13", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete13", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete13", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete13", "path": "/state/history", "op": "length", "value": 16},
+                {"at": "complete13", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete13", "path": "/state/history/1/nodeId", "op": "equals", "value": "f"},
+                {"at": "complete13", "path": "/state/history/2/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete13", "path": "/state/history/3/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete13", "path": "/state/history/4/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete13", "path": "/state/history/5/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete13", "path": "/state/history/6/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete13", "path": "/state/history/7/nodeId", "op": "equals", "value": "j"},
+                {"at": "complete13", "path": "/state/history/8/nodeId", "op": "equals", "value": "f"},
+                {"at": "complete13", "path": "/state/history/9/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete13", "path": "/state/history/10/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete13", "path": "/state/history/11/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete13", "path": "/state/history/12/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete13", "path": "/state/history/13/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete13", "path": "/state/history/14/nodeId", "op": "equals", "value": "j"},
+                {"at": "complete13", "path": "/state/history/15/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.chosen-last",
+            "description": "Parked branches resumed last-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#repeated nested balanced regions with asymmetric branches"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false}, {"id": "e1", "source": "f", "target": "a", "priority": 1, "isDefault": false}, {"id": "e2", "source": "f", "target": "b", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "x", "priority": 3, "isDefault": false}, {"id": "e4", "source": "a", "target": "y", "priority": 4, "isDefault": false}, {"id": "e5", "source": "x", "target": "inner", "priority": 5, "isDefault": false}, {"id": "e6", "source": "y", "target": "inner", "priority": 6, "isDefault": false}, {"id": "e7", "source": "inner", "target": "j", "priority": 7, "isDefault": false}, {"id": "e8", "source": "b", "target": "j", "priority": 8, "isDefault": false}, {"id": "e9", "source": "j", "target": "f", "priority": 9, "isDefault": false, "condition": "context.repeat"}, {"id": "e10", "source": "j", "target": "end", "priority": 10, "isDefault": true}]}, "context": {"choose": true}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "f", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete5", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {}}},
+                {"id": "complete6", "op": "complete", "nodeId": "j", "result": {"status": "completed", "output": {"repeat": true}}},
+                {"id": "complete7", "op": "complete", "nodeId": "f", "result": {"status": "completed", "output": {}}},
+                {"id": "complete8", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete9", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete10", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete11", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete12", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {}}},
+                {"id": "complete13", "op": "complete", "nodeId": "j", "result": {"status": "completed", "output": {"repeat": false}}}
+            ],
+            "assertions": [
+                {"at": "complete13", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete13", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete13", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete13", "path": "/state/history", "op": "length", "value": 16},
+                {"at": "complete13", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete13", "path": "/state/history/1/nodeId", "op": "equals", "value": "f"},
+                {"at": "complete13", "path": "/state/history/2/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete13", "path": "/state/history/3/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete13", "path": "/state/history/4/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete13", "path": "/state/history/5/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete13", "path": "/state/history/6/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete13", "path": "/state/history/7/nodeId", "op": "equals", "value": "j"},
+                {"at": "complete13", "path": "/state/history/8/nodeId", "op": "equals", "value": "f"},
+                {"at": "complete13", "path": "/state/history/9/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete13", "path": "/state/history/10/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete13", "path": "/state/history/11/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete13", "path": "/state/history/12/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete13", "path": "/state/history/13/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete13", "path": "/state/history/14/nodeId", "op": "equals", "value": "j"},
+                {"at": "complete13", "path": "/state/history/15/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.default-first",
+            "description": "Parked branches resumed first-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#repeated nested balanced regions with asymmetric branches"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false}, {"id": "e1", "source": "f", "target": "a", "priority": 1, "isDefault": false}, {"id": "e2", "source": "f", "target": "b", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "x", "priority": 3, "isDefault": false}, {"id": "e4", "source": "a", "target": "y", "priority": 4, "isDefault": false}, {"id": "e5", "source": "x", "target": "inner", "priority": 5, "isDefault": false}, {"id": "e6", "source": "y", "target": "inner", "priority": 6, "isDefault": false}, {"id": "e7", "source": "inner", "target": "j", "priority": 7, "isDefault": false}, {"id": "e8", "source": "b", "target": "j", "priority": 8, "isDefault": false}, {"id": "e9", "source": "j", "target": "f", "priority": 9, "isDefault": false, "condition": "context.repeat"}, {"id": "e10", "source": "j", "target": "end", "priority": 10, "isDefault": true}]}, "context": {"choose": false}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "f", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete5", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {}}},
+                {"id": "complete6", "op": "complete", "nodeId": "j", "result": {"status": "completed", "output": {"repeat": true}}},
+                {"id": "complete7", "op": "complete", "nodeId": "f", "result": {"status": "completed", "output": {}}},
+                {"id": "complete8", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete9", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete10", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete11", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete12", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {}}},
+                {"id": "complete13", "op": "complete", "nodeId": "j", "result": {"status": "completed", "output": {"repeat": false}}}
+            ],
+            "assertions": [
+                {"at": "complete13", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete13", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete13", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete13", "path": "/state/history", "op": "length", "value": 16},
+                {"at": "complete13", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete13", "path": "/state/history/1/nodeId", "op": "equals", "value": "f"},
+                {"at": "complete13", "path": "/state/history/2/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete13", "path": "/state/history/3/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete13", "path": "/state/history/4/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete13", "path": "/state/history/5/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete13", "path": "/state/history/6/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete13", "path": "/state/history/7/nodeId", "op": "equals", "value": "j"},
+                {"at": "complete13", "path": "/state/history/8/nodeId", "op": "equals", "value": "f"},
+                {"at": "complete13", "path": "/state/history/9/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete13", "path": "/state/history/10/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete13", "path": "/state/history/11/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete13", "path": "/state/history/12/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete13", "path": "/state/history/13/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete13", "path": "/state/history/14/nodeId", "op": "equals", "value": "j"},
+                {"at": "complete13", "path": "/state/history/15/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.default-last",
+            "description": "Parked branches resumed last-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#repeated nested balanced regions with asymmetric branches"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false}, {"id": "e1", "source": "f", "target": "a", "priority": 1, "isDefault": false}, {"id": "e2", "source": "f", "target": "b", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "x", "priority": 3, "isDefault": false}, {"id": "e4", "source": "a", "target": "y", "priority": 4, "isDefault": false}, {"id": "e5", "source": "x", "target": "inner", "priority": 5, "isDefault": false}, {"id": "e6", "source": "y", "target": "inner", "priority": 6, "isDefault": false}, {"id": "e7", "source": "inner", "target": "j", "priority": 7, "isDefault": false}, {"id": "e8", "source": "b", "target": "j", "priority": 8, "isDefault": false}, {"id": "e9", "source": "j", "target": "f", "priority": 9, "isDefault": false, "condition": "context.repeat"}, {"id": "e10", "source": "j", "target": "end", "priority": 10, "isDefault": true}]}, "context": {"choose": false}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "f", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete5", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {}}},
+                {"id": "complete6", "op": "complete", "nodeId": "j", "result": {"status": "completed", "output": {"repeat": true}}},
+                {"id": "complete7", "op": "complete", "nodeId": "f", "result": {"status": "completed", "output": {}}},
+                {"id": "complete8", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete9", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete10", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete11", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete12", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {}}},
+                {"id": "complete13", "op": "complete", "nodeId": "j", "result": {"status": "completed", "output": {"repeat": false}}}
+            ],
+            "assertions": [
+                {"at": "complete13", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete13", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete13", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete13", "path": "/state/history", "op": "length", "value": 16},
+                {"at": "complete13", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete13", "path": "/state/history/1/nodeId", "op": "equals", "value": "f"},
+                {"at": "complete13", "path": "/state/history/2/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete13", "path": "/state/history/3/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete13", "path": "/state/history/4/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete13", "path": "/state/history/5/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete13", "path": "/state/history/6/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete13", "path": "/state/history/7/nodeId", "op": "equals", "value": "j"},
+                {"at": "complete13", "path": "/state/history/8/nodeId", "op": "equals", "value": "f"},
+                {"at": "complete13", "path": "/state/history/9/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete13", "path": "/state/history/10/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete13", "path": "/state/history/11/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete13", "path": "/state/history/12/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete13", "path": "/state/history/13/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete13", "path": "/state/history/14/nodeId", "op": "equals", "value": "j"},
+                {"at": "complete13", "path": "/state/history/15/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.inner-region-repeats-while-outer-sibling-waits.chosen-first",
+            "description": "Parked branches resumed first-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#inner region repeats while outer sibling waits"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": false}, {"id": "e4", "source": "x", "target": "inner", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "inner", "priority": 5, "isDefault": false}, {"id": "e6", "source": "inner", "target": "a", "priority": 6, "isDefault": false, "condition": "context.repeat"}, {"id": "e7", "source": "inner", "target": "end", "priority": 7, "isDefault": true}, {"id": "e8", "source": "b", "target": "end", "priority": 8, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {"repeat": true}}},
+                {"id": "complete5", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete6", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete7", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete8", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {"repeat": false}}}
+            ],
+            "assertions": [
+                {"at": "complete8", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete8", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete8", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete8", "path": "/state/history", "op": "length", "value": 11},
+                {"at": "complete8", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete8", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete8", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete8", "path": "/state/history/3/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete8", "path": "/state/history/4/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete8", "path": "/state/history/5/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete8", "path": "/state/history/6/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete8", "path": "/state/history/7/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete8", "path": "/state/history/8/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete8", "path": "/state/history/9/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete8", "path": "/state/history/10/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.inner-region-repeats-while-outer-sibling-waits.chosen-last",
+            "description": "Parked branches resumed last-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#inner region repeats while outer sibling waits"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": false}, {"id": "e4", "source": "x", "target": "inner", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "inner", "priority": 5, "isDefault": false}, {"id": "e6", "source": "inner", "target": "a", "priority": 6, "isDefault": false, "condition": "context.repeat"}, {"id": "e7", "source": "inner", "target": "end", "priority": 7, "isDefault": true}, {"id": "e8", "source": "b", "target": "end", "priority": 8, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {"repeat": true}}},
+                {"id": "complete5", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete6", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete7", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete8", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {"repeat": false}}}
+            ],
+            "assertions": [
+                {"at": "complete8", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete8", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete8", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete8", "path": "/state/history", "op": "length", "value": 11},
+                {"at": "complete8", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete8", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete8", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete8", "path": "/state/history/3/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete8", "path": "/state/history/4/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete8", "path": "/state/history/5/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete8", "path": "/state/history/6/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete8", "path": "/state/history/7/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete8", "path": "/state/history/8/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete8", "path": "/state/history/9/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete8", "path": "/state/history/10/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.inner-region-repeats-while-outer-sibling-waits.default-first",
+            "description": "Parked branches resumed first-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#inner region repeats while outer sibling waits"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": false}, {"id": "e4", "source": "x", "target": "inner", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "inner", "priority": 5, "isDefault": false}, {"id": "e6", "source": "inner", "target": "a", "priority": 6, "isDefault": false, "condition": "context.repeat"}, {"id": "e7", "source": "inner", "target": "end", "priority": 7, "isDefault": true}, {"id": "e8", "source": "b", "target": "end", "priority": 8, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {"repeat": true}}},
+                {"id": "complete5", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete6", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete7", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete8", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {"repeat": false}}}
+            ],
+            "assertions": [
+                {"at": "complete8", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete8", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete8", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete8", "path": "/state/history", "op": "length", "value": 11},
+                {"at": "complete8", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete8", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete8", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete8", "path": "/state/history/3/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete8", "path": "/state/history/4/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete8", "path": "/state/history/5/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete8", "path": "/state/history/6/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete8", "path": "/state/history/7/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete8", "path": "/state/history/8/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete8", "path": "/state/history/9/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete8", "path": "/state/history/10/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.inner-region-repeats-while-outer-sibling-waits.default-last",
+            "description": "Parked branches resumed last-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#inner region repeats while outer sibling waits"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": false}, {"id": "e4", "source": "x", "target": "inner", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "inner", "priority": 5, "isDefault": false}, {"id": "e6", "source": "inner", "target": "a", "priority": 6, "isDefault": false, "condition": "context.repeat"}, {"id": "e7", "source": "inner", "target": "end", "priority": 7, "isDefault": true}, {"id": "e8", "source": "b", "target": "end", "priority": 8, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {"repeat": true}}},
+                {"id": "complete5", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete6", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete7", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete8", "op": "complete", "nodeId": "inner", "result": {"status": "completed", "output": {"repeat": false}}}
+            ],
+            "assertions": [
+                {"at": "complete8", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete8", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete8", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete8", "path": "/state/history", "op": "length", "value": 11},
+                {"at": "complete8", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete8", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete8", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete8", "path": "/state/history/3/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete8", "path": "/state/history/4/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete8", "path": "/state/history/5/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete8", "path": "/state/history/6/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete8", "path": "/state/history/7/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete8", "path": "/state/history/8/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete8", "path": "/state/history/9/nodeId", "op": "equals", "value": "inner"},
+                {"at": "complete8", "path": "/state/history/10/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.join-also-forks-into-next-balanced-region.chosen-first",
+            "description": "Parked branches resumed first-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#join also forks into next balanced region"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "j", "priority": 2, "isDefault": false}, {"id": "e3", "source": "b", "target": "j", "priority": 3, "isDefault": false}, {"id": "e4", "source": "j", "target": "x", "priority": 4, "isDefault": false}, {"id": "e5", "source": "j", "target": "y", "priority": 5, "isDefault": false}, {"id": "e6", "source": "x", "target": "end", "priority": 6, "isDefault": false}, {"id": "e7", "source": "y", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "j", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete4", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete4", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete4", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete4", "path": "/state/history", "op": "length", "value": 7},
+                {"at": "complete4", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete4", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete4", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete4", "path": "/state/history/3/nodeId", "op": "equals", "value": "j"},
+                {"at": "complete4", "path": "/state/history/4/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete4", "path": "/state/history/5/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete4", "path": "/state/history/6/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.join-also-forks-into-next-balanced-region.chosen-last",
+            "description": "Parked branches resumed last-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#join also forks into next balanced region"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "j", "priority": 2, "isDefault": false}, {"id": "e3", "source": "b", "target": "j", "priority": 3, "isDefault": false}, {"id": "e4", "source": "j", "target": "x", "priority": 4, "isDefault": false}, {"id": "e5", "source": "j", "target": "y", "priority": 5, "isDefault": false}, {"id": "e6", "source": "x", "target": "end", "priority": 6, "isDefault": false}, {"id": "e7", "source": "y", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": true}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "j", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete4", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete4", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete4", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete4", "path": "/state/history", "op": "length", "value": 7},
+                {"at": "complete4", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete4", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete4", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete4", "path": "/state/history/3/nodeId", "op": "equals", "value": "j"},
+                {"at": "complete4", "path": "/state/history/4/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete4", "path": "/state/history/5/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete4", "path": "/state/history/6/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.join-also-forks-into-next-balanced-region.default-first",
+            "description": "Parked branches resumed first-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#join also forks into next balanced region"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "j", "priority": 2, "isDefault": false}, {"id": "e3", "source": "b", "target": "j", "priority": 3, "isDefault": false}, {"id": "e4", "source": "j", "target": "x", "priority": 4, "isDefault": false}, {"id": "e5", "source": "j", "target": "y", "priority": 5, "isDefault": false}, {"id": "e6", "source": "x", "target": "end", "priority": 6, "isDefault": false}, {"id": "e7", "source": "y", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "j", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete4", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete4", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete4", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete4", "path": "/state/history", "op": "length", "value": 7},
+                {"at": "complete4", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete4", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete4", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete4", "path": "/state/history/3/nodeId", "op": "equals", "value": "j"},
+                {"at": "complete4", "path": "/state/history/4/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete4", "path": "/state/history/5/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete4", "path": "/state/history/6/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.topology.join-also-forks-into-next-balanced-region.default-last",
+            "description": "Parked branches resumed last-active-branch-first; complete history and context.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["conformance/parallel-topology.json#join also forks into next balanced region"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "j", "priority": 2, "isDefault": false}, {"id": "e3", "source": "b", "target": "j", "priority": 3, "isDefault": false}, {"id": "e4", "source": "j", "target": "x", "priority": 4, "isDefault": false}, {"id": "e5", "source": "j", "target": "y", "priority": 5, "isDefault": false}, {"id": "e6", "source": "x", "target": "end", "priority": 6, "isDefault": false}, {"id": "e7", "source": "y", "target": "end", "priority": 7, "isDefault": false}]}, "context": {"choose": false}, "parkActions": true},
+                {"id": "complete0", "op": "complete", "nodeId": "b", "result": {"status": "completed", "output": {}}},
+                {"id": "complete1", "op": "complete", "nodeId": "a", "result": {"status": "completed", "output": {}}},
+                {"id": "complete2", "op": "complete", "nodeId": "j", "result": {"status": "completed", "output": {}}},
+                {"id": "complete3", "op": "complete", "nodeId": "y", "result": {"status": "completed", "output": {}}},
+                {"id": "complete4", "op": "complete", "nodeId": "x", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete4", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete4", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete4", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "complete4", "path": "/state/history", "op": "length", "value": 7},
+                {"at": "complete4", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete4", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "complete4", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "complete4", "path": "/state/history/3/nodeId", "op": "equals", "value": "j"},
+                {"at": "complete4", "path": "/state/history/4/nodeId", "op": "equals", "value": "x"},
+                {"at": "complete4", "path": "/state/history/5/nodeId", "op": "equals", "value": "y"},
+                {"at": "complete4", "path": "/state/history/6/nodeId", "op": "equals", "value": "end"}
+            ]
+        }
+    ]
+}

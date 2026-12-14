@@ -59,6 +59,11 @@ def withCases(tmpPath: Path, cases: list[dict[str, Any]]) -> Path:
         "caseIds": [case.get("id") for case in cases],
     }]
     writeJson(root / "manifest.json", manifest)
+    deviations = readJson(root / "deviations.json")
+    caseIds = {case.get("id") for case in cases}
+    for deviation in deviations["deviations"]:
+        deviation["caseIds"] = [caseId for caseId in deviation["caseIds"] if caseId in caseIds]
+    writeJson(root / "deviations.json", deviations)
     return root
 
 
@@ -133,6 +138,18 @@ def test_rejects_unknown_capability(tmp_path: Path) -> None:
     case = mutatedStarter(lambda c: c.update(requires=["expression-everything-v9"]))
     problems = problemsOf(withCases(tmp_path, [case]))
     assert any("unknown capability 'expression-everything-v9'" in problem for problem in problems)
+
+
+def test_round_trip_is_a_routing_command(tmp_path: Path) -> None:
+    def routed(requires: list[str]) -> dict[str, Any]:
+        workflow = {"id": "w", "name": "W", "nodes": [], "edges": []}
+        return {"id": f"lifecycle.persist.{requires[0]}", "requires": requires,
+                "program": [{"id": "start", "op": "start", "workflow": workflow, "parkActions": True},
+                            {"id": "persist", "op": "roundTrip"}],
+                "assertions": [{"at": "persist", "path": "/state", "op": "present"}]}
+    load_corpus(withCases(tmp_path / "ok", [routed(["routing-pending-v1"])]))
+    problems = problemsOf(withCases(tmp_path / "bad", [routed(["parallel-v1"])]))
+    assert any("command 'persist' (roundTrip)" in problem for problem in problems)
 
 
 def test_rejects_unknown_deviation_id(tmp_path: Path) -> None:
