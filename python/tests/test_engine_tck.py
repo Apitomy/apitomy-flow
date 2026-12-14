@@ -2,8 +2,7 @@
 
 A minimal scripted host mirrors the Java TCK adapter's observation shapes for the commands this engine
 supports today. The independent ``tools/tck`` runner and the full Python adapter remain the authority.
-Cases using commands this local host does not drive yet (``timeout``, ``matchesEvent``, ``eventKey``;
-event delivery arrives in a later task) are reported as explicit skips with reasons.
+Cases using commands this local host does not drive yet are reported as explicit skips with reasons.
 """
 
 import json
@@ -40,7 +39,7 @@ from apitomy_flow.expressions import ExpressionError
 from apitomy_flow.validation import validate_document
 
 FILES = ("lifecycle", "actions", "history", "budgets", "parallel", "recovery", "introspection", "events")
-SUPPORTED_OPS = {"start", "complete", "cancel", "roundTrip", "validate", "info"}
+SUPPORTED_OPS = {"start", "complete", "cancel", "roundTrip", "validate", "info", "timeout", "matchesEvent", "eventKey"}
 
 
 class ScriptedFailure(Exception):
@@ -403,6 +402,18 @@ def execute(case: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[str]]
                 state["instance"] = engine.cancel_workflow(state["workflow"], state["instance"])
             elif op == "info":
                 observation["info"] = _info(engine, state["workflow"], state["instance"], command)
+                continue
+            elif op == "timeout":
+                state["instance"] = engine.on_receive_event_timeout(
+                    state["workflow"], state["instance"], command["nodeId"]
+                )
+            elif op == "matchesEvent":
+                observation["matched"] = engine.matches_event(
+                    state["workflow"], state["instance"], command["event"], node_id=command.get("nodeId")
+                )
+                continue
+            elif op == "eventKey":
+                observation["key"] = engine.evaluate_event_key(state["workflow"], command["nodeId"], command["event"])
                 continue
             elif op == "roundTrip":
                 state["instance"] = instance_from_dict(json.loads(json.dumps(instance_to_dict(state["instance"]))))

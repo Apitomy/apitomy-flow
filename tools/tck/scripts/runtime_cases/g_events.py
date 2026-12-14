@@ -153,6 +153,47 @@ def cases():
              cmd_match("match", shipped("o-1", "eu"))],
         [eq("info", "/info/subscriptionKey", None), eq("match", "/matched", False)],
         provenance=[src(CK, "nullSubscriptionKeyNeverMatches")]))
+    cs.append(case(
+        "events.key.failing-key-expression-yields-null-and-no-match",
+        EV, [cmd_start(keyed(key("'k-' += context.orderId", "'k-' += event.data.missing")), {"orderId": "o-1"}),
+             cmd_info("info", "receive-event"),
+             {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": shipped("o-1", "eu")},
+             cmd_match("match", shipped("o-1", "eu"))],
+        [eq("info", "/info/subscriptionKey", "k-o-1"), eq("eventKey", "/key", None), eq("match", "/matched", False)],
+        description="A correlation key expression that fails at evaluation yields a null key and never matches.",
+        provenance=[src(CK, "evaluatesEventKey"), src(CK, "nullSubscriptionKeyNeverMatches")]))
+    cs.append(case(
+        "events.key.integer-keys-normalize-to-text",
+        EV, [cmd_start(keyed(key("context.orderId", "event.data.orderId")), {"orderId": 7}),
+             cmd_info("info", "receive-event"),
+             {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": shipped(7, "eu")},
+             cmd_match("number", shipped(7, "eu")), cmd_match("text", shipped("7", "eu")),
+             cmd_match("other", shipped(8, "eu"))],
+        [eq("info", "/info/subscriptionKey", "7"), eq("eventKey", "/key", "7"), eq("number", "/matched", True),
+         eq("text", "/matched", True), eq("other", "/matched", False)],
+        description="Scalar keys compare by their text form, so an integer key equals the same digits as a string.",
+        provenance=[src(CK, "matchesEventRequiresEqualKeys")]))
+    cs.append(case(
+        "events.key.event-key-cannot-read-context",
+        EV, [cmd_start(keyed(key("context.orderId", "context.orderId")), {"orderId": "o-1"}),
+             {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": shipped("o-1", "eu")},
+             cmd_match("match", shipped("o-1", "eu"))],
+        [eq("eventKey", "/key", None), eq("match", "/matched", False)],
+        description="The event key is evaluated with an empty context: only the event is in scope.",
+        provenance=[src(CK, "evaluatesEventKey")]))
+    cs.append(case(
+        "events.match.non-string-event-type-never-matches",
+        EV, [cmd_start(recv_wf("1"), {}), cmd_match("number", {"type": 1}), cmd_match("text", {"type": "1"}),
+             cmd_match("missing", {"other": "1"})],
+        [eq("number", "/matched", False), eq("text", "/matched", True), eq("missing", "/matched", False)],
+        description="The event type must be a string equal to the configured type; no coercion is applied.",
+        provenance=[src(EC, "matchesEventByType")]))
+    cs.append(case(
+        "events.match.failing-match-expression-is-no-match",
+        EV, [cmd_start(recv_wf("t", ["('a' += event.missing) == 'a'"]), {}), cmd_match("match", {"type": "t"})],
+        [eq("match", "/matched", False)],
+        description="A match expression that fails at evaluation makes the event a non-match.",
+        provenance=[src(EC, "matchesEventWithELExpressions")]))
     for name, k, problems, method in [
             ("missing-event-expression", key("context.orderId", None),
              [problem("MISSING_CORRELATION_KEY_EXPRESSION", "wait"), START_WARNING], "validatorRequiresBothExpressions"),

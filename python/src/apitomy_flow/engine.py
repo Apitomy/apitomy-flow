@@ -14,6 +14,7 @@ from collections.abc import Callable, Mapping, Sequence
 from .config import ActionConfig, HumanTaskConfig, ReceiveEventConfig, StartConfig, WaitConfig
 from .driver import BranchWork, Driver, WorkKind, complete_history_entry, is_branch_open, merge_context, updated
 from .errors import WorkflowError, WorkflowErrorPhase, WorkflowStateError, WorkflowValidationError
+from .events import event_key, matches, receive_event_config
 from .expressions import resolve_expression as _resolve_expression
 from .graph import WorkflowGraphIndex
 from .info import (
@@ -310,6 +311,79 @@ class WorkflowEngine:
         config = node.typed_config()
         assert isinstance(config, WaitConfig)
         return wait_info(node, config)
+
+    # ------------------------------------------------------------------ receive-event correlation and timeouts
+
+    def matches_event(
+        self,
+        workflow: Workflow,
+        instance: WorkflowInstance,
+        event: Mapping[str, object],
+        *,
+        node_id: str | None = None,
+    ) -> bool:
+        """Whether ``event`` matches a parked receive-event node; never mutates state or delivers the event.
+
+        With ``node_id``: that node must be an eligible parked receive-event branch. Without it: the single
+        current node, else ``True`` if any parked receive-event branch matches.
+        """
+        if node_id is None:
+            if instance.current_node_id is not None:
+                return self.matches_event(workflow, instance, event, node_id=instance.current_node_id)
+            if instance.status is not InstanceStatus.WAITING:
+                return False
+            return any(
+                b.node_id is not None and self.matches_event(workflow, instance, event, node_id=b.node_id)
+                for b in instance.active_branches
+            )
+        if not _is_parked(instance, node_id):
+            return False
+        config = receive_event_config(WorkflowGraphIndex(workflow).node(node_id))
+        if config is None:
+            return False
+        return matches(config, instance.context if instance.context is not None else {}, event)
+
+    def evaluate_event_key(self, workflow: Workflow, node_id: str, event: Mapping[str, object] | None) -> str | None:
+        """Evaluate a receive-event node's correlation event key against ``event`` (event-only scope).
+
+        Returns ``None`` for non-receive-event nodes, absent correlation keys, and failing or null keys.
+        """
+        config = receive_event_config(WorkflowGraphIndex(workflow).node(node_id))
+        return None if config is None else event_key(config, event)
+
+    def on_receive_event_timeout(
+        self, workflow: Workflow, instance: WorkflowInstance, node_id: str
+    ) -> WorkflowInstance:
+        """Resume a parked receive-event branch as timed out and follow its timeout edge.
+
+        The history entry completes with empty output (no event mapping). Returns ``instance`` unchanged
+        when the instance is not WAITING or the node is not an open parked receive-event branch.
+
+        Raises:
+            WorkflowStateError: if the eligible parked node has no timeout edge.
+        """
+        if not _is_parked(instance, node_id):
+            return instance
+        index = WorkflowGraphIndex(workflow)
+        node = index.node(node_id)
+        if receive_event_config(node) is None:
+            return instance
+        assert node is not None
+        timeoutEdge = next((e for e in index.outgoing(node_id) if e.is_timeout), None)
+        if timeoutEdge is None:
+            raise WorkflowStateError(f"Receive-event node has no timeout edge: {node_id}")
+        branch = next(
+            b
+            for b in instance.active_branches
+            if b.node_id == node_id and is_branch_open(instance, b.branch_id, node_id)
+        )
+        driver = self._driver
+        progressed = complete_history_entry(instance, branch.branch_id, node_id, driver.now(), {})
+        progressed = updated(progressed, status=InstanceStatus.RUNNING, updated_on=driver.now())
+        completed = progressed
+        timedOut = NodeResult(NodeResultStatus.COMPLETED, {})
+        driver.fire(lambda listener: listener.on_node_completed(completed, node, timedOut))
+        return driver.advance_branches(workflow, progressed, deque([BranchWork(branch, WorkKind.MOVE, timeoutEdge)]))
 
     # ------------------------------------------------------------------ recovery of external completions
 

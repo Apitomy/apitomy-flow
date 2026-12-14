@@ -1755,10 +1755,14 @@
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.evaluatesEventKey",
             "category": "test",
             "behaviorIds": [
-                "events.key.event-key-is-evaluated-for-a-node"
+                "events.key.event-key-is-evaluated-for-a-node",
+                "events.key.failing-key-expression-yields-null-and-no-match",
+                "events.key.event-key-cannot-read-context"
             ],
             "caseIds": [
-                "events.key.event-key-is-evaluated-for-a-node"
+                "events.key.event-key-is-evaluated-for-a-node",
+                "events.key.failing-key-expression-yields-null-and-no-match",
+                "events.key.event-key-cannot-read-context"
             ],
             "disposition": "shared"
         },
@@ -1781,10 +1785,12 @@
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.matchesEventRequiresEqualKeys",
             "category": "test",
             "behaviorIds": [
-                "events.key.matching-requires-equal-keys"
+                "events.key.matching-requires-equal-keys",
+                "events.key.integer-keys-normalize-to-text"
             ],
             "caseIds": [
-                "events.key.matching-requires-equal-keys"
+                "events.key.matching-requires-equal-keys",
+                "events.key.integer-keys-normalize-to-text"
             ],
             "disposition": "shared"
         },
@@ -1807,10 +1813,12 @@
             "sourceSymbol": "WorkflowEngineCorrelationKeyTest.nullSubscriptionKeyNeverMatches",
             "category": "test",
             "behaviorIds": [
-                "events.key.null-keys-never-match"
+                "events.key.null-keys-never-match",
+                "events.key.failing-key-expression-yields-null-and-no-match"
             ],
             "caseIds": [
-                "events.key.null-keys-never-match"
+                "events.key.null-keys-never-match",
+                "events.key.failing-key-expression-yields-null-and-no-match"
             ],
             "disposition": "shared"
         },
@@ -2359,10 +2367,12 @@
             "sourceSymbol": "WorkflowEngineEventCorrelationTest.matchesEventByType",
             "category": "test",
             "behaviorIds": [
-                "events.match.by-event-type"
+                "events.match.by-event-type",
+                "events.match.non-string-event-type-never-matches"
             ],
             "caseIds": [
-                "events.match.by-event-type"
+                "events.match.by-event-type",
+                "events.match.non-string-event-type-never-matches"
             ],
             "disposition": "shared"
         },
@@ -2372,10 +2382,12 @@
             "sourceSymbol": "WorkflowEngineEventCorrelationTest.matchesEventWithELExpressions",
             "category": "test",
             "behaviorIds": [
-                "events.match.expressions-compare-event-and-context"
+                "events.match.expressions-compare-event-and-context",
+                "events.match.failing-match-expression-is-no-match"
             ],
             "caseIds": [
-                "events.match.expressions-compare-event-and-context"
+                "events.match.expressions-compare-event-and-context",
+                "events.match.failing-match-expression-is-no-match"
             ],
             "disposition": "shared"
         },

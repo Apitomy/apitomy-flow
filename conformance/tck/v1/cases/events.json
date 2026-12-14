@@ -218,6 +218,89 @@
             ]
         },
         {
+            "id": "events.key.failing-key-expression-yields-null-and-no-match",
+            "description": "A correlation key expression that fails at evaluation yields a null key and never matches.",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.evaluatesEventKey", "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.nullSubscriptionKeyNeverMatches"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "'k-' += context.orderId", "eventKey": "'k-' += event.data.missing"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"orderId": "o-1"}},
+                {"id": "info", "op": "info", "kind": "receive-event"},
+                {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "eu"}}},
+                {"id": "match", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "eu"}}}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/subscriptionKey", "op": "equals", "value": "k-o-1"},
+                {"at": "eventKey", "path": "/key", "op": "equals", "value": null},
+                {"at": "match", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.key.integer-keys-normalize-to-text",
+            "description": "Scalar keys compare by their text form, so an integer key equals the same digits as a string.",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.matchesEventRequiresEqualKeys"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "context.orderId", "eventKey": "event.data.orderId"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"orderId": 7}},
+                {"id": "info", "op": "info", "kind": "receive-event"},
+                {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": {"type": "order-shipped", "data": {"orderId": 7, "region": "eu"}}},
+                {"id": "number", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": 7, "region": "eu"}}},
+                {"id": "text", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": "7", "region": "eu"}}},
+                {"id": "other", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": 8, "region": "eu"}}}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/subscriptionKey", "op": "equals", "value": "7"},
+                {"at": "eventKey", "path": "/key", "op": "equals", "value": "7"},
+                {"at": "number", "path": "/matched", "op": "equals", "value": true},
+                {"at": "text", "path": "/matched", "op": "equals", "value": true},
+                {"at": "other", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.key.event-key-cannot-read-context",
+            "description": "The event key is evaluated with an empty context: only the event is in scope.",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.evaluatesEventKey"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "context.orderId", "eventKey": "context.orderId"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"orderId": "o-1"}},
+                {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "eu"}}},
+                {"id": "match", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "eu"}}}
+            ],
+            "assertions": [
+                {"at": "eventKey", "path": "/key", "op": "equals", "value": null},
+                {"at": "match", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.match.non-string-event-type-never-matches",
+            "description": "The event type must be a string equal to the configured type; no coercion is applied.",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventByType"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "1"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "number", "op": "matchesEvent", "event": {"type": 1}},
+                {"id": "text", "op": "matchesEvent", "event": {"type": "1"}},
+                {"id": "missing", "op": "matchesEvent", "event": {"other": "1"}}
+            ],
+            "assertions": [
+                {"at": "number", "path": "/matched", "op": "equals", "value": false},
+                {"at": "text", "path": "/matched", "op": "equals", "value": true},
+                {"at": "missing", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.match.failing-match-expression-is-no-match",
+            "description": "A match expression that fails at evaluation makes the event a non-match.",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventWithELExpressions"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "t", "match": ["('a' += event.missing) == 'a'"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "match", "op": "matchesEvent", "event": {"type": "t"}}
+            ],
+            "assertions": [
+                {"at": "match", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
             "id": "events.validation.correlation-key-missing-event-expression",
             "requires": ["validation-v1"],
             "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.validatorRequiresBothExpressions"],
