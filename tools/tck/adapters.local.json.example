@@ -3,7 +3,7 @@
         {
             "id": "java",
             "profile": "java-runtime-v1",
-            "command": ["java", "-jar", "engine/target/flow-tck-adapter.jar"],
+            "command": ["engine/tck-adapter.sh"],
             "cwd": "."
         },
         {
