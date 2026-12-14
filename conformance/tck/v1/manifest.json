@@ -212,7 +212,8 @@
                 "parallel.events.concurrent-receive-events-are-branch-addressable",
                 "parallel.runtime.nested-fork-join-fires-each-join-once",
                 "parallel.runtime.fork-into-pending-actions-parks-both",
-                "parallel.runtime.one-pending-and-one-completing-branch"
+                "parallel.runtime.one-pending-and-one-completing-branch",
+                "parallel.runtime.convenience-completion-rejects-multiple-branches"
             ]
         },
         {

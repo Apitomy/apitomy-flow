@@ -67,6 +67,8 @@ def main():
     for m in MODULES:
         for c in importlib.import_module(m).cases():
             for p in c.get("provenance", []):
+                if "/src/main/" in p:
+                    continue  # production-source provenance (no native test to migrate)
                 covered.setdefault(p, []).append(c["id"])
     before = sum(r["disposition"] == "pending" for r in data["records"])
     seen = set()

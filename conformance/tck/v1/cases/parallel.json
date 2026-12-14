@@ -2703,6 +2703,37 @@
                 {"at": "start", "path": "/state/context", "op": "equals", "value": {"left": 1}},
                 {"at": "start", "path": "/state/joinArrivals", "op": "equals", "value": {"j": ["e3"]}}
             ]
+        },
+        {
+            "id": "parallel.runtime.convenience-completion-rejects-multiple-branches",
+            "description": "Convenience completion is rejected while several branches are parked; explicit node completion advances one branch.",
+            "requires": ["runtime-host-v1", "parallel-v1"],
+            "provenance": ["engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java#WorkflowEngine.completeCurrentNode"],
+            "host": {"executors": {"tj": {"responses": [{"kind": "result", "status": "completed", "output": {"joined": true}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "h1", "name": "h1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "h2", "name": "h2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "tj"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "h1", "priority": 0}, {"id": "e2", "source": "start", "target": "h2", "priority": 0}, {"id": "e3", "source": "h1", "target": "j", "priority": 0}, {"id": "e4", "source": "h2", "target": "j", "priority": 0}, {"id": "e5", "source": "j", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "convenience", "op": "complete", "result": {"status": "completed", "output": {"left": 1}}},
+                {"id": "explicit", "op": "complete", "result": {"status": "completed", "output": {"right": 2}}, "nodeId": "h2"},
+                {"id": "last", "op": "complete", "result": {"status": "completed", "output": {"left": 1}}, "nodeId": "h1"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": null},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "h1"}, {"branchId": "root.1", "nodeId": "h2"}]},
+                {"at": "convenience", "path": "/error", "op": "containsFields", "value": {"category": "invalid-call"}},
+                {"at": "convenience", "path": "/state", "op": "absent"},
+                {"at": "convenience", "path": "/executorCalls", "op": "length", "value": 0},
+                {"at": "explicit", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "explicit", "path": "/state/currentNodeId", "op": "equals", "value": "h1"},
+                {"at": "explicit", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "h1"}]},
+                {"at": "explicit", "path": "/state/context", "op": "equals", "value": {"right": 2}},
+                {"at": "explicit", "path": "/state/joinArrivals", "op": "equals", "value": {"j": ["e4"]}},
+                {"at": "explicit", "path": "/executorCalls", "op": "length", "value": 0},
+                {"at": "last", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "last", "path": "/state/context", "op": "equals", "value": {"right": 2, "left": 1, "joined": true}},
+                {"at": "last", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "last", "path": "/executorCalls", "op": "length", "value": 1}
+            ]
         }
     ]
 }

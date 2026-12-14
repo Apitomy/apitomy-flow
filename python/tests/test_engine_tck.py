@@ -1,9 +1,9 @@
-"""Local data-driven smoke run of linear shared runtime cases (``lifecycle``, ``actions``, ``history``, ``budgets``).
+"""Local data-driven run of shared runtime cases (lifecycle, actions, history, budgets, parallel, recovery).
 
 A minimal scripted host mirrors the Java TCK adapter's observation shapes for the commands this engine
 supports today. The independent ``tools/tck`` runner and the full Python adapter remain the authority.
 Cases using commands this local host does not drive yet (``info``, ``timeout``, ``matchesEvent``,
-``eventKey``; introspection and events arrive in later tasks) are excluded and tracked as pending.
+``eventKey``; introspection and events arrive in later tasks) are reported as explicit skips with reasons.
 """
 
 import json
@@ -37,9 +37,10 @@ from apitomy_flow import (
     workflow_from_dict,
 )
 from apitomy_flow.expressions import ExpressionError
+from apitomy_flow.validation import validate_document
 
-FILES = ("lifecycle", "actions", "history", "budgets")
-SUPPORTED_OPS = {"start", "complete", "cancel", "roundTrip"}
+FILES = ("lifecycle", "actions", "history", "budgets", "parallel", "recovery")
+SUPPORTED_OPS = {"start", "complete", "cancel", "roundTrip", "validate"}
 
 
 class ScriptedFailure(Exception):
@@ -376,6 +377,9 @@ def execute(case: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[str]]
         observations[command["id"]] = observation
         op = command["op"]
         try:
+            if op == "validate":
+                observation["problems"] = [p.to_dict() for p in validate_document(command["workflow"])]
+                continue
             if op == "start":
                 try:
                     flow = workflow_from_dict(command["workflow"])
@@ -410,28 +414,28 @@ def execute(case: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[str]]
     return observations, host.harnessErrors
 
 
-def _cases() -> tuple[list[Any], list[str]]:
+def _cases() -> list[Any]:
+    """Every runtime case as a pytest param; inapplicable or not-yet-drivable cases are explicit skips."""
     profiles = json.loads((TCK / "profiles.json").read_text(encoding="utf-8"))["profiles"]
     capabilities = profiles["python-runtime-v1"]["capabilities"]
     params: list[Any] = []
-    pending: list[str] = []
     for name in FILES:
         for case in json.loads((TCK / "cases" / f"{name}.json").read_text(encoding="utf-8"))["cases"]:
-            if not all(capabilities.get(cap, {}).get("status") == "required" for cap in case["requires"]):
-                continue
-            ops = {command["op"] for command in case["program"]}
-            if not ops <= SUPPORTED_OPS:
-                pending.append(case["id"])
-                continue
-            params.append(pytest.param(case, id=case["id"]))
-    return params, pending
+            unsupported = [cap for cap in case["requires"] if capabilities.get(cap, {}).get("status") != "required"]
+            missing = sorted({command["op"] for command in case["program"]} - SUPPORTED_OPS)
+            if unsupported:
+                reason = f"capability not required by python-runtime-v1: {', '.join(unsupported)}"
+                params.append(pytest.param(case, id=case["id"], marks=pytest.mark.skip(reason=reason)))
+            elif missing:
+                reason = f"pending: local host does not drive op(s) {', '.join(missing)} yet"
+                params.append(pytest.param(case, id=case["id"], marks=pytest.mark.skip(reason=reason)))
+            else:
+                params.append(pytest.param(case, id=case["id"]))
+    return params
 
 
-CASES, PENDING = _cases()
-
-
-@pytest.mark.parametrize("case", CASES)
-def test_linear_runtime_case(case: dict[str, Any]) -> None:
+@pytest.mark.parametrize("case", _cases())
+def test_runtime_case(case: dict[str, Any]) -> None:
     observations, harnessErrors = execute(case)
     assert harnessErrors == []
 

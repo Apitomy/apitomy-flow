@@ -289,4 +289,24 @@ def cases():
         host={"executors": {"t1": echo("left", 1), "t2": script(result("pending", {})),
                             "tj": script(result("completed", {}), expectedUnused=1)}},
         provenance=[src(P, "forkWithOnePendingAndOneCompletingBranchLeavesOnlyThePendingOneParked")]))
+    cs.append(case(
+        "parallel.runtime.convenience-completion-rejects-multiple-branches",
+        HP, [cmd_start(wf([start(), human("h1"), human("h2"), action("j", "tj"), end()],
+                          [edge("e1", "start", "h1"), edge("e2", "start", "h2"), edge("e3", "h1", "j"),
+                           edge("e4", "h2", "j"), edge("e5", "j", "end")]), {}),
+             cmd_complete("convenience", None, output={"left": 1}),
+             cmd_complete("explicit", "h2", output={"right": 2}),
+             cmd_complete("last", "h1", output={"left": 1})],
+        flat(status("start", "waiting"), eq("start", "/state/currentNodeId", None),
+             branches("start", [("root.0", "h1"), ("root.1", "h2")]),
+             has("convenience", "/error", {"category": "invalid-call"}), absent("convenience", "/state"),
+             calls("convenience", 0),
+             status("explicit", "waiting"), eq("explicit", "/state/currentNodeId", "h1"),
+             branches("explicit", [("root.0", "h1")]), eq("explicit", "/state/context", {"right": 2}),
+             eq("explicit", "/state/joinArrivals", {"j": ["e4"]}), calls("explicit", 0),
+             status("last", "completed"), eq("last", "/state/context", {"right": 2, "left": 1, "joined": True}),
+             eq("last", "/state/joinArrivals", {}), calls("last", 1)),
+        host={"executors": {"tj": echo("joined", True)}},
+        description="Convenience completion is rejected while several branches are parked; explicit node completion advances one branch.",
+        provenance=["engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java#WorkflowEngine.completeCurrentNode"]))
     return cs
