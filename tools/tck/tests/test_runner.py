@@ -203,3 +203,20 @@ def test_cli_strict_rejects_pending_inventory(tmp_path: Path, capsys: pytest.Cap
     assert main(["run", "--root", str(root), "--adapter-config", str(_write_config(tmp_path, "correct")),
                  "--report-dir", str(tmp_path / "r"), "--strict"]) == 1
     assert "pending" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("restartMode", ["crash-then-wrong-profile", "crash-then-missing-capability"])
+def test_restarted_adapter_is_re_described(tmp_path: Path, restartMode: str) -> None:
+    extra = {"id": "expression.common.literal", "requires": ["expression-common-v1"],
+             "program": [{"id": "e", "op": "expression", "source": "true"}],
+             "assertions": [{"at": "e", "path": "/condition", "op": "equals", "value": True}]}
+    corpus = load_corpus(_scratch_corpus(tmp_path, [extra]))
+    config = AdapterConfig(id="fake", profile="java-runtime-v1",
+                           command=(sys.executable, FAKE, restartMode, "java-runtime-v1", str(tmp_path / "marker")),
+                           cwd=TESTS_DIR)
+    report = run_cases(corpus, [config], None)
+    results = report.adapters[0].results
+    assert [result.status for result in results] == ["error", "error"]
+    assert "exited" in results[0].reason
+    assert "describe" in results[1].reason
+    assert not report.passed

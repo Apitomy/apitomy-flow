@@ -20,7 +20,8 @@ from typing import IO, Any
 DEFAULT_TIMEOUT: float = 30.0
 MAX_RESPONSE_BYTES: int = 16 * 1024 * 1024
 STDERR_LIMIT: int = 64 * 1024
-_CLOSE_GRACE: float = 5.0
+#: Seconds to wait for an adapter to exit after stdout EOF or stdin close.
+CLOSE_GRACE: float = 5.0
 
 
 class AdapterError(Exception):
@@ -37,9 +38,10 @@ class AdapterProcess:
     """A running adapter subprocess speaking the TCK JSON Lines protocol."""
 
     def __init__(self, command: Sequence[str], cwd: Path, timeout: float = DEFAULT_TIMEOUT,
-                 max_response_bytes: int = MAX_RESPONSE_BYTES) -> None:
+                 max_response_bytes: int = MAX_RESPONSE_BYTES, close_grace: float = CLOSE_GRACE) -> None:
         """Start ``command`` in ``cwd`` in its own process group; ``timeout`` applies to each request."""
         self.timeout: float = timeout
+        self.closeGrace: float = close_grace
         self.maxResponseBytes: int = max_response_bytes
         self._lines: queue.Queue[tuple[str, bytes]] = queue.Queue()
         self._stderr = bytearray()
@@ -120,7 +122,11 @@ class AdapterProcess:
         except queue.Empty:
             raise self._fail("timeout", f"no response to request '{requestId}' within {self.timeout}s") from None
         if kind == "eof":
-            self._process.wait(_CLOSE_GRACE)
+            try:
+                self._process.wait(self.closeGrace)
+            except subprocess.TimeoutExpired:
+                raise self._fail("exited", f"adapter closed stdout but kept running during request "
+                                           f"'{requestId}'") from None
             raise self._fail("exited", f"adapter exited with code {self._process.returncode} "
                                        f"during request '{requestId}'")
         if kind == "oversized":
@@ -156,13 +162,13 @@ class AdapterProcess:
         except OSError:
             pass
         try:
-            self._process.wait(_CLOSE_GRACE)
+            self._process.wait(self.closeGrace)
         except subprocess.TimeoutExpired:
             raise self._fail("timeout", "adapter did not exit after stdin closed") from None
         finally:
             self.kill()
-        self._stdoutThread.join(_CLOSE_GRACE)
-        self._stderrThread.join(_CLOSE_GRACE)
+        self._stdoutThread.join(CLOSE_GRACE)
+        self._stderrThread.join(CLOSE_GRACE)
         for stream in (self._process.stdout, self._process.stderr):
             if stream is not None:
                 stream.close()

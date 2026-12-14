@@ -92,3 +92,11 @@ def test_missing_executable_is_adapter_error() -> None:
     with pytest.raises(AdapterError) as info:
         AdapterProcess([str(TESTS_DIR / "does-not-exist")], TESTS_DIR, 1.0)
     assert info.value.kind == "start-failed"
+
+
+def test_stdout_closed_but_process_running_is_exited_error() -> None:
+    adapter = AdapterProcess([sys.executable, FAKE, "close-stdout"], TESTS_DIR, 10.0, close_grace=0.5)
+    with adapter, pytest.raises(AdapterError) as info:
+        adapter.request(_request("case.one"))
+    assert info.value.kind == "exited"
+    assert adapter.returncode is not None

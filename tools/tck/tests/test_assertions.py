@@ -75,3 +75,12 @@ def test_harness_vector(vector: dict[str, Any]) -> None:
     else:
         with pytest.raises(AssertionMismatch):
             assert_observation(vector["actual"], assertion)
+
+
+def test_large_integers_compare_exactly_with_floats() -> None:
+    with pytest.raises(AssertionMismatch):
+        assert_observation(9007199254740993, Assertion(path="", op="equals", value=9007199254740992.0))
+    with pytest.raises(AssertionMismatch):
+        assert_observation(9007199254740992.0, Assertion(path="", op="equals", value=9007199254740993))
+    assert_observation(9007199254740992.0, Assertion(path="", op="equals", value=9007199254740992))
+    assert_observation(0.1, Assertion(path="", op="equals", value=0.1))

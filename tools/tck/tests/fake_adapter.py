@@ -1,11 +1,13 @@
 """Deliberately simple fake TCK adapter used to test the runner's transport and comparison gates.
 
-Usage: ``python fake_adapter.py MODE [PROFILE]``. The fake understands only ``expression`` commands whose
+Usage: ``python fake_adapter.py MODE [PROFILE [MARKER]]``. ``crash-then-<mode>`` exits on the first
+execute and, once ``MARKER`` exists, restarts in ``<mode>``. The fake understands only ``expression`` commands whose
 source is a JSON literal or ``context.<name> + <integer>``; it never sees expected values. Modes other than
 ``correct`` break the protocol (or the result) in exactly one way so tests can prove the runner fails.
 """
 
 import json
+import os
 import re
 import sys
 import time
@@ -78,12 +80,20 @@ def main() -> int:
         request = json.loads(line)
         print(f"fake adapter received {request.get('operation')}", file=sys.stderr, flush=True)
         if request["operation"] == "describe":
+            if mode.startswith("crash-then-"):
+                marker = Path(sys.argv[3])
+                if marker.exists():
+                    mode = mode.removeprefix("crash-then-")
+                else:
+                    marker.write_text("started", encoding="utf-8")
+                    mode = "exit"
             capabilities = _capabilities(profile)
             if mode == "missing-capability":
                 capabilities = capabilities[1:]
+            declared = "python-runtime-v1" if mode == "wrong-profile" else profile
             response: dict[str, Any] = {"protocolVersion": 1, "requestId": request["requestId"],
                                         "implementation": "fake-adapter", "revision": "fake-revision",
-                                        "profile": profile, "capabilities": capabilities}
+                                        "profile": declared, "capabilities": capabilities}
             sys.stdout.write(json.dumps(response) + "\n")
             sys.stdout.flush()
             continue
@@ -96,6 +106,10 @@ def main() -> int:
             response["requestId"] = "not-" + request["requestId"]
         if mode == "exit":
             return 3
+        if mode == "close-stdout":
+            sys.stdout.close()
+            os.close(1)
+            time.sleep(3600)
         if mode == "timeout":
             time.sleep(3600)
         if mode == "invalid-json":

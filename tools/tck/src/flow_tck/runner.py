@@ -191,10 +191,20 @@ class _Session:
         self.maxResponseBytes = maxResponseBytes
         self.process: AdapterProcess | None = None
 
+    def ensure_started(self, corpus: Corpus, report: AdapterReport) -> None:
+        """Start the adapter if needed and verify it with ``describe``; raise ``AdapterError`` if unverified."""
+        if self.process is not None:
+            return
+        self.process = AdapterProcess(self.config.command, self.config.cwd, self.timeout,
+                                      max_response_bytes=self.maxResponseBytes)
+        fatal = _describe(self, corpus, report)
+        if fatal is not None:
+            self.discard()
+            raise AdapterError("describe", fatal)
+
     def request(self, message: dict[str, Any]) -> dict[str, Any]:
         if self.process is None:
-            self.process = AdapterProcess(self.config.command, self.config.cwd, self.timeout,
-                                          max_response_bytes=self.maxResponseBytes)
+            raise AdapterError("not-started", "adapter process is not running")
         try:
             return self.validator.check_response(message, self.process.request(message))
         except (AdapterError, ProtocolViolation):
@@ -244,11 +254,11 @@ def _run_adapter(corpus: Corpus, config: AdapterConfig, cases: list[dict[str, An
                           for case in cases]
         return report
     session = _Session(config, ProtocolValidator(corpus.root), timeout, maxResponseBytes)
-    fatal: str | None
+    fatal: str | None = None
     try:
-        fatal = _describe(session, corpus, report)
-    except Exception as error:  # noqa: BLE001 - any start failure is a reported error, never a pass
-        fatal = f"describe failed: {error}"
+        session.ensure_started(corpus, report)
+    except AdapterError as error:
+        fatal = str(error)
     try:
         for case in cases:
             result = CaseResult(case["id"], categories.get(case["id"], ""), ERROR)
@@ -261,6 +271,7 @@ def _run_adapter(corpus: Corpus, config: AdapterConfig, cases: list[dict[str, An
                 result.reason = fatal
                 continue
             try:
+                session.ensure_started(corpus, report)
                 response = session.request(execute_request(case))
             except (AdapterError, ProtocolViolation) as error:
                 result.reason = str(error)

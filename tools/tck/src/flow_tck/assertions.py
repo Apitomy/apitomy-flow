@@ -9,6 +9,7 @@ compare by value (``1`` equals ``1.0``) and a missing value is distinct from ``n
 import math
 import re
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Any
 
 OPERATORS: frozenset[str] = frozenset(
@@ -118,8 +119,7 @@ def json_difference(expected: object, actual: object, pointer: str = "") -> str 
         actualNumber = float(actual)  # type: ignore[arg-type]
         if not (math.isfinite(expectedNumber) and math.isfinite(actualNumber)):
             return f"non-finite number at '{pointer}'"
-        same = expected == actual if isinstance(expected, int) and isinstance(actual, int) \
-            else expectedNumber == actualNumber
+        same = Fraction(expected) == Fraction(actual)  # type: ignore[call-overload]
         return None if same else f"number differs at '{pointer}'"
     if expectedType == "array":
         expectedItems: list[Any] = expected  # type: ignore[assignment]
