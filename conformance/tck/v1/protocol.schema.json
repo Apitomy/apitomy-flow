@@ -450,9 +450,10 @@
                     }
                 }
             },
-            "description": "Successful execute/import response: one observation per program command, keyed by commandId."
+            "description": "Successful execute response: one observation per program command, keyed by commandId."
         },
         "exportResponse": {
+            "description": "Successful export/import response: observations plus the unnormalized runtime workflow and instance wire after the program (for import, the continued instance).",
             "type": "object",
             "additionalProperties": false,
             "required": [

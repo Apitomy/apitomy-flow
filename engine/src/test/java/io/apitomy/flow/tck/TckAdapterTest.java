@@ -182,6 +182,9 @@ class TckAdapterTest {
         JsonNode imported = serve(MAPPER.writeValueAsString(request)).get(0);
         assertEquals("completed", imported.path("observations").get(0).path("state").path("status").asString(),
             imported.toString());
+        assertEquals("completed", imported.path("instance").path("status").asString().toLowerCase());
+        assertEquals(exported.path("instance").path("createdOn"), imported.path("instance").path("createdOn"));
+        assertEquals(exported.path("workflow").path("id"), imported.path("workflow").path("id"));
     }
 
     @Test

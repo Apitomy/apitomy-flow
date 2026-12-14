@@ -16,7 +16,7 @@ DESCRIBE_REQUEST_ID: str = "describe"
 RESPONSE_DEFINITIONS: dict[str, str] = {
     "describe": "describeResponse",
     "execute": "observationResponse",
-    "import": "observationResponse",
+    "import": "exportResponse",
     "export": "exportResponse",
 }
 

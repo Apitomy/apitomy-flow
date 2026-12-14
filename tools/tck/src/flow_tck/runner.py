@@ -140,8 +140,9 @@ def _not_applicable_reason(corpus: Corpus, profileId: str, case: dict[str, Any])
     return f"profile {profileId}: " + ", ".join(missing)
 
 
-def _evaluate(case: dict[str, Any], profileId: str, response: dict[str, Any], result: CaseResult) -> None:
-    """Check observation coverage and assertions, filling ``result``."""
+def evaluate_observations(case: dict[str, Any], profileId: str, response: dict[str, Any],
+                          result: CaseResult) -> None:
+    """Check observation coverage against ``case["program"]`` and apply its assertions, filling ``result``."""
     observations: list[dict[str, Any]] = response["observations"]
     result.observations = observations
     commandIds = [command["id"] for command in case["program"]]
@@ -180,11 +181,12 @@ def _evaluate(case: dict[str, Any], profileId: str, response: dict[str, Any], re
     result.status = FAILED if result.failures else PASSED
 
 
-class _Session:
+class AdapterSession:
     """Owns the adapter process for one adapter, restarting it after transport failures."""
 
     def __init__(self, config: AdapterConfig, validator: ProtocolValidator, timeout: float,
                  maxResponseBytes: int) -> None:
+        """Create an unstarted session for ``config``."""
         self.config = config
         self.validator = validator
         self.timeout = timeout
@@ -203,6 +205,7 @@ class _Session:
             raise AdapterError("describe", fatal)
 
     def request(self, message: dict[str, Any]) -> dict[str, Any]:
+        """Send ``message`` and return its validated response; discard the process on any fault."""
         if self.process is None:
             raise AdapterError("not-started", "adapter process is not running")
         try:
@@ -212,6 +215,7 @@ class _Session:
             raise
 
     def discard(self) -> None:
+        """Kill and forget the adapter process."""
         if self.process is not None:
             self.process.kill()
             try:
@@ -221,12 +225,13 @@ class _Session:
             self.process = None
 
     def close(self) -> None:
+        """Close the adapter process cleanly, raising ``AdapterError`` on shutdown faults."""
         if self.process is not None:
             process, self.process = self.process, None
             process.close()
 
 
-def _describe(session: _Session, corpus: Corpus, report: AdapterReport) -> str | None:
+def _describe(session: AdapterSession, corpus: Corpus, report: AdapterReport) -> str | None:
     """Run ``describe`` and verify profile/capabilities; return a fatal reason or ``None``."""
     try:
         description = session.request(describe_request())
@@ -253,7 +258,7 @@ def _run_adapter(corpus: Corpus, config: AdapterConfig, cases: list[dict[str, An
         report.results = [CaseResult(case["id"], categories.get(case["id"], ""), ERROR, "unknown profile")
                           for case in cases]
         return report
-    session = _Session(config, ProtocolValidator(corpus.root), timeout, maxResponseBytes)
+    session = AdapterSession(config, ProtocolValidator(corpus.root), timeout, maxResponseBytes)
     fatal: str | None = None
     try:
         session.ensure_started(corpus, report)
@@ -276,7 +281,7 @@ def _run_adapter(corpus: Corpus, config: AdapterConfig, cases: list[dict[str, An
             except (AdapterError, ProtocolViolation) as error:
                 result.reason = str(error)
                 continue
-            _evaluate(case, config.profile, response, result)
+            evaluate_observations(case, config.profile, response, result)
     finally:
         try:
             session.close()

@@ -73,10 +73,10 @@ final class TckSession {
             }
         }
         ArrayNode harnessErrors = host.finish();
-        if ("export".equals(operation)) {
+        if ("export".equals(operation) || "import".equals(operation)) {
             response.set("workflow", workflow == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(workflow));
             response.set("instance", instance == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(instance));
-            if (instance == null) {
+            if (instance == null && "export".equals(operation)) {
                 host.harnessError("adapterFailure", "export program produced no runtime instance");
             }
         }

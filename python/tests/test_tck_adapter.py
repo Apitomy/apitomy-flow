@@ -146,6 +146,9 @@ def test_export_then_import_resumes_from_real_wire() -> None:
     assert "harnessErrors" not in imported
     assert state["instanceId"] == "i-9" and state["status"] == "completed"
     assert [visit["nodeId"] for visit in state["history"]] == ["start", "act", "end"]
+    assert imported["workflow"] == exported["workflow"]
+    assert imported["instance"]["status"] == "completed"
+    assert imported["instance"]["createdOn"] == exported["instance"]["createdOn"]
 
 
 def test_export_without_instance_is_a_harness_error() -> None:

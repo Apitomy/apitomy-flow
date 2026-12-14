@@ -304,12 +304,38 @@ def _check_case(case: Mapping[str, Any], profiles: Mapping[str, Any], capability
                 problems.append(f"case '{caseId}': deviation '{deviationId}' does not cover profile '{profileId}'")
 
     problems.extend(_conflicts(caseId, "base", case["assertions"]))
+    if "interchange" in case:
+        problems.extend(_check_interchange(caseId, case["interchange"], requires))
     for profileId in applicable:
         effective = list(case["assertions"]) + [
             a for v in variants if profileId in v["profiles"] for a in v["assertions"]]
         if not effective:
             problems.append(f"case '{caseId}': no expectations for applicable profile '{profileId}'")
         problems.extend(_conflicts(caseId, profileId, effective))
+    return problems
+
+
+def _check_interchange(caseId: str, interchange: Mapping[str, Any], requires: set[str]) -> list[str]:
+    """Apply the semantic rules for a case's interchange continuation."""
+    problems: list[str] = []
+    if "runtime-wire-v1" not in requires:
+        problems.append(f"case '{caseId}': interchange needs runtime-wire-v1 in requires")
+    commandIds: set[str] = set()
+    for command in interchange["program"]:
+        if command["id"] in commandIds:
+            problems.append(f"case '{caseId}': duplicate interchange command id '{command['id']}'")
+        commandIds.add(command["id"])
+        if not requires & COMMAND_CAPABILITIES.get(command["op"], frozenset()):
+            problems.append(f"case '{caseId}': interchange command '{command['id']}' ({command['op']}) is not "
+                            f"covered by requires")
+    for section in interchange.get("host", {}):
+        if HOST_CAPABILITIES[section] not in requires:
+            problems.append(f"case '{caseId}': interchange host '{section}' needs {HOST_CAPABILITIES[section]} "
+                            f"in requires")
+    for assertion in interchange["assertions"]:
+        if assertion["at"] not in commandIds:
+            problems.append(f"case '{caseId}': interchange assertion targets unknown command '{assertion['at']}'")
+    problems.extend(_conflicts(caseId, "interchange", interchange["assertions"]))
     return problems
 
 

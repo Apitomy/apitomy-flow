@@ -24,7 +24,7 @@ from flow_tck.legacy import (
     slug,
     topology_visit_counts,
 )
-from flow_tck.runner import CaseResult, _evaluate
+from flow_tck.runner import CaseResult, evaluate_observations
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[3]
 CONFORMANCE: Path = REPO_ROOT / "conformance"
@@ -233,7 +233,7 @@ def _mutate(observations: list[dict[str, Any]], mutation: dict[str, Any]) -> lis
 
 def _evaluate_case(case: dict[str, Any], profile: str, observations: list[dict[str, Any]]) -> CaseResult:
     result = CaseResult(caseId=case["id"], category="", status="")
-    _evaluate(case, profile, {"observations": observations}, result)
+    evaluate_observations(case, profile, {"observations": observations}, result)
     return result
 
 

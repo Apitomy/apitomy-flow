@@ -81,7 +81,7 @@ class Session:
             "requestId": request["requestId"],
             "observations": observations,
         }
-        if operation == "export":
+        if operation in ("export", "import"):
             response["workflow"] = {} if self._workflow is None else json.loads(dump_workflow(self._workflow))
             response["instance"] = {} if self._instance is None else json.loads(dump_instance(self._instance))
         harnessErrors = self._host.finish()

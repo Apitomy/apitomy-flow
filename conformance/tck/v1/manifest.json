@@ -113,7 +113,9 @@
         {
             "path": "cases/definitions.json",
             "category": "definitions",
-            "caseIds": ["definition.config.all-built-in-configs"]
+            "caseIds": [
+                "definition.config.all-built-in-configs"
+            ]
         },
         {
             "path": "cases/serialization.json",
@@ -614,6 +616,24 @@
                 "template.render.containers",
                 "template.classify.engine-only-syntax"
             ]
+        },
+        {
+            "path": "cases/interchange.json",
+            "category": "interchange",
+            "caseIds": [
+                "interchange.routing.receive-event-mapping",
+                "interchange.routing.linear-pending-action",
+                "interchange.routing.one-of-two-parallel-arrivals",
+                "interchange.parallel.nested-join-arrivals",
+                "interchange.actions.partial-pending-output",
+                "interchange.events.timeout-path",
+                "interchange.history.human-task-input",
+                "interchange.history.human-task-title-and-body",
+                "interchange.history.loop-visit-history",
+                "interchange.recovery.retry-after-deserialization",
+                "interchange.lifecycle.cancel-imported",
+                "interchange.lifecycle.terminal-cancel-no-op"
+            ]
         }
     ],
     "requiredCategories": [
@@ -631,6 +651,7 @@
         "history",
         "budgets",
         "serialization",
-        "document-tools"
+        "document-tools",
+        "interchange"
     ]
 }

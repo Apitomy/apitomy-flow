@@ -1,4 +1,4 @@
-"""Command-line entry point: ``python -m flow_tck {validate,inventory,run,compare,legacy}``.
+"""Command-line entry point: ``python -m flow_tck {validate,inventory,run,interchange,compare,legacy}``.
 
 Exit codes: 0 success, 1 conformance/validation failure, 2 usage or configuration error.
 """
@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from flow_tck.corpus import CorpusError, load_corpus
+from flow_tck.interchange import render_interchange_summary, run_interchange, write_interchange_report
 from flow_tck.inventory import inventory_sources, validate_inventory
 from flow_tck.legacy import check_legacy_cases, write_legacy_cases
 from flow_tck.process import DEFAULT_TIMEOUT
@@ -40,6 +41,14 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="per-request timeout in seconds")
     run.add_argument("--strict", action="store_true",
                      help="release gate: reject pending inventory and uncovered required categories")
+    interchange = commands.add_parser("interchange", help="export runtime wire from one adapter, resume in another")
+    interchange.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    interchange.add_argument("--from", dest="source", required=True, help="exporting adapter ID")
+    interchange.add_argument("--to", dest="target", required=True, help="importing adapter ID")
+    interchange.add_argument("--case", default=None, help="case ID glob")
+    interchange.add_argument("--report-dir", type=Path, default=DEFAULT_REPORT_DIR)
+    interchange.add_argument("--adapter-config", type=Path, default=DEFAULT_CONFIG)
+    interchange.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="per-request timeout in seconds")
     compare = commands.add_parser("compare", help="compare observations across JSON reports")
     compare.add_argument("reports", nargs="+", type=Path)
     legacy = commands.add_parser("legacy", help="regenerate or check cases migrated from conformance/*.json")
@@ -58,6 +67,19 @@ def _strict_problems(root: Path) -> list[str]:
     problems.extend(f"required category '{category}' has no cases"
                     for category in corpus.manifest["requiredCategories"] if category not in covered)
     return problems
+
+
+def _interchange(args: argparse.Namespace) -> int:
+    """Run one interchange direction and return its exit code."""
+    corpus = load_corpus(args.root)
+    configs = {config.id: config for config in load_adapter_configs(args.adapter_config, REPO_ROOT)}
+    unknown = sorted({args.source, args.target} - set(configs))
+    if unknown:
+        raise ConfigError(f"adapters {unknown} are not in adapter config {args.adapter_config}")
+    report = run_interchange(corpus, configs[args.source], configs[args.target], args.case, timeout=args.timeout)
+    write_interchange_report(report, args.report_dir)
+    print(render_interchange_summary(report))
+    return 0 if report.passed else 1
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -93,6 +115,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(difference)
             print(f"{len(differences)} observation differences")
             return 1 if differences else 0
+        if args.command == "interchange":
+            return _interchange(args)
         corpus = load_corpus(args.root)
         configs = load_adapter_configs(args.adapter_config, REPO_ROOT)
         if args.adapter:

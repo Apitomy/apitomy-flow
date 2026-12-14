@@ -56,6 +56,8 @@ Paths in `manifest.json` are relative to this directory (`"pathBase": "manifest-
 - `variants`: optional profile-specific additions. Each has `profiles`, a `deviationId` from
   `deviations.json`, and `assertions`. Variants only add assertions. Two effective assertions on the same
   command/path must be identical, so alternative outcomes live entirely in variants, never in base entries.
+- `interchange`: optional runtime-wire continuation (needs `runtime-wire-v1`) with `program`, optional
+  `host` and `assertions` targeting continuation commands. See "Runtime wire interchange" below.
 
 Control objects are closed (`additionalProperties: false`); a misspelled or misplaced field fails loading.
 Workflow, context, event, result output, document and change-set payloads stay open JSON so host extensions
@@ -161,6 +163,8 @@ present only for scripted causes. Native cause identity stays in native tests.
 unknown capabilities, unknown or uncovered deviations, unknown or inapplicable variant profiles, assertions
 on unknown commands, conflicting overlapping assertions, applicable profiles with no expectations, case files
 missing from the manifest, manifest entries without files, and manifest case IDs that disagree with files.
+An `interchange` continuation additionally needs `runtime-wire-v1`, unique command IDs, commands and host
+sections covered by `requires`, and assertions on its own commands only.
 
 The corpus digest is SHA-256 over the relative path and canonical JSON bytes (sorted keys, compact
 separators, UTF-8) of the manifest, every referenced case file, both schemas, profiles and deviations.
@@ -194,6 +198,22 @@ cases. Expectations come from reviewed Java tests and source, not from snapshots
 asserted with the budget fragments `transition limit` and `retry limit`. Phases, identities and messages are
 asserted through `recoveryCalls`, `callbacks[].error` and `causeMessage`. The `tools/tck` corpus tests enforce
 this for every runtime-applicable assertion.
+
+## Runtime wire interchange
+
+`cases/interchange.json` (category `interchange`) is built by `tools/tck/scripts/interchange_cases.py`, which
+splits verified runtime cases at a parked checkpoint. `flow-tck run` executes only the prefix program and
+its assertions. `flow-tck interchange --from SOURCE --to TARGET` sends the prefix as an `export` request to
+the source adapter, then passes the returned `workflow` and `instance` objects unchanged to the target
+adapter's `import` with the continuation program and fresh host scripts (executors and scripted
+`parkActions` are not serialized). `export` and `import` both answer with `exportResponse`, so the
+coordinator also compares the exported and resumed wire: instance `id`, `workflowId` and `createdOn`, and
+every field of each previously recorded history visit (`nodeId`, `branchId`, `edgeId`, `enteredOn`, an
+existing `completedOn`, `input`, `title`, `body`) must be unchanged, with instants compared as text so
+nanoseconds must survive. Every instant in the resumed wire must be valid RFC 3339 UTC text; new instants are
+not compared across runtime clocks. Only profiles requiring `runtime-wire-v1` can take part; browser
+`SimState` is never runtime wire. Run Java→Java and Python→Python as controls alongside Java→Python and
+Python→Java. Reports are written as `interchange-<from>-<to>.json`.
 
 ## Migration map
 

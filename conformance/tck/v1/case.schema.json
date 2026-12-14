@@ -60,7 +60,19 @@
                 "host": {"$ref": "#/$defs/host"},
                 "program": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/command"}},
                 "assertions": {"type": "array", "items": {"$ref": "#/$defs/assertion"}},
-                "variants": {"type": "array", "items": {"$ref": "#/$defs/variant"}}
+                "variants": {"type": "array", "items": {"$ref": "#/$defs/variant"}},
+                "interchange": {"$ref": "#/$defs/interchange"}
+            }
+        },
+        "interchange": {
+            "description": "Runtime wire continuation run by `flow-tck interchange`. The case program is the export prefix and its assertions are the intermediate state; the exported wire is passed unchanged to the destination adapter's import with this program and fresh host scripts, and these assertions apply to the continuation observations. Needs runtime-wire-v1.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["program", "assertions"],
+            "properties": {
+                "host": {"$ref": "#/$defs/host"},
+                "program": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/command"}},
+                "assertions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/assertion"}}
             }
         },
         "variant": {
