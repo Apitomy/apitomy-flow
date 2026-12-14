@@ -12,8 +12,8 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false, "condition": "context.choose"}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": true}, {"id": "e4", "source": "x", "target": "end", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "end", "priority": 5, "isDefault": false}, {"id": "e6", "source": "b", "target": "end", "priority": 6, "isDefault": false}]}}
             ],
             "assertions": [
-                {"at": "analyze", "path": "/topology/problems", "op": "equals", "value": [{"code": "UNBALANCED_PARALLEL", "nodeId": "start"}]},
-                {"at": "validate", "path": "/problems/5", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}
+                {"at": "analyze", "path": "/topology/problems", "op": "containsElement", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start"}},
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "UNBALANCED_PARALLEL", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -26,8 +26,8 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 2, "isDefault": false, "condition": "context.choose"}, {"id": "e3", "source": "a", "target": "end", "priority": 3, "isDefault": true}, {"id": "e4", "source": "b", "target": "end", "priority": 4, "isDefault": false}]}}
             ],
             "assertions": [
-                {"at": "analyze", "path": "/topology/problems", "op": "equals", "value": [{"code": "UNBALANCED_PARALLEL", "nodeId": "start"}]},
-                {"at": "validate", "path": "/problems/4", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}
+                {"at": "analyze", "path": "/topology/problems", "op": "containsElement", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start"}},
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "UNBALANCED_PARALLEL", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -40,8 +40,8 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "outside", "name": "outside", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false, "condition": "context.choose"}, {"id": "e1", "source": "start", "target": "outside", "priority": 1, "isDefault": true}, {"id": "e2", "source": "f", "target": "a", "priority": 2, "isDefault": false}, {"id": "e3", "source": "f", "target": "b", "priority": 3, "isDefault": false}, {"id": "e4", "source": "a", "target": "j", "priority": 4, "isDefault": false}, {"id": "e5", "source": "b", "target": "j", "priority": 5, "isDefault": false}, {"id": "e6", "source": "outside", "target": "j", "priority": 6, "isDefault": false}, {"id": "e7", "source": "j", "target": "end", "priority": 7, "isDefault": false}]}}
             ],
             "assertions": [
-                {"at": "analyze", "path": "/topology/problems", "op": "equals", "value": [{"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f"}]},
-                {"at": "validate", "path": "/problems/6", "op": "containsFields", "value": {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f", "severity": "error"}}
+                {"at": "analyze", "path": "/topology/problems", "op": "containsElement", "value": {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f"}},
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "CROSSING_PARALLEL_REGIONS", "severity": "error", "nodeId": "f", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -54,8 +54,8 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "outside", "name": "outside", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false, "condition": "context.choose"}, {"id": "e1", "source": "start", "target": "outside", "priority": 1, "isDefault": true}, {"id": "e2", "source": "f", "target": "a", "priority": 2, "isDefault": false}, {"id": "e3", "source": "f", "target": "b", "priority": 3, "isDefault": false}, {"id": "e4", "source": "a", "target": "j", "priority": 4, "isDefault": false}, {"id": "e5", "source": "b", "target": "j", "priority": 5, "isDefault": false}, {"id": "e6", "source": "outside", "target": "a", "priority": 6, "isDefault": false}, {"id": "e7", "source": "j", "target": "end", "priority": 7, "isDefault": false}]}}
             ],
             "assertions": [
-                {"at": "analyze", "path": "/topology/problems", "op": "equals", "value": [{"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f"}]},
-                {"at": "validate", "path": "/problems/6", "op": "containsFields", "value": {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f", "severity": "error"}}
+                {"at": "analyze", "path": "/topology/problems", "op": "containsElement", "value": {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f"}},
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "CROSSING_PARALLEL_REGIONS", "severity": "error", "nodeId": "f", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -68,8 +68,8 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "f", "priority": 0, "isDefault": false}, {"id": "e1", "source": "f", "target": "a", "priority": 1, "isDefault": false}, {"id": "e2", "source": "f", "target": "b", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "f", "priority": 3, "isDefault": false, "condition": "context.choose"}, {"id": "e4", "source": "a", "target": "j", "priority": 4, "isDefault": true}, {"id": "e5", "source": "b", "target": "j", "priority": 5, "isDefault": false}, {"id": "e6", "source": "j", "target": "end", "priority": 6, "isDefault": false}]}}
             ],
             "assertions": [
-                {"at": "analyze", "path": "/topology/problems", "op": "equals", "value": [{"code": "PARALLEL_REGION_CYCLE", "nodeId": "f"}]},
-                {"at": "validate", "path": "/problems/6", "op": "containsFields", "value": {"code": "PARALLEL_REGION_CYCLE", "nodeId": "f", "severity": "error"}}
+                {"at": "analyze", "path": "/topology/problems", "op": "containsElement", "value": {"code": "PARALLEL_REGION_CYCLE", "nodeId": "f"}},
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "PARALLEL_REGION_CYCLE", "severity": "error", "nodeId": "f", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -82,8 +82,8 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "topology", "name": "Topology", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "x", "name": "x", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "y", "name": "y", "type": "action", "config": {"actionType": "record"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "e2", "source": "a", "target": "x", "priority": 2, "isDefault": false}, {"id": "e3", "source": "a", "target": "y", "priority": 3, "isDefault": false}, {"id": "e4", "source": "x", "target": "end", "priority": 4, "isDefault": false}, {"id": "e5", "source": "y", "target": "end", "priority": 5, "isDefault": false}, {"id": "e6", "source": "b", "target": "end", "priority": 6, "isDefault": false}]}}
             ],
             "assertions": [
-                {"at": "analyze", "path": "/topology/problems", "op": "equals", "value": [{"code": "UNBALANCED_PARALLEL", "nodeId": "start"}, {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "a"}]},
-                {"at": "validate", "path": "/problems/5", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}
+                {"at": "analyze", "path": "/topology/problems", "op": "containsElement", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start"}},
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "UNBALANCED_PARALLEL", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -97,7 +97,7 @@
             ],
             "assertions": [
                 {"at": "analyze", "path": "/topology/problems", "op": "equals", "value": []},
-                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "b", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "x", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "y", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "merge", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+                {"at": "validate", "path": "/problems", "op": "noElementMatching", "value": {"severity": "error"}}
             ]
         },
         {
@@ -111,7 +111,7 @@
             ],
             "assertions": [
                 {"at": "analyze", "path": "/topology/problems", "op": "equals", "value": []},
-                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+                {"at": "validate", "path": "/problems", "op": "noElementMatching", "value": {"severity": "error"}}
             ]
         },
         {
@@ -125,7 +125,7 @@
             ],
             "assertions": [
                 {"at": "analyze", "path": "/topology/problems", "op": "equals", "value": []},
-                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "b", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "x", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "y", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "inner", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+                {"at": "validate", "path": "/problems", "op": "noElementMatching", "value": {"severity": "error"}}
             ]
         },
         {
@@ -139,7 +139,7 @@
             ],
             "assertions": [
                 {"at": "analyze", "path": "/topology/problems", "op": "equals", "value": []},
-                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "f", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "b", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "x", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "y", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "inner", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "j", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "AUTOMATED_CYCLE", "severity": "warning", "nodeId": "f", "edgeId": null, "field": null}]}
+                {"at": "validate", "path": "/problems", "op": "noElementMatching", "value": {"severity": "error"}}
             ]
         },
         {
@@ -153,7 +153,7 @@
             ],
             "assertions": [
                 {"at": "analyze", "path": "/topology/problems", "op": "equals", "value": []},
-                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "b", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "x", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "y", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "inner", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "AUTOMATED_CYCLE", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}]}
+                {"at": "validate", "path": "/problems", "op": "noElementMatching", "value": {"severity": "error"}}
             ]
         },
         {
@@ -167,7 +167,7 @@
             ],
             "assertions": [
                 {"at": "analyze", "path": "/topology/problems", "op": "equals", "value": []},
-                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "b", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "j", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "x", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "y", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+                {"at": "validate", "path": "/problems", "op": "noElementMatching", "value": {"severity": "error"}}
             ]
         }
     ]

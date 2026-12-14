@@ -49,7 +49,9 @@ Paths in `manifest.json` are relative to this directory (`"pathBase": "manifest-
   simulation is `running` and observes the final state. `roundTrip` is valid under `runtime-wire-v1` and
   `routing-pending-v1`: runtime adapters round-trip the wire instance, the browser its `SimState`.
 - `assertions`: base assertions that apply to every applicable profile. Operators are `equals`,
-  `containsFields`, `absent`, `present`, `matchesPattern` and `length`; paths are JSON Pointers into the
+  `containsFields`, `absent`, `present`, `matchesPattern`, `length`, `containsElement` (some array element
+  is type-aware-equal to `value`) and `noElementMatching` (no array element is an object whose fields include
+  all of `value`'s fields, compared type-aware); paths are JSON Pointers into the
   observation of the command named by `at`.
 - `variants`: optional profile-specific additions. Each has `profiles`, a `deviationId` from
   `deviations.json`, and `assertions`. Variants only add assertions. Two effective assertions on the same

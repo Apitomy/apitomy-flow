@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from flow_tck.assertions import MISSING, Assertion, AssertionMismatch, assert_observation, resolve_pointer
+from flow_tck.assertions import MISSING, OPERATORS, Assertion, AssertionMismatch, assert_observation, resolve_pointer
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[3]
 HARNESS_CASES: Path = REPO_ROOT / "conformance" / "tck" / "v1" / "harness-cases" / "assertions.json"
@@ -62,7 +62,7 @@ def _vectors() -> list[dict[str, Any]]:
 
 def test_harness_vectors_cover_every_operator() -> None:
     operators = {vector["assertion"]["op"] for vector in _vectors()}
-    assert operators == {"equals", "containsFields", "absent", "present", "matchesPattern", "length"}
+    assert operators == OPERATORS
     assert any(vector["matches"] for vector in _vectors())
     assert any(not vector["matches"] for vector in _vectors())
 
@@ -84,3 +84,8 @@ def test_large_integers_compare_exactly_with_floats() -> None:
         assert_observation(9007199254740992.0, Assertion(path="", op="equals", value=9007199254740993))
     assert_observation(9007199254740992.0, Assertion(path="", op="equals", value=9007199254740992))
     assert_observation(0.1, Assertion(path="", op="equals", value=0.1))
+
+
+def test_no_element_matching_needs_object_operand() -> None:
+    with pytest.raises(ValueError):
+        assert_observation([], Assertion(path="", op="noElementMatching", value="error"))

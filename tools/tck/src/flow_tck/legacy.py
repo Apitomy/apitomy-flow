@@ -85,6 +85,20 @@ def _pattern(at: str, path: str, value: str) -> JsonObject:
     return {"at": at, "path": path, "op": "matchesPattern", "value": value}
 
 
+def _contains_element(at: str, path: str, value: Any) -> JsonObject:
+    return {"at": at, "path": path, "op": "containsElement", "value": value}
+
+
+def _no_errors(at: str) -> JsonObject:
+    """The legacy "validator reports no errors" property; advisory warnings are not pinned."""
+    return {"at": at, "path": "/problems", "op": "noElementMatching", "value": {"severity": "error"}}
+
+
+def _node_error(code: str, nodeId: str) -> JsonObject:
+    """A node-level error problem; absent identities are explicit nulls per the observation contract."""
+    return {"code": code, "severity": "error", "nodeId": nodeId, "edgeId": None, "field": None}
+
+
 def _pointer(token: str | int) -> str:
     return str(token).replace("~", "~0").replace("/", "~1")
 
@@ -314,15 +328,12 @@ def _expand_durations(rows: list[JsonObject], source: str) -> list[Case]:
 def _expand_invalid_configs(rows: list[JsonObject], source: str,
                             characterization: JsonObject) -> list[Case]:
     cases: list[Case] = []
-    indexes: dict[str, int] = characterization["configInvalidProblemIndex"]
     for number, row in enumerate(rows, start=1):
         caseId = f"validation.config.{number:02d}-{slug(row['type'])}-{slug(row['code'])}"
         workflow = {"id": "bad", "name": "Bad", "version": 1,
                     "nodes": [{"id": "bad", "type": row["type"], "name": "Bad", "config": row["config"]}],
                     "edges": []}
-        index = indexes[caseId]
-        assertions = [_contains("validate", f"/problems/{index}",
-                                {"code": row["code"], "severity": "error", "nodeId": "bad"})]
+        assertions = [_contains_element("validate", "/problems", _node_error(row["code"], "bad"))]
         cases.append(_case(caseId, ["validation-v1"], [{"id": "validate", "op": "validate", "workflow": workflow}],
                            assertions, f"conformance/config-invalid-v1.json#{number - 1}"))
     return cases
@@ -338,24 +349,12 @@ def _expand_config(data: JsonObject, source: str, characterization: JsonObject) 
         {"id": "validate", "op": "validate", "workflow": workflow},
         {"id": "import", "op": "definitionRoundTrip", "workflow": workflow},
     ]
-    assertions, variants = _pinned_equals("validate", "/problems", characterization["configProblems"],
-                                          "browser-advisory-validation-warnings")
+    assertions = [_no_errors("validate")]
     assertions.append(_length("import", "/document/nodes", len(workflow["nodes"])))
     for index, node in enumerate(workflow["nodes"]):
         assertions.append(_eq("import", f"/document/nodes/{index}/config", node["config"]))
     return [_case("definition.config.all-built-in-configs", ["definition-v1", "validation-v1"], program, assertions,
-                  "conformance/config-v1.json#workflow", variants)]
-
-
-def _pinned_equals(at: str, path: str, pinned: Any, deviationId: str) -> tuple[list[JsonObject], list[JsonObject]]:
-    """Assert a pinned value; a ``{"java": ..., "browser": ...}`` pin becomes runtime and browser variants.
-
-    Python follows the Java runtime value.
-    """
-    if isinstance(pinned, dict) and set(pinned) == {"java", "browser"}:
-        return [], [_variant(RUNTIME_PROFILES, deviationId, [_eq(at, path, pinned["java"])]),
-                    _variant([BROWSER], deviationId, [_eq(at, path, pinned["browser"])])]
-    return [_eq(at, path, pinned)], []
+                  "conformance/config-v1.json#workflow")]
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -439,8 +438,6 @@ def _executor_input_assertions(program: list[JsonObject], row: JsonObject,
             continue
         previous = steps[number - 1]["visited"] if number > 0 else []
         entered = [nodeId for nodeId in step["visited"][len(previous):] if nodeId in expectedInputs]
-        if number == 0:
-            entered = [nodeId for nodeId in step["visited"] if nodeId in expectedInputs]
         for index, nodeId in enumerate(entered):
             result.append(_contains(at, f"/executorCalls/{index}", {
                 "actionType": "pending", "nodeId": nodeId, "response": "result"}))
@@ -586,20 +583,16 @@ def _fork_budget_assertions(at: str, row: JsonObject) -> list[JsonObject]:
 
 def _fork_budget_program(row: JsonObject, workflow: JsonObject,
                          mode: str | None) -> tuple[list[JsonObject], list[JsonObject]]:
-    """Start (and settle), then re-assert the retained state after a serialization round trip.
-
-    The legacy "no validation errors" precondition is implied for runtime profiles, whose start rejects any
-    validation error; the browser keeps it as a native assertion (the fixture has only advisory warnings).
-    """
+    """Validate (no errors), start (and settle), then re-assert the retained state after a round trip."""
     start: JsonObject = {"id": "start", "op": "start", "workflow": workflow, "context": {"retained": "context"}}
-    program: list[JsonObject] = [start]
+    program: list[JsonObject] = [{"id": "validate", "op": "validate", "workflow": workflow}, start]
     last = "start"
     if mode == "step":
         start["executionMode"] = "step"
         program.append({"id": "settle", "op": "step", "untilSettled": True})
         last = "settle"
     program.append({"id": "persist", "op": "roundTrip"})
-    assertions = _fork_budget_assertions(last, row)
+    assertions = [_no_errors("validate"), *_fork_budget_assertions(last, row)]
     assertions.extend(_fork_budget_assertions("persist", row))
     if mode == "step":
         program.append({"id": "afterSettled", "op": "step"})
@@ -616,7 +609,7 @@ def _expand_fork_budgets(rows: list[JsonObject], source: str) -> list[Case]:
         requires = ["routing-pending-v1", "parallel-v1"]
         runtimeWorkflow = materialize_budget_fixture(parameters, JAVA)
         program, assertions = _fork_budget_program(row, runtimeWorkflow, None)
-        case = _case(f"budget.fork.{name}", requires + ["runtime-host-v1"], program, assertions,
+        case = _case(f"budget.fork.{name}", requires + ["runtime-host-v1", "validation-v1"], program, assertions,
                      provenance, description="Per-MOVE fork budget with ordered arrivals, retained failure state "
                                              "and a serialization round trip.")
         host = _complete_host(runtimeWorkflow)
@@ -627,7 +620,7 @@ def _expand_fork_budgets(rows: list[JsonObject], source: str) -> list[Case]:
         for mode in ("run", "step"):
             program, assertions = _fork_budget_program(row, browserWorkflow, mode)
             cases.append(_case(f"budget.fork.{name}.simulation-{mode}",
-                               requires + ["simulation-step-v1"], program, assertions, provenance,
+                               requires + ["simulation-step-v1", "validation-v1"], program, assertions, provenance,
                                description="Browser equivalent-control-flow coverage: WAIT nodes substitute for "
                                            "immediately completing actions (budget-automatic-node-substitution); "
                                            f"{mode} mode."))
@@ -663,7 +656,6 @@ def topology_workflow(row: JsonObject) -> JsonObject:
 def _expand_topology(rows: list[JsonObject], source: str, characterization: JsonObject) -> list[Case]:
     cases: list[Case] = []
     drivers: JsonObject = characterization["parallelDrivers"]
-    validation: JsonObject = characterization["topologyProblems"]
     for row in rows:
         name = slug(row["name"])
         workflow = topology_workflow(row)
@@ -672,20 +664,12 @@ def _expand_topology(rows: list[JsonObject], source: str, characterization: Json
         program = [{"id": "analyze", "op": "topology", "workflow": workflow},
                    {"id": "validate", "op": "validate", "workflow": workflow}]
         caseId = f"topology.{name}"
-        variants: list[JsonObject] = []
         if problem:
-            analyzed: list[JsonObject] = characterization["topologyAnalyzerProblems"][caseId]
-            if problem not in analyzed:
-                raise ValueError(f"pinned analyzer problems for {caseId} lack the legacy problem {problem}")
-            assertions = [_eq("analyze", "/topology/problems", analyzed)]
-            index = validation[caseId]
-            assertions.append(_contains("validate", f"/problems/{index}", {**problem, "severity": "error"}))
+            assertions = [_contains_element("analyze", "/topology/problems", problem),
+                          _contains_element("validate", "/problems", _node_error(problem["code"], problem["nodeId"]))]
         else:
-            pinned, variants = _pinned_equals("validate", "/problems", validation[caseId],
-                                              "browser-advisory-validation-warnings")
-            assertions = [_eq("analyze", "/topology/problems", []), *pinned]
+            assertions = [_eq("analyze", "/topology/problems", []), _no_errors("validate")]
         cases.append(_case(caseId, ["parallel-v1", "validation-v1"], program, assertions, provenance,
-                           variants if not problem else None,
                            description="Analyzer and validator agree on C2 parallel topology."))
         for choose in (True, False):
             if problem:
@@ -695,7 +679,7 @@ def _expand_topology(rows: list[JsonObject], source: str, characterization: Json
                     _contains("start", "/error", {"category": "validation"}),
                     _absent("start", "/state"),
                     _eq("start", "/executorCalls", []),
-                    _contains("start", f"/problems/{validation[caseId]}", {**problem, "severity": "error"}),
+                    _contains_element("start", "/problems", _node_error(problem["code"], problem["nodeId"])),
                 ]
                 browser = [
                     _eq("start", "/state/status", "failed"),

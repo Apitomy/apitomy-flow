@@ -95,7 +95,7 @@
             ],
             "assertions": [],
             "variants": [
-                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/5", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}]},
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "UNBALANCED_PARALLEL", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}}]},
                 {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "UNBALANCED_PARALLEL"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
             ]
         },
@@ -109,7 +109,7 @@
             ],
             "assertions": [],
             "variants": [
-                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/5", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}]},
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "UNBALANCED_PARALLEL", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}}]},
                 {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "UNBALANCED_PARALLEL"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
             ]
         },
@@ -123,7 +123,7 @@
             ],
             "assertions": [],
             "variants": [
-                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/4", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}]},
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "UNBALANCED_PARALLEL", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}}]},
                 {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "UNBALANCED_PARALLEL"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
             ]
         },
@@ -137,7 +137,7 @@
             ],
             "assertions": [],
             "variants": [
-                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/4", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}]},
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "UNBALANCED_PARALLEL", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}}]},
                 {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "UNBALANCED_PARALLEL"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
             ]
         },
@@ -151,7 +151,7 @@
             ],
             "assertions": [],
             "variants": [
-                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/6", "op": "containsFields", "value": {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f", "severity": "error"}}]},
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "CROSSING_PARALLEL_REGIONS", "severity": "error", "nodeId": "f", "edgeId": null, "field": null}}]},
                 {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "CROSSING_PARALLEL_REGIONS"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
             ]
         },
@@ -165,7 +165,7 @@
             ],
             "assertions": [],
             "variants": [
-                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/6", "op": "containsFields", "value": {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f", "severity": "error"}}]},
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "CROSSING_PARALLEL_REGIONS", "severity": "error", "nodeId": "f", "edgeId": null, "field": null}}]},
                 {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "CROSSING_PARALLEL_REGIONS"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
             ]
         },
@@ -179,7 +179,7 @@
             ],
             "assertions": [],
             "variants": [
-                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/6", "op": "containsFields", "value": {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f", "severity": "error"}}]},
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "CROSSING_PARALLEL_REGIONS", "severity": "error", "nodeId": "f", "edgeId": null, "field": null}}]},
                 {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "CROSSING_PARALLEL_REGIONS"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
             ]
         },
@@ -193,7 +193,7 @@
             ],
             "assertions": [],
             "variants": [
-                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/6", "op": "containsFields", "value": {"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f", "severity": "error"}}]},
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "CROSSING_PARALLEL_REGIONS", "severity": "error", "nodeId": "f", "edgeId": null, "field": null}}]},
                 {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "CROSSING_PARALLEL_REGIONS"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
             ]
         },
@@ -207,7 +207,7 @@
             ],
             "assertions": [],
             "variants": [
-                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/6", "op": "containsFields", "value": {"code": "PARALLEL_REGION_CYCLE", "nodeId": "f", "severity": "error"}}]},
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "PARALLEL_REGION_CYCLE", "severity": "error", "nodeId": "f", "edgeId": null, "field": null}}]},
                 {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "PARALLEL_REGION_CYCLE"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
             ]
         },
@@ -221,7 +221,7 @@
             ],
             "assertions": [],
             "variants": [
-                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/6", "op": "containsFields", "value": {"code": "PARALLEL_REGION_CYCLE", "nodeId": "f", "severity": "error"}}]},
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "PARALLEL_REGION_CYCLE", "severity": "error", "nodeId": "f", "edgeId": null, "field": null}}]},
                 {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "PARALLEL_REGION_CYCLE"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
             ]
         },
@@ -235,7 +235,7 @@
             ],
             "assertions": [],
             "variants": [
-                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/5", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}]},
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "UNBALANCED_PARALLEL", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}}]},
                 {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "UNBALANCED_PARALLEL"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
             ]
         },
@@ -249,7 +249,7 @@
             ],
             "assertions": [],
             "variants": [
-                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems/5", "op": "containsFields", "value": {"code": "UNBALANCED_PARALLEL", "nodeId": "start", "severity": "error"}}]},
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/executorCalls", "op": "equals", "value": []}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "UNBALANCED_PARALLEL", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}}]},
                 {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-topology-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "UNBALANCED_PARALLEL"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
             ]
         },

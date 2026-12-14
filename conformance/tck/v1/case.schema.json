@@ -84,7 +84,8 @@
             "properties": {
                 "at": {"$ref": "#/$defs/commandId"},
                 "path": {"type": "string", "pattern": "^(/([^~]|~[01])*)*$"},
-                "op": {"enum": ["equals", "containsFields", "absent", "present", "matchesPattern", "length"]},
+                "op": {"enum": ["equals", "containsFields", "absent", "present", "matchesPattern", "length",
+                                "containsElement", "noElementMatching"]},
                 "value": true
             },
             "allOf": [
@@ -95,6 +96,10 @@
                 },
                 {
                     "if": {"properties": {"op": {"const": "containsFields"}}},
+                    "then": {"properties": {"value": {"type": "object"}}}
+                },
+                {
+                    "if": {"properties": {"op": {"const": "noElementMatching"}}},
                     "then": {"properties": {"value": {"type": "object"}}}
                 },
                 {

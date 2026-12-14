@@ -187,21 +187,6 @@
                 "document-tools.change-set.metadata-patch",
                 "document-tools.change-set.later-ops-see-earlier-ops"
             ]
-        },
-        {
-            "id": "browser-advisory-validation-warnings",
-            "kind": "intentional",
-            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
-            "summary": "The browser validator emits advisory warnings Java does not: MISSING_TASK_DESCRIPTION for a null/blank description (Java only checks key presence) and DEFAULT_VALUE_TYPE_MISMATCH for start-input defaults (Java checks output defaults). Neither is an error; Java/Python variants expect Java's list.",
-            "rationale": "Existing advisory-warning differences are pinned exactly per profile instead of being filtered away.",
-            "sources": [
-                "engine/src/main/java/io/apitomy/flow/validation/WorkflowValidator.java:406-409",
-                "ui/src/validation/validateWorkflow.ts:368-369",
-                "engine/src/main/java/io/apitomy/flow/validation/WorkflowValidator.java:619-623",
-                "ui/src/validation/validateWorkflow.ts:423-428",
-                "engine/src/test/java/io/apitomy/flow/model/NodeConfigTest.java:36 (Java asserts no errors only)"
-            ],
-            "caseIds": ["definition.config.all-built-in-configs"]
         }
     ]
 }

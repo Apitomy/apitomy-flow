@@ -105,7 +105,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "action", "name": "Bad", "config": {"inputs": []}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_INPUTS_TYPE", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_INPUTS_TYPE", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -116,7 +116,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "start", "name": "Bad", "config": {"inputs": {}}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_INPUTS_TYPE", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_INPUTS_TYPE", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -127,7 +127,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "wait", "name": "Bad", "config": {"duration": 123}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_WAIT_DURATION", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_WAIT_DURATION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -138,7 +138,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "receive-event", "name": "Bad", "config": {"match": [null]}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_MATCH_TYPE", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_MATCH_TYPE", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -149,7 +149,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "receive-event", "name": "Bad", "config": {"lookback": 10}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -160,7 +160,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "human-task", "name": "Bad", "config": {"outputs": [null]}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -171,7 +171,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "human-task", "name": "Bad", "config": {"title": 42}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_TASK_TITLE", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_TASK_TITLE", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -182,7 +182,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "human-task", "name": "Bad", "config": {"body": 42}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_TASK_BODY", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_TASK_BODY", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -193,7 +193,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "start", "name": "Bad", "config": {"inputs": [{"name": "id", "contextKey": 42}]}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -204,7 +204,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "start", "name": "Bad", "config": {"inputs": [{"name": "id", "label": 42}]}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -215,7 +215,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "start", "name": "Bad", "config": {"inputs": [{"name": "id", "widget": []}]}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -226,7 +226,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "start", "name": "Bad", "config": {"inputs": [{"name": "id", "options": [null]}]}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -237,7 +237,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "start", "name": "Bad", "config": {"inputs": [{"name": "id", "options": [{"value": 42}]}]}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -248,7 +248,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "action", "name": "Bad", "config": {"outputs": [{"name": "result", "label": 42}]}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -259,7 +259,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "action", "name": "Bad", "config": {"outputs": [{"name": "result", "description": {"bad": true}}]}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -270,7 +270,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "action", "name": "Bad", "config": {"outputs": [{"name": "result", "widget": []}]}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -281,7 +281,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "action", "name": "Bad", "config": {"outputs": [{"name": "result", "options": [null]}]}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         },
         {
@@ -292,7 +292,7 @@
                 {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "action", "name": "Bad", "config": {"outputs": [{"name": "result", "options": [{"label": 42}]}]}}], "edges": []}}
             ],
             "assertions": [
-                {"at": "validate", "path": "/problems/0", "op": "containsFields", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad"}}
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
         }
     ]

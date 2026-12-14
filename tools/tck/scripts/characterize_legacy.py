@@ -52,18 +52,6 @@ class Adapters:
             raise SystemExit(f"adapters disagree: {json.dumps(values, indent=1)[:4000]}")
         return values["java"]
 
-    def each(self, program: list[dict[str, Any]], select: Any) -> Any:
-        """Return the agreed value, else each adapter's value (encoded as profile variants)."""
-        values = {name: select(self.observations(name, program)) for name in self.processes}
-        return values["java"] if values["java"] == values["browser"] else values
-
-
-def _problem_index(problems: list[dict[str, Any]], expected: dict[str, Any]) -> int:
-    for index, problem in enumerate(problems):
-        if all(problem.get(key) == value for key, value in expected.items()):
-            return index
-    raise SystemExit(f"problem {expected} not reported: {problems}")
-
 
 def _drive(adapters: Adapters, name: str, row: dict[str, Any], choose: bool, order: str) -> dict[str, Any]:
     program: list[dict[str, Any]] = [{"id": "start", "op": "start", "workflow": topology_workflow(row),
@@ -95,37 +83,12 @@ def main() -> int:
                         "on every value."),
     }
 
-    invalid = json.loads((CONFORMANCE / "config-invalid-v1.json").read_text(encoding="utf-8"))
-    indexes: dict[str, int] = {}
-    for number, row in enumerate(invalid, start=1):
-        workflow = {"id": "bad", "name": "Bad", "version": 1,
-                    "nodes": [{"id": "bad", "type": row["type"], "name": "Bad", "config": row["config"]}],
-                    "edges": []}
-        caseId = f"validation.config.{number:02d}-{slug(row['type'])}-{slug(row['code'])}"
-        indexes[caseId] = adapters.agreed([{"id": "v", "op": "validate", "workflow": workflow}],
-                                          lambda o, row=row: _problem_index(o[0]["problems"], {
-                                              "code": row["code"], "severity": "error", "nodeId": "bad"}))
-    result["configInvalidProblemIndex"] = indexes
-
-    config = json.loads((CONFORMANCE / "config-v1.json").read_text(encoding="utf-8"))
-    result["configProblems"] = adapters.each([{"id": "v", "op": "validate", "workflow": config["workflow"]}],
-                                               lambda o: o[0]["problems"])
-
     topology = json.loads((CONFORMANCE / "parallel-topology.json").read_text(encoding="utf-8"))
-    problems: dict[str, Any] = {}
     drivers: dict[str, Any] = {}
-    analyzer: dict[str, Any] = {}
     for row in topology:
         name = slug(row["name"])
-        program = [{"id": "v", "op": "validate", "workflow": topology_workflow(row)}]
         if "problem" in row:
-            analyzer[f"topology.{name}"] = adapters.agreed(
-                [{"id": "t", "op": "topology", "workflow": topology_workflow(row)}],
-                lambda o: o[0]["topology"]["problems"])
-            problems[f"topology.{name}"] = adapters.agreed(program, lambda o, row=row: _problem_index(
-                o[0]["problems"], {**row["problem"], "severity": "error"}))
             continue
-        problems[f"topology.{name}"] = adapters.each(program, lambda o: o[0]["problems"])
         for choose in (True, False):
             for order in ("first", "last"):
                 key = f"{name}.{'chosen' if choose else 'default'}-{order}"
@@ -135,8 +98,6 @@ def main() -> int:
                 if runs["java"]["status"] != "completed":
                     raise SystemExit(f"driver {key} did not complete: {runs['java']}")
                 drivers[key] = {"completions": runs["java"]["completions"], "history": runs["java"]["history"]}
-    result["topologyAnalyzerProblems"] = analyzer
-    result["topologyProblems"] = problems
     result["parallelDrivers"] = drivers
 
     changesets = json.loads((CONFORMANCE / "changesets.json").read_text(encoding="utf-8"))

@@ -1,7 +1,9 @@
 """Type-aware JSON comparison for TCK observations.
 
-Assertions address a value with an RFC 6901 JSON Pointer and apply one of six operators: ``equals``,
-``containsFields``, ``absent``, ``present``, ``matchesPattern`` and ``length``. Comparison is recursive and
+Assertions address a value with an RFC 6901 JSON Pointer and apply one of eight operators: ``equals``,
+``containsFields``, ``absent``, ``present``, ``matchesPattern``, ``length``, ``containsElement`` (some
+array element equals the operand) and ``noElementMatching`` (no array element is an object containing all of
+the operand's fields). Comparison is recursive and
 JSON-typed: booleans are never numbers, arrays are ordered, object key order is ignored, finite numbers
 compare by value (``1`` equals ``1.0``) and a missing value is distinct from ``null``.
 """
@@ -13,7 +15,8 @@ from fractions import Fraction
 from typing import Any
 
 OPERATORS: frozenset[str] = frozenset(
-    ["equals", "containsFields", "absent", "present", "matchesPattern", "length"])
+    ["equals", "containsFields", "absent", "present", "matchesPattern", "length", "containsElement",
+     "noElementMatching"])
 
 
 class _Missing:
@@ -178,6 +181,21 @@ def assert_observation(actual: object, assertion: Assertion) -> None:
         if not isinstance(assertion.value, dict):
             raise ValueError("containsFields needs an object operand")
         detail = _contains_difference(assertion.value, value, assertion.path)
+    elif assertion.op == "containsElement":
+        if not isinstance(value, list):
+            detail = "value is not an array"
+        else:
+            detail = None if any(json_difference(assertion.value, item) is None for item in value) \
+                else "no element equals the operand"
+    elif assertion.op == "noElementMatching":
+        if not isinstance(assertion.value, dict):
+            raise ValueError("noElementMatching needs an object operand")
+        if not isinstance(value, list):
+            detail = "value is not an array"
+        else:
+            matching = [index for index, item in enumerate(value) if isinstance(item, dict)
+                        and _contains_difference(assertion.value, item, "") is None]
+            detail = None if not matching else f"element {matching[0]} matches the operand"
     elif assertion.op == "absent":
         detail = None if value is MISSING else "value is present"
     elif assertion.op == "present":
