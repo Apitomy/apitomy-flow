@@ -1,0 +1,107 @@
+"""Command-line entry point: ``python -m flow_tck {validate,inventory,run,compare}``.
+
+Exit codes: 0 success, 1 conformance/validation failure, 2 usage or configuration error.
+"""
+
+import argparse
+import json
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from flow_tck.corpus import CorpusError, load_corpus
+from flow_tck.inventory import inventory_sources, validate_inventory
+from flow_tck.process import DEFAULT_TIMEOUT
+from flow_tck.report import compare_reports, render_summary, write_reports
+from flow_tck.runner import ConfigError, load_adapter_configs, run_cases
+
+#: Repository root discovered from the package location (tools/tck/src/flow_tck), never the caller's cwd.
+REPO_ROOT: Path = Path(__file__).resolve().parents[4]
+DEFAULT_ROOT: Path = REPO_ROOT / "conformance" / "tck" / "v1"
+DEFAULT_CONFIG: Path = REPO_ROOT / ".tck" / "adapters.json"
+DEFAULT_REPORT_DIR: Path = REPO_ROOT / ".tck" / "reports"
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="flow-tck", description="Apitomy Flow conformance kit runner.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    validate = commands.add_parser("validate", help="validate the corpus contract")
+    validate.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="corpus root (manifest directory)")
+    inventory = commands.add_parser("inventory", help="check the migration map against native tests")
+    inventory.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    inventory.add_argument("--strict", action="store_true", help="treat pending dispositions as failures")
+    run = commands.add_parser("run", help="run cases against configured adapters")
+    run.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    run.add_argument("--adapter", action="append", default=[], help="adapter ID to run (repeatable; default all)")
+    run.add_argument("--case", default=None, help="case ID glob")
+    run.add_argument("--report-dir", type=Path, default=DEFAULT_REPORT_DIR)
+    run.add_argument("--adapter-config", type=Path, default=DEFAULT_CONFIG)
+    run.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="per-request timeout in seconds")
+    run.add_argument("--strict", action="store_true",
+                     help="release gate: reject pending inventory and uncovered required categories")
+    compare = commands.add_parser("compare", help="compare observations across JSON reports")
+    compare.add_argument("reports", nargs="+", type=Path)
+    return parser
+
+
+def _strict_problems(root: Path) -> list[str]:
+    """Release-gate problems: inventory issues (including pending) and required categories without cases."""
+    corpus = load_corpus(root)
+    problems = [f"inventory {problem.kind}: {problem.sourceId}: {problem.message}"
+                for problem in validate_inventory(corpus, inventory_sources(REPO_ROOT))]
+    covered = {entry["category"] for entry in corpus.manifest["caseFiles"] if entry["caseIds"]}
+    problems.extend(f"required category '{category}' has no cases"
+                    for category in corpus.manifest["requiredCategories"] if category not in covered)
+    return problems
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the CLI and return its exit code."""
+    args = _parser().parse_args(argv)
+    try:
+        if args.command == "validate":
+            corpus = load_corpus(args.root)
+            print(f"corpus valid: {len(corpus.cases)} cases, digest {corpus.digest}")
+            return 0
+        if args.command == "inventory":
+            corpus = load_corpus(args.root)
+            problems = validate_inventory(corpus, inventory_sources(REPO_ROOT))
+            blocking = [p for p in problems if args.strict or p.kind != "pending"]
+            for problem in problems:
+                print(f"{problem.kind}: {problem.sourceId}: {problem.message}")
+            print(f"{len(problems)} inventory problems ({len(blocking)} blocking)")
+            return 1 if blocking else 0
+        if args.command == "compare":
+            reports = [json.loads(path.read_text(encoding="utf-8")) for path in args.reports]
+            differences = compare_reports(reports)
+            for difference in differences:
+                print(difference)
+            print(f"{len(differences)} observation differences")
+            return 1 if differences else 0
+        corpus = load_corpus(args.root)
+        configs = load_adapter_configs(args.adapter_config, REPO_ROOT)
+        if args.adapter:
+            unknown = sorted(set(args.adapter) - {config.id for config in configs})
+            if unknown:
+                raise ConfigError(f"adapters {unknown} are not in adapter config {args.adapter_config}")
+            configs = [config for config in configs if config.id in args.adapter]
+        report = run_cases(corpus, configs, args.case, timeout=args.timeout)
+        write_reports(report, args.report_dir)
+        print(render_summary(report))
+        ok = report.passed
+        if args.strict:
+            strictProblems = _strict_problems(args.root)
+            for strictProblem in strictProblems:
+                print(f"STRICT {strictProblem}")
+            ok = ok and not strictProblems
+        return 0 if ok else 1
+    except CorpusError as error:
+        print(error, file=sys.stderr)
+        return 1
+    except (ConfigError, OSError, json.JSONDecodeError) as error:
+        print(f"flow-tck: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

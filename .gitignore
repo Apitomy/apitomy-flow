@@ -46,3 +46,6 @@ dist-demo/
 playwright-report/
 test-results/
 ui/browser/consumer/artifacts/
+
+# TCK local adapter config and reports
+.tck/

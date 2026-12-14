@@ -13,6 +13,7 @@ flow-tck = "flow_tck.__main__:main"
 [dependency-groups]
 dev = [
     "pytest>=8.3",
+    "ruff>=0.8",
 ]
 
 [build-system]
@@ -25,3 +26,11 @@ packages = ["src/flow_tck"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+# pep8-naming (N) is deliberately not enabled: project convention uses camelCase locals.
+select = ["E", "F", "W", "I", "B", "UP"]

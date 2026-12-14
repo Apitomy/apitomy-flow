@@ -1,0 +1,22 @@
+{
+    "adapters": [
+        {
+            "id": "java",
+            "profile": "java-runtime-v1",
+            "command": ["java", "-jar", "engine/target/flow-tck-adapter.jar"],
+            "cwd": "."
+        },
+        {
+            "id": "python",
+            "profile": "python-runtime-v1",
+            "command": ["uv", "run", "--project", "python", "python", "-m", "apitomy_flow_tck_adapter"],
+            "cwd": "."
+        },
+        {
+            "id": "browser",
+            "profile": "browser-simulation-v1",
+            "command": ["node", "ui/dist-tck/adapter.js"],
+            "cwd": "."
+        }
+    ]
+}

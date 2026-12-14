@@ -18,6 +18,7 @@ Paths in `manifest.json` are relative to this directory (`"pathBase": "manifest-
 | `deviations.json` | Every profile-specific expectation's rationale and source evidence |
 | `migration-map.json` | One record per inventoried native test method/title or generated test family |
 | `cases/*.json` | Case files (`{"schemaVersion": 1, "cases": [...]}`) |
+| `harness-cases/*.json` | Runner self-test vectors (comparator, protocol); not conformance cases and not in the manifest |
 
 ## Case envelope
 

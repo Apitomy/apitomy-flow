@@ -1,0 +1,44 @@
+{
+    "schemaVersion": 1,
+    "description": "Protocol self-tests for the TCK runner (tools/tck/tests/test_protocol.py). Each vector validates one message against a protocol.schema.json definition.",
+    "vectors": [
+        {"id": "execute.brief-example", "definition": "executeRequest", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "expression.common.numeric-string-addition", "operation": "execute",
+            "caseId": "expression.common.numeric-string-addition",
+            "program": [{"id": "e", "op": "expression", "source": "42", "context": {}}], "host": {}}},
+        {"id": "execute.rejects-assertions", "definition": "executeRequest", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "operation": "execute", "caseId": "a.b",
+            "program": [{"id": "e", "op": "expression", "source": "42"}], "host": {},
+            "assertions": [{"at": "e", "path": "", "op": "present"}]}},
+        {"id": "execute.rejects-unknown-command", "definition": "executeRequest", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "operation": "execute", "caseId": "a.b",
+            "program": [{"id": "e", "op": "shell", "source": "rm"}], "host": {}}},
+        {"id": "execute.wrong-version", "definition": "executeRequest", "valid": false, "message": {
+            "protocolVersion": 2, "requestId": "a.b", "operation": "execute", "caseId": "a.b",
+            "program": [{"id": "e", "op": "expression", "source": "42"}], "host": {}}},
+        {"id": "describe.request", "definition": "describeRequest", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "describe", "operation": "describe"}},
+        {"id": "describe.response", "definition": "describeResponse", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "describe", "implementation": "apitomy-flow-java",
+            "revision": "abc123", "profile": "java-runtime-v1", "capabilities": ["definition-v1"]}},
+        {"id": "describe.response-missing-revision", "definition": "describeResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "describe", "implementation": "x", "profile": "java-runtime-v1",
+            "capabilities": []}},
+        {"id": "describe.response-unknown-field", "definition": "describeResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "describe", "implementation": "x", "revision": "r",
+            "profile": "java-runtime-v1", "capabilities": [], "extra": true}},
+        {"id": "observations.valid", "definition": "observationResponse", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "a.b",
+            "observations": [{"commandId": "e", "classification": "supported", "value": {"kind": "json", "value": 42}}]}},
+        {"id": "observations.missing-command-id", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"value": 1}]}},
+        {"id": "observations.unknown-observation-field", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "e", "verdict": "pass"}]}},
+        {"id": "observations.missing-array", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b"}},
+        {"id": "protocol-error.valid", "definition": "protocolErrorResponse", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "protocolError": {"code": "unknown-operation", "message": "nope"}}},
+        {"id": "protocol-error.missing-code", "definition": "protocolErrorResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "protocolError": {"message": "nope"}}}
+    ]
+}

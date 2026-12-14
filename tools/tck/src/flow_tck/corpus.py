@@ -25,6 +25,40 @@ MIGRATION_MAP_FILE: str = "migration-map.json"
 CASES_DIRECTORY: str = "cases"
 REQUIRED_STATUS: str = "required"
 
+_LIFECYCLE_CAPABILITIES: frozenset[str] = frozenset([
+    "routing-pending-v1", "parallel-v1", "simulation-step-v1", "runtime-host-v1", "runtime-recovery-v1",
+    "runtime-events-v1", "runtime-wire-v1"])
+
+#: Design section 5.3: a command is valid in a case only when the case requires at least one of these
+#: capabilities, so an adapter is never asked to synthesize a result for a capability it does not implement.
+COMMAND_CAPABILITIES: dict[str, frozenset[str]] = {
+    "expression": frozenset(["expression-common-v1", "expression-subset-v1", "expression-jakarta-v1"]),
+    "template": frozenset(["template-v1"]),
+    "validate": frozenset(["validation-v1"]),
+    "definitionRoundTrip": frozenset(["definition-v1"]),
+    "topology": frozenset(["parallel-v1", "validation-v1"]),
+    "start": _LIFECYCLE_CAPABILITIES,
+    "complete": _LIFECYCLE_CAPABILITIES,
+    "cancel": _LIFECYCLE_CAPABILITIES,
+    "timeout": frozenset(["runtime-events-v1"]),
+    "matchesEvent": frozenset(["runtime-events-v1"]),
+    "eventKey": frozenset(["runtime-events-v1"]),
+    "info": frozenset(["routing-pending-v1", "runtime-host-v1", "runtime-events-v1"]),
+    "roundTrip": frozenset(["runtime-wire-v1"]),
+    "step": frozenset(["simulation-step-v1"]),
+    "run": frozenset(["simulation-step-v1"]),
+    "revision": frozenset(["document-tools-v1"]),
+    "applyChanges": frozenset(["document-tools-v1"]),
+}
+
+#: Host script sections and the capability each one needs (only runtime adapters install hosts).
+HOST_CAPABILITIES: dict[str, str] = {
+    "executors": "runtime-host-v1",
+    "provider": "runtime-host-v1",
+    "listeners": "runtime-host-v1",
+    "recovery": "runtime-recovery-v1",
+}
+
 
 class CorpusError(Exception):
     """Raised when the corpus violates its contract; ``problems`` lists every violation found."""
@@ -230,6 +264,19 @@ def _check_case(case: Mapping[str, Any], profiles: Mapping[str, Any], capability
         if command["id"] in commandIds:
             problems.append(f"case '{caseId}': duplicate command id '{command['id']}'")
         commandIds.add(command["id"])
+
+    requires = set(case["requires"])
+    for command in case["program"]:
+        allowed = COMMAND_CAPABILITIES.get(command["op"], frozenset())
+        if not requires & allowed:
+            problems.append(f"case '{caseId}': command '{command['id']}' ({command['op']}) needs one of "
+                            f"{sorted(allowed)} in requires")
+        if command.get("executionMode") == "step" and "simulation-step-v1" not in requires:
+            problems.append(f"case '{caseId}': command '{command['id']}' executionMode 'step' needs "
+                            f"simulation-step-v1 in requires")
+    for section in case.get("host", {}):
+        if HOST_CAPABILITIES[section] not in requires:
+            problems.append(f"case '{caseId}': host '{section}' needs {HOST_CAPABILITIES[section]} in requires")
 
     for capability in case["requires"]:
         if capability not in capabilityIds:

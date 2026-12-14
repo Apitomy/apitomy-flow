@@ -273,7 +273,7 @@ def test_rejects_deviation_referencing_unknown_profile(tmp_path: Path) -> None:
 
 def test_host_vocabulary_is_closed(tmp_path: Path) -> None:
     def hosted(case: dict[str, Any]) -> None:
-        case["requires"] = ["runtime-host-v1"]
+        case["requires"] = ["expression-common-v1", "runtime-host-v1", "runtime-recovery-v1"]
         case["host"] = {
             "executors": {"approve": {"responses": [
                 {"kind": "result", "status": "completed", "output": {"ok": True}},
