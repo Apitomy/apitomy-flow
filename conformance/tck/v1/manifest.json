@@ -1,0 +1,18 @@
+{
+    "schemaVersion": 1,
+    "protocolVersion": 1,
+    "description": "Lists every TCK v1 case file and its stable case IDs. Case file paths are relative to this manifest's directory.",
+    "pathBase": "manifest-directory",
+    "caseFiles": [
+        {
+            "path": "cases/expressions.json",
+            "category": "expressions",
+            "caseIds": ["expression.common.numeric-string-addition"]
+        }
+    ],
+    "requiredCategories": [
+        "expressions", "templates", "definitions", "validation", "topology", "lifecycle", "actions",
+        "parallel", "recovery", "events", "introspection", "history", "budgets", "serialization",
+        "document-tools"
+    ]
+}

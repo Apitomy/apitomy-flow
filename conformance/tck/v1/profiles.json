@@ -1,0 +1,194 @@
+{
+    "schemaVersion": 1,
+    "description": "Immutable TCK v1 compatibility profiles. Adapters declare a profile; the runner verifies declared capabilities against this file. A case applies to a profile only when every capability it requires has status 'required'.",
+    "capabilities": {
+        "definition-v1": {
+            "description": "Workflow definition parsing, wire preservation and definition round trips."
+        },
+        "expression-common-v1": {
+            "description": "Expression values confirmed equivalent across Java, Python and browser."
+        },
+        "expression-subset-v1": {
+            "description": "Browser/Python expression subset: parsing, coercion and evaluation including known Java differences."
+        },
+        "expression-jakarta-v1": {
+            "description": "Full Jakarta EL behavior beyond the shared subset."
+        },
+        "template-v1": {
+            "description": "Text template parsing, classification and rendering."
+        },
+        "validation-v1": {
+            "description": "Semantic workflow validation diagnostics."
+        },
+        "routing-pending-v1": {
+            "description": "Routing, context and history when every work node parks for external completion."
+        },
+        "parallel-v1": {
+            "description": "Structured fork/join, branch identity and join arrival ordering."
+        },
+        "simulation-step-v1": {
+            "description": "Browser simulation Step/Run execution modes."
+        },
+        "runtime-host-v1": {
+            "description": "Scripted host executors, provider lookups and listeners."
+        },
+        "runtime-recovery-v1": {
+            "description": "Recovery handler decisions and structured runtime errors."
+        },
+        "runtime-events-v1": {
+            "description": "Event matching, correlation keys, lookback metadata and receive-event timeouts."
+        },
+        "runtime-wire-v1": {
+            "description": "WorkflowInstance wire serialization and resume."
+        },
+        "document-tools-v1": {
+            "description": "Content revisions and change sets."
+        }
+    },
+    "profiles": {
+        "java-runtime-v1": {
+            "description": "Java engine (engine/).",
+            "capabilities": {
+                "definition-v1": {
+                    "status": "required"
+                },
+                "expression-common-v1": {
+                    "status": "required"
+                },
+                "expression-subset-v1": {
+                    "status": "not-required"
+                },
+                "expression-jakarta-v1": {
+                    "status": "required"
+                },
+                "template-v1": {
+                    "status": "required"
+                },
+                "validation-v1": {
+                    "status": "required"
+                },
+                "routing-pending-v1": {
+                    "status": "required"
+                },
+                "parallel-v1": {
+                    "status": "required"
+                },
+                "simulation-step-v1": {
+                    "status": "not-applicable"
+                },
+                "runtime-host-v1": {
+                    "status": "required"
+                },
+                "runtime-recovery-v1": {
+                    "status": "required"
+                },
+                "runtime-events-v1": {
+                    "status": "required"
+                },
+                "runtime-wire-v1": {
+                    "status": "required"
+                },
+                "document-tools-v1": {
+                    "status": "required"
+                }
+            }
+        },
+        "python-runtime-v1": {
+            "description": "Python engine (python/).",
+            "capabilities": {
+                "definition-v1": {
+                    "status": "required"
+                },
+                "expression-common-v1": {
+                    "status": "required"
+                },
+                "expression-subset-v1": {
+                    "status": "required"
+                },
+                "expression-jakarta-v1": {
+                    "status": "unsupported"
+                },
+                "template-v1": {
+                    "status": "required"
+                },
+                "validation-v1": {
+                    "status": "required"
+                },
+                "routing-pending-v1": {
+                    "status": "required"
+                },
+                "parallel-v1": {
+                    "status": "required"
+                },
+                "simulation-step-v1": {
+                    "status": "not-applicable"
+                },
+                "runtime-host-v1": {
+                    "status": "required"
+                },
+                "runtime-recovery-v1": {
+                    "status": "required"
+                },
+                "runtime-events-v1": {
+                    "status": "required"
+                },
+                "runtime-wire-v1": {
+                    "status": "required"
+                },
+                "document-tools-v1": {
+                    "status": "required",
+                    "note": "Requires the document-tools extra to be installed."
+                }
+            }
+        },
+        "browser-simulation-v1": {
+            "description": "Browser simulation (ui/src/simulation).",
+            "capabilities": {
+                "definition-v1": {
+                    "status": "required"
+                },
+                "expression-common-v1": {
+                    "status": "required"
+                },
+                "expression-subset-v1": {
+                    "status": "required"
+                },
+                "expression-jakarta-v1": {
+                    "status": "unsupported"
+                },
+                "template-v1": {
+                    "status": "required",
+                    "note": "Explicit rendering differences are recorded as deviations."
+                },
+                "validation-v1": {
+                    "status": "required",
+                    "note": "Explicit existing differences are recorded as deviations."
+                },
+                "routing-pending-v1": {
+                    "status": "required"
+                },
+                "parallel-v1": {
+                    "status": "required"
+                },
+                "simulation-step-v1": {
+                    "status": "required"
+                },
+                "runtime-host-v1": {
+                    "status": "not-applicable"
+                },
+                "runtime-recovery-v1": {
+                    "status": "not-applicable"
+                },
+                "runtime-events-v1": {
+                    "status": "not-applicable"
+                },
+                "runtime-wire-v1": {
+                    "status": "not-applicable"
+                },
+                "document-tools-v1": {
+                    "status": "required"
+                }
+            }
+        }
+    }
+}

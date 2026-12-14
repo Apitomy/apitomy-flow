@@ -1,0 +1,186 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://apitomy.io/flow/tck/v1/protocol.schema.json",
+    "title": "Apitomy Flow TCK adapter protocol v1",
+    "description": "JSON Lines adapter protocol. Each stdin line is one request; each stdout line is exactly one response. Expected values are never sent to adapters.",
+    "oneOf": [
+        {"$ref": "#/$defs/request"},
+        {"$ref": "#/$defs/response"}
+    ],
+    "$defs": {
+        "requestId": {"type": "string", "minLength": 1},
+        "request": {
+            "oneOf": [
+                {"$ref": "#/$defs/describeRequest"},
+                {"$ref": "#/$defs/executeRequest"},
+                {"$ref": "#/$defs/exportRequest"},
+                {"$ref": "#/$defs/importRequest"}
+            ]
+        },
+        "describeRequest": {
+            "type": "object", "additionalProperties": false,
+            "required": ["protocolVersion", "requestId", "operation"],
+            "properties": {
+                "protocolVersion": {"const": 1},
+                "requestId": {"$ref": "#/$defs/requestId"},
+                "operation": {"const": "describe"}
+            }
+        },
+        "caseInput": {
+            "description": "A case stripped of assertions and variants: only inputs reach the adapter.",
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "program"],
+            "properties": {
+                "id": {"$ref": "case.schema.json#/$defs/caseId"},
+                "host": {"$ref": "case.schema.json#/$defs/host"},
+                "program": {"type": "array", "minItems": 1, "items": {"$ref": "case.schema.json#/$defs/command"}}
+            }
+        },
+        "executeRequest": {
+            "type": "object", "additionalProperties": false,
+            "required": ["protocolVersion", "requestId", "operation", "case"],
+            "properties": {
+                "protocolVersion": {"const": 1},
+                "requestId": {"$ref": "#/$defs/requestId"},
+                "operation": {"const": "execute"},
+                "case": {"$ref": "#/$defs/caseInput"}
+            }
+        },
+        "exportRequest": {
+            "description": "Execute a program prefix and return the unnormalized runtime instance wire document.",
+            "type": "object", "additionalProperties": false,
+            "required": ["protocolVersion", "requestId", "operation", "case"],
+            "properties": {
+                "protocolVersion": {"const": 1},
+                "requestId": {"$ref": "#/$defs/requestId"},
+                "operation": {"const": "export"},
+                "case": {"$ref": "#/$defs/caseInput"}
+            }
+        },
+        "importRequest": {
+            "description": "Deserialize supplied runtime wire and execute a program suffix with fresh host scripts.",
+            "type": "object", "additionalProperties": false,
+            "required": ["protocolVersion", "requestId", "operation", "case", "workflow", "instance"],
+            "properties": {
+                "protocolVersion": {"const": 1},
+                "requestId": {"$ref": "#/$defs/requestId"},
+                "operation": {"const": "import"},
+                "case": {"$ref": "#/$defs/caseInput"},
+                "workflow": {"type": "object"},
+                "instance": {"type": "object"}
+            }
+        },
+        "response": {
+            "oneOf": [
+                {"$ref": "#/$defs/describeResponse"},
+                {"$ref": "#/$defs/observationResponse"},
+                {"$ref": "#/$defs/exportResponse"},
+                {"$ref": "#/$defs/protocolErrorResponse"}
+            ]
+        },
+        "describeResponse": {
+            "type": "object", "additionalProperties": false,
+            "required": ["protocolVersion", "requestId", "adapter"],
+            "properties": {
+                "protocolVersion": {"const": 1},
+                "requestId": {"$ref": "#/$defs/requestId"},
+                "adapter": {
+                    "type": "object", "additionalProperties": false,
+                    "required": ["name", "profile", "revision", "capabilities"],
+                    "properties": {
+                        "name": {"type": "string", "minLength": 1},
+                        "profile": {"$ref": "case.schema.json#/$defs/profileId"},
+                        "revision": {"type": "string"},
+                        "capabilities": {
+                            "type": "array", "uniqueItems": true,
+                            "items": {"$ref": "case.schema.json#/$defs/capabilityId"}
+                        }
+                    }
+                }
+            }
+        },
+        "observation": {
+            "description": "Per-command observation. Payload fields are command-specific JSON.",
+            "type": "object", "additionalProperties": false,
+            "required": ["commandId"],
+            "properties": {
+                "commandId": {"$ref": "case.schema.json#/$defs/commandId"},
+                "classification": {"enum": ["supported", "invalid", "unsupported"]},
+                "value": true,
+                "condition": {"type": "boolean"},
+                "segments": {"type": "array"},
+                "text": {"type": ["string", "null"]},
+                "problems": {"type": "array"},
+                "document": true,
+                "topology": {"type": "object"},
+                "state": {"type": "object"},
+                "matched": {"type": "boolean"},
+                "key": {"type": ["string", "null"]},
+                "info": {"type": ["object", "null"]},
+                "revision": {"type": "string"},
+                "error": {"$ref": "#/$defs/normalizedError"},
+                "executorCalls": {"type": "array"},
+                "recoveryCalls": {"type": "array"},
+                "callbacks": {"type": "array"}
+            }
+        },
+        "normalizedError": {
+            "type": "object", "additionalProperties": false,
+            "required": ["category"],
+            "properties": {
+                "category": {"type": "string", "minLength": 1},
+                "phase": {"type": "string"},
+                "code": {"type": "string"},
+                "nodeId": {"type": "string"},
+                "edgeId": {"type": "string"},
+                "expression": {"type": "string"},
+                "field": {"type": "string"},
+                "message": {"type": "string"}
+            }
+        },
+        "harnessError": {
+            "type": "object", "additionalProperties": false,
+            "required": ["kind", "message"],
+            "properties": {
+                "kind": {"enum": ["scriptExhausted", "unusedResponses", "unsupportedCommand", "adapterFailure"]},
+                "message": {"type": "string"},
+                "commandId": {"type": "string"}
+            }
+        },
+        "observationResponse": {
+            "type": "object", "additionalProperties": false,
+            "required": ["protocolVersion", "requestId", "observations"],
+            "properties": {
+                "protocolVersion": {"const": 1},
+                "requestId": {"$ref": "#/$defs/requestId"},
+                "observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}},
+                "harnessErrors": {"type": "array", "items": {"$ref": "#/$defs/harnessError"}}
+            }
+        },
+        "exportResponse": {
+            "type": "object", "additionalProperties": false,
+            "required": ["protocolVersion", "requestId", "observations", "workflow", "instance"],
+            "properties": {
+                "protocolVersion": {"const": 1},
+                "requestId": {"$ref": "#/$defs/requestId"},
+                "observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}},
+                "harnessErrors": {"type": "array", "items": {"$ref": "#/$defs/harnessError"}},
+                "workflow": {"type": "object"},
+                "instance": {"type": "object"}
+            }
+        },
+        "protocolErrorResponse": {
+            "type": "object", "additionalProperties": false,
+            "required": ["protocolVersion", "requestId", "protocolError"],
+            "properties": {
+                "protocolVersion": {"const": 1},
+                "requestId": {"type": ["string", "null"]},
+                "protocolError": {
+                    "type": "object", "additionalProperties": false,
+                    "required": ["message"],
+                    "properties": {"message": {"type": "string"}}
+                }
+            }
+        }
+    }
+}

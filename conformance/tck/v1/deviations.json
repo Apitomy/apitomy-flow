@@ -1,0 +1,90 @@
+{
+    "schemaVersion": 1,
+    "description": "Profile-specific expected results must reference one of these deviations. Paths are relative to the repository root; line numbers refer to baseline 249d646e95cc9b75debbcdabcb03f895c9482537.",
+    "deviations": [
+        {
+            "id": "browser-wait-advances",
+            "kind": "intentional",
+            "profiles": ["browser-simulation-v1"],
+            "summary": "Browser WAIT nodes route immediately; Java/Python WAIT nodes park until completed. Browser ACTION nodes always park.",
+            "rationale": "The simulator has no timers and no production executor; actions pause for mock output and waits pass through. Budget fixtures substitute browser waits for Java synchronous actions and must stay labeled as a transformation.",
+            "sources": [
+                "ui/src/simulation/simulate.ts:23 (BLOCKING_KINDS excludes wait)",
+                "ui/src/simulation/simulate.ts:544 (wait stays runnable)",
+                "ui/src/simulation/simulate.test.ts:417 ('routes through a wait node without blocking')",
+                "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java:34 (enginePausesAtWaitNode)",
+                "conformance/README.md:60-72"
+            ],
+            "caseIds": []
+        },
+        {
+            "id": "browser-start-input-defaults",
+            "kind": "intentional",
+            "profiles": ["browser-simulation-v1"],
+            "summary": "Browser start applies missing start-input defaultValue entries to the initial context; Java/Python validate required inputs but do not apply defaults.",
+            "rationale": "Inherited simulator convenience. Python follows Java runtime behavior; the browser difference is encoded rather than removed.",
+            "sources": [
+                "ui/src/simulation/simulate.ts:110 (startSimulation calls applyStartInputDefaults)",
+                "ui/src/simulation/simulate.ts:127-141 (applyStartInputDefaults)",
+                "ui/src/simulation/simulate.test.ts:111 ('applies start input defaults for inputs missing from the supplied context')",
+                "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java:93 (startWorkflowValidatesRequiredInputs)"
+            ],
+            "caseIds": []
+        },
+        {
+            "id": "subset-unsupported-expression",
+            "kind": "intentional",
+            "profiles": ["browser-simulation-v1", "python-runtime-v1"],
+            "summary": "Expressions outside the supported subset (for example unquoted Unicode identifiers, method calls, lambdas) classify as 'unsupported' and fail evaluation in browser/Python; Java evaluates them as Jakarta EL.",
+            "rationale": "Python and browser deliberately implement the browser expression subset; 'unsupported' is conservative and does not certify valid Jakarta EL.",
+            "sources": [
+                "ui/src/simulation/elEvaluator.ts:54-64 (classifyExpression)",
+                "conformance/expressions.json:11-13 (\"browser\": \"unsupported\" vectors)",
+                "ui/src/simulation/conformance.test.ts:35-50",
+                "engine/src/test/java/io/apitomy/flow/engine/ConformanceTest.java:48-70"
+            ],
+            "caseIds": []
+        },
+        {
+            "id": "browser-duration-grammar",
+            "kind": "intentional",
+            "profiles": ["browser-simulation-v1"],
+            "summary": "Browser duration validation rejects signed and lowercase ISO-8601 durations that Java (java.time.Duration) accepts.",
+            "rationale": "The browser validator implements a narrower duration grammar; existing fixtures pin the difference via browserProblems.",
+            "sources": [
+                "conformance/validation.json:5-6 (engine signed/lowercase duration with browserProblems)",
+                "ui/src/validation/validateWorkflow.ts:392-396",
+                "ui/src/simulation/conformance.test.ts:204-215",
+                "engine/src/test/java/io/apitomy/flow/engine/ConformanceTest.java:231-247"
+            ],
+            "caseIds": []
+        },
+        {
+            "id": "browser-unknown-top-level-fields",
+            "kind": "intentional",
+            "profiles": ["browser-simulation-v1"],
+            "summary": "Browser imports preserve arbitrary unknown top-level workflow fields; the Java model does not support them.",
+            "rationale": "Inherited browser import behavior documented in the existing conformance README; nested config extensions are preserved by all implementations.",
+            "sources": [
+                "conformance/README.md:73-76",
+                "ui/src/utils/workflowBoundary.test.ts:123 ('normalizes optional defaults, lays out missing positions, and preserves extensions through editing')"
+            ],
+            "caseIds": []
+        },
+        {
+            "id": "browser-history-and-diagnostics",
+            "kind": "intentional",
+            "profiles": ["browser-simulation-v1"],
+            "summary": "Browser SimState reports 'blocked' instead of 'waiting', records history without timestamps, and reports failures as SimError {message, nodeId, edgeId} without a structured runtime phase.",
+            "rationale": "SimState is not the WorkflowInstance wire format. 'blocked' normalizes to 'waiting'; missing phase and timestamp data are genuine differences, not normalized away.",
+            "sources": [
+                "ui/src/simulation/simulate.ts:41-60 (SimError, SimState)",
+                "ui/src/simulation/simulate.test.ts:183 ('surfaces a condition evaluation error tied to the offending edge')",
+                "ui/src/simulation/parallelTopology.test.ts:35-45 (failure asserted via error.message containing the problem code)",
+                "engine/src/main/java/io/apitomy/flow/spi/WorkflowError.java:14-17 (structured phases)",
+                "engine/src/main/java/io/apitomy/flow/model/HistoryEntry.java:30-38 (enteredOn/completedOn)"
+            ],
+            "caseIds": []
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "schemaVersion": 1,
+    "description": "Expression evaluation cases. Full migration of conformance/expressions.json happens in a later task.",
+    "cases": [
+        {
+            "id": "expression.common.numeric-string-addition",
+            "requires": ["expression-common-v1"],
+            "program": [{
+                "id": "evaluate", "op": "expression",
+                "source": "context.amount + 2", "context": {"amount": "40"}
+            }],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals",
+                 "value": {"kind": "json", "value": 42}},
+                {"at": "evaluate", "path": "/condition", "op": "equals", "value": false}
+            ]
+        }
+    ]
+}

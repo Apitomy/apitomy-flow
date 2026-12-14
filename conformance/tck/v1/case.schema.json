@@ -1,0 +1,521 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://apitomy.io/flow/tck/v1/case.schema.json",
+    "title": "Apitomy Flow TCK v1 case and contract files",
+    "description": "Closed control vocabulary for TCK case files, the manifest, profiles, deviations and the migration map. Workflow, context, event, result output, document and change-set payloads stay open JSON.",
+    "$ref": "#/$defs/caseFile",
+    "$defs": {
+        "caseId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "commandId": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9-]*$"
+        },
+        "capabilityId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*-v[0-9]+$"
+        },
+        "profileId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*-v[0-9]+$"
+        },
+        "deviationId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "nodeId": {"type": "string", "minLength": 1},
+        "openObject": {
+            "description": "Open JSON object governed by its own contract (workflow, context, event, document, change set).",
+            "type": "object"
+        },
+        "caseFile": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["schemaVersion", "cases"],
+            "properties": {
+                "$schema": {"type": "string"},
+                "schemaVersion": {"const": 1},
+                "description": {"type": "string"},
+                "cases": {"type": "array", "items": {"$ref": "#/$defs/case"}}
+            }
+        },
+        "case": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "requires", "program", "assertions"],
+            "properties": {
+                "id": {"$ref": "#/$defs/caseId"},
+                "description": {"type": "string"},
+                "requires": {
+                    "description": "Capability IDs; all are required (conjunction).",
+                    "type": "array", "minItems": 1, "uniqueItems": true,
+                    "items": {"$ref": "#/$defs/capabilityId"}
+                },
+                "provenance": {
+                    "description": "Legacy sources this case was migrated from.",
+                    "type": "array", "items": {"type": "string", "minLength": 1}
+                },
+                "host": {"$ref": "#/$defs/host"},
+                "program": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/command"}},
+                "assertions": {"type": "array", "items": {"$ref": "#/$defs/assertion"}},
+                "variants": {"type": "array", "items": {"$ref": "#/$defs/variant"}}
+            }
+        },
+        "variant": {
+            "description": "Profile-specific assertions added to the base assertions.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["profiles", "deviationId", "assertions"],
+            "properties": {
+                "profiles": {
+                    "type": "array", "minItems": 1, "uniqueItems": true,
+                    "items": {"$ref": "#/$defs/profileId"}
+                },
+                "deviationId": {"$ref": "#/$defs/deviationId"},
+                "assertions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/assertion"}}
+            }
+        },
+        "assertion": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["at", "path", "op"],
+            "properties": {
+                "at": {"$ref": "#/$defs/commandId"},
+                "path": {"type": "string", "pattern": "^(/([^~]|~[01])*)*$"},
+                "op": {"enum": ["equals", "containsFields", "absent", "present", "matchesPattern", "length"]},
+                "value": true
+            },
+            "allOf": [
+                {
+                    "if": {"properties": {"op": {"enum": ["absent", "present"]}}},
+                    "then": {"not": {"required": ["value"]}},
+                    "else": {"required": ["value"]}
+                },
+                {
+                    "if": {"properties": {"op": {"const": "containsFields"}}},
+                    "then": {"properties": {"value": {"type": "object"}}}
+                },
+                {
+                    "if": {"properties": {"op": {"const": "matchesPattern"}}},
+                    "then": {"properties": {"value": {"type": "string"}}}
+                },
+                {
+                    "if": {"properties": {"op": {"const": "length"}}},
+                    "then": {"properties": {"value": {"type": "integer", "minimum": 0}}}
+                }
+            ]
+        },
+        "result": {
+            "description": "A node result supplied to a complete command.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status"],
+            "properties": {
+                "status": {"enum": ["completed", "failed", "pending"]},
+                "output": {"$ref": "#/$defs/openObject"},
+                "error": {"type": "string"}
+            }
+        },
+        "command": {
+            "type": "object",
+            "required": ["id", "op"],
+            "properties": {
+                "op": {"enum": ["expression", "template", "validate", "definitionRoundTrip", "topology", "start",
+                                "complete", "cancel", "timeout", "matchesEvent", "eventKey", "info", "roundTrip",
+                                "step", "run", "revision", "applyChanges"]}
+            },
+            "oneOf": [
+                {"$ref": "#/$defs/command-expression"},
+                {"$ref": "#/$defs/command-template"},
+                {"$ref": "#/$defs/command-validate"},
+                {"$ref": "#/$defs/command-definitionRoundTrip"},
+                {"$ref": "#/$defs/command-topology"},
+                {"$ref": "#/$defs/command-start"},
+                {"$ref": "#/$defs/command-complete"},
+                {"$ref": "#/$defs/command-cancel"},
+                {"$ref": "#/$defs/command-timeout"},
+                {"$ref": "#/$defs/command-matchesEvent"},
+                {"$ref": "#/$defs/command-eventKey"},
+                {"$ref": "#/$defs/command-info"},
+                {"$ref": "#/$defs/command-roundTrip"},
+                {"$ref": "#/$defs/command-step"},
+                {"$ref": "#/$defs/command-run"},
+                {"$ref": "#/$defs/command-revision"},
+                {"$ref": "#/$defs/command-applyChanges"}
+            ]
+        },
+        "command-expression": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "source"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "expression"},
+                "source": {"type": "string"},
+                "context": {"$ref": "#/$defs/openObject"},
+                "event": {"$ref": "#/$defs/openObject"}
+            }
+        },
+        "command-template": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "source"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "template"},
+                "source": {"type": "string"},
+                "context": {"$ref": "#/$defs/openObject"}
+            }
+        },
+        "command-validate": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "workflow"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "validate"},
+                "workflow": true
+            }
+        },
+        "command-definitionRoundTrip": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "workflow"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "definitionRoundTrip"},
+                "workflow": true
+            }
+        },
+        "command-topology": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "workflow"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "topology"},
+                "workflow": {"$ref": "#/$defs/openObject"}
+            }
+        },
+        "command-start": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "workflow"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "start"},
+                "workflow": {"$ref": "#/$defs/openObject"},
+                "context": {"$ref": "#/$defs/openObject"},
+                "instanceId": {"type": "string", "minLength": 1},
+                "executionMode": {"enum": ["run", "step"]}
+            }
+        },
+        "command-complete": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "result"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "complete"},
+                "nodeId": {"$ref": "#/$defs/nodeId"},
+                "result": {"$ref": "#/$defs/result"}
+            }
+        },
+        "command-cancel": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op"],
+            "properties": {"id": {"$ref": "#/$defs/commandId"}, "op": {"const": "cancel"}}
+        },
+        "command-timeout": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "nodeId"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "timeout"},
+                "nodeId": {"$ref": "#/$defs/nodeId"}
+            }
+        },
+        "command-matchesEvent": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "event"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "matchesEvent"},
+                "nodeId": {"$ref": "#/$defs/nodeId"},
+                "event": {"$ref": "#/$defs/openObject"}
+            }
+        },
+        "command-eventKey": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "nodeId", "event"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "eventKey"},
+                "nodeId": {"$ref": "#/$defs/nodeId"},
+                "event": {"$ref": "#/$defs/openObject"}
+            }
+        },
+        "command-info": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "kind"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "info"},
+                "kind": {"enum": ["action", "human-task", "receive-event", "wait"]},
+                "nodeId": {"$ref": "#/$defs/nodeId"}
+            }
+        },
+        "command-roundTrip": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op"],
+            "properties": {"id": {"$ref": "#/$defs/commandId"}, "op": {"const": "roundTrip"}}
+        },
+        "command-step": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op"],
+            "properties": {"id": {"$ref": "#/$defs/commandId"}, "op": {"const": "step"}}
+        },
+        "command-run": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op"],
+            "properties": {"id": {"$ref": "#/$defs/commandId"}, "op": {"const": "run"}}
+        },
+        "command-revision": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "document"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "revision"},
+                "document": true
+            }
+        },
+        "command-applyChanges": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "document", "changeSet"],
+            "properties": {
+                "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "applyChanges"},
+                "document": true,
+                "changeSet": true
+            }
+        },
+        "host": {
+            "description": "Closed scripted-host vocabulary installed only by runtime adapters.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "executors": {
+                    "type": "object",
+                    "additionalProperties": {"$ref": "#/$defs/executorScript"}
+                },
+                "provider": {
+                    "type": "object",
+                    "additionalProperties": {"$ref": "#/$defs/providerScript"}
+                },
+                "recovery": {"$ref": "#/$defs/recoveryScript"},
+                "listeners": {"type": "array", "items": {"$ref": "#/$defs/listener"}}
+            }
+        },
+        "executorScript": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["responses"],
+            "properties": {
+                "responses": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/executorResponse"}},
+                "repeatLast": {"type": "boolean"},
+                "expectedUnused": {"type": "integer", "minimum": 0}
+            }
+        },
+        "executorResponse": {
+            "oneOf": [
+                {
+                    "type": "object", "additionalProperties": false, "required": ["kind", "status"],
+                    "properties": {
+                        "kind": {"const": "result"},
+                        "status": {"enum": ["completed", "failed", "pending"]},
+                        "output": {"$ref": "#/$defs/openObject"},
+                        "error": {"type": "string"}
+                    }
+                },
+                {
+                    "type": "object", "additionalProperties": false, "required": ["kind", "message"],
+                    "properties": {"kind": {"const": "throw"}, "message": {"type": "string"}}
+                },
+                {
+                    "type": "object", "additionalProperties": false, "required": ["kind", "form"],
+                    "properties": {
+                        "kind": {"const": "malformed"},
+                        "form": {"enum": ["nullResult", "nullStatus", "nonStringOutputKey"]}
+                    }
+                }
+            ]
+        },
+        "providerScript": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["responses"],
+            "properties": {
+                "responses": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/providerResponse"}},
+                "repeatLast": {"type": "boolean"},
+                "expectedUnused": {"type": "integer", "minimum": 0}
+            }
+        },
+        "providerResponse": {
+            "oneOf": [
+                {
+                    "type": "object", "additionalProperties": false, "required": ["kind"],
+                    "properties": {"kind": {"enum": ["executor", "missing"]}}
+                },
+                {
+                    "type": "object", "additionalProperties": false, "required": ["kind", "message"],
+                    "properties": {"kind": {"const": "throw"}, "message": {"type": "string"}}
+                }
+            ]
+        },
+        "recoveryScript": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["responses"],
+            "properties": {
+                "responses": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/recoveryResponse"}},
+                "repeatLast": {"type": "boolean"},
+                "expectedUnused": {"type": "integer", "minimum": 0}
+            }
+        },
+        "recoveryResponse": {
+            "oneOf": [
+                {
+                    "type": "object", "additionalProperties": false, "required": ["kind", "action"],
+                    "properties": {
+                        "kind": {"const": "resolution"},
+                        "action": {"enum": ["fail", "retry", "transition"]},
+                        "targetNodeId": {"$ref": "#/$defs/nodeId"}
+                    }
+                },
+                {
+                    "type": "object", "additionalProperties": false, "required": ["kind", "message"],
+                    "properties": {"kind": {"const": "throw"}, "message": {"type": "string"}}
+                },
+                {
+                    "type": "object", "additionalProperties": false, "required": ["kind", "form"],
+                    "properties": {
+                        "kind": {"const": "malformed"},
+                        "form": {"enum": ["nullResolution", "nullAction", "unexpectedTarget", "missingTarget",
+                                          "startTarget"]}
+                    }
+                }
+            ]
+        },
+        "listener": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+                "name": {"type": "string", "pattern": "^[a-z][A-Za-z0-9-]*$"},
+                "throwOn": {"enum": ["workflowStarted", "nodeEntered", "nodeCompleted", "edgeFollowed",
+                                     "workflowCompleted", "workflowFailed", "workflowCancelled"]}
+            }
+        },
+        "manifest": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["schemaVersion", "protocolVersion", "pathBase", "caseFiles", "requiredCategories"],
+            "properties": {
+                "$schema": {"type": "string"},
+                "description": {"type": "string"},
+                "schemaVersion": {"const": 1},
+                "protocolVersion": {"const": 1},
+                "pathBase": {"const": "manifest-directory"},
+                "caseFiles": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["path", "category", "caseIds"],
+                        "properties": {
+                            "path": {"type": "string", "pattern": "^cases/[a-z0-9-]+\\.json$"},
+                            "category": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+                            "caseIds": {"type": "array", "items": {"$ref": "#/$defs/caseId"}}
+                        }
+                    }
+                },
+                "requiredCategories": {
+                    "type": "array", "uniqueItems": true,
+                    "items": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"}
+                }
+            }
+        },
+        "profiles": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["schemaVersion", "capabilities", "profiles"],
+            "properties": {
+                "$schema": {"type": "string"},
+                "description": {"type": "string"},
+                "schemaVersion": {"const": 1},
+                "capabilities": {
+                    "type": "object",
+                    "propertyNames": {"$ref": "#/$defs/capabilityId"},
+                    "additionalProperties": {
+                        "type": "object", "additionalProperties": false, "required": ["description"],
+                        "properties": {"description": {"type": "string", "minLength": 1}}
+                    }
+                },
+                "profiles": {
+                    "type": "object",
+                    "propertyNames": {"$ref": "#/$defs/profileId"},
+                    "additionalProperties": {
+                        "type": "object", "additionalProperties": false, "required": ["description", "capabilities"],
+                        "properties": {
+                            "description": {"type": "string", "minLength": 1},
+                            "capabilities": {
+                                "type": "object",
+                                "propertyNames": {"$ref": "#/$defs/capabilityId"},
+                                "additionalProperties": {
+                                    "type": "object", "additionalProperties": false, "required": ["status"],
+                                    "properties": {
+                                        "status": {"enum": ["required", "not-required", "unsupported", "not-applicable"]},
+                                        "note": {"type": "string", "minLength": 1}
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "deviations": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["schemaVersion", "deviations"],
+            "properties": {
+                "$schema": {"type": "string"},
+                "description": {"type": "string"},
+                "schemaVersion": {"const": 1},
+                "deviations": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["id", "kind", "profiles", "summary", "rationale", "sources", "caseIds"],
+                        "properties": {
+                            "id": {"$ref": "#/$defs/deviationId"},
+                            "kind": {"enum": ["intentional", "tracked-defect"]},
+                            "profiles": {"type": "array", "minItems": 1, "uniqueItems": true,
+                                         "items": {"$ref": "#/$defs/profileId"}},
+                            "summary": {"type": "string", "minLength": 1},
+                            "rationale": {"type": "string", "minLength": 1},
+                            "sources": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+                            "caseIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/caseId"}},
+                            "trackingIssue": {"type": "string"}
+                        }
+                    }
+                }
+            }
+        },
+        "migrationMap": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["schemaVersion", "records"],
+            "properties": {
+                "$schema": {"type": "string"},
+                "description": {"type": "string"},
+                "schemaVersion": {"const": 1},
+                "inventoryRevision": {"type": "string"},
+                "records": {"type": "array", "items": {"$ref": "#/$defs/migrationRecord"}}
+            }
+        },
+        "migrationRecord": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sourceId", "sourceFile", "sourceSymbol", "category", "behaviorIds", "caseIds",
+                         "disposition"],
+            "properties": {
+                "sourceId": {"type": "string", "minLength": 1},
+                "sourceFile": {"type": "string", "minLength": 1},
+                "sourceSymbol": {"type": "string", "minLength": 1},
+                "category": {"enum": ["test", "parameterized-family", "dynamic-family"]},
+                "behaviorIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+                "caseIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/caseId"}},
+                "disposition": {"enum": ["shared", "native", "pending"]},
+                "reason": {"type": "string"},
+                "family": {
+                    "description": "Generated-test family: the fixture source and the fixture IDs it expands to.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["fixtureSource", "fixtureIds"],
+                    "properties": {
+                        "fixtureSource": {"type": "string", "minLength": 1},
+                        "selection": {"type": "string"},
+                        "fixtureIds": {"type": "array", "items": {"type": "string"}}
+                    }
+                }
+            }
+        }
+    }
+}
