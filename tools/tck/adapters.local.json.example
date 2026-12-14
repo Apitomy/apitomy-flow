@@ -9,8 +9,8 @@
         {
             "id": "python",
             "profile": "python-runtime-v1",
-            "command": ["uv", "run", "--project", "python", "python", "-m", "apitomy_flow_tck_adapter"],
-            "cwd": "."
+            "command": ["uv", "run", "--project", ".", "python", "-m", "tck_adapter"],
+            "cwd": "python"
         },
         {
             "id": "browser",
