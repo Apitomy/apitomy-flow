@@ -586,6 +586,7 @@
                 "history.body.container-rendering.info",
                 "history.title-and-body.captured-at-entry-per-node",
                 "history.title-and-body.loop-visits-capture-their-own-values",
+                "history.title-and-body.info-reflects-current-context-across-loop-visits",
                 "history.inputs.start-action-and-human-inputs-as-of-entry",
                 "history.inputs.unresolvable-inputs-record-nothing",
                 "history.inputs.preserved-through-wire-round-trip",

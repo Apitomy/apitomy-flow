@@ -12,7 +12,7 @@ from apitomy_flow import (
     EventLookback,
     ExecutorProvider,
     HumanTaskInfo,
-    InstanceStatus,
+    NodeExecutionContext,
     NodeExecutor,
     NodeResult,
     NodeResultStatus,
@@ -23,6 +23,11 @@ from apitomy_flow import (
     WorkflowEngine,
     WorkflowError,
     WorkflowErrorPhase,
+    WorkflowEventListener,
+    WorkflowInstance,
+    WorkflowNode,
+    instance_to_dict,
+    thaw,
 )
 from apitomy_flow.snapshots import freeze_map
 
@@ -100,21 +105,76 @@ def test_unresolvable_inputs_raise_without_mutation() -> None:
         def action_type(self) -> str:
             return "p"
 
-        def execute(self, context: Any) -> NodeResult:
+        def execute(self, context: NodeExecutionContext) -> NodeResult:
             return NodeResult(NodeResultStatus.PENDING, {})
 
     class Provider(ExecutorProvider):
         def get_executor(self, action_type: str) -> NodeExecutor | None:
             return Pending()
 
-    engine = WorkflowEngine(Provider())
+    class Recorder(WorkflowEventListener):
+        def __init__(self) -> None:
+            self.events: list[str] = []
+
+        def on_node_entered(self, instance: WorkflowInstance, node: WorkflowNode) -> None:
+            self.events.append("entered")
+
+        def on_node_completed(self, instance: WorkflowInstance, node: WorkflowNode, result: NodeResult | None) -> None:
+            self.events.append("completed")
+
+        def on_workflow_failed(self, instance: WorkflowInstance, error: Exception | None) -> None:
+            self.events.append("failed")
+
+    recorder = Recorder()
+    engine = WorkflowEngine(Provider(), [recorder])
     instance = engine.start_workflow(flow, {"n": {"a": {"b": 1}}})
     assert engine.get_action_info(flow, instance) == ActionInfo("call", "call", "p", {"x": 1}, ())
     broken = replace(instance, context=freeze_map({"n": None}))
+    before = instance_to_dict(broken)
+    recorder.events.clear()
     with pytest.raises(WorkflowError) as raised:
         engine.get_action_info(flow, broken)
     assert raised.value.phase is WorkflowErrorPhase.INPUT_RESOLUTION
-    assert broken.status is InstanceStatus.WAITING
+    assert instance_to_dict(broken) == before
+    assert recorder.events == []
+
+
+def test_loop_visits_keep_entry_values_while_info_follows_current_context() -> None:
+    flow = workflow(
+        [
+            start(),
+            node(
+                "task",
+                "human-task",
+                {"title": "'Pass ' += context.pass", "body": "Pass ${context.pass}", "inputs": {"p": "context.pass"}},
+            ),
+            end(),
+        ],
+        [
+            edge("e1", "start", "task"),
+            edge("again", "task", "task", "context.pass < 3"),
+            edge("done", "task", "end", isDefault=True),
+        ],
+    )
+    engine = WorkflowEngine()
+    instance = engine.start_workflow(flow, {"pass": 1})
+    first = engine.get_human_task_info(flow, instance)
+    assert first is not None and (first.title, first.body, dict(first.inputs)) == ("Pass 1", "Pass 1", {"p": 1})
+    instance = engine.complete_node(flow, instance, "task", NodeResult(NodeResultStatus.COMPLETED, {"pass": 2}))
+    instance = engine.complete_node(flow, instance, "task", NodeResult(NodeResultStatus.PENDING, {"pass": 9}))
+    visits = [(h.title, h.body, thaw(h.input)) for h in instance.history or () if h.node_id == "task"]
+    assert visits == [("Pass 1", "Pass 1", {"p": 1}), ("Pass 2", "Pass 2", {"p": 2})]
+    current = engine.get_human_task_info(flow, instance)
+    assert current is not None and (current.title, current.body, dict(current.inputs)) == ("Pass 9", "Pass 9", {"p": 9})
+
+
+@pytest.mark.parametrize(("value", "expected"), [(42, "42"), (1.5, "1.5"), (2.0, "2"), (True, "true")])
+def test_scalar_titles_use_agreed_formatting(value: object, expected: str) -> None:
+    flow = linear(node("task", "human-task", {"title": "context.v", "body": "${context.v}"}))
+    engine = WorkflowEngine()
+    instance = engine.start_workflow(flow, {"v": value})
+    info = engine.get_human_task_info(flow, instance)
+    assert info is not None and (info.title, info.body) == (expected, expected)
 
 
 def test_wait_and_receive_event_info_use_precise_durations() -> None:

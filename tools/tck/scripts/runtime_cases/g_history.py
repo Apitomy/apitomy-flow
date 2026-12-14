@@ -139,6 +139,28 @@ def cases():
              eq("p3", "/state/history/1/body", "Pass 1"), eq("p3", "/state/history/2/body", "Pass 2"),
              eq("p3", "/state/history/1/output", {"pass": 2}), eq("p3", "/state/history/2/output", {"pass": 3})),
         description="Each loop visit records the title/body rendered from the context at that entry."))
+    loop_in = wf([start(), {"id": "task", "name": "Task", "type": "human-task",
+                            "config": {"title": "'Pass ' += context.pass", "body": "Pass ${context.pass}",
+                                       "inputs": {"p": "context.pass"}}, "position": POS},
+                  end()],
+                 [edge("e1", "start", "task"), edge("again", "task", "task", "context.pass < 3", 0),
+                  edge("done", "task", "end", default=True)], "wf")
+    cs.append(case(
+        "history.title-and-body.info-reflects-current-context-across-loop-visits",
+        RP + H, [cmd_start(loop_in, {"pass": 1}), cmd_info("i1", "human-task"),
+                 cmd_complete("p2", "task", output={"pass": 2}),
+                 cmd_complete("drift", "task", status="pending", output={"pass": 9}),
+                 cmd_info("i2", "human-task")],
+        flat(eq("i1", "/info/title", "Pass 1"), eq("i1", "/info/body", "Pass 1"), eq("i1", "/info/inputs", {"p": 1}),
+             visits("drift", ["start", "task", "task"]),
+             eq("drift", "/state/context", {"pass": 9}),
+             eq("drift", "/state/history/1/title", "Pass 1"), eq("drift", "/state/history/1/body", "Pass 1"),
+             eq("drift", "/state/history/1/input", {"p": 1}),
+             eq("drift", "/state/history/2/title", "Pass 2"), eq("drift", "/state/history/2/body", "Pass 2"),
+             eq("drift", "/state/history/2/input", {"p": 2}),
+             eq("i2", "/info/title", "Pass 9"), eq("i2", "/info/body", "Pass 9"), eq("i2", "/info/inputs", {"p": 9})),
+        description="Each loop visit keeps its entry-time title, body and inputs; info resolves against the current "
+                    "context after a pending completion changes it."))
     # ---------------------------------------------------------------- recorded inputs
     inputs_wf = wf([{"id": "start", "name": "Start", "type": "start", "config": {"inputs": [inp("id")]}, "position": POS},
                     {"id": "action", "name": "Action", "type": "action",

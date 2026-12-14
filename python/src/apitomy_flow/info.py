@@ -205,7 +205,7 @@ def task_body(node: WorkflowNode, config: HumanTaskConfig, context: Mapping[str,
     expression renders as an empty string.
     """
     source = config.body()
-    if source is None or _blank(source):
+    if source is None or source.strip() == "":
         return config.description()
     try:
         segments = parse_template(source)
