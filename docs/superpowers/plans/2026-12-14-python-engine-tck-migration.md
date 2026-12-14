@@ -224,7 +224,7 @@ carries `field` `result`/`status`/`output`, and fork children are all entered be
 | `cases/events.json` | 56 | matching, correlation keys, lookback, output mappings, timeouts (runtime, validation, topology, wire) |
 | `cases/introspection.json` | 24 | eligibility by kind, siblings, convenience selection, terminal states, unresolved inputs, metadata |
 | `cases/history.json` | 43 | title/body scalar, null, failure, escaping, containers, per-visit capture, recorded inputs, wire |
-| `cases/parallel.json` | 37 authored | fork/join, async retry and recovery with parked siblings of every kind, shared budget, nested joins |
+| `cases/parallel.json` | 49 authored | fork/join, async retry and recovery with parked siblings of every kind, shared budget, nested joins |
 
 Migration map: pending records fell from 604 to 419. Runtime records moved to `shared` (165) or `native`
 with reasons (20, of which 7 are split records whose JSON-observable parts are shared and whose object
