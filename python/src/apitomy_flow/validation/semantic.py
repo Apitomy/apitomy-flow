@@ -1,13 +1,13 @@
 """Semantic workflow validation phases (mirrors Java ``WorkflowValidator``).
 
-Iteration order reproduces Java's, including the ``HashMap`` order Java uses when grouping edges by source
-and counting priorities, so problem lists compare equal across engines.
+Phases run in Java's order. Within a phase, per-source edge problems follow declaration (insertion) order;
+Java's cross-source order comes from a ``HashMap`` and is unspecified by the TCK.
 """
 
 from __future__ import annotations
 
 from collections import deque
-from collections.abc import Hashable, Iterable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from ..config import ActionConfig, Field, HumanTaskConfig, OutputMapping, ReceiveEventConfig, StartConfig, WaitConfig
@@ -59,36 +59,6 @@ def _problem(
 
 def _blank(value: str | None) -> bool:
     return value is None or value.strip() == ""
-
-
-def _java_string_hash(text: str) -> int:
-    value = 0
-    data = text.encode("utf-16-le")
-    for i in range(0, len(data), 2):
-        value = (31 * value + int.from_bytes(data[i : i + 2], "little")) & 0xFFFFFFFF
-    return value
-
-
-def _java_hash(key: Hashable) -> int:
-    if isinstance(key, str):
-        return _java_string_hash(key)
-    if isinstance(key, int):
-        return key & 0xFFFFFFFF
-    raise TypeError(f"unsupported key {key!r}")
-
-
-def _java_hash_order[K: Hashable](keys: Iterable[K]) -> list[K]:
-    """Order distinct keys as a default Java ``HashMap`` built by inserting them in order would iterate."""
-    ordered = list(dict.fromkeys(keys))
-    capacity = 16
-    while len(ordered) > capacity * 3 // 4:
-        capacity *= 2
-
-    def bucket(key: K) -> int:
-        h = _java_hash(key)
-        return (h ^ (h >> 16)) & (capacity - 1)
-
-    return sorted(ordered, key=bucket)
 
 
 def _json_equal(a: object, b: object) -> bool:
@@ -284,7 +254,7 @@ class _Run:
         for edge in self.edges:
             if edge.source is not None and not edge.is_timeout:
                 bySource.setdefault(edge.source, []).append(edge)
-        for source in _java_hash_order(bySource):
+        for source in bySource:
             outgoing = bySource[source]
             for edge in outgoing:
                 if edge.is_default and not _blank(edge.condition):
@@ -317,7 +287,7 @@ class _Run:
             counts: dict[int, int] = {}
             for edge in outgoing:
                 counts[edge.priority] = counts.get(edge.priority, 0) + 1
-            for priority in _java_hash_order(counts):
+            for priority in counts:
                 if counts[priority] > 1:
                     self.warning(
                         "DUPLICATE_EDGE_PRIORITY",

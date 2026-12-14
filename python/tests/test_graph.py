@@ -56,3 +56,12 @@ def test_index_is_immutable() -> None:
     with pytest.raises(AttributeError):
         index.start = None
     assert isinstance(index.outgoing("start"), tuple)
+
+
+def test_null_endpoints_are_not_indexed_under_none() -> None:
+    from apitomy_flow import Workflow, WorkflowEdge
+
+    base = workflow([start(), end()], [])
+    wf = Workflow("w", "W", None, None, base.nodes, [WorkflowEdge("e", None, None, None)])
+    index = WorkflowGraphIndex(wf)
+    assert index.outgoing(None) == () and index.incoming(None) == ()

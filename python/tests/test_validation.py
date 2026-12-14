@@ -675,9 +675,8 @@ def test_problems_are_returned_as_tuple() -> None:
     assert isinstance(validate_workflow(with_node(action("a"))), tuple)
 
 
-def test_per_source_edge_problems_follow_java_hash_map_order() -> None:
-    # Java groups edges by source in a HashMap; jshell confirms keySet order [Bb, Aa, a, b, start]:
-    # colliding "Bb"/"Aa" (hash 2112, bucket 0) keep insertion order, then "a" (97) before "b" (98).
+def test_per_source_edge_problems_follow_declaration_order() -> None:
+    # Cross-source order is unspecified by the TCK (Java uses a HashMap); Python uses declaration order.
     wf = workflow(
         [start(), action("b"), action("a"), action("Bb"), action("Aa"), end()],
         [
@@ -696,4 +695,4 @@ def test_per_source_edge_problems_follow_java_hash_map_order() -> None:
         ],
     )
     noDefault = [p.nodeId for p in validate_workflow(wf) if p.code == "NO_DEFAULT_EDGE"]
-    assert noDefault == ["Bb", "Aa", "a", "b"]
+    assert noDefault == ["b", "a", "Bb", "Aa"]

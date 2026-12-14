@@ -43,8 +43,10 @@ class WorkflowGraphIndex:
         for edge in workflow.edges:
             if edge is None:
                 continue
-            outgoing.setdefault(edge.source, []).append(edge)
-            incoming.setdefault(edge.target, []).append(edge)
+            if edge.source is not None:
+                outgoing.setdefault(edge.source, []).append(edge)
+            if edge.target is not None:
+                incoming.setdefault(edge.target, []).append(edge)
         object.__setattr__(self, "_nodes", MappingProxyType(nodes))
         object.__setattr__(
             self,

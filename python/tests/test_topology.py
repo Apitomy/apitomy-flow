@@ -190,7 +190,7 @@ def test_timeout_edges_never_make_a_fork() -> None:
     assert analysis.forks == () and analysis.problems == ()
 
 
-def test_join_incoming_includes_every_incoming_edge() -> None:
+def test_analysis_results_are_immutable_and_unknown_joins_are_empty() -> None:
     analysis = analyze_parallel_regions(diamond())
     with pytest.raises(AttributeError):
         analysis.problems.append(ParallelProblem("FAKE", "x"))  # type: ignore[attr-defined]

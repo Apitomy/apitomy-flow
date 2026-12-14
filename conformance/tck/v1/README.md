@@ -83,6 +83,14 @@ does not conform (`invalid-response`). Adapters conform to this contract, never 
 A value with no JSON form is never encoded: the adapter omits `value` and reports an `unrepresentableValue`
 harness error.
 
+### Validation problem order
+
+`problems` follow each engine's validation phase order, but the relative order of problems reported for
+different source nodes within a phase (for example `NO_DEFAULT_EDGE` or `DUPLICATE_EDGE_PRIORITY` on two
+nodes) is unspecified: Java groups edges in a `HashMap`, while the Python engine uses declaration order.
+Cases must not pin cross-source order; use `containsElement`/`noElementMatching`, or index-based
+assertions only where every problem concerns a single source or the order is otherwise phase-determined.
+
 ### Checkpoint
 
 Required: `status` (`running`, `waiting`, `completed`, `failed`, `cancelled`), `currentNodeId` (string or

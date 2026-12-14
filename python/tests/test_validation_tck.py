@@ -33,9 +33,10 @@ def _observe(command: dict[str, Any]) -> dict[str, Any]:
 @pytest.mark.parametrize(("case", "commands"), applicable_cases(("validate", "topology")))
 def test_tck_case(case: dict[str, Any], commands: dict[str, dict[str, Any]]) -> None:
     observations = {commandId: _observe(command) for commandId, command in commands.items()}
-    for assertion in profile_assertions(case):
-        if assertion["at"] in observations:
-            check(pointer(observations[assertion["at"]], assertion["path"]), assertion)
+    checked = [a for a in profile_assertions(case) if a["at"] in observations]
+    assert checked, "case has validate/topology commands but no Python assertions on them"
+    for assertion in checked:
+        check(pointer(observations[assertion["at"]], assertion["path"]), assertion)
 
 
 def test_corpus_has_validation_and_topology_cases() -> None:
