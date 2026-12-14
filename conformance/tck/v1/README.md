@@ -54,6 +54,76 @@ Control objects are closed (`additionalProperties: false`); a misspelled or misp
 Workflow, context, event, result output, document and change-set payloads stay open JSON so host extensions
 are never closed off by this schema.
 
+## Observation contract
+
+Adapters reply with one observation per command, keyed by `commandId`. The shapes below are
+language-neutral and schema-typed in `protocol.schema.json` `$defs`; the runner rejects any response that
+does not conform (`invalid-response`). Adapters conform to this contract, never the other way round.
+
+| Field | `$defs` entry | Shape |
+| --- | --- | --- |
+| `value` | `typedValue` | `{"kind": "json", "value": ...}` or `{"kind": "nonFinite", "value": "NaN" \| "Infinity" \| "-Infinity"}` |
+| `segments` | `templateSegment` | `{"kind": "literal" \| "expression", "text"}` |
+| `problems` | `validationProblem` | `{code, severity: "error" \| "warning", nodeId, edgeId, field}`; absent identities are explicit `null` |
+| `topology` | `topology` | `forks [{nodeId, joinNodeId}]`, `joins`, `joinArrivals {join: [edgeId]}` in edge order, `problems [{code, nodeId}]` |
+| `state` | `checkpoint` | see below |
+| `executorCalls` | `executorCall` | `{actionType, nodeId, inputs, response}` |
+| `recoveryCalls` | `recoveryCall` | see below |
+| `callbacks` | `callback` | `{listener, callback, status, nodeId?, edgeId?, resultStatus?, output?, error?, threw?}` |
+| `error` | `normalizedError` | `{category, phase?, code?, nodeId?, edgeId?, expression?, field?, message?}` |
+
+A value with no JSON form is never encoded: the adapter omits `value` and reports an `unrepresentableValue`
+harness error.
+
+### Checkpoint
+
+Required: `status` (`running`, `waiting`, `completed`, `failed`, `cancelled`), `currentNodeId` (string or
+null), `context`, `activeBranches [{branchId, nodeId}]`, `joinArrivals`, `failureReason` (string or null) and
+`history`. Optional: `instanceId`, `workflowId`. Each history visit requires `nodeId`, `branchId`,
+`edgeId` (string or null), `completed` (timestamp reduced to a flag) and `output` (object or null); `input`,
+`title` and `body` are present only when the engine recorded them. All values are read from the actual
+instance; adapters never derive them from topology or rewrite terminal cursors.
+
+### Host call records
+
+Calls are those made during the observed command (not cumulative). `executorCall.inputs` are the resolved
+inputs actually delivered to the executor. `executorCall.response` is one of `result`, `throw`,
+`nullResult`, `nullStatus`, `nonStringOutputKey`, `exhausted` (script ran out) or `invalid` (response
+outside the vocabulary).
+
+`recoveryCall` requires `phase` (lower-hyphenated `WorkflowError` phase: `input-resolution`,
+`executor-lookup`, `execution`, `result-validation`, `output-validation`, `output-mapping`,
+`edge-condition`, `edge-selection`, `error-handler`), `nodeId`, `edgeId`, `expression`, `field`,
+`handlerNodeId`, `resultStatus` (`completed`/`failed`/`pending`/null), `hasCause`, `suppressedCount` and
+`response` (`fail`, `retry`, `transition`, `throw`, `nullResolution`, `nullAction`, `unexpectedTarget`,
+`missingTarget`, `startTarget`, `exhausted`, `invalid`). When `hasCause` is true, `causeCategory` is
+`scripted` (a scripted throw), `harness` (a script fault) or `engine` (any other cause); `causeMessage` is
+present only for scripted causes. Native cause identity stays in native tests.
+
+### Error categories
+
+`normalizedError.category` is closed. `phase` is required for `workflow-error` and forbidden otherwise.
+
+| Category | Meaning | Java mapping | Python mapping |
+| --- | --- | --- | --- |
+| `definition` | workflow JSON cannot be read as a definition | Jackson read failure | codec/model error |
+| `validation` | semantic validation rejected the definition | `WorkflowValidationException` | validation exception |
+| `invalid-argument` | an argument to a public call is invalid | `IllegalArgumentException`, `NullPointerException` | `ValueError`, `TypeError` |
+| `invalid-call` | the call is not allowed in the instance's state | `IllegalStateException` | ineligible-state error |
+| `expression` | an expression failed to evaluate | `ConditionEvaluationException` | expression error |
+| `template-syntax` | a template cannot be parsed | `TextTemplate` parse failure | template parse error |
+| `change-set` | a change set was rejected (`code` = change-set error code, `field` = `ops/<index>`) | `ChangeSetResult.Rejected` | rejected result |
+| `workflow-error` | structured runtime failure with `phase` | `WorkflowError` | structured runtime error |
+| `scripted` | a scripted host `throw` surfaced unchanged | scripted failure | scripted failure |
+| `harness` | adapter could not map the failure | anything else, plus an `adapterFailure` harness error | anything else |
+
+### Harness errors
+
+`harnessErrors[].kind`: `scriptExhausted`, `unusedResponses`, `invalidScript` (unknown response `kind`,
+`form`, status or action), `unsupportedCommand` (command or input the profile cannot express, e.g.
+`step`/`run` in runtime profiles, or `complete.result.error`, which runtime `NodeResult`s cannot carry),
+`unrepresentableValue` and `adapterFailure`. Any harness error fails the case.
+
 ## Validation rules beyond JSON Schema
 
 `flow_tck.corpus.load_corpus` additionally rejects duplicate case IDs, duplicate command IDs within a case,

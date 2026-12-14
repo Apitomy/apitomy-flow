@@ -243,12 +243,17 @@
                         "unsupported"
                     ]
                 },
-                "value": true,
+                "value": {
+                    "$ref": "#/$defs/typedValue"
+                },
                 "condition": {
                     "type": "boolean"
                 },
                 "segments": {
-                    "type": "array"
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/templateSegment"
+                    }
                 },
                 "text": {
                     "type": [
@@ -257,14 +262,17 @@
                     ]
                 },
                 "problems": {
-                    "type": "array"
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/validationProblem"
+                    }
                 },
                 "document": true,
                 "topology": {
-                    "type": "object"
+                    "$ref": "#/$defs/topology"
                 },
                 "state": {
-                    "type": "object"
+                    "$ref": "#/$defs/checkpoint"
                 },
                 "matched": {
                     "type": "boolean"
@@ -288,13 +296,22 @@
                     "$ref": "#/$defs/normalizedError"
                 },
                 "executorCalls": {
-                    "type": "array"
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/executorCall"
+                    }
                 },
                 "recoveryCalls": {
-                    "type": "array"
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/recoveryCall"
+                    }
                 },
                 "callbacks": {
-                    "type": "array"
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/callback"
+                    }
                 }
             }
         },
@@ -306,11 +323,31 @@
             ],
             "properties": {
                 "category": {
-                    "type": "string",
-                    "minLength": 1
+                    "enum": [
+                        "definition",
+                        "validation",
+                        "invalid-argument",
+                        "invalid-call",
+                        "expression",
+                        "template-syntax",
+                        "change-set",
+                        "workflow-error",
+                        "scripted",
+                        "harness"
+                    ]
                 },
                 "phase": {
-                    "type": "string"
+                    "enum": [
+                        "input-resolution",
+                        "executor-lookup",
+                        "execution",
+                        "result-validation",
+                        "output-validation",
+                        "output-mapping",
+                        "edge-condition",
+                        "edge-selection",
+                        "error-handler"
+                    ]
                 },
                 "code": {
                     "type": "string"
@@ -330,7 +367,30 @@
                 "message": {
                     "type": "string"
                 }
-            }
+            },
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "category": {
+                                "const": "workflow-error"
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "phase"
+                        ]
+                    },
+                    "else": {
+                        "not": {
+                            "required": [
+                                "phase"
+                            ]
+                        }
+                    }
+                }
+            ]
         },
         "harnessError": {
             "type": "object",
@@ -344,7 +404,9 @@
                     "enum": [
                         "scriptExhausted",
                         "unusedResponses",
+                        "invalidScript",
                         "unsupportedCommand",
+                        "unrepresentableValue",
                         "adapterFailure"
                     ]
                 },
@@ -457,6 +519,507 @@
                             "type": "string"
                         }
                     }
+                }
+            }
+        },
+        "typedValue": {
+            "description": "Expression result. JSON values are tagged json; NaN/Infinity/-Infinity are tagged nonFinite. Values with no JSON form are a harness error (unrepresentableValue), never a value.",
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "kind",
+                        "value"
+                    ],
+                    "properties": {
+                        "kind": {
+                            "const": "json"
+                        },
+                        "value": true
+                    }
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "kind",
+                        "value"
+                    ],
+                    "properties": {
+                        "kind": {
+                            "const": "nonFinite"
+                        },
+                        "value": {
+                            "enum": [
+                                "NaN",
+                                "Infinity",
+                                "-Infinity"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "templateSegment": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "kind",
+                "text"
+            ],
+            "properties": {
+                "kind": {
+                    "enum": [
+                        "literal",
+                        "expression"
+                    ]
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "validationProblem": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "code",
+                "severity",
+                "nodeId",
+                "edgeId",
+                "field"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "severity": {
+                    "enum": [
+                        "error",
+                        "warning"
+                    ]
+                },
+                "nodeId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "edgeId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "field": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            }
+        },
+        "topology": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "forks",
+                "joins",
+                "joinArrivals",
+                "problems"
+            ],
+            "properties": {
+                "forks": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "nodeId",
+                            "joinNodeId"
+                        ],
+                        "properties": {
+                            "nodeId": {
+                                "type": "string"
+                            },
+                            "joinNodeId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "joins": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "joinArrivals": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "problems": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "code",
+                            "nodeId"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string"
+                            },
+                            "nodeId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "checkpoint": {
+            "description": "Behavioral instance checkpoint (design 5.5). instanceId/workflowId are optional; all other fields are required. Timestamps are reduced to history[].completed.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "status",
+                "currentNodeId",
+                "context",
+                "activeBranches",
+                "joinArrivals",
+                "failureReason",
+                "history"
+            ],
+            "properties": {
+                "instanceId": {
+                    "type": "string"
+                },
+                "workflowId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "enum": [
+                        "running",
+                        "waiting",
+                        "completed",
+                        "failed",
+                        "cancelled"
+                    ]
+                },
+                "currentNodeId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "context": {
+                    "type": "object"
+                },
+                "activeBranches": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "branchId",
+                            "nodeId"
+                        ],
+                        "properties": {
+                            "branchId": {
+                                "type": "string"
+                            },
+                            "nodeId": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "joinArrivals": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "failureReason": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "history": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/historyVisit"
+                    }
+                }
+            }
+        },
+        "historyVisit": {
+            "description": "input, title and body are present only when the engine recorded them.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "nodeId",
+                "branchId",
+                "edgeId",
+                "completed",
+                "output"
+            ],
+            "properties": {
+                "nodeId": {
+                    "type": "string"
+                },
+                "branchId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "edgeId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "completed": {
+                    "type": "boolean"
+                },
+                "output": {
+                    "type": [
+                        "object",
+                        "null"
+                    ]
+                },
+                "input": {
+                    "type": "object"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "body": {
+                    "type": "string"
+                }
+            }
+        },
+        "executorCall": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "actionType",
+                "nodeId",
+                "inputs",
+                "response"
+            ],
+            "properties": {
+                "actionType": {
+                    "type": "string"
+                },
+                "nodeId": {
+                    "type": "string"
+                },
+                "inputs": {
+                    "type": "object",
+                    "description": "Resolved inputs actually delivered to the executor."
+                },
+                "response": {
+                    "enum": [
+                        "result",
+                        "throw",
+                        "nullResult",
+                        "nullStatus",
+                        "nonStringOutputKey",
+                        "exhausted",
+                        "invalid"
+                    ]
+                }
+            }
+        },
+        "recoveryCall": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "phase",
+                "nodeId",
+                "edgeId",
+                "expression",
+                "field",
+                "handlerNodeId",
+                "resultStatus",
+                "hasCause",
+                "suppressedCount",
+                "response"
+            ],
+            "properties": {
+                "phase": {
+                    "enum": [
+                        "input-resolution",
+                        "executor-lookup",
+                        "execution",
+                        "result-validation",
+                        "output-validation",
+                        "output-mapping",
+                        "edge-condition",
+                        "edge-selection",
+                        "error-handler"
+                    ]
+                },
+                "nodeId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "edgeId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "expression": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "field": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "handlerNodeId": {
+                    "type": "string"
+                },
+                "resultStatus": {
+                    "enum": [
+                        "completed",
+                        "failed",
+                        "pending",
+                        null
+                    ]
+                },
+                "hasCause": {
+                    "type": "boolean"
+                },
+                "causeCategory": {
+                    "description": "Present iff hasCause: scripted (a scripted throw), harness (script fault), engine (any other cause).",
+                    "enum": [
+                        "scripted",
+                        "harness",
+                        "engine"
+                    ]
+                },
+                "causeMessage": {
+                    "description": "Present only for scripted causes.",
+                    "type": "string"
+                },
+                "suppressedCount": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "response": {
+                    "enum": [
+                        "fail",
+                        "retry",
+                        "transition",
+                        "throw",
+                        "nullResolution",
+                        "nullAction",
+                        "unexpectedTarget",
+                        "missingTarget",
+                        "startTarget",
+                        "exhausted",
+                        "invalid"
+                    ]
+                }
+            }
+        },
+        "callback": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "listener",
+                "callback",
+                "status"
+            ],
+            "properties": {
+                "listener": {
+                    "type": "string"
+                },
+                "callback": {
+                    "enum": [
+                        "workflowStarted",
+                        "nodeEntered",
+                        "nodeCompleted",
+                        "edgeFollowed",
+                        "workflowCompleted",
+                        "workflowFailed",
+                        "workflowCancelled"
+                    ]
+                },
+                "status": {
+                    "enum": [
+                        "running",
+                        "waiting",
+                        "completed",
+                        "failed",
+                        "cancelled",
+                        null
+                    ]
+                },
+                "nodeId": {
+                    "type": "string"
+                },
+                "edgeId": {
+                    "type": "string"
+                },
+                "resultStatus": {
+                    "enum": [
+                        "completed",
+                        "failed",
+                        "pending",
+                        null
+                    ]
+                },
+                "output": {
+                    "type": [
+                        "object",
+                        "null"
+                    ]
+                },
+                "error": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/normalizedError"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "threw": {
+                    "const": true
                 }
             }
         }

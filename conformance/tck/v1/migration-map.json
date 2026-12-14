@@ -10745,6 +10745,46 @@
             "caseIds": [],
             "disposition": "native",
             "reason": "Native TCK adapter harness test: verifies the Java adapter protocol loop, request isolation and scripted-host plumbing, not engine semantics."
+        },
+        {
+            "sourceId": "engine/src/test/java/io/apitomy/flow/tck/ScriptedHostTest.java#ScriptedHostTest.unknownExecutorFormIsInvalidScript",
+            "sourceFile": "engine/src/test/java/io/apitomy/flow/tck/ScriptedHostTest.java",
+            "sourceSymbol": "ScriptedHostTest.unknownExecutorFormIsInvalidScript",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native TCK adapter harness test: verifies the Java adapter protocol loop, request isolation and scripted-host plumbing, not engine semantics."
+        },
+        {
+            "sourceId": "engine/src/test/java/io/apitomy/flow/tck/ScriptedHostTest.java#ScriptedHostTest.unknownRecoveryFormIsInvalidScript",
+            "sourceFile": "engine/src/test/java/io/apitomy/flow/tck/ScriptedHostTest.java",
+            "sourceSymbol": "ScriptedHostTest.unknownRecoveryFormIsInvalidScript",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native TCK adapter harness test: verifies the Java adapter protocol loop, request isolation and scripted-host plumbing, not engine semantics."
+        },
+        {
+            "sourceId": "engine/src/test/java/io/apitomy/flow/tck/ScriptedHostTest.java#ScriptedHostTest.completeResultErrorIsUnsupported",
+            "sourceFile": "engine/src/test/java/io/apitomy/flow/tck/ScriptedHostTest.java",
+            "sourceSymbol": "ScriptedHostTest.completeResultErrorIsUnsupported",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native TCK adapter harness test: verifies the Java adapter protocol loop, request isolation and scripted-host plumbing, not engine semantics."
+        },
+        {
+            "sourceId": "engine/src/test/java/io/apitomy/flow/tck/ScriptedHostTest.java#ScriptedHostTest.validationProblemsCarryExplicitNullField",
+            "sourceFile": "engine/src/test/java/io/apitomy/flow/tck/ScriptedHostTest.java",
+            "sourceSymbol": "ScriptedHostTest.validationProblemsCarryExplicitNullField",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native TCK adapter harness test: verifies the Java adapter protocol loop, request isolation and scripted-host plumbing, not engine semantics."
         }
     ]
 }

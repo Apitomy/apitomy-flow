@@ -70,33 +70,73 @@ final class Observations {
     }
 
     /**
-     * Encodes an expression result with a type tag so non-finite numbers and native objects are never
-     * silently serialized as JSON.
+     * Encodes an expression result with a type tag. Only {@code json} and {@code nonFinite} exist; a value
+     * with no JSON form yields {@code null} and the caller reports an {@code unrepresentableValue} harness error.
      *
      * @param value the evaluated value
-     * @return {@code {"kind": "json", "value": ...}}, {@code {"kind": "nonFinite", "value": "NaN"}} or
-     *         {@code {"kind": "native", "type": ...}}
+     * @return the typed value, or {@code null} when the value is unrepresentable
      */
     static ObjectNode typedValue(Object value) {
         ObjectNode typed = MAPPER.createObjectNode();
-        if (value instanceof Double number && !Double.isFinite(number)
-            || value instanceof Float single && !Float.isFinite(single)) {
+        if (value instanceof Double || value instanceof Float) {
             double d = ((Number) value).doubleValue();
-            typed.put("kind", "nonFinite").put("value", Double.isNaN(d) ? "NaN" : d > 0 ? "Infinity" : "-Infinity");
-            return typed;
+            if (!Double.isFinite(d)) {
+                return typed.put("kind", "nonFinite")
+                    .put("value", Double.isNaN(d) ? "NaN" : d > 0 ? "Infinity" : "-Infinity");
+            }
         }
-        try {
-            JsonNode tree = MAPPER.valueToTree(value);
-            typed.put("kind", "json");
-            typed.set("value", tree);
-        } catch (RuntimeException error) {
-            typed.put("kind", "native").put("type", value.getClass().getName());
+        if (!isJson(value)) {
+            return null;
         }
+        typed.put("kind", "json");
+        typed.set("value", MAPPER.valueToTree(value));
         return typed;
     }
 
+    private static boolean isJson(Object value) {
+        if (value == null || value instanceof String || value instanceof Boolean) {
+            return true;
+        }
+        if (value instanceof Double || value instanceof Float) {
+            return Double.isFinite(((Number) value).doubleValue());
+        }
+        if (value instanceof Number) {
+            return value instanceof Long || value instanceof Integer || value instanceof Short
+                || value instanceof Byte || value instanceof java.math.BigInteger
+                || value instanceof java.math.BigDecimal;
+        }
+        if (value instanceof JsonNode) {
+            return true;
+        }
+        if (value instanceof java.util.Map<?, ?> map) {
+            return map.entrySet().stream().allMatch(entry -> entry.getKey() instanceof String
+                && isJson(entry.getValue()));
+        }
+        if (value instanceof List<?> list) {
+            return list.stream().allMatch(Observations::isJson);
+        }
+        return false;
+    }
+
     /**
-     * Normalizes an exception to the protocol error shape: a category plus whatever identity it carries.
+     * Returns whether an exception has a semantic category other than the {@code harness} fallback.
+     *
+     * @param error the exception
+     * @return {@code true} when {@link #error(Throwable)} maps it explicitly
+     */
+    static boolean isMapped(Throwable error) {
+        return error instanceof WorkflowError || error instanceof WorkflowValidationException
+            || error instanceof ConditionEvaluationException || error instanceof ScriptedHost.ScriptedFailure
+            || error instanceof ScriptedHost.HarnessFailure || error instanceof IllegalStateException
+            || error instanceof IllegalArgumentException || error instanceof NullPointerException;
+    }
+
+    /**
+     * Normalizes an exception to the closed semantic categories of protocol.schema.json
+     * ({@code normalizedError}). Java mapping: WorkflowError to workflow-error (with phase),
+     * WorkflowValidationException to validation, ConditionEvaluationException to expression,
+     * IllegalStateException to invalid-call, IllegalArgumentException/NullPointerException to
+     * invalid-argument, scripted throws to scripted, and anything else to harness.
      *
      * @param error the thrown exception, or {@code null}
      * @return the normalized error, or {@code null} when there is none
@@ -118,21 +158,21 @@ final class Observations {
         } else if (error instanceof ConditionEvaluationException evaluation) {
             normalized.put("category", "expression");
             putIfPresent(normalized, "expression", evaluation.expression());
-        } else if (error instanceof IllegalArgumentException) {
-            normalized.put("category", "illegal-argument");
         } else if (error instanceof IllegalStateException) {
-            normalized.put("category", "illegal-state");
+            normalized.put("category", "invalid-call");
+        } else if (error instanceof IllegalArgumentException || error instanceof NullPointerException) {
+            normalized.put("category", "invalid-argument");
         } else if (error instanceof ScriptedHost.ScriptedFailure) {
             normalized.put("category", "scripted");
         } else {
-            normalized.put("category", "exception");
+            normalized.put("category", "harness");
         }
         putIfPresent(normalized, "message", error.getMessage());
         return normalized;
     }
 
     /**
-     * Serializes validation problems as code/severity/node/edge tuples in engine order.
+     * Serializes validation problems as code/severity/node/edge/field tuples (Java problems carry no field, so it is null) in engine order.
      *
      * @param problems the actual problems
      * @return the problem array
@@ -144,7 +184,8 @@ final class Observations {
                 .put("code", problem.code())
                 .put("severity", lower(problem.severity()))
                 .put("nodeId", problem.nodeId())
-                .put("edgeId", problem.edgeId());
+                .put("edgeId", problem.edgeId())
+                .putNull("field");
         }
         return array;
     }

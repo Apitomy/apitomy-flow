@@ -39,6 +39,36 @@
         {"id": "protocol-error.valid", "definition": "protocolErrorResponse", "valid": true, "message": {
             "protocolVersion": 1, "requestId": "a.b", "protocolError": {"code": "unknown-operation", "message": "nope"}}},
         {"id": "protocol-error.missing-code", "definition": "protocolErrorResponse", "valid": false, "message": {
-            "protocolVersion": 1, "requestId": "a.b", "protocolError": {"message": "nope"}}}
+            "protocolVersion": 1, "requestId": "a.b", "protocolError": {"message": "nope"}}},
+        {"id": "observations.checkpoint-valid", "definition": "observationResponse", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "s",
+            "state": {"status": "waiting", "currentNodeId": "a", "context": {}, "activeBranches": [{"branchId": "root", "nodeId": "a"}],
+                      "joinArrivals": {}, "failureReason": null,
+                      "history": [{"nodeId": "start", "branchId": "root", "edgeId": null, "completed": true, "output": null}]},
+            "executorCalls": [{"actionType": "x", "nodeId": "a", "inputs": {}, "response": "result"}],
+            "recoveryCalls": [{"phase": "execution", "nodeId": "a", "edgeId": null, "expression": null, "field": null,
+                               "handlerNodeId": "a", "resultStatus": null, "hasCause": true, "causeCategory": "scripted",
+                               "causeMessage": "m", "suppressedCount": 0, "response": "retry"}],
+            "callbacks": [{"listener": "audit", "callback": "workflowFailed", "status": "failed",
+                           "error": {"category": "workflow-error", "phase": "execution"}}]}]}},
+        {"id": "observations.native-value-tag", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b",
+            "observations": [{"commandId": "e", "value": {"kind": "native", "type": "java.lang.Object"}}]}},
+        {"id": "observations.unknown-error-category", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b",
+            "observations": [{"commandId": "e", "error": {"category": "illegal-state"}}]}},
+        {"id": "observations.workflow-error-needs-phase", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b",
+            "observations": [{"commandId": "e", "error": {"category": "workflow-error"}}]}},
+        {"id": "observations.checkpoint-missing-history", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "s",
+            "state": {"status": "waiting", "currentNodeId": "a", "context": {}, "activeBranches": [],
+                      "joinArrivals": {}, "failureReason": null}}]}},
+        {"id": "observations.unknown-executor-response", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "s",
+            "executorCalls": [{"actionType": "x", "nodeId": "a", "inputs": {}, "response": "maybe"}]}]}},
+        {"id": "observations.problem-missing-field", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "v",
+            "problems": [{"code": "X", "severity": "error", "nodeId": null, "edgeId": null}]}]}}
     ]
 }

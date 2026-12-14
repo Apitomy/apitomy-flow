@@ -44,7 +44,7 @@ def _evaluate(command: dict[str, Any]) -> dict[str, Any]:
             value = json.loads(source)
     except (KeyError, ValueError):
         return {"commandId": command["id"], "classification": "unsupported",
-                "error": {"category": "evaluation"}}
+                "error": {"category": "expression"}}
     return {"commandId": command["id"], "classification": "supported",
             "value": {"kind": "json", "value": value}, "condition": value is True}
 

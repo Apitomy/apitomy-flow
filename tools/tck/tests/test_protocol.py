@@ -80,3 +80,12 @@ def test_check_response_accepts_observations(validator: ProtocolValidator) -> No
     request = execute_request(CASE)
     response = {"protocolVersion": 1, "requestId": request["requestId"], "observations": [{"commandId": "e"}]}
     assert validator.check_response(request, response) is response
+
+
+def test_check_response_rejects_non_conforming_observation(validator: ProtocolValidator) -> None:
+    request = execute_request(CASE)
+    response = {"protocolVersion": 1, "requestId": request["requestId"],
+                "observations": [{"commandId": "e", "error": {"category": "exception"}}]}
+    with pytest.raises(ProtocolViolation) as info:
+        validator.check_response(request, response)
+    assert info.value.kind == "invalid-response"

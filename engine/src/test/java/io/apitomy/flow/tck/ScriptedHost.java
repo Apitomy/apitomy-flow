@@ -140,7 +140,8 @@ final class ScriptedHost {
             return switch (response.path("kind").asString()) {
                 case "executor" -> executor(actionType);
                 case "missing" -> null;
-                default -> throw new ScriptedFailure(response.path("message").asString());
+                case "throw" -> throw new ScriptedFailure(response.path("message").asString());
+                default -> throw invalidScript(script.name, response);
             };
         };
     }
@@ -241,6 +242,26 @@ final class ScriptedHost {
         return response;
     }
 
+    /**
+     * Records an {@code invalidScript} harness error for a response outside the closed vocabulary.
+     *
+     * @param scriptName the script
+     * @param response   the offending response
+     * @return the failure to throw
+     */
+    private HarnessFailure invalidScript(String scriptName, JsonNode response) {
+        harnessError("invalidScript", scriptName + " has an unknown response " + response);
+        return new HarnessFailure(scriptName + " script is invalid");
+    }
+
+    private static <E extends Enum<E>> E parseEnum(Class<E> type, JsonNode value) {
+        try {
+            return Enum.valueOf(type, value.asString("").toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException error) {
+            return null;
+        }
+    }
+
     private NodeExecutor executor(String actionType) {
         return executors.computeIfAbsent(actionType, ScriptedExecutor::new);
     }
@@ -281,24 +302,32 @@ final class ScriptedHost {
                     + context.node().id());
                 throw new HarnessFailure("executor " + actionType + " script exhausted");
             }
+            String name = "executor " + actionType;
             String kind = response.path("kind").asString();
-            call.put("response", "malformed".equals(kind) ? response.path("form").asString() : kind);
-            switch (kind) {
+            String form = "malformed".equals(kind) ? response.path("form").asString() : kind;
+            NodeResultStatus status = parseEnum(NodeResultStatus.class, response.path("status"));
+            boolean known = switch (form) {
+                case "result" -> status != null;
+                case "throw", "nullResult", "nullStatus", "nonStringOutputKey" -> true;
+                default -> false;
+            };
+            call.put("response", known ? form : "invalid");
+            if (!known) {
+                throw invalidScript(name, response);
+            }
+            switch (form) {
                 case "result":
-                    return new NodeResult(NodeResultStatus.valueOf(response.path("status").asString()
-                        .toUpperCase(Locale.ROOT)), outputOf(response));
+                    return new NodeResult(status, outputOf(response));
                 case "throw":
                     throw new ScriptedFailure(response.path("message").asString());
+                case "nullResult":
+                    return null;
+                case "nullStatus":
+                    return new NodeResult(null, Map.of());
                 default:
-                    return switch (response.path("form").asString()) {
-                        case "nullResult" -> null;
-                        case "nullStatus" -> new NodeResult(null, Map.of());
-                        default -> {
-                            Map raw = new LinkedHashMap();
-                            raw.put(1, "non-string key");
-                            yield new NodeResult(NodeResultStatus.COMPLETED, raw);
-                        }
-                    };
+                    Map raw = new LinkedHashMap();
+                    raw.put(1, "non-string key");
+                    return new NodeResult(NodeResultStatus.COMPLETED, raw);
             }
         }
 
@@ -339,28 +368,28 @@ final class ScriptedHost {
                 throw new HarnessFailure("recovery script exhausted");
             }
             String kind = response.path("kind").asString();
-            switch (kind) {
-                case "resolution": {
-                    ErrorAction action = ErrorAction.valueOf(response.path("action").asString()
-                        .toUpperCase(Locale.ROOT));
-                    call.put("response", Observations.lower(action));
-                    return new ErrorResolution(action, response.path("targetNodeId").asString(null));
-                }
-                case "throw":
-                    call.put("response", "throw");
-                    throw new ScriptedFailure(response.path("message").asString());
-                default: {
-                    String form = response.path("form").asString();
-                    call.put("response", form);
-                    return switch (form) {
-                        case "nullResolution" -> null;
-                        case "nullAction" -> new ErrorResolution(null, null);
-                        case "unexpectedTarget" -> new ErrorResolution(ErrorAction.RETRY, node.id());
-                        case "missingTarget" -> new ErrorResolution(ErrorAction.TRANSITION, null);
-                        default -> new ErrorResolution(ErrorAction.TRANSITION, startNodeId.get());
-                    };
-                }
-            }
+            ErrorAction action = parseEnum(ErrorAction.class, response.path("action"));
+            String form = switch (kind) {
+                case "resolution" -> action == null ? "invalid" : Observations.lower(action);
+                case "throw" -> "throw";
+                case "malformed" -> switch (response.path("form").asString()) {
+                    case "nullResolution", "nullAction", "unexpectedTarget", "missingTarget", "startTarget" ->
+                        response.path("form").asString();
+                    default -> "invalid";
+                };
+                default -> "invalid";
+            };
+            call.put("response", form);
+            return switch (form) {
+                case "invalid" -> throw invalidScript("recovery", response);
+                case "throw" -> throw new ScriptedFailure(response.path("message").asString());
+                case "nullResolution" -> null;
+                case "nullAction" -> new ErrorResolution(null, null);
+                case "unexpectedTarget" -> new ErrorResolution(ErrorAction.RETRY, node.id());
+                case "missingTarget" -> new ErrorResolution(ErrorAction.TRANSITION, null);
+                case "startTarget" -> new ErrorResolution(ErrorAction.TRANSITION, startNodeId.get());
+                default -> new ErrorResolution(action, response.path("targetNodeId").asString(null));
+            };
         }
 
         @Override

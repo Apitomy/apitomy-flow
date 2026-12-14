@@ -110,11 +110,17 @@ final class TckSession {
         try {
             Object value = event == null ? evaluator.resolve(source, context)
                 : evaluator.resolve(source, context, event);
-            observation.set("value", Observations.typedValue(value));
+            ObjectNode typed = Observations.typedValue(value);
+            if (typed == null) {
+                host.harnessError("unrepresentableValue", "expression produced a value with no JSON form: "
+                    + value.getClass().getName());
+            } else {
+                observation.set("value", typed);
+            }
             observation.put("condition", event == null ? evaluator.evaluate(source, context)
                 : evaluator.evaluate(source, context, event));
         } catch (Exception error) {
-            observation.set("error", Observations.error(error));
+            observeError(observation, error);
         }
     }
 
@@ -200,7 +206,7 @@ final class TckSession {
                 observation.set("error", error);
             }
         } catch (Exception error) {
-            observation.set("error", Observations.error(error));
+            observeError(observation, error);
         }
     }
 
@@ -214,6 +220,11 @@ final class TckSession {
             } else {
                 switch (op) {
                     case "complete" -> {
+                        if (command.path("result").has("error")) {
+                            host.harnessError("unsupportedCommand", "java-runtime-v1 NodeResult has no error "
+                                + "field; complete.result.error cannot be delivered");
+                            break;
+                        }
                         NodeResult result = result(command.path("result"));
                         instance = command.has("nodeId")
                             ? engine.completeNode(workflow, instance, command.path("nodeId").asString(), result)
@@ -246,9 +257,9 @@ final class TckSession {
                 }
             }
         } catch (ScriptedHost.HarnessFailure failure) {
-            observation.set("error", Observations.error(failure));
+            observeError(observation, failure);
         } catch (Exception error) {
-            observation.set("error", Observations.error(error));
+            observeError(observation, error);
             if (error instanceof WorkflowValidationException validation) {
                 observation.set("problems", Observations.problems(validation.getProblems()));
             }
@@ -256,6 +267,14 @@ final class TckSession {
         observation.set("executorCalls", host.drainExecutorCalls());
         observation.set("recoveryCalls", host.drainRecoveryCalls());
         observation.set("callbacks", host.drainCallbacks());
+    }
+
+    private void observeError(ObjectNode observation, Throwable error) {
+        observation.set("error", Observations.error(error));
+        if (!Observations.isMapped(error)) {
+            host.harnessError("adapterFailure", "unmapped exception " + error.getClass().getName() + ": "
+                + error.getMessage());
+        }
     }
 
     private void start(JsonNode command, ObjectNode observation) {

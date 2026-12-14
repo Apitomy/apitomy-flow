@@ -127,4 +127,45 @@ class ScriptedHostTest {
         }
         assertTrue(threw);
     }
+
+    @Test
+    void unknownExecutorFormIsInvalidScript() throws Exception {
+        JsonNode response = run("{\"executors\":{\"charge\":{\"responses\":[{\"kind\":\"malformed\","
+            + "\"form\":\"bogus\"}]}}}");
+        assertEquals("invalidScript", response.path("harnessErrors").get(0).path("kind").asString(),
+            response.toString());
+        assertEquals("invalid", begin(response).path("executorCalls").get(0).path("response").asString());
+    }
+
+    @Test
+    void unknownRecoveryFormIsInvalidScript() throws Exception {
+        JsonNode response = run("""
+            {"executors":{"charge":{"responses":[{"kind":"throw","message":"x"}]}},
+             "recovery":{"responses":[{"kind":"malformed","form":"bogus"}]}}""");
+        assertEquals("invalidScript", response.path("harnessErrors").get(0).path("kind").asString(),
+            response.toString());
+        assertEquals("invalid", begin(response).path("recoveryCalls").get(0).path("response").asString());
+    }
+
+    @Test
+    void completeResultErrorIsUnsupported() throws Exception {
+        ObjectNode request = (ObjectNode) MAPPER.readTree("""
+            {"protocolVersion":1,"requestId":"r","operation":"execute","caseId":"a.b",
+             "host":{"executors":{"charge":{"responses":[{"kind":"result","status":"pending"}]}}},
+             "program":[{"id":"begin","op":"start","workflow":%s},
+                        {"id":"done","op":"complete","result":{"status":"failed","error":"nope"}}]}"""
+            .formatted(WORKFLOW));
+        JsonNode response = new TckSession().execute(request);
+        assertEquals("unsupportedCommand", response.path("harnessErrors").get(0).path("kind").asString());
+        assertEquals("done", response.path("harnessErrors").get(0).path("commandId").asString());
+    }
+
+    @Test
+    void validationProblemsCarryExplicitNullField() throws Exception {
+        ObjectNode request = (ObjectNode) MAPPER.readTree("""
+            {"protocolVersion":1,"requestId":"r","operation":"execute","caseId":"a.b","host":{},
+             "program":[{"id":"v","op":"validate","workflow":{"id":"w","name":"W","nodes":[],"edges":[]}}]}""");
+        JsonNode problem = new TckSession().execute(request).path("observations").get(0).path("problems").get(0);
+        assertTrue(problem.has("field") && problem.path("field").isNull(), problem.toString());
+    }
 }
