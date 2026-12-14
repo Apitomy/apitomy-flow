@@ -12,7 +12,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^EXECUTION node=action"},
                 {"at": "start", "path": "/recoveryCalls", "op": "equals", "value": []},
                 {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
                 {"at": "start", "path": "/callbacks/4", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
@@ -29,7 +28,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "executor exploded"},
                 {"at": "start", "path": "/callbacks/4", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
                 {"at": "start", "path": "/callbacks/4/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "execution", "nodeId": "action", "message": "executor exploded"}}
             ]
@@ -131,44 +129,44 @@
             "id": "recovery.transition.unknown-target-fails",
             "requires": ["runtime-host-v1", "runtime-recovery-v1"],
             "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.transitionToInvalidNodeFailsWorkflow"],
-            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "failed", "output": {"error": "something broke"}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "nonexistent"}]}},
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "failed", "output": {"error": "something broke"}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "nonexistent"}]}, "listeners": [{"name": "audit"}]},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "not found"},
-                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1}
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/callbacks/4/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "action"}}
             ]
         },
         {
             "id": "recovery.transition.start-target-fails",
             "requires": ["runtime-host-v1", "runtime-recovery-v1"],
             "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.transitionToStartNodeFailsWorkflow"],
-            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "failed", "output": {"error": "something broke"}}]}}, "recovery": {"responses": [{"kind": "malformed", "form": "startTarget"}]}},
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "failed", "output": {"error": "something broke"}}]}}, "recovery": {"responses": [{"kind": "malformed", "form": "startTarget"}]}, "listeners": [{"name": "audit"}]},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "START"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
-                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"response": "startTarget"}}
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"response": "startTarget"}},
+                {"at": "start", "path": "/callbacks/4/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "action"}}
             ]
         },
         {
             "id": "recovery.handler-throw-fails-workflow",
             "requires": ["runtime-host-v1", "runtime-recovery-v1"],
             "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.errorHandlerExceptionFailsWorkflow"],
-            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "failed", "output": {"error": "something broke"}}]}}, "recovery": {"responses": [{"kind": "throw", "message": "handler exploded"}]}},
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "failed", "output": {"error": "something broke"}}]}}, "recovery": {"responses": [{"kind": "throw", "message": "handler exploded"}]}, "listeners": [{"name": "audit"}]},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "Error handler threw"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
-                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"response": "throw"}}
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"response": "throw"}},
+                {"at": "start", "path": "/callbacks/4/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "action"}}
             ]
         },
         {
@@ -195,7 +193,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^INPUT_RESOLUTION node=action"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "input-resolution", "handlerNodeId": "action", "hasCause": true, "suppressedCount": 0, "response": "fail", "edgeId": null, "expression": "1 +", "field": "amount", "nodeId": "action", "causeCategory": "engine"}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -214,7 +211,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^OUTPUT_VALIDATION node=action"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-validation", "handlerNodeId": "action", "hasCause": false, "suppressedCount": 0, "response": "fail", "edgeId": null, "expression": null, "field": "receipt", "nodeId": "action"}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -233,7 +229,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^EDGE_CONDITION node=start"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "edge-condition", "handlerNodeId": "start", "hasCause": true, "suppressedCount": 0, "response": "fail", "edgeId": "bad-edge", "expression": "1 +", "field": null, "nodeId": "start", "causeCategory": "engine"}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 3},
@@ -253,7 +248,6 @@
             ],
             "assertions": [
                 {"at": "deliver", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "deliver", "path": "/state/failureReason", "op": "matchesPattern", "value": "^OUTPUT_MAPPING node=event"},
                 {"at": "deliver", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "deliver", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-mapping", "handlerNodeId": "event", "hasCause": true, "suppressedCount": 0, "response": "fail", "edgeId": null, "expression": "event.amount + 1", "field": "amount", "nodeId": "event", "causeCategory": "engine"}},
                 {"at": "deliver", "path": "/callbacks", "op": "length", "value": 1},
@@ -272,7 +266,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^EXECUTION node=action.*host unavailable"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "handlerNodeId": "action", "hasCause": true, "suppressedCount": 0, "response": "fail", "edgeId": null, "expression": null, "field": null, "nodeId": "action", "causeCategory": "scripted", "causeMessage": "host unavailable"}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -291,7 +284,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^EXECUTOR_LOOKUP node=action.*host unavailable"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "executor-lookup", "handlerNodeId": "action", "hasCause": true, "suppressedCount": 0, "response": "fail", "edgeId": null, "expression": null, "field": null, "nodeId": "action", "causeCategory": "scripted", "causeMessage": "host unavailable"}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -310,7 +302,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^EDGE_SELECTION node=start"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "edge-selection", "handlerNodeId": "start", "hasCause": false, "suppressedCount": 0, "response": "fail", "edgeId": null, "expression": null, "field": null, "nodeId": "start"}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 3},
@@ -329,7 +320,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^RESULT_VALIDATION node=action"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "result-validation", "handlerNodeId": "action", "hasCause": false, "suppressedCount": 0, "response": "fail", "edgeId": null, "expression": null, "field": "result", "nodeId": "action"}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -348,7 +338,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^ERROR_HANDLER node=action.*host unavailable"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "handlerNodeId": "action", "hasCause": true, "suppressedCount": 0, "response": "throw", "edgeId": null, "expression": null, "field": null, "nodeId": "action", "causeCategory": "scripted", "causeMessage": "host unavailable"}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -367,7 +356,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^ERROR_HANDLER node=action.*payment unavailable"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "action", "causeCategory": "scripted", "causeMessage": "payment unavailable", "suppressedCount": 0}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -386,7 +374,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^ERROR_HANDLER node=action.*payment unavailable"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "action", "causeCategory": "scripted", "causeMessage": "payment unavailable", "suppressedCount": 0}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -405,7 +392,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^ERROR_HANDLER node=action.*payment unavailable"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "action", "causeCategory": "scripted", "causeMessage": "payment unavailable", "suppressedCount": 0}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -424,7 +410,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^ERROR_HANDLER node=action.*payment unavailable"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "action", "causeCategory": "scripted", "causeMessage": "payment unavailable", "suppressedCount": 0}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -443,7 +428,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^ERROR_HANDLER node=action.*payment unavailable"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "action", "causeCategory": "scripted", "causeMessage": "payment unavailable", "suppressedCount": 0}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -462,7 +446,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^ERROR_HANDLER node=action.*payment unavailable"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "action", "causeCategory": "scripted", "causeMessage": "payment unavailable", "suppressedCount": 0}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -481,7 +464,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^ERROR_HANDLER node=action.*payment unavailable"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "action", "causeCategory": "scripted", "causeMessage": "payment unavailable", "suppressedCount": 0}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -500,7 +482,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^ERROR_HANDLER node=action.*payment unavailable"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "action", "causeCategory": "scripted", "causeMessage": "payment unavailable", "suppressedCount": 0}},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
@@ -512,46 +493,46 @@
             "id": "recovery.malformed-handler.null-resolution-on-edge-condition",
             "requires": ["runtime-host-v1", "runtime-recovery-v1"],
             "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidRecoveryIsCheckedAcrossRoutingAndCompletionPaths"],
-            "host": {"recovery": {"responses": [{"kind": "malformed", "form": "nullResolution"}]}},
+            "host": {"recovery": {"responses": [{"kind": "malformed", "form": "nullResolution"}]}, "listeners": [{"name": "audit"}]},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "bad", "source": "start", "target": "end", "priority": 0, "condition": "1 +"}]}, "context": {}}
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "ERROR_HANDLER.*bad"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
-                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "edge-condition", "response": "nullResolution"}}
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "edge-condition", "response": "nullResolution"}},
+                {"at": "start", "path": "/callbacks/2/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "start", "edgeId": "bad", "expression": "1 +"}}
             ]
         },
         {
             "id": "recovery.malformed-handler.null-resolution-on-edge-selection",
             "requires": ["runtime-host-v1", "runtime-recovery-v1"],
             "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidRecoveryIsCheckedAcrossRoutingAndCompletionPaths"],
-            "host": {"recovery": {"responses": [{"kind": "malformed", "form": "nullResolution"}]}},
+            "host": {"recovery": {"responses": [{"kind": "malformed", "form": "nullResolution"}]}, "listeners": [{"name": "audit"}]},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "bad", "source": "start", "target": "end", "priority": 0, "condition": "false"}]}, "context": {}}
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "ERROR_HANDLER.*No matching outgoing edge"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
-                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "edge-selection", "response": "nullResolution"}}
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "edge-selection", "response": "nullResolution"}},
+                {"at": "start", "path": "/callbacks/2/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "start"}}
             ]
         },
         {
             "id": "recovery.malformed-handler.null-resolution-on-output-mapping",
             "requires": ["runtime-host-v1", "runtime-recovery-v1"],
             "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidRecoveryIsCheckedAcrossRoutingAndCompletionPaths"],
-            "host": {"recovery": {"responses": [{"kind": "malformed", "form": "nullResolution"}]}},
+            "host": {"recovery": {"responses": [{"kind": "malformed", "form": "nullResolution"}]}, "listeners": [{"name": "audit"}]},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "event", "type": "receive-event", "config": {"eventType": "approved", "match": [], "outputs": [{"contextKey": "amount", "expression": "event.amount + 1"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "se", "source": "start", "target": "event", "priority": 0}, {"id": "ee", "source": "event", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"amount": "bad"}}, "nodeId": "event"}
             ],
             "assertions": [
                 {"at": "deliver", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "deliver", "path": "/state/failureReason", "op": "matchesPattern", "value": "ERROR_HANDLER.*amount"},
                 {"at": "deliver", "path": "/recoveryCalls", "op": "length", "value": 1},
-                {"at": "deliver", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-mapping", "response": "nullResolution"}}
+                {"at": "deliver", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-mapping", "response": "nullResolution"}},
+                {"at": "deliver", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "event", "field": "amount", "expression": "event.amount + 1"}}
             ]
         },
         {
@@ -588,7 +569,7 @@
                 {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "sibling"},
                 {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": false},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 99},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit.*amount.*1 \\+"}
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit"}
             ]
         },
         {
@@ -628,7 +609,6 @@
                 {"at": "complete", "path": "/recoveryCalls", "op": "equals", "value": [{"phase": "execution", "nodeId": "action", "edgeId": null, "expression": null, "field": null, "handlerNodeId": "action", "resultStatus": "failed", "hasCause": false, "suppressedCount": 0, "response": "fail"}]},
                 {"at": "complete", "path": "/state/context", "op": "equals", "value": {}},
                 {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "complete", "path": "/state/failureReason", "op": "matchesPattern", "value": "^EXECUTION node=action: Node returned FAILED"},
                 {"at": "complete", "path": "/callbacks", "op": "length", "value": 1},
                 {"at": "complete", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "execution", "nodeId": "action"}}
             ]
@@ -670,7 +650,6 @@
                 {"at": "complete", "path": "/recoveryCalls", "op": "equals", "value": [{"phase": "execution", "nodeId": "action", "edgeId": null, "expression": null, "field": null, "handlerNodeId": "action", "resultStatus": "failed", "hasCause": false, "suppressedCount": 0, "response": "fail"}]},
                 {"at": "complete", "path": "/state/context", "op": "equals", "value": {}},
                 {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "complete", "path": "/state/failureReason", "op": "matchesPattern", "value": "^EXECUTION node=action: Node returned FAILED"},
                 {"at": "complete", "path": "/callbacks", "op": "length", "value": 1},
                 {"at": "complete", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "execution", "nodeId": "action"}}
             ]
@@ -838,7 +817,7 @@
             "description": "Invalid COMPLETED output from an external completion uses the same bounded recovery as synchronous validation; nothing merges and the parked sibling is untouched.",
             "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
             "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.invalidAsyncOutputUsesBoundedRecoveryAndPreservesParkedSibling"],
-            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}, "recovery": {"responses": [{"kind": "throw", "message": "handler exploded"}]}},
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}, "recovery": {"responses": [{"kind": "throw", "message": "handler exploded"}]}, "listeners": [{"name": "audit"}]},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "sibling", "name": "sibling", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "start-sibling", "source": "start", "target": "sibling", "priority": 0}, {"id": "action-repair", "source": "action", "target": "repair", "priority": 0}, {"id": "repair-end", "source": "repair", "target": "end", "priority": 0}, {"id": "sibling-end", "source": "sibling", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"unrelated": "rejected"}}, "nodeId": "action"}
@@ -853,7 +832,7 @@
                 {"at": "deliver", "path": "/state/history/2/nodeId", "op": "equals", "value": "sibling"},
                 {"at": "deliver", "path": "/state/history/2/completed", "op": "equals", "value": false},
                 {"at": "deliver", "path": "/state/history/2/branchId", "op": "equals", "value": "root.1"},
-                {"at": "deliver", "path": "/state/failureReason", "op": "matchesPattern", "value": "Error handler threw"},
+                {"at": "deliver", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "action"}},
                 {"at": "deliver", "path": "/state/context", "op": "equals", "value": {}}
             ]
         },
@@ -1442,7 +1421,7 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit.*node=a0 edge=out-a0 expression=1 \\+"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit"},
                 {"at": "start", "path": "/executorCalls", "op": "length", "value": 99},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"nodeId": "a0", "phase": "edge-condition", "response": "retry"}}
@@ -1459,7 +1438,7 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit.*EDGE_SELECTION node=a0.*No matching outgoing edge"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit"},
                 {"at": "start", "path": "/executorCalls", "op": "length", "value": 99},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"nodeId": "a0", "phase": "edge-selection", "response": "retry"}}
@@ -1476,7 +1455,7 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit.*node=a1 edge=out-a1 expression=1 \\+"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit"},
                 {"at": "start", "path": "/executorCalls", "op": "length", "value": 98},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 2},
                 {"at": "start", "path": "/recoveryCalls/1", "op": "containsFields", "value": {"nodeId": "a1", "phase": "edge-condition", "response": "retry"}}
@@ -1493,7 +1472,7 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit.*EDGE_SELECTION node=a1.*No matching outgoing edge"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit"},
                 {"at": "start", "path": "/executorCalls", "op": "length", "value": 98},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 2},
                 {"at": "start", "path": "/recoveryCalls/1", "op": "containsFields", "value": {"nodeId": "a1", "phase": "edge-selection", "response": "retry"}}
@@ -1510,7 +1489,7 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit.*node=a1 edge=out-a1 expression=1 \\+"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit"},
                 {"at": "start", "path": "/executorCalls", "op": "length", "value": 2},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 98},
                 {"at": "start", "path": "/recoveryCalls/97", "op": "containsFields", "value": {"nodeId": "a1", "phase": "edge-condition", "response": "retry"}}
@@ -1527,7 +1506,7 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit.*EDGE_SELECTION node=a1.*No matching outgoing edge"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit"},
                 {"at": "start", "path": "/executorCalls", "op": "length", "value": 2},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 98},
                 {"at": "start", "path": "/recoveryCalls/97", "op": "containsFields", "value": {"nodeId": "a1", "phase": "edge-selection", "response": "retry"}}

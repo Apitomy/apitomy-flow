@@ -134,11 +134,12 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "OUTPUT_VALIDATION.*answer"},
                 {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
                 {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": false},
                 {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null},
-                {"at": "start", "path": "/callbacks", "op": "noElementMatching", "value": {"callback": "nodeCompleted"}}
+                {"at": "start", "path": "/callbacks", "op": "noElementMatching", "value": {"callback": "nodeCompleted"}},
+                {"at": "start", "path": "/callbacks/4", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "start", "path": "/callbacks/4/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "output-validation", "nodeId": "action", "field": "answer"}}
             ]
         },
         {
@@ -154,7 +155,6 @@
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
                 {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "complete", "path": "/state/failureReason", "op": "matchesPattern", "value": "OUTPUT_VALIDATION.*answer"},
                 {"at": "complete", "path": "/state/context", "op": "equals", "value": {"answer": "old", "savedAnswer": "old"}},
                 {"at": "complete", "path": "/state/history", "op": "length", "value": 2},
                 {"at": "complete", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
@@ -176,11 +176,12 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "OUTPUT_VALIDATION.*answer"},
                 {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
                 {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": false},
                 {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null},
-                {"at": "start", "path": "/callbacks", "op": "noElementMatching", "value": {"callback": "nodeCompleted"}}
+                {"at": "start", "path": "/callbacks", "op": "noElementMatching", "value": {"callback": "nodeCompleted"}},
+                {"at": "start", "path": "/callbacks/4", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "start", "path": "/callbacks/4/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "output-validation", "nodeId": "action", "field": "answer"}}
             ]
         },
         {
@@ -196,7 +197,6 @@
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
                 {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "complete", "path": "/state/failureReason", "op": "matchesPattern", "value": "OUTPUT_VALIDATION.*answer"},
                 {"at": "complete", "path": "/state/context", "op": "equals", "value": {"answer": "old", "savedAnswer": "old"}},
                 {"at": "complete", "path": "/state/history", "op": "length", "value": 2},
                 {"at": "complete", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
@@ -218,11 +218,12 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "OUTPUT_VALIDATION.*answer"},
                 {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
                 {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": false},
                 {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null},
-                {"at": "start", "path": "/callbacks", "op": "noElementMatching", "value": {"callback": "nodeCompleted"}}
+                {"at": "start", "path": "/callbacks", "op": "noElementMatching", "value": {"callback": "nodeCompleted"}},
+                {"at": "start", "path": "/callbacks/4", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "start", "path": "/callbacks/4/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "output-validation", "nodeId": "action", "field": "answer"}}
             ]
         },
         {
@@ -238,7 +239,6 @@
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
                 {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "complete", "path": "/state/failureReason", "op": "matchesPattern", "value": "OUTPUT_VALIDATION.*answer"},
                 {"at": "complete", "path": "/state/context", "op": "equals", "value": {"answer": "old", "savedAnswer": "old"}},
                 {"at": "complete", "path": "/state/history", "op": "length", "value": 2},
                 {"at": "complete", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
@@ -259,7 +259,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "node=action.*receipt"},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-validation", "nodeId": "action", "field": "receipt", "handlerNodeId": "action", "resultStatus": "completed", "hasCause": false, "response": "fail"}}
             ]
@@ -275,7 +274,6 @@
             ],
             "assertions": [
                 {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "complete", "path": "/state/failureReason", "op": "matchesPattern", "value": "node=action.*receipt"},
                 {"at": "complete", "path": "/recoveryCalls", "op": "length", "value": 1},
                 {"at": "complete", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-validation", "nodeId": "action", "field": "receipt", "handlerNodeId": "action", "resultStatus": "completed", "hasCause": false, "response": "fail"}}
             ]
@@ -291,7 +289,6 @@
             ],
             "assertions": [
                 {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "complete", "path": "/state/failureReason", "op": "matchesPattern", "value": "EXECUTION node=action"},
                 {"at": "complete", "path": "/state/context", "op": "equals", "value": {}},
                 {"at": "complete", "path": "/recoveryCalls", "op": "equals", "value": []},
                 {"at": "complete", "path": "/callbacks", "op": "length", "value": 1},
@@ -517,7 +514,6 @@
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "amount.*1 \\+"},
                 {"at": "start", "path": "/executorCalls", "op": "length", "value": 0},
                 {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
                 {"at": "start", "path": "/callbacks/4", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
@@ -551,7 +547,7 @@
                 {"at": "start", "path": "/executorCalls", "op": "length", "value": 0},
                 {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 11},
                 {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "input-resolution", "nodeId": "action", "field": "amount", "expression": "1 +", "hasCause": true, "causeCategory": "engine"}},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "retry limit.*amount"}
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "retry limit"}
             ]
         },
         {
@@ -682,14 +678,15 @@
             "id": "actions.extension.non-string-output-key-fails-result-validation",
             "requires": ["runtime-host-v1"],
             "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.malformedOutputKeysCannotLeakOrEscapeRecovery"],
-            "host": {"executors": {"test": {"responses": [{"kind": "malformed", "form": "nonStringOutputKey"}]}}},
+            "host": {"executors": {"test": {"responses": [{"kind": "malformed", "form": "nonStringOutputKey"}]}}, "listeners": [{"name": "audit"}]},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "RESULT_VALIDATION"},
-                {"at": "start", "path": "/state/context", "op": "equals", "value": {}}
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "start", "path": "/callbacks/4", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "start", "path": "/callbacks/4/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "result-validation", "nodeId": "action", "field": "output"}}
             ]
         },
         {

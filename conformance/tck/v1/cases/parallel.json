@@ -1019,18 +1019,19 @@
         {
             "id": "parallel.runtime.branch-failure-fails-whole-instance",
             "description": "Fork children are entered before any continuation, so the failing second child stops the instance before the first child's join arrival.",
-            "requires": ["runtime-host-v1", "parallel-v1"],
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
             "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.branchFailureFailsWholeInstance"],
-            "host": {"executors": {"t1": {"responses": [{"kind": "result", "status": "completed", "output": {"left": 1}}]}, "t2": {"responses": [{"kind": "result", "status": "failed", "output": {}}]}, "tj": {"responses": [{"kind": "result", "status": "completed", "output": {}}], "expectedUnused": 1}}},
+            "host": {"executors": {"t1": {"responses": [{"kind": "result", "status": "completed", "output": {"left": 1}}]}, "t2": {"responses": [{"kind": "result", "status": "failed", "output": {}}]}, "tj": {"responses": [{"kind": "result", "status": "completed", "output": {}}], "expectedUnused": 1}}, "recovery": {"responses": [{"kind": "resolution", "action": "fail"}]}},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "wf-diamond", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t1"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t2"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "tj"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0}, {"id": "e2", "source": "start", "target": "a2", "priority": 0}, {"id": "e3", "source": "a1", "target": "j", "priority": 0}, {"id": "e4", "source": "a2", "target": "j", "priority": 0}, {"id": "e5", "source": "j", "target": "end", "priority": 0}]}, "context": {}}
             ],
             "assertions": [
                 {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
-                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "^EXECUTION node=a2"},
                 {"at": "start", "path": "/state/context", "op": "equals", "value": {"left": 1}},
                 {"at": "start", "path": "/state/joinArrivals", "op": "equals", "value": {}},
-                {"at": "start", "path": "/executorCalls", "op": "length", "value": 2}
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 2},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "a2", "resultStatus": "failed", "response": "fail"}}
             ]
         },
         {

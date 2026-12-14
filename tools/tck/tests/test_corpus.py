@@ -310,3 +310,48 @@ def test_host_vocabulary_is_closed(tmp_path: Path) -> None:
     bad = mutatedStarter(hosted)
     bad["host"]["executors"]["approve"]["responses"][2]["form"] = "nullOutput"
     assert problemsOf(withCases(tmp_path / "bad", [bad]))
+
+
+#: The only failureReason text a runtime expectation may pin: budget/limit fragments. Phases, identities and
+#: messages must be asserted structurally (recoveryCalls, callbacks[].error, causeMessage).
+ALLOWED_FAILURE_REASON_PATTERNS: frozenset[str] = frozenset(["transition limit", "retry limit"])
+RUNTIME_PROFILES: frozenset[str] = frozenset(["java-runtime-v1", "python-runtime-v1"])
+
+
+def failure_reason_violations(cases: list[dict[str, Any]]) -> list[str]:
+    """Return failureReason assertions that pin more than an allowed budget fragment for a runtime profile.
+
+    Browser-only variants are exempt: the simulator has no structured error, so its SimError message is the
+    only diagnostic (deviation ``browser-history-and-diagnostics``).
+    """
+    violations: list[str] = []
+    for case in cases:
+        groups = [(None, case["assertions"])] + [(set(v["profiles"]), v["assertions"])
+                                                  for v in case.get("variants", [])]
+        for profiles, assertions in groups:
+            if profiles is not None and not profiles & RUNTIME_PROFILES:
+                continue
+            for assertion in assertions:
+                if (assertion["path"].endswith("/failureReason") and assertion["op"] != "absent"
+                        and not (assertion["op"] == "equals" and assertion.get("value") is None)
+                        and not (assertion["op"] == "matchesPattern"
+                                 and assertion["value"] in ALLOWED_FAILURE_REASON_PATTERNS)):
+                    violations.append(f"{case['id']}: {assertion['op']} {assertion.get('value')!r}")
+    return violations
+
+
+def test_runtime_failure_reasons_pin_only_budget_fragments() -> None:
+    assert failure_reason_violations(load_corpus(CORPUS_ROOT).cases) == []
+
+
+def test_failure_reason_guard_rejects_phase_and_message_text() -> None:
+    def make(value: str, profiles: list[str] | None = None) -> dict[str, Any]:
+        assertion = {"at": "s", "path": "/state/failureReason", "op": "matchesPattern", "value": value}
+        if profiles is None:
+            return {"id": "x.y", "assertions": [assertion]}
+        return {"id": "x.y", "assertions": [], "variants": [{"profiles": profiles, "assertions": [assertion]}]}
+    assert failure_reason_violations([make("transition limit"), make("retry limit")]) == []
+    assert failure_reason_violations([make("UNBALANCED_PARALLEL", ["browser-simulation-v1"])]) == []
+    expected = ["x.y: matchesPattern '^EXECUTION node=action'"]
+    assert failure_reason_violations([make("^EXECUTION node=action")]) == expected
+    assert failure_reason_violations([make("transition limit.*node=a1", ["java-runtime-v1"])]) != []

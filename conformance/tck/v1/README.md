@@ -100,9 +100,12 @@ resolvedInputs, expectedOutputs}`, human task `{nodeId, nodeName, description, i
 receive event `{nodeId, nodeName, eventType, matchExpressions, outputMappings, lookback, subscriptionKey,
 timeout}` and wait `{nodeId, nodeName, duration}`. Human-task outputs carry effective metadata (label and
 widget defaults applied); action `expectedOutputs` are reported as declared. `lookback.mode` is `run-start`,
-`none` or `duration`. Durations
-(`lookback.duration`, `timeout`, wait `duration`) use the canonical ISO-8601 seconds-based form produced by
-`java.time.Duration` (`PT2H`, `PT24H` for one day, `PT10M`), or `null`.
+`none` or `duration`.
+
+Durations (`lookback.duration`, `timeout`, wait `duration`) are either `null` or ISO-8601 text in the
+canonical form of `java.time.Duration.toString()`. This is the language-neutral wire format for every
+adapter: hours, minutes and seconds only, days folded into hours (`P1D` becomes `PT24H`, `PT120M` becomes
+`PT2H`, and `PT10M` stays `PT10M`). The source spelling in the definition is not echoed back.
 
 ### Host call records
 
@@ -173,6 +176,16 @@ profile by `materialize_budget_fixture`; the browser's ACTION→WAIT substitutio
 `harness-cases/migrated-regressions.json` holds recorded observations of migrated cases plus mutations
 (missing branch, extra visit, leaked unselected output, changed arrival order, boolean/number confusion)
 that must make those cases fail.
+
+## Hand-authored runtime cases
+
+The runtime cases in `actions`, `recovery`, `events`, `introspection` and `history`, and the non-legacy
+cases in `lifecycle` and `parallel`, are produced by the authoring builder in
+`tools/tck/scripts/runtime_cases/`. Edit that builder and rerun `build.py` rather than hand-editing these
+cases. Expectations come from reviewed Java tests and source, not from snapshots. `failureReason` may only be
+asserted with the budget fragments `transition limit` and `retry limit`. Phases, identities and messages are
+asserted through `recoveryCalls`, `callbacks[].error` and `causeMessage`. The `tools/tck` corpus tests enforce
+this for every runtime-applicable assertion.
 
 ## Migration map
 

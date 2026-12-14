@@ -30,6 +30,8 @@ addopts = "-ra"
 [tool.ruff]
 line-length = 120
 target-version = "py312"
+# Data-authoring builder for runtime case JSON (star-imported helpers, one-line fixture tables); not library code.
+extend-exclude = ["scripts/runtime_cases"]
 
 [tool.ruff.lint]
 # pep8-naming (N) is deliberately not enabled: project convention uses camelCase locals.

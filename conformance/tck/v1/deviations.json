@@ -6,7 +6,7 @@
             "id": "browser-wait-advances",
             "kind": "intentional",
             "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
-            "summary": "Browser WAIT nodes route immediately; Java/Python WAIT nodes park until completed. Browser ACTION nodes always park.",
+            "summary": "Browser WAIT nodes route immediately; Java/Python WAIT nodes park until completed. Browser ACTION nodes always park. Java and Python are listed because a case that contrasts the two behaviors carries the parking expectation in a runtime variant and the pass-through expectation in a browser variant under this same deviation; base assertions cannot hold either outcome.",
             "rationale": "The simulator has no timers and no production executor; actions pause for mock output and waits pass through. Budget fixtures substitute browser waits for Java synchronous actions and must stay labeled as a transformation.",
             "sources": [
                 "ui/src/simulation/simulate.ts:23 (BLOCKING_KINDS excludes wait)",
