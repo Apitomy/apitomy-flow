@@ -122,16 +122,15 @@ class Session {
 
     private template(command: JsonObject, observation: JsonObject): void {
         const source = String(command.source);
+        observation.classification = classifyTextTemplate(source);
         let segments;
         try {
             segments = parseTextTemplate(source);
         } catch (error) {
-            observation.classification = 'invalid';
             observation.text = null;
             observation.error = normalizedError('template-syntax', { message: (error as Error).message });
             return;
         }
-        observation.classification = classifyTextTemplate(source);
         observation.segments = segments.map(segment => ({ kind: segment.expression ? 'expression' : 'literal',
             text: segment.text }));
         const context = objectOrEmpty(command.context);
@@ -179,9 +178,7 @@ class Session {
     }
 
     private start(command: JsonObject, observation: JsonObject): void {
-        if (command.instanceId !== undefined) {
-            throw new UnsupportedCommand(`${BROWSER_PROFILE} simulations have no instance id`);
-        }
+        // start.instanceId is identity metadata; the simulator has none, so it is ignored (controller ruling).
         const workflow = this.parse(command.workflow, observation);
         if (!workflow) return;
         this.workflow = workflow;

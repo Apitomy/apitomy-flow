@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { executeRequest, type ExecuteRequest } from './adapter.ts';
 import { type JsonObject } from './observations.ts';
+import { classifyTextTemplate } from '../src/simulation/textTemplate.ts';
 import { validateMessage } from './schemaSupport.ts';
 
 /** Builds an execute request with the given commands and optional host. */
@@ -77,8 +78,11 @@ describe('browser TCK adapter: expressions and templates', () => {
     });
 
     it('reports template syntax errors', () => {
-        const response = execute([{ id: 't', op: 'template', source: 'Hi ${context.name' }]);
-        expect(observation(response, 0)).toEqual({ commandId: 't', classification: 'invalid', text: null,
+        const source = 'Hi ${context.name';
+        expect(classifyTextTemplate(source)).toBe('invalid');
+        const response = execute([{ id: 't', op: 'template', source }]);
+        expect(observation(response, 0)).toEqual({ commandId: 't', classification: classifyTextTemplate(source),
+            text: null,
             error: expect.objectContaining({ category: 'template-syntax' }) });
     });
 });
@@ -203,6 +207,14 @@ describe('browser TCK adapter: simulation', () => {
         const hosted = execute([{ id: 'e', op: 'expression', source: '1' }],
             { executors: { demo: { responses: [] } } });
         expect(hosted.harnessErrors).toEqual([expect.objectContaining({ kind: 'unsupportedCommand' })]);
+    });
+
+    it('ignores start.instanceId and reports no instance identity', () => {
+        const response = execute([{ id: 's', op: 'start', workflow: linear, instanceId: 'inst-1' }]);
+        expect(response.harnessErrors).toBeUndefined();
+        const state = observation(response, 0).state as JsonObject;
+        expect(state.status).toBe('waiting');
+        expect(state).not.toHaveProperty('instanceId');
     });
 
     it('round-trips SimState through JSON in the same engine', () => {
