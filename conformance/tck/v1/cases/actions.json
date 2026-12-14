@@ -1,0 +1,752 @@
+{
+    "schemaVersion": 1,
+    "description": "Action execution, results, retries, context keys and host extension failures (Java-backed scripted-host scenarios).",
+    "cases": [
+        {
+            "id": "actions.pending.parks-and-merges-partial-output",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.pendingResultPausesAtActionNode", "engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.pendingResultMergesOutputIntoContext"],
+            "host": {"executors": {"agent-call": {"responses": [{"kind": "result", "status": "pending", "output": {"correlationId": "req-42"}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "agent-call"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": "action"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "action"}]},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"correlationId": "req-42"}},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": false},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 1}
+            ]
+        },
+        {
+            "id": "actions.pending.empty-output-parks",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.pendingWithEmptyOutputDoesNotFail"],
+            "host": {"executors": {"agent": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "agent"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "start", "path": "/state/failureReason", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "actions.pending.external-completion-resumes-to-end",
+            "description": "External completion does not re-execute the parked action.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.completeCurrentNodeResumesFromPendingAction"],
+            "host": {"executors": {"agent-call": {"responses": [{"kind": "result", "status": "pending", "output": {"correlationId": "req-42"}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "agent-call"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"agentResult": "done"}}}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete", "path": "/state/currentNodeId", "op": "equals", "value": "end"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"correlationId": "req-42", "agentResult": "done"}},
+                {"at": "complete", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "complete", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "complete", "path": "/state/history/2/nodeId", "op": "equals", "value": "end"},
+                {"at": "complete", "path": "/state/history/1/output", "op": "equals", "value": {"agentResult": "done"}},
+                {"at": "complete", "path": "/executorCalls", "op": "length", "value": 0}
+            ]
+        },
+        {
+            "id": "actions.pending.then-synchronous-action-chains",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.pendingActionThenSyncActionChains"],
+            "host": {"executors": {"async-step": {"responses": [{"kind": "result", "status": "pending", "output": {"correlationId": "req-42"}}]}, "sync-step": {"responses": [{"kind": "result", "status": "completed", "output": {"executed": "sync-step"}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "async-step"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "sync-step"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-a1", "source": "start", "target": "a1", "priority": 0}, {"id": "a1-a2", "source": "a1", "target": "a2", "priority": 0}, {"id": "a2-end", "source": "a2", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"step1": "done"}}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": "a1"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete", "path": "/state/currentNodeId", "op": "equals", "value": "end"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"correlationId": "req-42", "step1": "done", "executed": "sync-step"}},
+                {"at": "complete", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "complete", "path": "/executorCalls/0", "op": "containsFields", "value": {"actionType": "sync-step", "nodeId": "a2"}}
+            ]
+        },
+        {
+            "id": "actions.pending.redelivered-pending-reparks-and-merges",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.pendingResultDeliveredToCompleteCurrentNodeReparks"],
+            "host": {"executors": {"agent-call": {"responses": [{"kind": "result", "status": "pending", "output": {"correlationId": "req-42"}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "agent-call"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "partial", "op": "complete", "result": {"status": "pending", "output": {"progress": "50%"}}}
+            ],
+            "assertions": [
+                {"at": "partial", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "partial", "path": "/state/currentNodeId", "op": "equals", "value": "action"},
+                {"at": "partial", "path": "/state/context", "op": "equals", "value": {"correlationId": "req-42", "progress": "50%"}},
+                {"at": "partial", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "partial", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "partial", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "partial", "path": "/state/history/1/completed", "op": "equals", "value": false},
+                {"at": "partial", "path": "/executorCalls", "op": "length", "value": 0}
+            ]
+        },
+        {
+            "id": "actions.pending.partial-output-then-declared-output-alias",
+            "description": "PENDING partial output is accepted unvalidated; COMPLETED output is validated and stored under the context key alias only.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.partialPendingOutputRemainsAllowedAndValidCompletionUsesDeclaredNames"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "partial", "op": "complete", "result": {"status": "pending", "output": {"progress": 50}}, "nodeId": "action"},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"answer": "done"}}, "nodeId": "action"}
+            ],
+            "assertions": [
+                {"at": "partial", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "partial", "path": "/state/context", "op": "equals", "value": {"progress": 50}},
+                {"at": "partial", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "partial", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "partial", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "partial", "path": "/state/history/1/completed", "op": "equals", "value": false},
+                {"at": "partial", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "action"}]},
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"progress": 50, "savedAnswer": "done"}},
+                {"at": "complete", "path": "/state/history/1/output", "op": "equals", "value": {"savedAnswer": "done"}}
+            ]
+        },
+        {
+            "id": "actions.required-output.omitted.synchronous-result-fails",
+            "description": "Missing required output is rejected before alias mapping; nothing merges.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.asyncRequiredOutputUsesSameValidationAsSync"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {"unrelated": "must-not-merge"}}]}}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "OUTPUT_VALIDATION.*answer"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": false},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null},
+                {"at": "start", "path": "/callbacks", "op": "noElementMatching", "value": {"callback": "nodeCompleted"}}
+            ]
+        },
+        {
+            "id": "actions.required-output.omitted.external-completion-fails-without-merging",
+            "description": "Existing context does not satisfy required completion output; context/history are unchanged and nodeCompleted is not fired.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.asyncRequiredOutputUsesSameValidationAsSync"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {"answer": "old", "savedAnswer": "old"}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"unrelated": "must-not-merge"}}, "nodeId": "action"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "complete", "path": "/state/failureReason", "op": "matchesPattern", "value": "OUTPUT_VALIDATION.*answer"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"answer": "old", "savedAnswer": "old"}},
+                {"at": "complete", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "complete", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "complete", "path": "/state/history/1/completed", "op": "equals", "value": false},
+                {"at": "complete", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "complete", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "complete", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "output-validation", "nodeId": "action", "field": "answer"}}
+            ]
+        },
+        {
+            "id": "actions.required-output.null.synchronous-result-fails",
+            "description": "Missing required output is rejected before alias mapping; nothing merges.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.asyncRequiredOutputUsesSameValidationAsSync"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {"answer": null}}]}}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "OUTPUT_VALIDATION.*answer"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": false},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null},
+                {"at": "start", "path": "/callbacks", "op": "noElementMatching", "value": {"callback": "nodeCompleted"}}
+            ]
+        },
+        {
+            "id": "actions.required-output.null.external-completion-fails-without-merging",
+            "description": "Existing context does not satisfy required completion output; context/history are unchanged and nodeCompleted is not fired.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.asyncRequiredOutputUsesSameValidationAsSync"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {"answer": "old", "savedAnswer": "old"}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"answer": null}}, "nodeId": "action"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "complete", "path": "/state/failureReason", "op": "matchesPattern", "value": "OUTPUT_VALIDATION.*answer"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"answer": "old", "savedAnswer": "old"}},
+                {"at": "complete", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "complete", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "complete", "path": "/state/history/1/completed", "op": "equals", "value": false},
+                {"at": "complete", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "complete", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "complete", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "output-validation", "nodeId": "action", "field": "answer"}}
+            ]
+        },
+        {
+            "id": "actions.required-output.context-key.synchronous-result-fails",
+            "description": "Missing required output is rejected before alias mapping; nothing merges.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.asyncRequiredOutputUsesSameValidationAsSync"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {"savedAnswer": "wrong-key"}}]}}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "OUTPUT_VALIDATION.*answer"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": false},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null},
+                {"at": "start", "path": "/callbacks", "op": "noElementMatching", "value": {"callback": "nodeCompleted"}}
+            ]
+        },
+        {
+            "id": "actions.required-output.context-key.external-completion-fails-without-merging",
+            "description": "Existing context does not satisfy required completion output; context/history are unchanged and nodeCompleted is not fired.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.asyncRequiredOutputUsesSameValidationAsSync"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "answer", "type": "string", "required": true, "contextKey": "savedAnswer"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {"answer": "old", "savedAnswer": "old"}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"savedAnswer": "wrong-key"}}, "nodeId": "action"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "complete", "path": "/state/failureReason", "op": "matchesPattern", "value": "OUTPUT_VALIDATION.*answer"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"answer": "old", "savedAnswer": "old"}},
+                {"at": "complete", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "complete", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "complete", "path": "/state/history/1/completed", "op": "equals", "value": false},
+                {"at": "complete", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "complete", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "complete", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "output-validation", "nodeId": "action", "field": "answer"}}
+            ]
+        },
+        {
+            "id": "actions.required-output.synchronous-diagnostic-reaches-handler-and-final-state",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.missingRequiredOutputReachesLegacyHandlerAndFinalState"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "fail"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "receipt", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "node=action.*receipt"},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-validation", "nodeId": "action", "field": "receipt", "handlerNodeId": "action", "resultStatus": "completed", "hasCause": false, "response": "fail"}}
+            ]
+        },
+        {
+            "id": "actions.required-output.external-completion-diagnostic-reaches-handler-and-final-state",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.missingRequiredOutputReachesLegacyHandlerAndFinalState"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "fail"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {}, "outputs": [{"name": "receipt", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "action"}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "complete", "path": "/state/failureReason", "op": "matchesPattern", "value": "node=action.*receipt"},
+                {"at": "complete", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "complete", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-validation", "nodeId": "action", "field": "receipt", "handlerNodeId": "action", "resultStatus": "completed", "hasCause": false, "response": "fail"}}
+            ]
+        },
+        {
+            "id": "actions.failed-result.external-default-handler-fails",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.failedResultFailsWorkflowWithDefaultHandler"],
+            "host": {"executors": {"agent-call": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "agent-call"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "failed", "output": {"error": "boom"}}}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "complete", "path": "/state/failureReason", "op": "matchesPattern", "value": "EXECUTION node=action"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "complete", "path": "/recoveryCalls", "op": "equals", "value": []},
+                {"at": "complete", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "complete", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "complete", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "execution", "nodeId": "action"}}
+            ]
+        },
+        {
+            "id": "actions.failed-result.external-transition-to-error-end",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.failedResultRoutesToErrorNodeViaTransition"],
+            "host": {"executors": {"agent-call": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "error-end"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": []}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "agent-call"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 1, "condition": "true"}, {"id": "e3", "source": "action", "target": "error-end", "priority": 2147483647, "isDefault": true}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "failed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete", "path": "/state/currentNodeId", "op": "equals", "value": "error-end"},
+                {"at": "complete", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "complete", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "complete", "path": "/state/history/2/nodeId", "op": "equals", "value": "error-end"},
+                {"at": "complete", "path": "/state/history/2/edgeId", "op": "equals", "value": null},
+                {"at": "complete", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "complete", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "action", "resultStatus": "failed", "hasCause": false, "response": "transition"}}
+            ]
+        },
+        {
+            "id": "actions.failed-result.external-retry-redispatches-action",
+            "description": "RETRY of a FAILED external completion re-dispatches the action, which parks again.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.failedResultWithRetryReDispatchesAction"],
+            "host": {"executors": {"agent-call": {"responses": [{"kind": "result", "status": "pending", "output": {}}], "repeatLast": true}}, "recovery": {"responses": [{"kind": "resolution", "action": "retry"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "agent-call"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "failed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "complete", "path": "/state/currentNodeId", "op": "equals", "value": "action"},
+                {"at": "complete", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "complete", "path": "/executorCalls/0", "op": "containsFields", "value": {"nodeId": "action", "response": "result"}},
+                {"at": "complete", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "complete", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "response": "retry"}},
+                {"at": "complete", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "complete", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "complete", "path": "/state/history/1/completed", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "actions.retry.throw-then-success-pins-invocations-and-inputs",
+            "description": "A local RETRY re-executes the same activation: two invocations with identical resolved inputs, one history visit, one nodeEntered/nodeCompleted.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.retryReExecutesNode"],
+            "host": {"executors": {"charge": {"responses": [{"kind": "throw", "message": "temporary failure"}, {"kind": "result", "status": "completed", "output": {"receipt": "r-1"}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "retry"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "charge", "name": "charge", "type": "action", "config": {"actionType": "charge", "inputs": {"amount": "context.amount"}, "outputs": [{"name": "receipt", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-charge", "source": "start", "target": "charge", "priority": 0}, {"id": "charge-end", "source": "charge", "target": "end", "priority": 0}]}, "context": {"amount": 42}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"amount": 42, "receipt": "r-1"}},
+                {"at": "start", "path": "/executorCalls", "op": "equals", "value": [{"actionType": "charge", "nodeId": "charge", "inputs": {"amount": 42}, "response": "throw"}, {"actionType": "charge", "nodeId": "charge", "inputs": {"amount": 42}, "response": "result"}]},
+                {"at": "start", "path": "/recoveryCalls", "op": "equals", "value": [{"phase": "execution", "nodeId": "charge", "edgeId": null, "expression": null, "field": null, "handlerNodeId": "charge", "resultStatus": null, "hasCause": true, "causeCategory": "scripted", "causeMessage": "temporary failure", "suppressedCount": 0, "response": "retry"}]},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "charge"},
+                {"at": "start", "path": "/state/history/2/nodeId", "op": "equals", "value": "end"},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": {"receipt": "r-1"}},
+                {"at": "start", "path": "/state/history/1/input", "op": "equals", "value": {"amount": 42}},
+                {"at": "start", "path": "/callbacks", "op": "equals", "value": [{"listener": "audit", "callback": "workflowStarted", "status": "running"}, {"listener": "audit", "callback": "nodeEntered", "status": "running", "nodeId": "start"}, {"listener": "audit", "callback": "edgeFollowed", "status": "running", "edgeId": "start-charge"}, {"listener": "audit", "callback": "nodeEntered", "status": "running", "nodeId": "charge"}, {"listener": "audit", "callback": "nodeCompleted", "status": "running", "nodeId": "charge", "resultStatus": "completed", "output": {"receipt": "r-1"}}, {"listener": "audit", "callback": "edgeFollowed", "status": "running", "edgeId": "charge-end"}, {"listener": "audit", "callback": "nodeEntered", "status": "running", "nodeId": "end"}, {"listener": "audit", "callback": "workflowCompleted", "status": "completed"}]}
+            ]
+        },
+        {
+            "id": "actions.retry.two-failures-then-success",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.retryReExecutesNode"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "failed", "output": {}}, {"kind": "result", "status": "failed", "output": {}}, {"kind": "result", "status": "completed", "output": {"done": true}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "retry"}], "repeatLast": true}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 3},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 2},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "resultStatus": "failed", "hasCause": false, "response": "retry"}},
+                {"at": "start", "path": "/recoveryCalls/1", "op": "containsFields", "value": {"phase": "execution", "resultStatus": "failed", "hasCause": false, "response": "retry"}},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"done": true}},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "start", "path": "/state/history/2/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "actions.retry.eleventh-failed-result-exceeds-local-retry-limit",
+            "description": "1 initial execution plus 10 retries; the 11th RETRY decision fails the workflow.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.retryLimitExceededOnFailedResult"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "failed", "output": {}}], "repeatLast": true}}, "recovery": {"responses": [{"kind": "resolution", "action": "retry"}], "repeatLast": true}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "retry limit"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 11},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 11},
+                {"at": "start", "path": "/recoveryCalls/10", "op": "containsFields", "value": {"phase": "execution", "nodeId": "action", "response": "retry"}},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "actions.retry.eleventh-exception-exceeds-local-retry-limit",
+            "description": "1 initial execution plus 10 retries; the 11th RETRY decision fails the workflow.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.retryLimitExceededOnException"],
+            "host": {"executors": {"test": {"responses": [{"kind": "throw", "message": "always fails"}], "repeatLast": true}}, "recovery": {"responses": [{"kind": "resolution", "action": "retry"}], "repeatLast": true}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "retry limit"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 11},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 11},
+                {"at": "start", "path": "/recoveryCalls/10", "op": "containsFields", "value": {"phase": "execution", "nodeId": "action", "response": "retry"}},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "actions.retry.tenth-retry-may-still-succeed",
+            "description": "Exact local retry boundary: ten retries are allowed.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.retryLimitExceededOnFailedResult"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "failed", "output": {}}, {"kind": "result", "status": "failed", "output": {}}, {"kind": "result", "status": "failed", "output": {}}, {"kind": "result", "status": "failed", "output": {}}, {"kind": "result", "status": "failed", "output": {}}, {"kind": "result", "status": "failed", "output": {}}, {"kind": "result", "status": "failed", "output": {}}, {"kind": "result", "status": "failed", "output": {}}, {"kind": "result", "status": "failed", "output": {}}, {"kind": "result", "status": "failed", "output": {}}, {"kind": "result", "status": "completed", "output": {"done": true}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "retry"}], "repeatLast": true}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 11},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 10},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"done": true}}
+            ]
+        },
+        {
+            "id": "actions.retry.routing-retry-edge-error-never-re-executes-completed-action",
+            "description": "Edge-only RETRY consumes the shared driver budget (initial move + 99 failed selections) without dispatching the completed action again.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.edgeOnlyRetryExhaustsTransitionBudget"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {"executed": true}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "retry"}], "repeatLast": true}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0, "condition": "1 +"}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 99},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "edge-condition", "nodeId": "action", "handlerNodeId": "action", "response": "retry", "edgeId": "action-end", "expression": "1 +"}},
+                {"at": "start", "path": "/recoveryCalls/98", "op": "containsFields", "value": {"phase": "edge-condition", "nodeId": "action", "response": "retry"}},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "start", "path": "/state/history/0/completed", "op": "equals", "value": true},
+                {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": true},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"executed": true}}
+            ]
+        },
+        {
+            "id": "actions.retry.routing-retry-no-matching-edge-never-re-executes-completed-action",
+            "description": "Edge-only RETRY consumes the shared driver budget (initial move + 99 failed selections) without dispatching the completed action again.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineErrorTest.java#WorkflowEngineErrorTest.edgeOnlyRetryExhaustsTransitionBudget"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {"executed": true}}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "retry"}], "repeatLast": true}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0, "condition": "false"}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 99},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "edge-selection", "nodeId": "action", "handlerNodeId": "action", "response": "retry", "edgeId": null}},
+                {"at": "start", "path": "/recoveryCalls/98", "op": "containsFields", "value": {"phase": "edge-selection", "nodeId": "action", "response": "retry"}},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "action"},
+                {"at": "start", "path": "/state/history/0/completed", "op": "equals", "value": true},
+                {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": true},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"executed": true}}
+            ]
+        },
+        {
+            "id": "actions.inputs.missing-context-value-resolves-to-null",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.legitimateNullInputIsNotAnExpressionFailure"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {"optional": "context.missing"}, "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/executorCalls/0/inputs", "op": "equals", "value": {"optional": null}}
+            ]
+        },
+        {
+            "id": "actions.inputs.resolution-failure-precedes-executor-lookup",
+            "description": "An unresolvable input fails before executor lookup; the executor is never invoked.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidInputFailsBeforeExecutorSideEffects"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {}}], "expectedUnused": 1}}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {"amount": "1 +"}, "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "amount.*1 \\+"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 0},
+                {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
+                {"at": "start", "path": "/callbacks/4", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "start", "path": "/callbacks/4/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "input-resolution", "nodeId": "action", "field": "amount", "expression": "1 +"}}
+            ]
+        },
+        {
+            "id": "actions.inputs.resolution-failure-precedes-provider-lookup",
+            "description": "A provider script that would throw is never consulted when input resolution fails first.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidInputFailsBeforeExecutorSideEffects"],
+            "host": {"provider": {"test": {"responses": [{"kind": "throw", "message": "registry offline"}], "expectedUnused": 1}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {"amount": "1 +"}, "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 0}
+            ]
+        },
+        {
+            "id": "actions.inputs.retry-recovery-never-executes-invalid-inputs",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.actionInputRecoveryIsBoundedAndNeverExecutesInvalidInputs"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {}}], "expectedUnused": 1}}, "recovery": {"responses": [{"kind": "resolution", "action": "retry"}], "repeatLast": true}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {"amount": "1 +"}, "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 0},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 11},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "input-resolution", "nodeId": "action", "field": "amount", "expression": "1 +", "hasCause": true, "causeCategory": "engine"}},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "retry limit.*amount"}
+            ]
+        },
+        {
+            "id": "actions.inputs.transition-recovery-never-executes-invalid-inputs",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.actionInputRecoveryIsBoundedAndNeverExecutesInvalidInputs"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {}}], "expectedUnused": 1}}, "recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "end"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {"amount": "1 +"}, "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 0},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "input-resolution", "nodeId": "action", "field": "amount", "expression": "1 +", "hasCause": true, "causeCategory": "engine"}},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "actions.extension.null-result-is-recoverable",
+            "description": "Malformed host extension behavior becomes a recoverable structured failure; no output leaks.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidExtensionsBecomeRecoverableFailures"],
+            "host": {"executors": {"test": {"responses": [{"kind": "malformed", "form": "nullResult"}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "end"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": "end"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "result-validation", "nodeId": "action", "handlerNodeId": "action", "hasCause": false, "field": "result", "edgeId": null, "expression": null, "suppressedCount": 0, "response": "transition"}},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "actions.extension.null-status-is-recoverable",
+            "description": "Malformed host extension behavior becomes a recoverable structured failure; no output leaks.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidExtensionsBecomeRecoverableFailures"],
+            "host": {"executors": {"test": {"responses": [{"kind": "malformed", "form": "nullStatus"}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "end"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": "end"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "result-validation", "nodeId": "action", "handlerNodeId": "action", "hasCause": false, "field": "status", "edgeId": null, "expression": null, "suppressedCount": 0, "response": "transition"}},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "actions.extension.provider-throw-is-recoverable",
+            "description": "Malformed host extension behavior becomes a recoverable structured failure; no output leaks.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidExtensionsBecomeRecoverableFailures"],
+            "host": {"provider": {"test": {"responses": [{"kind": "throw", "message": "registry offline"}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "end"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": "end"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "executor-lookup", "nodeId": "action", "handlerNodeId": "action", "hasCause": true, "field": null, "edgeId": null, "expression": null, "suppressedCount": 0, "response": "transition"}},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "actions.extension.missing-executor-is-recoverable",
+            "description": "Malformed host extension behavior becomes a recoverable structured failure; no output leaks.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidExtensionsBecomeRecoverableFailures"],
+            "host": {"provider": {"test": {"responses": [{"kind": "missing"}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "end"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": "end"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "executor-lookup", "nodeId": "action", "handlerNodeId": "action", "hasCause": true, "field": null, "edgeId": null, "expression": null, "suppressedCount": 0, "response": "transition"}},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "actions.extension.executor-throw-is-recoverable",
+            "description": "Malformed host extension behavior becomes a recoverable structured failure; no output leaks.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.invalidExtensionsBecomeRecoverableFailures"],
+            "host": {"executors": {"test": {"responses": [{"kind": "throw", "message": "service offline"}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "end"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": "end"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "action", "handlerNodeId": "action", "hasCause": true, "field": null, "edgeId": null, "expression": null, "suppressedCount": 0, "response": "transition"}},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "actions.extension.non-string-output-key-is-recoverable",
+            "description": "Malformed host extension behavior becomes a recoverable structured failure; no output leaks.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.malformedOutputKeysCannotLeakOrEscapeRecovery"],
+            "host": {"executors": {"test": {"responses": [{"kind": "malformed", "form": "nonStringOutputKey"}]}}, "recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "end"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": "end"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "start", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "result-validation", "nodeId": "action", "handlerNodeId": "action", "hasCause": false, "field": "output", "edgeId": null, "expression": null, "suppressedCount": 0, "response": "transition"}},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "actions.extension.non-string-output-key-fails-result-validation",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.malformedOutputKeysCannotLeakOrEscapeRecovery"],
+            "host": {"executors": {"test": {"responses": [{"kind": "malformed", "form": "nonStringOutputKey"}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "RESULT_VALIDATION"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}}
+            ]
+        },
+        {
+            "id": "actions.context-key.alias-replaces-declared-name",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.actionNodeSuccessMergesOutputUnderContextKeyOverride"],
+            "host": {"executors": {"process": {"responses": [{"kind": "result", "status": "completed", "output": {"result": "42"}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "process", "inputs": {}, "outputs": [{"name": "result", "type": "string", "required": true, "contextKey": "orderResult"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"orderResult": "42"}},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": {"orderResult": "42"}}
+            ]
+        },
+        {
+            "id": "actions.context-key.declared-name-without-alias",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.actionNodeWithoutContextKeyMergesUnderDeclaredName"],
+            "host": {"executors": {"process": {"responses": [{"kind": "result", "status": "completed", "output": {"result": "42"}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "process", "inputs": {}, "outputs": [{"name": "result", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"result": "42"}}
+            ]
+        },
+        {
+            "id": "actions.context-key.same-type-actions-do-not-shadow",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.twoActionsOfSameTypeDoNotShadowEachOtherWithDistinctContextKeys"],
+            "host": {"executors": {"process": {"responses": [{"kind": "result", "status": "completed", "output": {"result": "first"}}, {"kind": "result", "status": "completed", "output": {"result": "second"}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "first", "name": "first", "type": "action", "config": {"actionType": "process", "inputs": {}, "outputs": [{"name": "result", "type": "string", "required": true, "contextKey": "firstResult"}]}, "position": {"x": 0, "y": 0}}, {"id": "second", "name": "second", "type": "action", "config": {"actionType": "process", "inputs": {}, "outputs": [{"name": "result", "type": "string", "required": true, "contextKey": "secondResult"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-first", "source": "start", "target": "first", "priority": 0}, {"id": "first-second", "source": "first", "target": "second", "priority": 0}, {"id": "second-end", "source": "second", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"firstResult": "first", "secondResult": "second"}},
+                {"at": "start", "path": "/executorCalls/0", "op": "containsFields", "value": {"nodeId": "first"}},
+                {"at": "start", "path": "/executorCalls/1", "op": "containsFields", "value": {"nodeId": "second"}}
+            ]
+        },
+        {
+            "id": "actions.context-key.human-task-alias-replaces-declared-name",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.humanTaskCompletionMergesOutputUnderContextKeyOverride"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "Approve", "inputs": {}, "outputs": [{"name": "approved", "type": "boolean", "required": true, "contextKey": "managerApproved"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-task", "source": "start", "target": "task", "priority": 0}, {"id": "task-end", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"approved": true}}}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"managerApproved": true}},
+                {"at": "complete", "path": "/state/history/1/output", "op": "equals", "value": {"managerApproved": true}}
+            ]
+        }
+    ]
+}

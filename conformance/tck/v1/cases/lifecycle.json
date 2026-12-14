@@ -41,6 +41,284 @@
                 {"at": "resume2", "path": "/state/history/2/nodeId", "op": "equals", "value": "task"},
                 {"at": "resume2", "path": "/state/history/3/nodeId", "op": "equals", "value": "end"}
             ]
+        },
+        {
+            "id": "lifecycle.start.human-task-parks-with-caller-instance-id",
+            "description": "Start parks at the first human task; the task visit records the followed edge.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startSimpleWorkflowReachesHumanTask", "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowWithCallerProvidedId", "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.historyRecordsEdgeInfo"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-2", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}, "instanceId": "my-custom-id"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": "task"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "task"}]},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "start", "path": "/state/history/0/edgeId", "op": "equals", "value": null},
+                {"at": "start", "path": "/state/history/0/completed", "op": "equals", "value": true},
+                {"at": "start", "path": "/state/history/1/edgeId", "op": "equals", "value": "e1"},
+                {"at": "start", "path": "/state/history/1/completed", "op": "equals", "value": false}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "runtime-instance-identity", "assertions": [{"at": "start", "path": "/state/instanceId", "op": "equals", "value": "my-custom-id"}, {"at": "start", "path": "/state/workflowId", "op": "equals", "value": "wf-2"}]}
+            ]
+        },
+        {
+            "id": "lifecycle.start.chains-synchronous-actions-to-end",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowChainsActionNodes"],
+            "host": {"executors": {"step1": {"responses": [{"kind": "result", "status": "completed", "output": {"executed": "step1"}}]}, "step2": {"responses": [{"kind": "result", "status": "completed", "output": {"executed": "step2"}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "step1"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "step2"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0}, {"id": "e2", "source": "a1", "target": "a2", "priority": 0}, {"id": "e3", "source": "a2", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": "end"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"executed": "step2"}},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 4},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "a1"},
+                {"at": "start", "path": "/state/history/2/nodeId", "op": "equals", "value": "a2"},
+                {"at": "start", "path": "/state/history/3/nodeId", "op": "equals", "value": "end"},
+                {"at": "start", "path": "/state/history/1/output", "op": "equals", "value": {"executed": "step1"}},
+                {"at": "start", "path": "/state/history/2/output", "op": "equals", "value": {"executed": "step2"}},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 2},
+                {"at": "start", "path": "/executorCalls/0", "op": "containsFields", "value": {"actionType": "step1", "nodeId": "a1", "inputs": {}}},
+                {"at": "start", "path": "/executorCalls/1", "op": "containsFields", "value": {"actionType": "step2", "nodeId": "a2", "inputs": {}}}
+            ]
+        },
+        {
+            "id": "lifecycle.start.conditional-edge-selects-left",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowWithConditionalEdges"],
+            "host": {"executors": {"left": {"responses": [{"kind": "result", "status": "completed", "output": {"executed": "left"}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": [{"name": "branch", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "left", "name": "left", "type": "action", "config": {"actionType": "left"}, "position": {"x": 0, "y": 0}}, {"id": "right", "name": "right", "type": "action", "config": {"actionType": "right"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "left", "priority": 1, "condition": "context.branch == 'left'"}, {"id": "e2", "source": "start", "target": "right", "priority": 2147483647, "isDefault": true}, {"id": "e3", "source": "left", "target": "end", "priority": 0}, {"id": "e4", "source": "right", "target": "end", "priority": 0}]}, "context": {"branch": "left"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"branch": "left", "executed": "left"}},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "left"},
+                {"at": "start", "path": "/state/history/2/nodeId", "op": "equals", "value": "end"},
+                {"at": "start", "path": "/state/history/1/edgeId", "op": "equals", "value": "e1"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/executorCalls/0", "op": "containsFields", "value": {"nodeId": "left"}}
+            ]
+        },
+        {
+            "id": "lifecycle.start.conditional-edge-selects-right",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowWithConditionalEdges"],
+            "host": {"executors": {"right": {"responses": [{"kind": "result", "status": "completed", "output": {"executed": "right"}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": [{"name": "branch", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "left", "name": "left", "type": "action", "config": {"actionType": "left"}, "position": {"x": 0, "y": 0}}, {"id": "right", "name": "right", "type": "action", "config": {"actionType": "right"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "left", "priority": 1, "condition": "context.branch == 'left'"}, {"id": "e2", "source": "start", "target": "right", "priority": 2147483647, "isDefault": true}, {"id": "e3", "source": "left", "target": "end", "priority": 0}, {"id": "e4", "source": "right", "target": "end", "priority": 0}]}, "context": {"branch": "right"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"branch": "right", "executed": "right"}},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "right"},
+                {"at": "start", "path": "/state/history/2/nodeId", "op": "equals", "value": "end"},
+                {"at": "start", "path": "/state/history/1/edgeId", "op": "equals", "value": "e2"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/executorCalls/0", "op": "containsFields", "value": {"nodeId": "right"}}
+            ]
+        },
+        {
+            "id": "lifecycle.start.invalid-definition-is-rejected",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowValidatesDefinition"],
+            "host": {"listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "orphan", "name": "orphan", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}], "edges": []}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}},
+                {"at": "start", "path": "/state", "op": "absent"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 0},
+                {"at": "start", "path": "/callbacks", "op": "equals", "value": []},
+                {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "NO_START_NODE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}}
+            ]
+        },
+        {
+            "id": "lifecycle.start.missing-required-input-is-rejected",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowValidatesRequiredInputs"],
+            "host": {"listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": [{"name": "required", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "invalid-argument"}},
+                {"at": "start", "path": "/state", "op": "absent"},
+                {"at": "start", "path": "/callbacks", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "lifecycle.callbacks.start-to-end-order-and-snapshot-status",
+            "description": "Exact callback order; each callback observes the instance status at dispatch time.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowFiresEvents"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {"executed": "test"}}]}}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/callbacks", "op": "equals", "value": [{"listener": "audit", "callback": "workflowStarted", "status": "running"}, {"listener": "audit", "callback": "nodeEntered", "status": "running", "nodeId": "start"}, {"listener": "audit", "callback": "edgeFollowed", "status": "running", "edgeId": "e1"}, {"listener": "audit", "callback": "nodeEntered", "status": "running", "nodeId": "action"}, {"listener": "audit", "callback": "nodeCompleted", "status": "running", "nodeId": "action", "resultStatus": "completed", "output": {"executed": "test"}}, {"listener": "audit", "callback": "edgeFollowed", "status": "running", "edgeId": "e2"}, {"listener": "audit", "callback": "nodeEntered", "status": "running", "nodeId": "end"}, {"listener": "audit", "callback": "workflowCompleted", "status": "completed"}]}
+            ]
+        },
+        {
+            "id": "lifecycle.callbacks.throwing-listener-does-not-stop-later-listeners",
+            "description": "A listener throwing on every nodeEntered neither suppresses the next listener nor stops execution.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.throwingListenersDoNotStopLaterListenersOrExecution"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {}}]}}, "listeners": [{"name": "first", "throwOn": "nodeEntered"}, {"name": "second"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/failureReason", "op": "equals", "value": null},
+                {"at": "start", "path": "/callbacks", "op": "equals", "value": [{"listener": "first", "callback": "workflowStarted", "status": "running"}, {"listener": "second", "callback": "workflowStarted", "status": "running"}, {"listener": "first", "callback": "nodeEntered", "status": "running", "nodeId": "start", "threw": true}, {"listener": "second", "callback": "nodeEntered", "status": "running", "nodeId": "start"}, {"listener": "first", "callback": "edgeFollowed", "status": "running", "edgeId": "e1"}, {"listener": "second", "callback": "edgeFollowed", "status": "running", "edgeId": "e1"}, {"listener": "first", "callback": "nodeEntered", "status": "running", "nodeId": "action", "threw": true}, {"listener": "second", "callback": "nodeEntered", "status": "running", "nodeId": "action"}, {"listener": "first", "callback": "nodeCompleted", "status": "running", "nodeId": "action", "resultStatus": "completed", "output": {}}, {"listener": "second", "callback": "nodeCompleted", "status": "running", "nodeId": "action", "resultStatus": "completed", "output": {}}, {"listener": "first", "callback": "edgeFollowed", "status": "running", "edgeId": "e2"}, {"listener": "second", "callback": "edgeFollowed", "status": "running", "edgeId": "e2"}, {"listener": "first", "callback": "nodeEntered", "status": "running", "nodeId": "end", "threw": true}, {"listener": "second", "callback": "nodeEntered", "status": "running", "nodeId": "end"}, {"listener": "first", "callback": "workflowCompleted", "status": "completed"}, {"listener": "second", "callback": "workflowCompleted", "status": "completed"}]}
+            ]
+        },
+        {
+            "id": "lifecycle.start.self-loop-exhausts-transition-limit",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.safetyLimitPreventsInfiniteLoops"],
+            "host": {"executors": {"loop": {"responses": [{"kind": "result", "status": "completed", "output": {"again": true}}], "repeatLast": true}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "loop"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0}, {"id": "e2", "source": "a", "target": "a", "priority": 0, "condition": "context.again"}, {"id": "e3", "source": "a", "target": "end", "priority": 2147483647, "isDefault": true}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/failureReason", "op": "matchesPattern", "value": "transition limit"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 100},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 101},
+                {"at": "start", "path": "/state/history/100/nodeId", "op": "equals", "value": "a"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "a"}]}
+            ]
+        },
+        {
+            "id": "lifecycle.complete.human-task-advances-to-end",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.completeHumanTaskAdvancesToEnd"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-2", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"approved": true}}}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete", "path": "/state/currentNodeId", "op": "equals", "value": "end"},
+                {"at": "complete", "path": "/state/activeBranches", "op": "equals", "value": []},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"approved": true}},
+                {"at": "complete", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "complete", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "complete", "path": "/state/history/2/nodeId", "op": "equals", "value": "end"},
+                {"at": "complete", "path": "/state/history/1/completed", "op": "equals", "value": true},
+                {"at": "complete", "path": "/state/history/1/output", "op": "equals", "value": {"approved": true}},
+                {"at": "complete", "path": "/state/history/2/edgeId", "op": "equals", "value": "e2"}
+            ]
+        },
+        {
+            "id": "lifecycle.complete.human-task-then-synchronous-action",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.completeNodeChainsActions"],
+            "host": {"executors": {"process": {"responses": [{"kind": "result", "status": "completed", "output": {"processed": true}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "process", "name": "process", "type": "action", "config": {"actionType": "process"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "process", "priority": 0}, {"id": "e3", "source": "process", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"input": "data"}}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 0},
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"input": "data", "processed": true}},
+                {"at": "complete", "path": "/state/history", "op": "length", "value": 4},
+                {"at": "complete", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "complete", "path": "/state/history/2/nodeId", "op": "equals", "value": "process"},
+                {"at": "complete", "path": "/state/history/3/nodeId", "op": "equals", "value": "end"},
+                {"at": "complete", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "complete", "path": "/executorCalls/0", "op": "containsFields", "value": {"nodeId": "process", "inputs": {}}}
+            ]
+        },
+        {
+            "id": "lifecycle.complete.terminal-instance-is-an-invalid-call",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.completeNonWaitingThrows"],
+            "host": {"listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-2", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed"}},
+                {"id": "again", "op": "complete", "result": {"status": "completed"}},
+                {"id": "againByNode", "op": "complete", "result": {"status": "completed"}, "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "again", "path": "/error", "op": "containsFields", "value": {"category": "invalid-call"}},
+                {"at": "again", "path": "/state", "op": "absent"},
+                {"at": "againByNode", "path": "/error", "op": "containsFields", "value": {"category": "invalid-call"}},
+                {"at": "again", "path": "/callbacks", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "lifecycle.cancel.waiting-instance-notifies-listener",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.cancelWaitingWorkflow"],
+            "host": {"listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-2", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "cancel", "op": "cancel"}
+            ],
+            "assertions": [
+                {"at": "cancel", "path": "/state/status", "op": "equals", "value": "cancelled"},
+                {"at": "cancel", "path": "/state/failureReason", "op": "equals", "value": null},
+                {"at": "cancel", "path": "/callbacks", "op": "equals", "value": [{"listener": "audit", "callback": "workflowCancelled", "status": "cancelled"}]}
+            ]
+        },
+        {
+            "id": "lifecycle.cancel.terminal-instance-is-a-no-op",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.cancelTerminalWorkflowIsNoOp"],
+            "host": {"listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-2", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed"}},
+                {"id": "cancel", "op": "cancel"}
+            ],
+            "assertions": [
+                {"at": "cancel", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "cancel", "path": "/state/currentNodeId", "op": "equals", "value": "end"},
+                {"at": "cancel", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "cancel", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "cancel", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "cancel", "path": "/state/history/2/nodeId", "op": "equals", "value": "end"},
+                {"at": "cancel", "path": "/callbacks", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "lifecycle.complete.literal-inputs-pass-through-and-strings-resolve",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCompleteTest.java#WorkflowEngineCompleteTest.nonStringInputValuesPassedThroughUnchanged"],
+            "host": {"executors": {"capture": {"responses": [{"kind": "result", "status": "completed", "output": {}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "capture", "inputs": {"mapInput": {"key": "value"}, "listInput": ["a", "b"], "numberInput": 42, "boolInput": true, "stringExpr": "context.foo"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {"foo": "bar"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/executorCalls/0/inputs", "op": "equals", "value": {"mapInput": {"key": "value"}, "listInput": ["a", "b"], "numberInput": 42, "boolInput": true, "stringExpr": "bar"}}
+            ]
         }
     ]
 }

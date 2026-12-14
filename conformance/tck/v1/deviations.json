@@ -187,6 +187,19 @@
                 "document-tools.change-set.metadata-patch",
                 "document-tools.change-set.later-ops-see-earlier-ops"
             ]
+        },
+        {
+            "id": "runtime-instance-identity",
+            "kind": "intentional",
+            "profiles": ["java-runtime-v1", "python-runtime-v1"],
+            "summary": "Runtime instances carry the caller-supplied instance ID and the workflow ID; the browser SimState has neither, so only runtime variants assert them.",
+            "rationale": "Instance identity is a runtime persistence concern (WorkflowInstance wire fields). The simulator is a transient, single-session state and the browser adapter omits both optional checkpoint fields.",
+            "sources": [
+                "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java:107 (startWorkflowWithCallerProvidedId)",
+                "engine/src/main/java/io/apitomy/flow/model/WorkflowInstance.java",
+                "conformance/tck/v1/README.md (Checkpoint: instanceId and workflowId are optional)"
+            ],
+            "caseIds": ["lifecycle.start.human-task-parks-with-caller-instance-id"]
         }
     ]
 }
