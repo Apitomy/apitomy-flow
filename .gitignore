@@ -49,3 +49,6 @@ ui/browser/consumer/artifacts/
 
 # TCK local adapter config and reports
 .tck/
+
+# Browser TCK adapter bundle
+ui/.tck-dist/
