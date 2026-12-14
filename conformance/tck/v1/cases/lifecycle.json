@@ -163,6 +163,23 @@
             ]
         },
         {
+            "id": "lifecycle.start.optional-input-default-is-not-applied",
+            "description": "Runtimes validate required start inputs but never apply defaults; the browser applies them.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java#WorkflowEngineStartTest.startWorkflowValidatesRequiredInputs"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": [{"name": "region", "type": "string", "required": false, "defaultValue": "eu"}]}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "task"}]}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-start-input-defaults", "assertions": [{"at": "start", "path": "/state/context", "op": "equals", "value": {}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-start-input-defaults", "assertions": [{"at": "start", "path": "/state/context", "op": "equals", "value": {"region": "eu"}}]}
+            ]
+        },
+        {
             "id": "lifecycle.callbacks.start-to-end-order-and-snapshot-status",
             "description": "Exact callback order; each callback observes the instance status at dispatch time.",
             "requires": ["runtime-host-v1"],

@@ -77,6 +77,17 @@ def cases():
         host={"listeners": [{"name": "audit"}]},
         provenance=[src(S, "startWorkflowValidatesRequiredInputs")]))
     cs.append(case(
+        "lifecycle.start.optional-input-default-is-not-applied",
+        ["routing-pending-v1"],
+        [cmd_start(wf([start(inputs=[dict(inp("region", required=False), defaultValue="eu")]), human("task"), end()],
+                      [edge("e1", "start", "task"), edge("e2", "task", "end")]), {})],
+        flat(status("start", "waiting"), branches("start", [("root", "task")])),
+        description="Runtimes validate required start inputs but never apply defaults; the browser applies them.",
+        provenance=[src(S, "startWorkflowValidatesRequiredInputs")],
+        variants=[variant(RUNTIME, "browser-start-input-defaults", [eq("start", "/state/context", {})]),
+                  variant(BROWSER, "browser-start-input-defaults",
+                          [eq("start", "/state/context", {"region": "eu"})])]))
+    cs.append(case(
         "lifecycle.callbacks.start-to-end-order-and-snapshot-status",
         ["runtime-host-v1"],
         [cmd_start(wf([start(), action("action", "test"), end()],

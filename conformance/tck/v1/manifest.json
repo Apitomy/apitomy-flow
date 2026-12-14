@@ -226,6 +226,7 @@
                 "lifecycle.start.conditional-edge-selects-right",
                 "lifecycle.start.invalid-definition-is-rejected",
                 "lifecycle.start.missing-required-input-is-rejected",
+                "lifecycle.start.optional-input-default-is-not-applied",
                 "lifecycle.callbacks.start-to-end-order-and-snapshot-status",
                 "lifecycle.callbacks.throwing-listener-does-not-stop-later-listeners",
                 "lifecycle.start.self-loop-exhausts-transition-limit",

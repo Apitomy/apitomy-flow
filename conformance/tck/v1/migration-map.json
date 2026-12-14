@@ -3316,10 +3316,12 @@
             "sourceSymbol": "WorkflowEngineStartTest.startWorkflowValidatesRequiredInputs",
             "category": "test",
             "behaviorIds": [
-                "lifecycle.start.missing-required-input-is-rejected"
+                "lifecycle.start.missing-required-input-is-rejected",
+                "lifecycle.start.optional-input-default-is-not-applied"
             ],
             "caseIds": [
-                "lifecycle.start.missing-required-input-is-rejected"
+                "lifecycle.start.missing-required-input-is-rejected",
+                "lifecycle.start.optional-input-default-is-not-applied"
             ],
             "disposition": "shared"
         },

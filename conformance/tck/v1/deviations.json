@@ -20,7 +20,7 @@
         {
             "id": "browser-start-input-defaults",
             "kind": "intentional",
-            "profiles": ["browser-simulation-v1"],
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
             "summary": "Browser start applies missing start-input defaultValue entries to the initial context; Java/Python validate required inputs but do not apply defaults.",
             "rationale": "Inherited simulator convenience. Python follows Java runtime behavior; the browser difference is encoded rather than removed.",
             "sources": [
@@ -29,7 +29,7 @@
                 "ui/src/simulation/simulate.test.ts:111 ('applies start input defaults for inputs missing from the supplied context')",
                 "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStartTest.java:93 (startWorkflowValidatesRequiredInputs)"
             ],
-            "caseIds": []
+            "caseIds": ["lifecycle.start.optional-input-default-is-not-applied"]
         },
         {
             "id": "subset-unsupported-expression",
