@@ -18,9 +18,9 @@ from typing import Any
 
 from .config import ActionConfig, HumanTaskConfig
 from .errors import WorkflowError, WorkflowErrorPhase
-from .expressions import evaluate_condition, parse_template, resolve_expression
-from .expressions.templates import render_value
+from .expressions import evaluate_condition
 from .graph import WorkflowGraphIndex
+from .info import history_body, task_title
 from .model import (
     ActiveBranch,
     HistoryEntry,
@@ -134,41 +134,6 @@ def complete_history_entry(
             )
             break
     return updated(instance, history=history)
-
-
-def task_title(node: WorkflowNode, config: HumanTaskConfig, context: Mapping[str, object]) -> str | None:
-    """Resolve a human-task title; blank, failing, or null titles fall back to the node name."""
-    expression = config.title()
-    if expression is None or expression.strip() == "":
-        return node.name
-    try:
-        value = resolve_expression(expression, context)
-        return node.name if value is None else render_value(value)
-    except Exception as error:
-        log.warning("Title expression failed for human task %s; using the node name: %s", node.id, error)
-        return node.name
-
-
-def task_body(node: WorkflowNode, config: HumanTaskConfig, context: Mapping[str, object]) -> str | None:
-    """Render a human-task body; unparsable templates fall back to the description, failing values to ''."""
-    source = config.body()
-    if source is None or source.strip() == "":
-        return config.description()
-    try:
-        segments = parse_template(source)
-    except Exception as error:
-        log.warning("Body template for human task %s cannot be parsed; using the description: %s", node.id, error)
-        return config.description()
-    parts: list[str] = []
-    for segment in segments:
-        if not segment.expression:
-            parts.append(segment.text)
-            continue
-        try:
-            parts.append(render_value(resolve_expression(segment.text, context)))
-        except Exception as error:
-            log.warning("Body expression failed for human task %s; rendering it empty: %s", node.id, error)
-    return "".join(parts)
 
 
 class Driver:
@@ -408,11 +373,6 @@ class Driver:
         context: Mapping[str, object] = instance.context if instance.context is not None else {}
         taskConfig = node.typed_config() if node.type is NodeType.HUMAN_TASK else None
         assert taskConfig is None or isinstance(taskConfig, HumanTaskConfig)
-        body = None
-        if taskConfig is not None:
-            source = taskConfig.body()
-            if source is not None and source.strip() != "":
-                body = task_body(node, taskConfig, context)
         entry = HistoryEntry(
             node.id,
             node.name,
@@ -424,7 +384,7 @@ class Driver:
             branchId,
             recorded_inputs(node, context),
             task_title(node, taskConfig, context) if taskConfig is not None else None,
-            body,
+            history_body(node, taskConfig, context) if taskConfig is not None else None,
         )
         instance = updated(instance, history=(*history_of(instance), entry), updated_on=now)
         enteredInstance = instance

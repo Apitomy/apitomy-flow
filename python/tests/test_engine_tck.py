@@ -1,9 +1,9 @@
-"""Local data-driven run of shared runtime cases (lifecycle, actions, history, budgets, parallel, recovery).
+"""Local data-driven run of shared runtime cases (lifecycle through recovery, introspection, events).
 
 A minimal scripted host mirrors the Java TCK adapter's observation shapes for the commands this engine
 supports today. The independent ``tools/tck`` runner and the full Python adapter remain the authority.
-Cases using commands this local host does not drive yet (``info``, ``timeout``, ``matchesEvent``,
-``eventKey``; introspection and events arrive in later tasks) are reported as explicit skips with reasons.
+Cases using commands this local host does not drive yet (``timeout``, ``matchesEvent``, ``eventKey``;
+event delivery arrives in a later task) are reported as explicit skips with reasons.
 """
 
 import json
@@ -39,8 +39,8 @@ from apitomy_flow import (
 from apitomy_flow.expressions import ExpressionError
 from apitomy_flow.validation import validate_document
 
-FILES = ("lifecycle", "actions", "history", "budgets", "parallel", "recovery")
-SUPPORTED_OPS = {"start", "complete", "cancel", "roundTrip", "validate"}
+FILES = ("lifecycle", "actions", "history", "budgets", "parallel", "recovery", "introspection", "events")
+SUPPORTED_OPS = {"start", "complete", "cancel", "roundTrip", "validate", "info"}
 
 
 class ScriptedFailure(Exception):
@@ -401,6 +401,9 @@ def execute(case: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[str]]
                     state["instance"] = engine.complete_current_node(state["workflow"], state["instance"], result)
             elif op == "cancel":
                 state["instance"] = engine.cancel_workflow(state["workflow"], state["instance"])
+            elif op == "info":
+                observation["info"] = _info(engine, state["workflow"], state["instance"], command)
+                continue
             elif op == "roundTrip":
                 state["instance"] = instance_from_dict(json.loads(json.dumps(instance_to_dict(state["instance"]))))
             observation["state"] = checkpoint(state["instance"])
@@ -412,6 +415,18 @@ def execute(case: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[str]]
             observation.update(host.drain())
     host.finish()
     return observations, host.harnessErrors
+
+
+def _info(engine: WorkflowEngine, flow: Workflow, instance: WorkflowInstance, command: dict[str, Any]) -> Any:
+    """Observe one ``info`` command as the protocol ``nodeInfo`` shape (or ``None``)."""
+    getter = {
+        "action": engine.get_action_info,
+        "human-task": engine.get_human_task_info,
+        "receive-event": engine.get_receive_event_info,
+        "wait": engine.get_wait_info,
+    }[command["kind"]]
+    info = getter(flow, instance, command.get("nodeId"))
+    return None if info is None else info.to_dict()
 
 
 def _cases() -> list[Any]:

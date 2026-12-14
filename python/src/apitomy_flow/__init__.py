@@ -2,6 +2,15 @@
 
 from .engine import WorkflowEngine
 from .errors import WorkflowError, WorkflowErrorPhase, WorkflowStateError, WorkflowValidationError
+from .info import (
+    ActionInfo,
+    EventOutputMapping,
+    HumanTaskInfo,
+    OutputDefinition,
+    OutputOption,
+    ReceiveEventInfo,
+    WaitInfo,
+)
 from .model import (
     ActiveBranch,
     HistoryEntry,
@@ -39,6 +48,13 @@ from .spi import (
 from .temporal import Duration, EventLookback, Instant, LookbackMode, system_instant
 
 __all__ = [
+    "WaitInfo",
+    "ReceiveEventInfo",
+    "OutputOption",
+    "OutputDefinition",
+    "HumanTaskInfo",
+    "EventOutputMapping",
+    "ActionInfo",
     "ActiveBranch",
     "DefaultErrorHandler",
     "Duration",

@@ -11,10 +11,22 @@ import uuid
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
 
-from .config import StartConfig
-from .driver import BranchWork, Driver, WorkKind, complete_history_entry, merge_context, updated
+from .config import ActionConfig, HumanTaskConfig, ReceiveEventConfig, StartConfig, WaitConfig
+from .driver import BranchWork, Driver, WorkKind, complete_history_entry, is_branch_open, merge_context, updated
 from .errors import WorkflowError, WorkflowErrorPhase, WorkflowStateError, WorkflowValidationError
+from .expressions import resolve_expression as _resolve_expression
 from .graph import WorkflowGraphIndex
+from .info import (
+    ActionInfo,
+    HumanTaskInfo,
+    NodeInfo,
+    ReceiveEventInfo,
+    WaitInfo,
+    action_info,
+    human_task_info,
+    receive_event_info,
+    wait_info,
+)
 from .model import ActiveBranch, HistoryEntry, InstanceStatus, NodeType, Workflow, WorkflowInstance, WorkflowNode
 from .recovery import Recovery, RecoveryPolicy, contextual_error
 from .spi import (
@@ -27,7 +39,7 @@ from .spi import (
 )
 from .temporal import Instant, system_instant
 from .validation import has_errors, validate_workflow
-from .values import merge_output, recorded_inputs, validate_outputs, validate_result
+from .values import merge_output, recorded_inputs, resolve_inputs, validate_outputs, validate_result
 
 _TERMINAL = (InstanceStatus.COMPLETED, InstanceStatus.FAILED, InstanceStatus.CANCELLED)
 
@@ -198,6 +210,107 @@ class WorkflowEngine:
         driver.fire(lambda listener: listener.on_workflow_cancelled(cancelled))
         return cancelled
 
+    # ------------------------------------------------------------------ parked-node introspection
+
+    def get_action_info(
+        self, workflow: Workflow, instance: WorkflowInstance, node_id: str | None = None
+    ) -> ActionInfo | None:
+        """Info for a parked (PENDING) action, or ``None`` when the node is not an eligible parked action.
+
+        Without ``node_id``: the single current node, else the first parked action branch in order.
+
+        Raises:
+            WorkflowError: phase ``INPUT_RESOLUTION`` if an input fails; no recovery or mutation occurs.
+        """
+        return self._info(workflow, instance, node_id, NodeType.ACTION, self._action_info)
+
+    def get_human_task_info(
+        self, workflow: Workflow, instance: WorkflowInstance, node_id: str | None = None
+    ) -> HumanTaskInfo | None:
+        """Info for a parked human task resolved against the current context, or ``None`` if ineligible.
+
+        Without ``node_id``: the single current node, else the first parked human-task branch in order.
+
+        Raises:
+            WorkflowError: phase ``INPUT_RESOLUTION`` if an input fails; no recovery or mutation occurs.
+        """
+        return self._info(workflow, instance, node_id, NodeType.HUMAN_TASK, self._human_task_info)
+
+    def get_receive_event_info(
+        self, workflow: Workflow, instance: WorkflowInstance, node_id: str | None = None
+    ) -> ReceiveEventInfo | None:
+        """Info for a parked receive-event node, or ``None`` if ineligible.
+
+        Without ``node_id``: the single current node, else the first parked receive-event branch in order.
+        """
+        return self._info(workflow, instance, node_id, NodeType.RECEIVE_EVENT, self._receive_event_info)
+
+    def get_wait_info(
+        self, workflow: Workflow, instance: WorkflowInstance, node_id: str | None = None
+    ) -> WaitInfo | None:
+        """Info for a parked wait node, or ``None`` if ineligible.
+
+        Without ``node_id``: the single current node, else the first parked wait branch in order.
+        """
+        return self._info(workflow, instance, node_id, NodeType.WAIT, self._wait_info)
+
+    def resolve_expression(self, expression: str | None, context: Mapping[str, object]) -> object:
+        """Evaluate an EL expression against ``context``; blank or ``None`` resolves to ``None``.
+
+        Raises:
+            ExpressionError: if the expression cannot be parsed or evaluated.
+        """
+        return _resolve_expression(expression, context)
+
+    def _info[T: NodeInfo](
+        self,
+        workflow: Workflow,
+        instance: WorkflowInstance,
+        nodeId: str | None,
+        kind: NodeType,
+        build: Callable[[WorkflowNode, Mapping[str, object]], T],
+    ) -> T | None:
+        if nodeId is None:
+            if instance.current_node_id is not None:
+                return self._info(workflow, instance, instance.current_node_id, kind, build)
+            if instance.status is not InstanceStatus.WAITING:
+                return None
+            for branch in instance.active_branches:
+                info = self._info(workflow, instance, branch.node_id, kind, build) if branch.node_id else None
+                if info is not None:
+                    return info
+            return None
+        if not _is_parked(instance, nodeId):
+            return None
+        node = WorkflowGraphIndex(workflow).node(nodeId)
+        if node is None or node.type is not kind:
+            return None
+        return build(node, instance.context if instance.context is not None else {})
+
+    @staticmethod
+    def _action_info(node: WorkflowNode, context: Mapping[str, object]) -> ActionInfo:
+        config = node.typed_config()
+        assert isinstance(config, ActionConfig)
+        return action_info(node, config, resolve_inputs(node, context))
+
+    @staticmethod
+    def _human_task_info(node: WorkflowNode, context: Mapping[str, object]) -> HumanTaskInfo:
+        config = node.typed_config()
+        assert isinstance(config, HumanTaskConfig)
+        return human_task_info(node, config, resolve_inputs(node, context), context)
+
+    @staticmethod
+    def _receive_event_info(node: WorkflowNode, context: Mapping[str, object]) -> ReceiveEventInfo:
+        config = node.typed_config()
+        assert isinstance(config, ReceiveEventConfig)
+        return receive_event_info(node, config, context)
+
+    @staticmethod
+    def _wait_info(node: WorkflowNode, context: Mapping[str, object]) -> WaitInfo:
+        config = node.typed_config()
+        assert isinstance(config, WaitConfig)
+        return wait_info(node, config)
+
     # ------------------------------------------------------------------ recovery of external completions
 
     def _failed_completion(
@@ -234,6 +347,13 @@ class WorkflowEngine:
         if resolved.status is not InstanceStatus.RUNNING:
             return resolved
         return driver.advance_branches(workflow, resolved, work)
+
+
+def _is_parked(instance: WorkflowInstance, nodeId: str) -> bool:
+    """Whether an open (parked) branch of a WAITING instance sits at ``nodeId``."""
+    return instance.status is InstanceStatus.WAITING and any(
+        b.node_id == nodeId and is_branch_open(instance, b.branch_id, nodeId) for b in instance.active_branches
+    )
 
 
 def _require_waiting(instance: WorkflowInstance) -> None:
