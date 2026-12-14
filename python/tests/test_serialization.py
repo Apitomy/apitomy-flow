@@ -7,15 +7,27 @@ from conftest import minimal_instance_wire
 from apitomy_flow import (
     InstanceStatus,
     NodeType,
+    Workflow,
+    WorkflowInstance,
     dump_instance,
     dump_workflow,
     instance_from_dict,
-    instance_to_dict,
     load_instance,
     load_workflow,
     workflow_from_dict,
-    workflow_to_dict,
 )
+from apitomy_flow import instance_to_dict as _instance_to_dict
+from apitomy_flow import workflow_to_dict as _workflow_to_dict
+
+
+def instance_to_dict(instance: WorkflowInstance) -> Any:
+    """Exported instance wire typed loosely for test navigation."""
+    return _instance_to_dict(instance)
+
+
+def workflow_to_dict(workflow: Workflow) -> Any:
+    """Exported workflow wire typed loosely for test navigation."""
+    return _workflow_to_dict(workflow)
 
 
 def workflow_wire() -> dict[str, Any]:
@@ -35,10 +47,25 @@ def workflow_wire() -> dict[str, Any]:
             },
         ],
         "edges": [
-            {"id": "e1", "source": "start", "target": "task", "condition": None, "priority": 0,
-             "isDefault": False, "label": None},
-            {"id": "e2", "source": "task", "target": "start", "condition": "${x}", "priority": 3,
-             "isDefault": True, "label": "back", "isTimeout": True},
+            {
+                "id": "e1",
+                "source": "start",
+                "target": "task",
+                "condition": None,
+                "priority": 0,
+                "isDefault": False,
+                "label": None,
+            },
+            {
+                "id": "e2",
+                "source": "task",
+                "target": "start",
+                "condition": "${x}",
+                "priority": 3,
+                "isDefault": True,
+                "label": "back",
+                "isTimeout": True,
+            },
         ],
     }
 
@@ -73,15 +100,34 @@ def test_instance_round_trip_is_exact() -> None:
 
 def test_instance_field_order_matches_java() -> None:
     keys = list(instance_to_dict(instance_from_dict(minimal_instance_wire({}))))
-    assert keys == ["id", "workflowId", "currentNodeId", "status", "context", "history", "activeBranches",
-                    "joinArrivals", "failureReason", "createdOn", "updatedOn"]
+    assert keys == [
+        "id",
+        "workflowId",
+        "currentNodeId",
+        "status",
+        "context",
+        "history",
+        "activeBranches",
+        "joinArrivals",
+        "failureReason",
+        "createdOn",
+        "updatedOn",
+    ]
 
 
 def test_history_optional_fields_present_only_when_non_null() -> None:
     wire = minimal_instance_wire({})
     entry = instance_to_dict(instance_from_dict(wire))["history"][0]
-    assert list(entry) == ["nodeId", "nodeName", "edgeId", "edgeCondition", "enteredOn", "completedOn",
-                           "output", "branchId"]
+    assert list(entry) == [
+        "nodeId",
+        "nodeName",
+        "edgeId",
+        "edgeCondition",
+        "enteredOn",
+        "completedOn",
+        "output",
+        "branchId",
+    ]
     wire["history"][0].update({"input": {"q": 1}, "title": "T", "body": None, "output": None})
     entry = instance_to_dict(instance_from_dict(wire))["history"][0]
     assert entry["input"] == {"q": 1}
@@ -155,12 +201,15 @@ def test_workflow_legacy_nulls_normalize() -> None:
 
 
 def test_node_and_edge_null_defaults() -> None:
-    workflow = workflow_from_dict({
-        "id": "w",
-        "nodes": [{"id": "n", "type": "action", "config": None, "position": {"x": 3}}],
-        "edges": [{"id": "e", "source": "a", "target": "b", "priority": None, "isDefault": None,
-                   "isTimeout": None}],
-    })
+    workflow = workflow_from_dict(
+        {
+            "id": "w",
+            "nodes": [{"id": "n", "type": "action", "config": None, "position": {"x": 3}}],
+            "edges": [
+                {"id": "e", "source": "a", "target": "b", "priority": None, "isDefault": None, "isTimeout": None}
+            ],
+        }
+    )
     node = workflow_to_dict(workflow)["nodes"][0]
     assert node["config"] == {}
     assert node["position"] == {"x": 3.0, "y": 0.0}
@@ -171,7 +220,13 @@ def test_node_and_edge_null_defaults() -> None:
 
 def test_node_type_wire_values_and_unknown_type() -> None:
     assert [nodeType.value for nodeType in NodeType] == [
-        "start", "end", "action", "human-task", "receive-event", "wait"]
+        "start",
+        "end",
+        "action",
+        "human-task",
+        "receive-event",
+        "wait",
+    ]
     with pytest.raises(ValueError, match="type"):
         workflow_from_dict({"id": "w", "nodes": [{"id": "n", "type": "fork"}]})
 
@@ -194,6 +249,6 @@ def test_dump_rejects_opaque_payloads() -> None:
 
     from apitomy_flow.snapshots import freeze
 
-    opaque = replace(instance, context=freeze({"host": object()}))
+    opaque = replace(instance, context=freeze({"host": object()}))  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="JSON"):
         dump_instance(opaque)

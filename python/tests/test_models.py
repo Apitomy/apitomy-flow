@@ -51,8 +51,9 @@ def test_null_config_and_collections_normalize() -> None:
 def test_instance_snapshots_and_normalizes() -> None:
     context: dict[str, Any] = {"x": {"y": 1}}
     history = [HistoryEntry("s", "S", None, None, Instant(0, 0), Instant(1, 0), {"o": [1]})]
-    instance = WorkflowInstance("i", "w", "s", InstanceStatus.RUNNING, context, history, None, None, None,
-                                Instant(0, 0), Instant(0, 0))
+    instance = WorkflowInstance(
+        "i", "w", "s", InstanceStatus.RUNNING, context, history, None, None, None, Instant(0, 0), Instant(0, 0)
+    )
     context["x"]["y"] = 2
     history.clear()
     assert thaw(instance.context) == {"x": {"y": 1}}
@@ -65,8 +66,9 @@ def test_instance_snapshots_and_normalizes() -> None:
 
 def test_join_arrivals_are_owned() -> None:
     arrivals = {"j": ["e1"]}
-    instance = WorkflowInstance("i", "w", None, InstanceStatus.RUNNING, {}, [], [ActiveBranch("b", "n")],
-                                arrivals, None, None, None)
+    instance = WorkflowInstance(
+        "i", "w", None, InstanceStatus.RUNNING, {}, [], [ActiveBranch("b", "n")], arrivals, None, None, None
+    )
     arrivals["j"].append("e2")
     assert thaw(instance.join_arrivals) == {"j": ["e1"]}
 
@@ -108,10 +110,19 @@ def test_effective_context_key() -> None:
 
 
 def test_receive_event_view() -> None:
-    view = config_for(node(NodeType.RECEIVE_EVENT, {
-        "eventType": "e", "match": ["${a}"], "outputs": [{"contextKey": "k", "expression": "${event}"}],
-        "lookback": "PT1M", "timeout": "PT5S", "correlationKey": {"subscriptionKey": "s", "eventKey": "k"},
-    }))
+    view = config_for(
+        node(
+            NodeType.RECEIVE_EVENT,
+            {
+                "eventType": "e",
+                "match": ["${a}"],
+                "outputs": [{"contextKey": "k", "expression": "${event}"}],
+                "lookback": "PT1M",
+                "timeout": "PT5S",
+                "correlationKey": {"subscriptionKey": "s", "eventKey": "k"},
+            },
+        )
+    )
     assert isinstance(view, ReceiveEventConfig)
     assert view.match() == ["${a}"]
     assert view.outputs()[0].expression() == "${event}"

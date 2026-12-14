@@ -80,11 +80,20 @@ class Duration:
         if match is None or match.group(3) is not None and match.group(3).upper() == "T":
             raise ValueError(f"Text cannot be parsed to a Duration: {text}")
         dayText, hourText, minuteText, secondText, fractionText = (
-            match.group(2), match.group(4), match.group(5), match.group(6), match.group(7))
+            match.group(2),
+            match.group(4),
+            match.group(5),
+            match.group(6),
+            match.group(7),
+        )
         if dayText is None and hourText is None and minuteText is None and secondText is None:
             raise ValueError(f"Text cannot be parsed to a Duration: {text}")
-        totalSeconds = (int(dayText or 0) * _SECONDS_PER_DAY + int(hourText or 0) * 3600
-                        + int(minuteText or 0) * 60 + int(secondText or 0))
+        totalSeconds = (
+            int(dayText or 0) * _SECONDS_PER_DAY
+            + int(hourText or 0) * 3600
+            + int(minuteText or 0) * 60
+            + int(secondText or 0)
+        )
         nanos = int((fractionText or "").ljust(9, "0") or 0)
         if secondText is not None and secondText.startswith("-"):
             nanos = -nanos
@@ -301,8 +310,9 @@ class EventLookback:
         try:
             duration = Duration.parse(value)
         except ValueError as error:
-            raise ValueError('lookback must be "run-start", "none", or a positive ISO-8601 duration: '
-                             f"{value}") from error
+            raise ValueError(
+                f'lookback must be "run-start", "none", or a positive ISO-8601 duration: {value}'
+            ) from error
         if duration.total_nanoseconds <= 0:
             raise ValueError(f"lookback duration must be positive: {value}")
         return EventLookback.of_duration(duration)

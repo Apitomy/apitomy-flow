@@ -112,17 +112,29 @@ def _node_from_dict(data: object) -> WorkflowNode | None:
     node = _object(data, "node")
     positionData = _optional_object(node, "position")
     position = None if positionData is None else Position(_number(positionData, "x"), _number(positionData, "y"))
-    return WorkflowNode(_text(node, "id"), _enum(node, "type", NodeType), _text(node, "name"),
-                        _optional_object(node, "config"), position)
+    return WorkflowNode(
+        _text(node, "id"),
+        _enum(node, "type", NodeType),
+        _text(node, "name"),
+        _optional_object(node, "config"),
+        position,
+    )
 
 
 def _edge_from_dict(data: object) -> WorkflowEdge | None:
     if data is None:
         return None
     edge = _object(data, "edge")
-    return WorkflowEdge(_text(edge, "id"), _text(edge, "source"), _text(edge, "target"), _text(edge, "condition"),
-                        _int(edge, "priority") or 0, _bool(edge, "isDefault"), _text(edge, "label"),
-                        _bool(edge, "isTimeout"))
+    return WorkflowEdge(
+        _text(edge, "id"),
+        _text(edge, "source"),
+        _text(edge, "target"),
+        _text(edge, "condition"),
+        _int(edge, "priority") or 0,
+        _bool(edge, "isDefault"),
+        _text(edge, "label"),
+        _bool(edge, "isTimeout"),
+    )
 
 
 def workflow_from_dict(data: Mapping[str, object]) -> Workflow:
@@ -134,10 +146,14 @@ def workflow_from_dict(data: Mapping[str, object]) -> Workflow:
     workflow = _object(data, "workflow")
     nodes = _optional_list(workflow, "nodes")
     edges = _optional_list(workflow, "edges")
-    return Workflow(_text(workflow, "id"), _text(workflow, "name"), _text(workflow, "description"),
-                    _int(workflow, "version"),
-                    None if nodes is None else [_node_from_dict(node) for node in nodes],
-                    None if edges is None else [_edge_from_dict(edge) for edge in edges])
+    return Workflow(
+        _text(workflow, "id"),
+        _text(workflow, "name"),
+        _text(workflow, "description"),
+        _int(workflow, "version"),
+        None if nodes is None else [_node_from_dict(node) for node in nodes],
+        None if edges is None else [_edge_from_dict(edge) for edge in edges],
+    )
 
 
 def _node_to_dict(node: WorkflowNode | None) -> dict[str, JsonValue] | None:
@@ -184,10 +200,19 @@ def workflow_to_dict(workflow: Workflow) -> dict[str, JsonValue]:
 
 def _history_from_dict(data: object) -> HistoryEntry:
     entry = _object(data, "history entry")
-    return HistoryEntry(_text(entry, "nodeId"), _text(entry, "nodeName"), _text(entry, "edgeId"),
-                        _text(entry, "edgeCondition"), _instant(entry, "enteredOn"), _instant(entry, "completedOn"),
-                        _optional_object(entry, "output"), _text(entry, "branchId"),
-                        _optional_object(entry, "input"), _text(entry, "title"), _text(entry, "body"))
+    return HistoryEntry(
+        _text(entry, "nodeId"),
+        _text(entry, "nodeName"),
+        _text(entry, "edgeId"),
+        _text(entry, "edgeCondition"),
+        _instant(entry, "enteredOn"),
+        _instant(entry, "completedOn"),
+        _optional_object(entry, "output"),
+        _text(entry, "branchId"),
+        _optional_object(entry, "input"),
+        _text(entry, "title"),
+        _text(entry, "body"),
+    )
 
 
 def _history_to_dict(entry: HistoryEntry) -> dict[str, JsonValue]:
@@ -239,11 +264,18 @@ def instance_from_dict(data: Mapping[str, object]) -> WorkflowInstance:
             branchData = _object(branch, "activeBranches entry")
             activeBranches.append(ActiveBranch(_text(branchData, "branchId"), _text(branchData, "nodeId")))
     return WorkflowInstance(
-        _text(instance, "id"), _text(instance, "workflowId"), _text(instance, "currentNodeId"),
-        _enum(instance, "status", InstanceStatus), _optional_object(instance, "context"),
+        _text(instance, "id"),
+        _text(instance, "workflowId"),
+        _text(instance, "currentNodeId"),
+        _enum(instance, "status", InstanceStatus),
+        _optional_object(instance, "context"),
         None if history is None else [_history_from_dict(entry) for entry in history],
-        activeBranches, _join_arrivals(instance), _text(instance, "failureReason"),
-        _instant(instance, "createdOn"), _instant(instance, "updatedOn"))
+        activeBranches,
+        _join_arrivals(instance),
+        _text(instance, "failureReason"),
+        _instant(instance, "createdOn"),
+        _instant(instance, "updatedOn"),
+    )
 
 
 def instance_to_dict(instance: WorkflowInstance) -> dict[str, JsonValue]:
@@ -259,8 +291,9 @@ def instance_to_dict(instance: WorkflowInstance) -> dict[str, JsonValue]:
         "status": None if instance.status is None else instance.status.value,
         "context": None if instance.context is None else thaw(instance.context),
         "history": None if instance.history is None else [_history_to_dict(entry) for entry in instance.history],
-        "activeBranches": [{"branchId": branch.branch_id, "nodeId": branch.node_id}
-                           for branch in instance.active_branches],
+        "activeBranches": [
+            {"branchId": branch.branch_id, "nodeId": branch.node_id} for branch in instance.active_branches
+        ],
         "joinArrivals": thaw(instance.join_arrivals),
         "failureReason": instance.failure_reason,
         "createdOn": _instant_text(instance.created_on),

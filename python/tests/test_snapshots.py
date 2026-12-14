@@ -46,7 +46,7 @@ def test_owned_subtrees_are_shared_not_copied() -> None:
 
 def test_thaw_is_detached() -> None:
     frozen = freeze({"items": [{"value": 1}]})
-    exported = thaw(frozen)
+    exported: Any = thaw(frozen)
     assert isinstance(exported, dict)
     exported["items"][0]["value"] = 9
     assert thaw(frozen) == {"items": [{"value": 1}]}

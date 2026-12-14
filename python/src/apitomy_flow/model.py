@@ -62,8 +62,14 @@ class WorkflowNode:
     config: OwnedMap
     position: Position | None
 
-    def __init__(self, id: str | None, type: NodeType | None, name: str | None,
-                 config: Mapping[str, Any] | None, position: Position | None) -> None:
+    def __init__(
+        self,
+        id: str | None,
+        type: NodeType | None,
+        name: str | None,
+        config: Mapping[str, Any] | None,
+        position: Position | None,
+    ) -> None:
         """Create a node, snapshotting ``config``."""
         _set(self, "id", id)
         _set(self, "type", type)
@@ -103,8 +109,15 @@ class Workflow:
     nodes: tuple[WorkflowNode | None, ...]
     edges: tuple[WorkflowEdge | None, ...]
 
-    def __init__(self, id: str | None, name: str | None, description: str | None, version: int | None,
-                 nodes: Iterable[WorkflowNode | None] | None, edges: Iterable[WorkflowEdge | None] | None) -> None:
+    def __init__(
+        self,
+        id: str | None,
+        name: str | None,
+        description: str | None,
+        version: int | None,
+        nodes: Iterable[WorkflowNode | None] | None,
+        edges: Iterable[WorkflowEdge | None] | None,
+    ) -> None:
         """Create a workflow, copying the node and edge collections."""
         _set(self, "id", id)
         _set(self, "name", name)
@@ -138,11 +151,20 @@ class HistoryEntry:
     title: str | None
     body: str | None
 
-    def __init__(self, node_id: str | None, node_name: str | None, edge_id: str | None,
-                 edge_condition: str | None, entered_on: Instant | None, completed_on: Instant | None,
-                 output: Mapping[str, Any] | None, branch_id: str | None = None,
-                 input: Mapping[str, Any] | None = None, title: str | None = None,
-                 body: str | None = None) -> None:
+    def __init__(
+        self,
+        node_id: str | None,
+        node_name: str | None,
+        edge_id: str | None,
+        edge_condition: str | None,
+        entered_on: Instant | None,
+        completed_on: Instant | None,
+        output: Mapping[str, Any] | None,
+        branch_id: str | None = None,
+        input: Mapping[str, Any] | None = None,
+        title: str | None = None,
+        body: str | None = None,
+    ) -> None:
         """Create a history entry, snapshotting ``output`` and ``input``."""
         _set(self, "node_id", node_id)
         _set(self, "node_name", node_name)
@@ -177,11 +199,20 @@ class WorkflowInstance:
     created_on: Instant | None
     updated_on: Instant | None
 
-    def __init__(self, id: str | None, workflow_id: str | None, current_node_id: str | None,
-                 status: InstanceStatus | None, context: Mapping[str, Any] | None,
-                 history: Iterable[HistoryEntry] | None, active_branches: Iterable[ActiveBranch] | None,
-                 join_arrivals: Mapping[str, Iterable[str]] | None, failure_reason: str | None,
-                 created_on: Instant | None, updated_on: Instant | None) -> None:
+    def __init__(
+        self,
+        id: str | None,
+        workflow_id: str | None,
+        current_node_id: str | None,
+        status: InstanceStatus | None,
+        context: Mapping[str, Any] | None,
+        history: Iterable[HistoryEntry] | None,
+        active_branches: Iterable[ActiveBranch] | None,
+        join_arrivals: Mapping[str, Iterable[str]] | None,
+        failure_reason: str | None,
+        created_on: Instant | None,
+        updated_on: Instant | None,
+    ) -> None:
         """Create an instance, snapshotting payloads and copying collections."""
         _set(self, "id", id)
         _set(self, "workflow_id", workflow_id)
@@ -190,8 +221,11 @@ class WorkflowInstance:
         _set(self, "context", freeze_map(context))
         _set(self, "history", tuple(history) if history is not None else None)
         _set(self, "active_branches", tuple(active_branches) if active_branches is not None else ())
-        arrivals = freeze({} if join_arrivals is None else {
-            key: value if isinstance(value, OwnedList) else list(value) for key, value in join_arrivals.items()})
+        arrivals = freeze(
+            {}
+            if join_arrivals is None
+            else {key: value if isinstance(value, OwnedList) else list(value) for key, value in join_arrivals.items()}
+        )
         assert isinstance(arrivals, OwnedMap)
         _set(self, "join_arrivals", arrivals)
         _set(self, "failure_reason", failure_reason)
