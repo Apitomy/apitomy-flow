@@ -11,6 +11,8 @@ document-tools = ["rfc8785>=0.1.4"]
 
 [dependency-groups]
 dev = [
+    # Development and the TCK adapter always run with the optional document tools.
+    "apitomy-flow[document-tools]",
     "pytest>=8.3",
     "mypy>=1.13",
     "ruff>=0.8",

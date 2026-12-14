@@ -34,6 +34,7 @@ from apitomy_flow.expressions import (
 )
 from apitomy_flow.topology import analyze_parallel_regions
 from apitomy_flow.validation import validate_document
+from tck_adapter import document_ops
 from tck_adapter.host import ScriptedHost, parse_status
 from tck_adapter.observations import checkpoint, is_mapped, normalized_error, problems, typed_value
 
@@ -106,6 +107,8 @@ class Session:
             self._topology(command, observation)
         elif op in _RUNTIME_OPS:
             self._runtime(command, observation)
+        elif op in document_ops.OPS and document_ops.AVAILABLE:
+            document_ops.run(command, observation)
         else:
             self._host.harness_error("unsupportedCommand", f"python-runtime-v1 does not implement '{op}'")
 

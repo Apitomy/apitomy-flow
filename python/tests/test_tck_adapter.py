@@ -64,11 +64,11 @@ def _start(instanceId: str = "i-1") -> dict[str, Any]:
     return {"id": "start", "op": "start", "workflow": LINEAR, "instanceId": instanceId}
 
 
-def test_describe_claims_profile_capabilities_without_document_tools() -> None:
+def test_describe_claims_profile_capabilities_with_document_tools_extra() -> None:
     [response] = _adapter({"protocolVersion": 1, "requestId": "d", "operation": "describe"})
     assert response["profile"] == PROFILE == "python-runtime-v1"
     assert response["capabilities"] == list(CAPABILITIES)
-    assert "document-tools-v1" not in response["capabilities"]
+    assert "document-tools-v1" in response["capabilities"]
     assert "expression-jakarta-v1" not in response["capabilities"]
 
 
@@ -120,7 +120,7 @@ def test_unsupported_expression_and_commands() -> None:
     program: list[dict[str, Any]] = [
         {"id": "jakarta", "op": "expression", "source": "context.items.stream().count()", "context": {"items": []}},
         {"id": "step", "op": "step"},
-        {"id": "revision", "op": "revision", "document": {}},
+        {"id": "revision", "op": "revision", "document": {"nodes": [{"position": {}}]}},
     ]
     [response] = _adapter(_request("e", program))
     jakarta = response["observations"][0]
@@ -129,8 +129,8 @@ def test_unsupported_expression_and_commands() -> None:
     assert "value" not in jakarta
     assert [(e["kind"], e["commandId"]) for e in response["harnessErrors"]] == [
         ("unsupportedCommand", "step"),
-        ("unsupportedCommand", "revision"),
     ]
+    assert response["observations"][2]["revision"].startswith("sha256:")
 
 
 def test_export_then_import_resumes_from_real_wire() -> None:

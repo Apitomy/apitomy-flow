@@ -18,6 +18,7 @@ document-tools = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "apitomy-flow", extra = ["document-tools"] },
     { name = "build" },
     { name = "mypy" },
     { name = "pytest" },
@@ -30,6 +31,7 @@ provides-extras = ["document-tools"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "apitomy-flow", extras = ["document-tools"] },
     { name = "build", specifier = ">=1.2" },
     { name = "mypy", specifier = ">=1.13" },
     { name = "pytest", specifier = ">=8.3" },

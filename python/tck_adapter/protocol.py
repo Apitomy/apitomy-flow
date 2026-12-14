@@ -8,12 +8,13 @@ import os
 from collections.abc import Iterable
 from typing import Any, TextIO
 
+from tck_adapter import document_ops
 from tck_adapter.session import Session
 
 PROFILE: str = "python-runtime-v1"
 
-#: Capabilities implemented by this adapter. ``document-tools-v1`` is required by ``python-runtime-v1`` but is
-#: deliberately not claimed until the Python document tools exist; the runner reports that as a failure.
+#: Capabilities implemented by this adapter. ``document-tools-v1`` is claimed only when the optional
+#: ``document-tools`` extra is importable.
 CAPABILITIES: tuple[str, ...] = (
     "definition-v1",
     "expression-common-v1",
@@ -26,7 +27,7 @@ CAPABILITIES: tuple[str, ...] = (
     "runtime-recovery-v1",
     "runtime-events-v1",
     "runtime-wire-v1",
-)
+) + (("document-tools-v1",) if document_ops.AVAILABLE else ())
 
 _RUN_FIELDS: frozenset[str] = frozenset({"protocolVersion", "requestId", "operation", "caseId", "program", "host"})
 _FIELDS: dict[str, frozenset[str]] = {
