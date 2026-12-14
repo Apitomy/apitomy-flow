@@ -6,8 +6,9 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from flow_tck.assertions import json_difference
-from flow_tck.runner import ERROR, FAILED, NOT_APPLICABLE, AdapterReport, RunReport
+from flow_tck.assertions import Assertion, AssertionMismatch, assert_observation, json_difference, resolve_pointer
+from flow_tck.corpus import Corpus
+from flow_tck.runner import ERROR, FAILED, NOT_APPLICABLE, PASSED, AdapterReport, RunReport
 
 
 def adapter_report_json(report: AdapterReport) -> dict[str, Any]:
@@ -99,17 +100,67 @@ def render_summary(report: RunReport) -> str:
     return "\n".join(lines)
 
 
-def compare_reports(reports: list[dict[str, Any]]) -> list[str]:
-    """Return per-case observation differences between JSON reports for cases executed by every report."""
+def compare_reports(reports: list[dict[str, Any]], corpus: Corpus) -> list[str]:
+    """Return problems found when comparing JSON reports that claim to have run ``corpus``.
+
+    Reports must carry the corpus digest, have no adapter errors, and hold a passing result for every case
+    applicable to their profile (errored, failed, missing or wrongly not-applicable cases are problems, never
+    skipped). For each case executed by two or more reports, each base assertion is an equivalence claim: ``equals``
+    targets are compared value-for-value (type-aware) and every other base assertion must hold in each
+    report. Profile variants are never compared, so no equivalence is inferred for profile-specific outcomes.
+    """
+    problems: list[str] = []
+    casesById = {case["id"]: case for case in corpus.cases}
+    for report in reports:
+        adapter = report["adapter"]
+        if report.get("corpusDigest") != corpus.digest:
+            problems.append(f"{adapter}: corpus digest {report.get('corpusDigest')} is not {corpus.digest}")
+        problems.extend(f"{adapter}: adapter error: {error}" for error in report.get("errors", []))
+        results = {result["caseId"]: result for result in report["results"]}
+        for caseId in sorted(set(results) - set(casesById)):
+            problems.append(f"{caseId}: {adapter}: case is not in the corpus")
+        for caseId, case in casesById.items():
+            applicable = report["profile"] in corpus.applicable_profiles(case)
+            result = results.get(caseId)
+            if result is None:
+                if applicable:
+                    problems.append(f"{caseId}: {adapter}: applicable case is missing from the report")
+                continue
+            status = result["status"]
+            if applicable and status != PASSED:
+                problems.append(f"{caseId}: {adapter}: status {status} {result.get('reason', '')}".rstrip())
+            elif not applicable and status != NOT_APPLICABLE:
+                problems.append(f"{caseId}: {adapter}: status {status} for a case its profile does not require")
+    for caseId, case in casesById.items():
+        observed: list[tuple[str, dict[str, dict[str, Any]]]] = []
+        for report in reports:
+            result = next((r for r in report["results"] if r["caseId"] == caseId), None)
+            if result is not None and result["status"] == PASSED and result["observations"] is not None:
+                observed.append((report["adapter"], {o["commandId"]: o for o in result["observations"]}))
+        if len(observed) > 1:
+            problems.extend(_base_differences(caseId, case, observed))
+    return problems
+
+
+def _base_differences(caseId: str, case: dict[str, Any],
+                      observed: list[tuple[str, dict[str, dict[str, Any]]]]) -> list[str]:
+    """Compare base-assertion targets across the reports that executed ``caseId``."""
+    baseline = observed[0][0]
     differences: list[str] = []
-    byCase = [{result["caseId"]: result for result in report["results"] if result["observations"] is not None}
-              for report in reports]
-    shared = sorted(set.intersection(*(set(cases) for cases in byCase))) if byCase else []
-    baseline = reports[0]["adapter"]
-    for caseId in shared:
-        expected = byCase[0][caseId]["observations"]
-        for report, cases in zip(reports[1:], byCase[1:], strict=True):
-            difference = json_difference(expected, cases[caseId]["observations"])
+    for raw in case["assertions"]:
+        assertion = Assertion(path=raw["path"], op=raw["op"], value=raw.get("value"))
+        values: list[object] = []
+        for adapter, byCommand in observed:
+            observation = byCommand.get(raw["at"], {})
+            try:
+                assert_observation(observation, assertion)
+            except AssertionMismatch as mismatch:
+                differences.append(f"{caseId}: {adapter}: {raw['at']}{mismatch.pointer}: {mismatch.detail}")
+            values.append(resolve_pointer(observation, raw["path"]))
+        if raw["op"] != "equals" or not values:
+            continue
+        for (adapter, _), value in zip(observed[1:], values[1:], strict=True):
+            difference = json_difference(values[0], value, raw["path"])
             if difference is not None:
-                differences.append(f"{caseId}: {baseline} vs {report['adapter']}: {difference}")
+                differences.append(f"{caseId}: {baseline} vs {adapter}: {raw['at']}: {difference}")
     return differences

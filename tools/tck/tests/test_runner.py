@@ -174,8 +174,8 @@ def test_cli_compare_reports_observation_differences(tmp_path: Path, starterRoot
     main(["run", *root, "--adapter-config", str(_write_config(tmp_path, "correct")), "--report-dir", str(good)])
     main(["run", *root, "--adapter-config", str(_write_config(tmp_path, "wrong-result")), "--report-dir", str(bad)])
     capsys.readouterr()
-    assert main(["compare", str(good / "fake.json"), str(good / "fake.json")]) == 0
-    assert main(["compare", str(good / "fake.json"), str(bad / "fake.json")]) == 1
+    assert main(["compare", *root, str(good / "fake.json"), str(good / "fake.json")]) == 0
+    assert main(["compare", *root, str(good / "fake.json"), str(bad / "fake.json")]) == 1
     assert "expression.common.numeric-string-addition" in capsys.readouterr().out
 
 

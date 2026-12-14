@@ -51,6 +51,7 @@ def _parser() -> argparse.ArgumentParser:
     interchange.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="per-request timeout in seconds")
     compare = commands.add_parser("compare", help="compare observations across JSON reports")
     compare.add_argument("reports", nargs="+", type=Path)
+    compare.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="corpus the reports claim to have run")
     legacy = commands.add_parser("legacy", help="regenerate or check cases migrated from conformance/*.json")
     legacy.add_argument("--conformance", type=Path, default=REPO_ROOT / "conformance",
                         help="legacy conformance directory")
@@ -110,10 +111,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1 if drift else 0
         if args.command == "compare":
             reports = [json.loads(path.read_text(encoding="utf-8")) for path in args.reports]
-            differences = compare_reports(reports)
+            differences = compare_reports(reports, load_corpus(args.root))
             for difference in differences:
                 print(difference)
-            print(f"{len(differences)} observation differences")
+            print(f"{len(differences)} comparison problems")
             return 1 if differences else 0
         if args.command == "interchange":
             return _interchange(args)
