@@ -1,5 +1,7 @@
 """Apitomy Flow Python engine: workflow models, ownership snapshots, temporal values, and codecs."""
 
+from .engine import WorkflowEngine
+from .errors import WorkflowError, WorkflowErrorPhase, WorkflowStateError, WorkflowValidationError
 from .model import (
     ActiveBranch,
     HistoryEntry,
@@ -22,23 +24,50 @@ from .serialization import (
     workflow_to_dict,
 )
 from .snapshots import JsonValue, freeze, thaw
-from .temporal import Duration, EventLookback, Instant, LookbackMode
+from .spi import (
+    DefaultErrorHandler,
+    ErrorAction,
+    ErrorResolution,
+    ExecutorProvider,
+    NodeExecutionContext,
+    NodeExecutor,
+    NodeResult,
+    NodeResultStatus,
+    WorkflowErrorHandler,
+    WorkflowEventListener,
+)
+from .temporal import Duration, EventLookback, Instant, LookbackMode, system_instant
 
 __all__ = [
     "ActiveBranch",
+    "DefaultErrorHandler",
     "Duration",
+    "ErrorAction",
+    "ErrorResolution",
     "EventLookback",
+    "ExecutorProvider",
     "HistoryEntry",
-    "Instant",
     "InstanceStatus",
+    "Instant",
     "JsonValue",
     "LookbackMode",
+    "NodeExecutionContext",
+    "NodeExecutor",
+    "NodeResult",
+    "NodeResultStatus",
     "NodeType",
     "Position",
     "Workflow",
     "WorkflowEdge",
+    "WorkflowEngine",
+    "WorkflowError",
+    "WorkflowErrorHandler",
+    "WorkflowErrorPhase",
+    "WorkflowEventListener",
     "WorkflowInstance",
     "WorkflowNode",
+    "WorkflowStateError",
+    "WorkflowValidationError",
     "dump_instance",
     "dump_workflow",
     "freeze",
@@ -46,6 +75,7 @@ __all__ = [
     "instance_to_dict",
     "load_instance",
     "load_workflow",
+    "system_instant",
     "thaw",
     "workflow_from_dict",
     "workflow_to_dict",

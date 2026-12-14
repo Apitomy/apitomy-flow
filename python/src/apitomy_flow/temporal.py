@@ -6,6 +6,7 @@ No float seconds are used anywhere; values are integer seconds/nanoseconds.
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass
 from enum import Enum
 from typing import ClassVar
@@ -328,3 +329,8 @@ class EventLookback:
 
 EventLookback.RUN_START = EventLookback(LookbackMode.RUN_START)
 EventLookback.NONE = EventLookback(LookbackMode.NONE)
+
+
+def system_instant() -> Instant:
+    """Return the current wall-clock instant with nanosecond precision (``time.time_ns``)."""
+    return Instant.of_epoch_nanos(time.time_ns())

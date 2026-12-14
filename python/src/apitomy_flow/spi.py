@@ -12,7 +12,7 @@ from enum import Enum
 from typing import Any
 
 from .errors import WorkflowError
-from .model import Workflow, WorkflowInstance, WorkflowNode
+from .model import Workflow, WorkflowEdge, WorkflowInstance, WorkflowNode
 from .snapshots import OwnedMap, freeze, freeze_map
 
 
@@ -168,3 +168,31 @@ class WorkflowErrorHandler:
 
 class DefaultErrorHandler(WorkflowErrorHandler):
     """Error handler that always fails the workflow."""
+
+
+class WorkflowEventListener:
+    """Lifecycle observer; every method is a no-op by default. Exceptions raised here are logged and ignored.
+
+    Callbacks are observations, not transaction boundaries: each receives the snapshot current at the event.
+    """
+
+    def on_workflow_started(self, instance: WorkflowInstance) -> None:
+        """Called once a new instance is created, before the start node is entered."""
+
+    def on_node_entered(self, instance: WorkflowInstance, node: WorkflowNode) -> None:
+        """Called after a node visit is recorded in history."""
+
+    def on_node_completed(self, instance: WorkflowInstance, node: WorkflowNode, result: NodeResult | None) -> None:
+        """Called after a node's result is recorded and merged into the context."""
+
+    def on_edge_followed(self, instance: WorkflowInstance, edge: WorkflowEdge) -> None:
+        """Called when a branch follows ``edge``, before its target is entered."""
+
+    def on_workflow_completed(self, instance: WorkflowInstance) -> None:
+        """Called when an END node completes the instance."""
+
+    def on_workflow_failed(self, instance: WorkflowInstance, error: Exception | None) -> None:
+        """Called when the instance fails; ``error`` is the structured cause when one exists."""
+
+    def on_workflow_cancelled(self, instance: WorkflowInstance) -> None:
+        """Called when a nonterminal instance is cancelled."""

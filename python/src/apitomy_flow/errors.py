@@ -30,6 +30,14 @@ class WorkflowValidationError(Exception):
         super().__init__(f"Workflow validation failed: {summary}")
 
 
+class WorkflowStateError(Exception):
+    """Raised when a lifecycle call is not allowed in the instance's current state (Java ``IllegalStateException``).
+
+    Examples: completing a node of a non-WAITING instance, completing a node with no parked branch, or using
+    the sole-node completion while several branches wait.
+    """
+
+
 class WorkflowErrorPhase(Enum):
     """The engine phase in which a structured runtime failure occurred.
 
