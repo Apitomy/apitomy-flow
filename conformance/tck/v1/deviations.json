@@ -5,7 +5,7 @@
         {
             "id": "browser-wait-advances",
             "kind": "intentional",
-            "profiles": ["browser-simulation-v1"],
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
             "summary": "Browser WAIT nodes route immediately; Java/Python WAIT nodes park until completed. Browser ACTION nodes always park.",
             "rationale": "The simulator has no timers and no production executor; actions pause for mock output and waits pass through. Budget fixtures substitute browser waits for Java synchronous actions and must stay labeled as a transformation.",
             "sources": [
@@ -15,7 +15,7 @@
                 "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java:34 (enginePausesAtWaitNode)",
                 "conformance/README.md:60-72"
             ],
-            "caseIds": []
+            "caseIds": ["introspection.wait.runtime-parks-at-wait-node"]
         },
         {
             "id": "browser-start-input-defaults",
@@ -200,6 +200,20 @@
                 "conformance/tck/v1/README.md (Checkpoint: instanceId and workflowId are optional)"
             ],
             "caseIds": ["lifecycle.start.human-task-parks-with-caller-instance-id"]
+        },
+        {
+            "id": "java-container-text-rendering",
+            "kind": "intentional",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "Objects and arrays embedded in human-task titles and bodies render via Java String.valueOf ({a=1, b=x}, [1, two, null]) in Java, and as compact JSON ({\"a\":1,\"b\":\"x\"}) in the browser and Python. Scalars render identically.",
+            "rationale": "Design section 6: Python initially follows the browser's compact JSON form for container rendering; Java's map/list text is a presentation difference, not a semantic one. Recorded titles/bodies are preserved verbatim across interchange.",
+            "sources": [
+                "engine/src/main/java/io/apitomy/flow/engine/TextTemplate.java:113-123 (String.valueOf)",
+                "engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java:377 (title String.valueOf)",
+                "ui/src/simulation/textTemplate.ts:99 (JSON.stringify for objects)",
+                "docs/superpowers/specs/2026-12-14-python-engine-tck-design.md:446-449"
+            ],
+            "caseIds": ["history.body.container-rendering", "history.body.container-rendering.info"]
         }
     ]
 }

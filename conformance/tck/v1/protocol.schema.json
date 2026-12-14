@@ -284,9 +284,13 @@
                     ]
                 },
                 "info": {
-                    "type": [
-                        "object",
-                        "null"
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "$ref": "#/$defs/nodeInfo"
+                        }
                     ]
                 },
                 "revision": {
@@ -1022,6 +1026,299 @@
                     "const": true
                 }
             }
+        },
+        "outputDefinition": {
+            "description": "Effective output metadata (defaults applied) exposed by action and human-task info.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "name",
+                "type",
+                "required",
+                "label",
+                "description",
+                "widget",
+                "defaultValue",
+                "options",
+                "contextKey"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "required": {
+                    "type": "boolean"
+                },
+                "label": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "widget": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "defaultValue": true,
+                "options": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "label",
+                                    "value"
+                                ],
+                                "properties": {
+                                    "label": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "value": true
+                                }
+                            }
+                        }
+                    ]
+                },
+                "contextKey": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            }
+        },
+        "nodeInfo": {
+            "description": "Info returned for an eligible parked node. Lookback modes are lowercase-hyphenated; durations use the canonical ISO-8601 seconds-based form.",
+            "oneOf": [
+                {
+                    "title": "actionInfo",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "nodeId",
+                        "nodeName",
+                        "actionType",
+                        "resolvedInputs",
+                        "expectedOutputs"
+                    ],
+                    "properties": {
+                        "nodeId": {
+                            "type": "string"
+                        },
+                        "nodeName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "actionType": {
+                            "type": "string"
+                        },
+                        "resolvedInputs": {
+                            "type": "object"
+                        },
+                        "expectedOutputs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/outputDefinition"
+                            }
+                        }
+                    }
+                },
+                {
+                    "title": "humanTaskInfo",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "nodeId",
+                        "nodeName",
+                        "description",
+                        "inputs",
+                        "outputs",
+                        "title",
+                        "body"
+                    ],
+                    "properties": {
+                        "nodeId": {
+                            "type": "string"
+                        },
+                        "nodeName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "description": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "inputs": {
+                            "type": "object"
+                        },
+                        "outputs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/outputDefinition"
+                            }
+                        },
+                        "title": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "body": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "title": "receiveEventInfo",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "nodeId",
+                        "nodeName",
+                        "eventType",
+                        "matchExpressions",
+                        "outputMappings",
+                        "lookback",
+                        "subscriptionKey",
+                        "timeout"
+                    ],
+                    "properties": {
+                        "nodeId": {
+                            "type": "string"
+                        },
+                        "nodeName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "eventType": {
+                            "type": "string"
+                        },
+                        "matchExpressions": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "outputMappings": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "contextKey",
+                                    "expression"
+                                ],
+                                "properties": {
+                                    "contextKey": {
+                                        "type": "string"
+                                    },
+                                    "expression": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        },
+                        "lookback": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                                "mode",
+                                "duration"
+                            ],
+                            "properties": {
+                                "mode": {
+                                    "enum": [
+                                        "run-start",
+                                        "none",
+                                        "duration"
+                                    ]
+                                },
+                                "duration": {
+                                    "description": "ISO-8601 duration in java.time.Duration canonical form (PTnHnMnS; days are expressed as hours), or null.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            }
+                        },
+                        "subscriptionKey": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "timeout": {
+                            "description": "ISO-8601 duration in java.time.Duration canonical form (PTnHnMnS; days are expressed as hours), or null.",
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "title": "waitInfo",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "nodeId",
+                        "nodeName",
+                        "duration"
+                    ],
+                    "properties": {
+                        "nodeId": {
+                            "type": "string"
+                        },
+                        "nodeName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "duration": {
+                            "description": "ISO-8601 duration in java.time.Duration canonical form (PTnHnMnS; days are expressed as hours), or null.",
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                }
+            ]
         }
     }
 }

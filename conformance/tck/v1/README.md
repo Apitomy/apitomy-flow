@@ -78,6 +78,7 @@ does not conform (`invalid-response`). Adapters conform to this contract, never 
 | `recoveryCalls` | `recoveryCall` | see below |
 | `callbacks` | `callback` | `{listener, callback, status, nodeId?, edgeId?, resultStatus?, output?, error?, threw?}` |
 | `error` | `normalizedError` | `{category, phase?, code?, nodeId?, edgeId?, expression?, field?, message?}` |
+| `info` | `nodeInfo` | action, human-task, receive-event or wait info for an eligible parked node, or `null` |
 
 A value with no JSON form is never encoded: the adapter omits `value` and reports an `unrepresentableValue`
 harness error.
@@ -90,6 +91,18 @@ null), `context`, `activeBranches [{branchId, nodeId}]`, `joinArrivals`, `failur
 `edgeId` (string or null), `completed` (timestamp reduced to a flag) and `output` (object or null); `input`,
 `title` and `body` are present only when the engine recorded them. All values are read from the actual
 instance; adapters never derive them from topology or rewrite terminal cursors.
+
+### Node info
+
+`info` is `null` when the addressed node (or, without `nodeId`, every active branch) is not an eligible parked
+node of the requested kind. Otherwise it is one of four closed shapes: action `{nodeId, nodeName, actionType,
+resolvedInputs, expectedOutputs}`, human task `{nodeId, nodeName, description, inputs, outputs, title, body}`,
+receive event `{nodeId, nodeName, eventType, matchExpressions, outputMappings, lookback, subscriptionKey,
+timeout}` and wait `{nodeId, nodeName, duration}`. Human-task outputs carry effective metadata (label and
+widget defaults applied); action `expectedOutputs` are reported as declared. `lookback.mode` is `run-start`,
+`none` or `duration`. Durations
+(`lookback.duration`, `timeout`, wait `duration`) use the canonical ISO-8601 seconds-based form produced by
+`java.time.Duration` (`PT2H`, `PT24H` for one day, `PT10M`), or `null`.
 
 ### Host call records
 

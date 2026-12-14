@@ -69,6 +69,23 @@
             "executorCalls": [{"actionType": "x", "nodeId": "a", "inputs": {}, "response": "maybe"}]}]}},
         {"id": "observations.problem-missing-field", "definition": "observationResponse", "valid": false, "message": {
             "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "v",
-            "problems": [{"code": "X", "severity": "error", "nodeId": null, "edgeId": null}]}]}}
+            "problems": [{"code": "X", "severity": "error", "nodeId": null, "edgeId": null}]}]}},
+        {"id": "observations.receive-event-info-valid", "definition": "observationResponse", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "i", "info": {
+            "nodeId": "r", "nodeName": "R", "eventType": "paid", "matchExpressions": [], "outputMappings": [
+            {"contextKey": "k", "expression": "event.id"}], "lookback": {"mode": "duration", "duration": "PT10M"},
+            "subscriptionKey": null, "timeout": "PT1H"}}]}},
+        {"id": "observations.info-native-lookback-mode", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "i", "info": {
+            "nodeId": "r", "nodeName": "R", "eventType": "paid", "matchExpressions": [], "outputMappings": [],
+            "lookback": {"mode": "RUN_START", "duration": null}, "subscriptionKey": null, "timeout": null}}]}},
+        {"id": "observations.action-info-valid", "definition": "observationResponse", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "i", "info": {
+            "nodeId": "a", "nodeName": "a", "actionType": "agent", "resolvedInputs": {"prompt": "x"},
+            "expectedOutputs": [{"name": "response", "type": "string", "required": true, "label": null,
+            "description": null, "widget": null, "defaultValue": null, "options": null, "contextKey": "r"}]}}]}},
+        {"id": "observations.info-unknown-field", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "i", "info": {
+            "nodeId": "w", "nodeName": "w", "duration": "PT1M", "expiresAt": "soon"}}]}}
     ]
 }

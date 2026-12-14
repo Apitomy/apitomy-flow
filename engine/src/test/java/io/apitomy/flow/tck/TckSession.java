@@ -248,7 +248,7 @@ final class TckSession {
                     }
                     case "eventKey" -> observation.put("key", engine.evaluateEventKey(workflow,
                         command.path("nodeId").asString(), map(command.path("event"))));
-                    case "info" -> observation.set("info", MAPPER.valueToTree(info(command)));
+                    case "info" -> observation.set("info", Observations.info(info(command)));
                     default -> {
                         workflow = MAPPER.readValue(MAPPER.writeValueAsString(workflow), Workflow.class);
                         instance = MAPPER.readValue(MAPPER.writeValueAsString(instance), WorkflowInstance.class);

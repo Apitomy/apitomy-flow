@@ -112,6 +112,34 @@ class TckAdapterTest {
     }
 
     @Test
+    void infoObservationsUseTheLanguageNeutralLookbackSpelling() throws Exception {
+        String request = """
+            {"protocolVersion":1,"requestId":"info","operation":"execute","caseId":"introspection.lookback",
+             "host":{},"program":[
+              {"id":"begin","op":"start","workflow":{"id":"w","name":"W","nodes":[
+                {"id":"start","name":"Start","type":"start","config":{},"position":{"x":0,"y":0}},
+                {"id":"r","name":"R","type":"receive-event","config":{"eventType":"paid"},"position":{"x":1,"y":0}},
+                {"id":"d","name":"D","type":"receive-event","config":{"eventType":"paid","lookback":"PT10M"},
+                 "position":{"x":2,"y":0}},
+                {"id":"end","name":"End","type":"end","config":{},"position":{"x":3,"y":0}}],
+               "edges":[{"id":"e1","source":"start","target":"r"},{"id":"e2","source":"r","target":"d"},
+                {"id":"e3","source":"d","target":"end"}]}},
+              {"id":"runStart","op":"info","kind":"receive-event"},
+              {"id":"wrongKind","op":"info","kind":"wait"},
+              {"id":"deliver","op":"complete","nodeId":"r","result":{"status":"completed"}},
+              {"id":"duration","op":"info","kind":"receive-event","nodeId":"d"}]}
+            """.replace("\n", "");
+        JsonNode response = serve(request).get(0);
+        assertFalse(response.has("harnessErrors"), response.toString());
+        JsonNode observations = response.path("observations");
+        assertEquals(MAPPER.readTree("{\"mode\":\"run-start\",\"duration\":null}"),
+            observations.get(1).path("info").path("lookback"));
+        assertTrue(observations.get(2).path("info").isNull());
+        assertEquals(MAPPER.readTree("{\"mode\":\"duration\",\"duration\":\"PT10M\"}"),
+            observations.get(4).path("info").path("lookback"));
+    }
+
+    @Test
     void repeatedRuntimeRequestsGetFreshScripts() throws Exception {
         List<JsonNode> responses = serve(LINEAR_PENDING, LINEAR_PENDING.replace("\"linear\",\"op", "\"x\",\"op"));
         for (JsonNode response : responses) {

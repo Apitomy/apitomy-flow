@@ -70,6 +70,23 @@ final class Observations {
     }
 
     /**
+     * Serializes an info record ({@code ActionInfo}, {@code HumanTaskInfo}, {@code ReceiveEventInfo},
+     * {@code WaitInfo}) as the protocol {@code nodeInfo} shape. Durations keep the canonical ISO-8601
+     * {@code java.time.Duration} form; the receive-event lookback mode uses the lowercase-hyphenated spelling.
+     *
+     * @param info the actual info returned by the engine, or {@code null}
+     * @return the info observation, or a JSON null
+     */
+    static JsonNode info(Object info) {
+        JsonNode node = MAPPER.valueToTree(info);
+        if (node instanceof ObjectNode object && object.path("lookback") instanceof ObjectNode lookback
+            && lookback.path("mode").isString()) {
+            lookback.put("mode", lookback.path("mode").asString().toLowerCase(Locale.ROOT).replace('_', '-'));
+        }
+        return node;
+    }
+
+    /**
      * Encodes an expression result with a type tag. Only {@code json} and {@code nonFinite} exist; a value
      * with no JSON form yields {@code null} and the caller reports an {@code unrepresentableValue} harness error.
      *

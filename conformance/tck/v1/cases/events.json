@@ -1,0 +1,841 @@
+{
+    "schemaVersion": 1,
+    "description": "Receive-event matching, correlation keys, lookback, output mappings and timeouts (Java-backed scenarios).",
+    "cases": [
+        {
+            "id": "events.match.by-event-type",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventByType", "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventWithEmptyMatchListMatchesAnyOfType"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "pr-merged"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "same", "op": "matchesEvent", "event": {"type": "pr-merged"}},
+                {"id": "other", "op": "matchesEvent", "event": {"type": "pr-opened"}},
+                {"id": "extra", "op": "matchesEvent", "event": {"type": "pr-merged", "extra": "data"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "same", "path": "/matched", "op": "equals", "value": true},
+                {"at": "other", "path": "/matched", "op": "equals", "value": false},
+                {"at": "extra", "path": "/matched", "op": "equals", "value": true}
+            ]
+        },
+        {
+            "id": "events.match.expressions-compare-event-and-context",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventWithELExpressions"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "pr-merged", "match": ["event.repository == context.repo", "event.pr_number == context.prNum"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"repo": "apitomy/axiom", "prNum": 42}},
+                {"id": "match", "op": "matchesEvent", "event": {"type": "pr-merged", "repository": "apitomy/axiom", "pr_number": 42}},
+                {"id": "mismatch", "op": "matchesEvent", "event": {"type": "pr-merged", "repository": "other/repo", "pr_number": 42}}
+            ],
+            "assertions": [
+                {"at": "match", "path": "/matched", "op": "equals", "value": true},
+                {"at": "mismatch", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.match.nested-event-data",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventWithNestedEventData"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "pr-merged", "match": ["event.pull_request.number == context.prNum"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"prNum": 99}},
+                {"id": "match", "op": "matchesEvent", "event": {"type": "pr-merged", "pull_request": {"number": 99}}},
+                {"id": "mismatch", "op": "matchesEvent", "event": {"type": "pr-merged", "pull_request": {"number": 100}}}
+            ],
+            "assertions": [
+                {"at": "match", "path": "/matched", "op": "equals", "value": true},
+                {"at": "mismatch", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.match.false-once-not-waiting",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventReturnsFalseForNonWaiting"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed"}},
+                {"id": "match", "op": "matchesEvent", "event": {"type": "test"}},
+                {"id": "matchNode", "op": "matchesEvent", "event": {"type": "test"}, "nodeId": "wait"}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "match", "path": "/matched", "op": "equals", "value": false},
+                {"at": "matchNode", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.match.false-for-non-receive-event-node",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventReturnsFalseForNonReceiveEventNode"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "match", "op": "matchesEvent", "event": {"type": "any"}},
+                {"id": "matchNode", "op": "matchesEvent", "event": {"type": "any"}, "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "match", "path": "/matched", "op": "equals", "value": false},
+                {"at": "matchNode", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.mapping.none-declared-does-not-merge-event-payload",
+            "description": "Without output mappings a delivered event writes nothing to context.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.completeReceiveEventWithoutOutputsDoesNotMergeEventPayload", "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.completingWithNoMappingsWritesNothingToContext"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "notify"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"existing": "keep"}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"message": "hello", "sender": "system"}}}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"existing": "keep"}}
+            ]
+        },
+        {
+            "id": "events.validation.non-string-event-type-is-rejected",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.rejectsNonStringEventTypeBeforeStarting"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": 42}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EVENT_TYPE_VALUE", "severity": "error", "nodeId": "wait", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.validation.non-string-event-type-prevents-start",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.rejectsNonStringEventTypeBeforeStarting"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": 42}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}},
+                {"at": "start", "path": "/state", "op": "absent"},
+                {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_EVENT_TYPE_VALUE", "severity": "error", "nodeId": "wait", "edgeId": null, "field": null}}
+            ]
+        },
+        {
+            "id": "events.key.subscription-key-is-evaluated-against-context",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.exposesEvaluatedSubscriptionKey"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "context.orderId", "eventKey": "event.data.orderId"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"orderId": "o-1"}},
+                {"id": "info", "op": "info", "kind": "receive-event"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/subscriptionKey", "op": "equals", "value": "o-1"}
+            ]
+        },
+        {
+            "id": "events.key.absent-correlation-key-yields-null-keys",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.subscriptionKeyIsNullWithoutCorrelationKey"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"orderId": "o-1"}},
+                {"id": "info", "op": "info", "kind": "receive-event"},
+                {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "eu"}}}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/subscriptionKey", "op": "equals", "value": null},
+                {"at": "eventKey", "path": "/key", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "events.key.event-key-is-evaluated-for-a-node",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.evaluatesEventKey"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "context.orderId", "eventKey": "event.data.orderId"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"orderId": "o-1"}},
+                {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": {"type": "order-shipped", "data": {"orderId": "o-7", "region": "eu"}}},
+                {"id": "missing", "op": "eventKey", "nodeId": "missing", "event": {"type": "order-shipped", "data": {"orderId": "o-7", "region": "eu"}}}
+            ],
+            "assertions": [
+                {"at": "eventKey", "path": "/key", "op": "equals", "value": "o-7"},
+                {"at": "missing", "path": "/key", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "events.key.composite-keys-by-concatenation",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.supportsCompositeKeysViaConcatenation"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "context.orderId += ':' += context.region", "eventKey": "event.data.orderId += ':' += event.data.region"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"orderId": "o-1", "region": "eu"}},
+                {"id": "info", "op": "info", "kind": "receive-event"},
+                {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "eu"}}},
+                {"id": "same", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "eu"}}},
+                {"id": "other", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "us"}}}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/subscriptionKey", "op": "equals", "value": "o-1:eu"},
+                {"at": "eventKey", "path": "/key", "op": "equals", "value": "o-1:eu"},
+                {"at": "same", "path": "/matched", "op": "equals", "value": true},
+                {"at": "other", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.key.matching-requires-equal-keys",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.matchesEventRequiresEqualKeys"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "context.orderId", "eventKey": "event.data.orderId"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"orderId": "o-1"}},
+                {"id": "same", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "eu"}}},
+                {"id": "other", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": "o-2", "region": "eu"}}},
+                {"id": "keyless", "op": "matchesEvent", "event": {"type": "order-shipped"}}
+            ],
+            "assertions": [
+                {"at": "same", "path": "/matched", "op": "equals", "value": true},
+                {"at": "other", "path": "/matched", "op": "equals", "value": false},
+                {"at": "keyless", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.key.match-expressions-still-filter",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.matchExpressionsStillApplyAsExtraFilter"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": ["event.data.region == 'eu'"], "correlationKey": {"subscriptionKey": "context.orderId", "eventKey": "event.data.orderId"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"orderId": "o-1"}},
+                {"id": "eu", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "eu"}}},
+                {"id": "us", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "us"}}}
+            ],
+            "assertions": [
+                {"at": "eu", "path": "/matched", "op": "equals", "value": true},
+                {"at": "us", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.key.null-keys-never-match",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.nullSubscriptionKeyNeverMatches"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "context.orderId", "eventKey": "event.data.missing"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "receive-event"},
+                {"id": "match", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "eu"}}}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/subscriptionKey", "op": "equals", "value": null},
+                {"at": "match", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.validation.correlation-key-missing-event-expression",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.validatorRequiresBothExpressions"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "context.orderId"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_CORRELATION_KEY_EXPRESSION", "severity": "error", "nodeId": "wait", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.validation.correlation-key-unparseable-expression",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.validatorRejectsUnparseableExpressions"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "context.orderId ==", "eventKey": "event.data.orderId"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_CORRELATION_KEY_EXPRESSION", "severity": "error", "nodeId": "wait", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.validation.correlation-key-valid-key",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.validatorAcceptsValidKey"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "context.orderId", "eventKey": "event.data.orderId"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.validation.correlation-key-non-object-key",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.shapeRejectsNonObjectKey"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": "context.orderId"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_CORRELATION_KEY", "severity": "error", "nodeId": "wait", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.info.output-mappings-and-default-run-start-lookback",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.getReceiveEventInfoParsesOutputMappings"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order.created", "match": [], "outputs": [{"contextKey": "orderId", "expression": "event.payload.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "receive-event"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info", "op": "equals", "value": {"nodeId": "wait", "nodeName": "wait", "eventType": "order.created", "matchExpressions": [], "outputMappings": [{"contextKey": "orderId", "expression": "event.payload.id"}], "lookback": {"mode": "run-start", "duration": null}, "subscriptionKey": null, "timeout": null}}
+            ]
+        },
+        {
+            "id": "events.info.no-output-mappings",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.getReceiveEventInfoReturnsEmptyOutputMappingsWhenNoneDeclared"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order.created"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "receive-event"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/outputMappings", "op": "equals", "value": []},
+                {"at": "info", "path": "/info/lookback", "op": "equals", "value": {"mode": "run-start", "duration": null}}
+            ]
+        },
+        {
+            "id": "events.info.lookback-pt10m",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.getReceiveEventInfoExposesParsedLookback"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order.created", "lookback": "PT10M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "receive-event"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/lookback", "op": "equals", "value": {"mode": "duration", "duration": "PT10M"}}
+            ]
+        },
+        {
+            "id": "events.info.lookback-none",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.getReceiveEventInfoExposesNoneLookback"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order.created", "lookback": "none"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "receive-event"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/lookback", "op": "equals", "value": {"mode": "none", "duration": null}}
+            ]
+        },
+        {
+            "id": "events.mapping.event-expression-stores-whole-payload",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.eventToEventMappingStoresWholePayloadUnderEvent"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order.created", "match": [], "outputs": [{"contextKey": "event", "expression": "event"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"orderId": "ord-42"}}, "nodeId": "wait"}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"event": {"orderId": "ord-42"}}}
+            ]
+        },
+        {
+            "id": "events.mapping.only-mapped-keys-are-stored",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.completingWithMappingsStoresOnlyMappedContextKeys"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order.created", "match": [], "outputs": [{"contextKey": "orderId", "expression": "event.payload.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"payload": {"id": "ord-42"}, "storeId": "s1"}}, "nodeId": "wait"}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"orderId": "ord-42"}},
+                {"at": "complete", "path": "/state/history/1/output", "op": "equals", "value": {"orderId": "ord-42"}}
+            ]
+        },
+        {
+            "id": "events.mapping.expression-reads-existing-context",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.mappingExpressionCanReferenceExistingContext"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order.created", "match": [], "outputs": [{"contextKey": "region", "expression": "context.defaultRegion"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"defaultRegion": "us-east"}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"orderId": "ord-42"}}, "nodeId": "wait"}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"defaultRegion": "us-east", "region": "us-east"}}
+            ]
+        },
+        {
+            "id": "events.mapping.same-type-nodes-use-distinct-keys",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.twoReceiveEventNodesOfTheSameTypeDoNotCollideWithDistinctContextKeys"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "first", "name": "first", "type": "receive-event", "config": {"eventType": "order.created", "match": [], "outputs": [{"contextKey": "firstOrderId", "expression": "event.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "second", "name": "second", "type": "receive-event", "config": {"eventType": "order.created", "match": [], "outputs": [{"contextKey": "secondOrderId", "expression": "event.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "first", "priority": 0}, {"id": "e2", "source": "first", "target": "second", "priority": 0}, {"id": "e3", "source": "second", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "first", "op": "complete", "result": {"status": "completed", "output": {"id": "A"}}, "nodeId": "first"},
+                {"id": "second", "op": "complete", "result": {"status": "completed", "output": {"id": "B"}}, "nodeId": "second"}
+            ],
+            "assertions": [
+                {"at": "first", "path": "/state/context", "op": "equals", "value": {"firstOrderId": "A"}},
+                {"at": "second", "path": "/state/context", "op": "equals", "value": {"firstOrderId": "A", "secondOrderId": "B"}}
+            ]
+        },
+        {
+            "id": "events.mapping.null-result-is-stored",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.mappingExpressionResolvingToNullIsStoredInContextWithoutCrashing"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order.created", "match": [], "outputs": [{"contextKey": "orderId", "expression": "event.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"other": "x"}}, "nodeId": "wait"}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"orderId": null}}
+            ]
+        },
+        {
+            "id": "events.mapping.all-mappings-read-pre-merge-context",
+            "description": "A later mapping sees the context as it was before this delivery, not an earlier mapping's result.",
+            "requires": ["routing-pending-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order.created", "match": [], "outputs": [{"contextKey": "total", "expression": "event.amount + context.total"}, {"contextKey": "previous", "expression": "context.total"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"total": 10}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"amount": 5}}, "nodeId": "wait"}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"total": 15, "previous": 10}}
+            ]
+        },
+        {
+            "id": "events.mapping.later-error-leaves-no-partial-merge",
+            "description": "Mapping is atomic: an error in a later mapping merges nothing and reaches the handler once.",
+            "requires": ["runtime-events-v1", "runtime-recovery-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.mappingEvaluationFailureRoutesThroughErrorHandlerInsteadOfThrowing"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "fail"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order.created", "match": [], "outputs": [{"contextKey": "first", "expression": "event.id"}, {"contextKey": "total", "expression": "event.amount + 1"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"existing": true}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"id": "A", "amount": "not-a-number"}}, "nodeId": "wait"}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"existing": true}},
+                {"at": "complete", "path": "/state/history/1/completed", "op": "equals", "value": false},
+                {"at": "complete", "path": "/state/history/1/output", "op": "equals", "value": null},
+                {"at": "complete", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "complete", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-mapping", "nodeId": "wait", "field": "total", "expression": "event.amount + 1", "handlerNodeId": "wait", "resultStatus": "completed", "hasCause": true, "causeCategory": "engine", "response": "fail"}}
+            ]
+        },
+        {
+            "id": "events.validation.non-string-mapping-expression-prevents-start",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineReceiveEventOutputMappingsTest.java#WorkflowEngineReceiveEventOutputMappingsTest.rejectsNonStringMappingExpressionBeforeStarting"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order.created", "match": [], "outputs": [{"contextKey": "answer", "expression": 42}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}},
+                {"at": "start", "path": "/state", "op": "absent"},
+                {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "MISSING_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "wait", "edgeId": null, "field": null}}
+            ]
+        },
+        {
+            "id": "events.timeout.info-exposes-configured-timeout",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.receiveEventInfoExposesTimeout"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "receive-event", "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/timeout", "op": "equals", "value": "PT1H"},
+                {"at": "info", "path": "/info/nodeId", "op": "equals", "value": "recv"}
+            ]
+        },
+        {
+            "id": "events.timeout.info-timeout-null-when-unconfigured",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.receiveEventInfoTimeoutIsNullWhenNotConfigured"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "receive-event", "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/timeout", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "events.timeout.event-delivery-follows-normal-edge",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.eventDeliveryFollowsNormalEdgeNotTimeoutEdge"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}, "context": {}},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"paid": true}}, "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "deliver", "path": "/state/currentNodeId", "op": "equals", "value": "done"},
+                {"at": "deliver", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "deliver", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "deliver", "path": "/state/history/1/nodeId", "op": "equals", "value": "recv"},
+                {"at": "deliver", "path": "/state/history/2/nodeId", "op": "equals", "value": "done"},
+                {"at": "deliver", "path": "/state/history/2/edgeId", "op": "equals", "value": "e2"}
+            ]
+        },
+        {
+            "id": "events.timeout.timeout-follows-timeout-edge",
+            "description": "A timeout completes the parked activation with an empty result (nodeCompleted fires), then follows only the timeout edge; nothing is merged.",
+            "requires": ["runtime-events-v1", "runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutFollowsTimeoutEdge"],
+            "host": {"listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}, "context": {}},
+                {"id": "timeout", "op": "timeout", "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "timeout", "path": "/state/currentNodeId", "op": "equals", "value": "expired"},
+                {"at": "timeout", "path": "/state/context", "op": "equals", "value": {}},
+                {"at": "timeout", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "timeout", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "timeout", "path": "/state/history/1/nodeId", "op": "equals", "value": "recv"},
+                {"at": "timeout", "path": "/state/history/2/nodeId", "op": "equals", "value": "expired"},
+                {"at": "timeout", "path": "/state/history/1/completed", "op": "equals", "value": true},
+                {"at": "timeout", "path": "/state/history/2/edgeId", "op": "equals", "value": "t1"},
+                {"at": "start", "path": "/callbacks", "op": "equals", "value": [{"listener": "audit", "callback": "workflowStarted", "status": "running"}, {"listener": "audit", "callback": "nodeEntered", "status": "running", "nodeId": "start"}, {"listener": "audit", "callback": "edgeFollowed", "status": "running", "edgeId": "e1"}, {"listener": "audit", "callback": "nodeEntered", "status": "running", "nodeId": "recv"}]},
+                {"at": "timeout", "path": "/state/history/1/output", "op": "equals", "value": {}},
+                {"at": "timeout", "path": "/callbacks", "op": "equals", "value": [{"listener": "audit", "callback": "nodeCompleted", "status": "running", "nodeId": "recv", "resultStatus": "completed", "output": {}}, {"listener": "audit", "callback": "edgeFollowed", "status": "running", "edgeId": "t1"}, {"listener": "audit", "callback": "nodeEntered", "status": "running", "nodeId": "expired"}, {"listener": "audit", "callback": "workflowCompleted", "status": "completed"}]}
+            ]
+        },
+        {
+            "id": "events.timeout.stale-timeout-after-delivery-is-a-no-op",
+            "requires": ["runtime-events-v1", "runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutAfterEventDeliveryIsNoOp"],
+            "host": {"listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}, "context": {}},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"paid": true}}, "nodeId": "recv"},
+                {"id": "timeout", "op": "timeout", "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "timeout", "path": "/state/currentNodeId", "op": "equals", "value": "done"},
+                {"at": "timeout", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "timeout", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "timeout", "path": "/state/history/1/nodeId", "op": "equals", "value": "recv"},
+                {"at": "timeout", "path": "/state/history/2/nodeId", "op": "equals", "value": "done"},
+                {"at": "timeout", "path": "/callbacks", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "events.timeout.non-parked-unknown-or-cancelled-node-is-a-no-op",
+            "requires": ["runtime-events-v1", "runtime-host-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutForNonParkedOrUnknownNodeIsNoOp"],
+            "host": {"listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}, "context": {}},
+                {"id": "done", "op": "timeout", "nodeId": "done"},
+                {"id": "missing", "op": "timeout", "nodeId": "missing"},
+                {"id": "cancel", "op": "cancel"},
+                {"id": "cancelled", "op": "timeout", "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "done", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "done", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "recv"}]},
+                {"at": "done", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "done", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "done", "path": "/state/history/1/nodeId", "op": "equals", "value": "recv"},
+                {"at": "done", "path": "/callbacks", "op": "equals", "value": []},
+                {"at": "missing", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "missing", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "recv"}]},
+                {"at": "missing", "path": "/callbacks", "op": "equals", "value": []},
+                {"at": "cancelled", "path": "/state/status", "op": "equals", "value": "cancelled"},
+                {"at": "cancelled", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "cancelled", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "cancelled", "path": "/state/history/1/nodeId", "op": "equals", "value": "recv"},
+                {"at": "cancelled", "path": "/callbacks", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "events.timeout.parked-wait-node-is-a-no-op",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutForNonReceiveEventParkedNodeIsNoOp"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "delay", "name": "delay", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "delay", "priority": 0}, {"id": "e2", "source": "delay", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "timeout", "op": "timeout", "nodeId": "delay"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "timeout", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "delay"}]},
+                {"at": "timeout", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "timeout", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "timeout", "path": "/state/history/1/nodeId", "op": "equals", "value": "delay"},
+                {"at": "timeout", "path": "/state/history/1/completed", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.timeout.parked-node-without-timeout-edge-is-an-invalid-call",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutOnParkedNodeWithoutTimeoutEdgeThrows"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "timeout", "op": "timeout", "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/error", "op": "containsFields", "value": {"category": "invalid-call"}},
+                {"at": "timeout", "path": "/state", "op": "absent"}
+            ]
+        },
+        {
+            "id": "events.timeout.parallel-branch-timeout-leaves-sibling-parked",
+            "requires": ["runtime-events-v1", "runtime-host-v1", "parallel-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutInsideParallelBranchLeavesSiblingParked"],
+            "host": {"executors": {"noop": {"responses": [{"kind": "result", "status": "completed", "output": {}}], "repeatLast": true}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT5M"}, "position": {"x": 0, "y": 0}}, {"id": "delay", "name": "delay", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "onTime", "name": "onTime", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "late", "name": "late", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "merge", "name": "merge", "type": "action", "config": {"actionType": "noop"}, "position": {"x": 0, "y": 0}}, {"id": "join", "name": "join", "type": "action", "config": {"actionType": "noop"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "f1", "source": "start", "target": "recv", "priority": 0}, {"id": "f2", "source": "start", "target": "delay", "priority": 0}, {"id": "r1", "source": "recv", "target": "onTime", "priority": 0}, {"id": "rt", "source": "recv", "target": "late", "priority": 0, "isTimeout": true}, {"id": "o1", "source": "onTime", "target": "merge", "priority": 0}, {"id": "l1", "source": "late", "target": "merge", "priority": 0}, {"id": "m1", "source": "merge", "target": "join", "priority": 0}, {"id": "d1", "source": "delay", "target": "join", "priority": 0}, {"id": "j1", "source": "join", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "receive-event"},
+                {"id": "timeout", "op": "timeout", "nodeId": "recv"},
+                {"id": "recvInfo", "op": "info", "kind": "receive-event", "nodeId": "recv"},
+                {"id": "stale", "op": "timeout", "nodeId": "recv"},
+                {"id": "late", "op": "complete", "result": {"status": "completed", "output": {"paid": true}}, "nodeId": "late"},
+                {"id": "delay", "op": "complete", "result": {"status": "completed", "output": {"paid": true}}, "nodeId": "delay"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/currentNodeId", "op": "equals", "value": null},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "recv"}, {"branchId": "root.1", "nodeId": "delay"}]},
+                {"at": "info", "path": "/info/timeout", "op": "equals", "value": "PT5M"},
+                {"at": "timeout", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "timeout", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.1", "nodeId": "delay"}, {"branchId": "root.0", "nodeId": "late"}]},
+                {"at": "recvInfo", "path": "/info", "op": "equals", "value": null},
+                {"at": "stale", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "stale", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.1", "nodeId": "delay"}, {"branchId": "root.0", "nodeId": "late"}]},
+                {"at": "stale", "path": "/executorCalls", "op": "length", "value": 0},
+                {"at": "late", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "late", "path": "/state/joinArrivals", "op": "equals", "value": {"join": ["m1"]}},
+                {"at": "late", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "delay", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "delay", "path": "/state/history", "op": "noElementMatching", "value": {"nodeId": "onTime"}},
+                {"at": "delay", "path": "/state/joinArrivals", "op": "equals", "value": {}}
+            ]
+        },
+        {
+            "id": "events.timeout.concurrent-timeouts-are-independent",
+            "requires": ["runtime-events-v1", "runtime-host-v1", "parallel-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutsOnConcurrentReceiveEventsAreIndependent"],
+            "host": {"executors": {"noop": {"responses": [{"kind": "result", "status": "completed", "output": {}}], "repeatLast": true}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "receive-event", "config": {"eventType": "evA", "timeout": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "receive-event", "config": {"eventType": "evB", "timeout": "PT2M", "outputs": [{"contextKey": "paid", "expression": "event.paid"}]}, "position": {"x": 0, "y": 0}}, {"id": "aMerge", "name": "aMerge", "type": "action", "config": {"actionType": "noop"}, "position": {"x": 0, "y": 0}}, {"id": "bMerge", "name": "bMerge", "type": "action", "config": {"actionType": "noop"}, "position": {"x": 0, "y": 0}}, {"id": "join", "name": "join", "type": "action", "config": {"actionType": "noop"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "f1", "source": "start", "target": "a", "priority": 0}, {"id": "f2", "source": "start", "target": "b", "priority": 0}, {"id": "a1", "source": "a", "target": "aMerge", "priority": 0}, {"id": "at", "source": "a", "target": "aMerge", "priority": 0, "isTimeout": true}, {"id": "b1", "source": "b", "target": "bMerge", "priority": 0}, {"id": "bt", "source": "b", "target": "bMerge", "priority": 0, "isTimeout": true}, {"id": "am", "source": "aMerge", "target": "join", "priority": 0}, {"id": "bm", "source": "bMerge", "target": "join", "priority": 0}, {"id": "j1", "source": "join", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "timeoutA", "op": "timeout", "nodeId": "a"},
+                {"id": "infoB", "op": "info", "kind": "receive-event", "nodeId": "b"},
+                {"id": "deliverB", "op": "complete", "result": {"status": "completed", "output": {"paid": true}}, "nodeId": "b"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "timeoutA", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "timeoutA", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.1", "nodeId": "b"}]},
+                {"at": "timeoutA", "path": "/state/joinArrivals", "op": "equals", "value": {"join": ["am"]}},
+                {"at": "timeoutA", "path": "/state/history/2/edgeId", "op": "equals", "value": "f2"},
+                {"at": "infoB", "path": "/info/timeout", "op": "equals", "value": "PT2M"},
+                {"at": "deliverB", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "deliverB", "path": "/state/context", "op": "equals", "value": {"paid": true}}
+            ]
+        },
+        {
+            "id": "events.timeout.loop-re-entry-times-out-only-the-current-activation",
+            "description": "Each loop visit to the receive-event node is a new activation; a stale timer while the branch is elsewhere is a no-op.",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutInsideLoopOnlyAffectsCurrentActivation"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT10M"}, "position": {"x": 0, "y": 0}}, {"id": "retry", "name": "retry", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "retry", "priority": 0, "isTimeout": true}, {"id": "e3", "source": "retry", "target": "recv", "priority": 0}]}, "context": {}},
+                {"id": "info0", "op": "info", "kind": "receive-event", "nodeId": "recv"},
+                {"id": "timeout0", "op": "timeout", "nodeId": "recv"},
+                {"id": "stale0", "op": "timeout", "nodeId": "recv"},
+                {"id": "retry0", "op": "complete", "result": {"status": "completed"}, "nodeId": "retry"},
+                {"id": "info1", "op": "info", "kind": "receive-event", "nodeId": "recv"},
+                {"id": "timeout1", "op": "timeout", "nodeId": "recv"},
+                {"id": "stale1", "op": "timeout", "nodeId": "recv"},
+                {"id": "retry1", "op": "complete", "result": {"status": "completed"}, "nodeId": "retry"},
+                {"id": "info2", "op": "info", "kind": "receive-event", "nodeId": "recv"},
+                {"id": "timeout2", "op": "timeout", "nodeId": "recv"},
+                {"id": "stale2", "op": "timeout", "nodeId": "recv"},
+                {"id": "retry2", "op": "complete", "result": {"status": "completed"}, "nodeId": "retry"},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"paid": true}}, "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "info0", "path": "/info/nodeId", "op": "equals", "value": "recv"},
+                {"at": "timeout0", "path": "/state/currentNodeId", "op": "equals", "value": "retry"},
+                {"at": "stale0", "path": "/state/currentNodeId", "op": "equals", "value": "retry"},
+                {"at": "stale0", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "retry0", "path": "/state/currentNodeId", "op": "equals", "value": "recv"},
+                {"at": "info1", "path": "/info/nodeId", "op": "equals", "value": "recv"},
+                {"at": "timeout1", "path": "/state/currentNodeId", "op": "equals", "value": "retry"},
+                {"at": "stale1", "path": "/state/currentNodeId", "op": "equals", "value": "retry"},
+                {"at": "stale1", "path": "/state/history", "op": "length", "value": 5},
+                {"at": "retry1", "path": "/state/currentNodeId", "op": "equals", "value": "recv"},
+                {"at": "info2", "path": "/info/nodeId", "op": "equals", "value": "recv"},
+                {"at": "timeout2", "path": "/state/currentNodeId", "op": "equals", "value": "retry"},
+                {"at": "stale2", "path": "/state/currentNodeId", "op": "equals", "value": "retry"},
+                {"at": "stale2", "path": "/state/history", "op": "length", "value": 7},
+                {"at": "retry2", "path": "/state/currentNodeId", "op": "equals", "value": "recv"},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "deliver", "path": "/state/history", "op": "length", "value": 9},
+                {"at": "deliver", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "deliver", "path": "/state/history/1/nodeId", "op": "equals", "value": "recv"},
+                {"at": "deliver", "path": "/state/history/2/nodeId", "op": "equals", "value": "retry"},
+                {"at": "deliver", "path": "/state/history/3/nodeId", "op": "equals", "value": "recv"},
+                {"at": "deliver", "path": "/state/history/4/nodeId", "op": "equals", "value": "retry"},
+                {"at": "deliver", "path": "/state/history/5/nodeId", "op": "equals", "value": "recv"},
+                {"at": "deliver", "path": "/state/history/6/nodeId", "op": "equals", "value": "retry"},
+                {"at": "deliver", "path": "/state/history/7/nodeId", "op": "equals", "value": "recv"},
+                {"at": "deliver", "path": "/state/history/8/nodeId", "op": "equals", "value": "done"},
+                {"at": "deliver", "path": "/state/history/2/edgeId", "op": "equals", "value": "t1"},
+                {"at": "deliver", "path": "/state/history/3/edgeId", "op": "equals", "value": "e3"},
+                {"at": "deliver", "path": "/state/history/8/edgeId", "op": "equals", "value": "e2"}
+            ]
+        },
+        {
+            "id": "events.timeout.stale-delivery-after-timeout-is-an-invalid-call",
+            "description": "Once a timeout has moved the branch on, a late event delivery for that node is rejected and no longer matches.",
+            "requires": ["runtime-events-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT10M"}, "position": {"x": 0, "y": 0}}, {"id": "retry", "name": "retry", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "retry", "priority": 0, "isTimeout": true}, {"id": "e3", "source": "retry", "target": "recv", "priority": 0}]}, "context": {}},
+                {"id": "timeout", "op": "timeout", "nodeId": "recv"},
+                {"id": "stale", "op": "complete", "result": {"status": "completed", "output": {"paid": true}}, "nodeId": "recv"},
+                {"id": "match", "op": "matchesEvent", "event": {"type": "payment"}, "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/state/currentNodeId", "op": "equals", "value": "retry"},
+                {"at": "stale", "path": "/error", "op": "containsFields", "value": {"category": "invalid-call"}},
+                {"at": "stale", "path": "/state", "op": "absent"},
+                {"at": "match", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.timeout.valid-configuration-has-no-timeout-problems",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.validWorkflowHasNoTimeoutProblems"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.timeout.invalid-duration-pt0s",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT0S"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_RECEIVE_EVENT_TIMEOUT", "severity": "error", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.timeout.invalid-duration-negative-pt1m",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "-PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_RECEIVE_EVENT_TIMEOUT", "severity": "error", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.timeout.invalid-duration-p1m",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "P1M"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_RECEIVE_EVENT_TIMEOUT", "severity": "error", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.timeout.invalid-duration-soon",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "soon"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_RECEIVE_EVENT_TIMEOUT", "severity": "error", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.timeout.non-string-timeout-is-a-shape-error",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.nonStringTimeoutIsAShapeError"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": 5}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_RECEIVE_EVENT_TIMEOUT", "severity": "error", "nodeId": "recv", "edgeId": null, "field": null}}
+            ]
+        },
+        {
+            "id": "events.timeout.validation-missing-timeout-edge",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutRequiresExactlyOneTimeoutEdge"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_TIMEOUT_EDGE", "severity": "error", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.timeout.validation-multiple-timeout-edges",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutRequiresExactlyOneTimeoutEdge"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "a", "priority": 0, "isTimeout": true}, {"id": "t2", "source": "recv", "target": "b", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MULTIPLE_TIMEOUT_EDGES", "severity": "error", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.timeout.validation-missing-event-edge",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutRequiresExactlyOneTimeoutEdge"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "t1", "source": "recv", "target": "a", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_EVENT_EDGE", "severity": "error", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.timeout.validation-timeout-edge-without-timeout",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutEdgeFromInvalidSourceIsRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "a", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TIMEOUT_EDGE", "severity": "error", "nodeId": null, "edgeId": "t1", "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.timeout.validation-timeout-edge-from-start",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutEdgeFromInvalidSourceIsRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "done", "priority": 0}, {"id": "t1", "source": "start", "target": "a", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TIMEOUT_EDGE", "severity": "error", "nodeId": null, "edgeId": "t1", "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.timeout.receive-event-with-timeout-is-not-a-fork",
+            "requires": ["parallel-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.receiveEventWithTimeoutIsNotTreatedAsFork"],
+            "program": [
+                {"id": "topology", "op": "topology", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "topology", "path": "/topology", "op": "equals", "value": {"forks": [], "joins": [], "joinArrivals": {}, "problems": []}}
+            ]
+        },
+        {
+            "id": "events.timeout.timeout-edge-round-trips",
+            "requires": ["definition-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.timeoutEdgeRoundTripsThroughJson"],
+            "program": [
+                {"id": "roundTrip", "op": "definitionRoundTrip", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "roundTrip", "path": "/document/edges/2/isTimeout", "op": "equals", "value": true},
+                {"at": "roundTrip", "path": "/document/edges/0/isTimeout", "op": "absent"},
+                {"at": "roundTrip", "path": "/document/nodes/1/config/timeout", "op": "equals", "value": "PT1H"}
+            ]
+        }
+    ]
+}
