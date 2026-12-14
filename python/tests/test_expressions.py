@@ -438,3 +438,36 @@ def test_error_message_names_expression() -> None:
     with pytest.raises(ExpressionError) as info:
         res("context.missing.x")
     assert str(info.value).startswith('Failed to evaluate expression "context.missing.x": ')
+
+
+# --- review fixes: negative zero, overflow, nesting depth ---------------------------------------------------
+
+
+def test_negative_zero_keeps_its_sign() -> None:
+    assert res("1 / -0") == -math.inf
+    assert res("1 / (0 * -1)") == -math.inf
+    negativeZero = res("-null")
+    assert isinstance(negativeZero, float) and negativeZero == 0 and math.copysign(1.0, negativeZero) < 0
+    assert res("-0 += ''") == "0"
+    assert type(res("0 * 1")) is int
+
+
+def test_float_overflow_is_infinite() -> None:
+    assert res("1e308 * 10") == math.inf
+    assert res("-1e308 * 10") == -math.inf
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["(" * 5000 + "1" + ")" * 5000, "-" * 5000 + "1", "1" + " + 1" * 5000, "true ? " * 3000 + "1" + " : 2" * 3000],
+)
+def test_deep_nesting_is_invalid_not_a_crash(source: str) -> None:
+    assert classify_expression(source) == "invalid"
+    with pytest.raises(ExpressionError) as info:
+        res(source)
+    assert info.value.category == "syntax"
+
+
+def test_reasonable_nesting_is_supported() -> None:
+    assert res("(" * 40 + "1" + ")" * 40) == 1
+    assert res("1" + " + 1" * 150) == 151

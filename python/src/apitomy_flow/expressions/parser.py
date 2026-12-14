@@ -87,10 +87,18 @@ _ALIASES = {
 _KEYWORD_LITERALS: dict[str, object] = {"true": True, "false": False, "null": None}
 
 
+MAX_DEPTH = 50
+"""Maximum parenthesis/conditional/unary nesting; deeper input is malformed rather than exhausting the stack."""
+
+MAX_TREE_DEPTH = 200
+"""Maximum depth of the parsed tree (long operator chains nest left-deep), bounding evaluator recursion."""
+
+
 class _Parser:
     def __init__(self, tokens: list[Token]) -> None:
         self._tokens = tokens
         self._pos = 0
+        self._depth = 0
 
     def parse(self) -> Node:
         node = self._conditional()
@@ -118,6 +126,15 @@ class _Parser:
         return None
 
     def _conditional(self) -> Node:
+        self._depth += 1
+        if self._depth > MAX_DEPTH:
+            raise SyntaxFailure(f"Expression nesting exceeds {MAX_DEPTH} levels")
+        try:
+            return self._conditional_body()
+        finally:
+            self._depth -= 1
+
+    def _conditional_body(self) -> Node:
         condition = self._binary_level(0)
         if self._match("?") is None:
             return condition
@@ -146,10 +163,15 @@ class _Parser:
         return left
 
     def _unary(self) -> Node:
-        op = self._match("!", "not", "-", "empty")
-        if op is not None:
-            return Unary(op, self._unary())
-        return self._postfix()
+        ops: list[str] = []
+        while (op := self._match("!", "not", "-", "empty")) is not None:
+            ops.append(op)
+            if len(ops) > MAX_DEPTH:
+                raise SyntaxFailure(f"Expression nesting exceeds {MAX_DEPTH} levels")
+        node = self._postfix()
+        for op in reversed(ops):
+            node = Unary(op, node)
+        return node
 
     def _postfix(self) -> Node:
         node = self._primary()
@@ -195,6 +217,32 @@ class _Parser:
         raise SyntaxFailure(f"Unexpected token '{token.value}' at position {token.pos}")
 
 
+def _children(node: Node) -> tuple[Node, ...]:
+    match node:
+        case Property(base, _):
+            return (base,)
+        case Index(base, index):
+            return (base, index)
+        case Unary(_, operand):
+            return (operand,)
+        case Binary(_, left, right):
+            return (left, right)
+        case Conditional(condition, yes, no):
+            return (condition, yes, no)
+    return ()
+
+
+def _check_tree_depth(root: Node) -> None:
+    pending: list[tuple[Node, int]] = [(root, 1)]
+    while pending:
+        node, depth = pending.pop()
+        if depth > MAX_TREE_DEPTH:
+            raise SyntaxFailure(f"Expression nesting exceeds {MAX_TREE_DEPTH} levels")
+        pending.extend((child, depth + 1) for child in _children(node))
+
+
 def parse(source: str) -> Node:
     """Tokenize and parse the entire ``source``, raising :class:`SyntaxFailure` on any problem."""
-    return _Parser(tokenize(source)).parse()
+    root = _Parser(tokenize(source)).parse()
+    _check_tree_depth(root)
+    return root

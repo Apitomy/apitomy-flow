@@ -61,8 +61,13 @@ def type_name(value: object) -> str:
 
 
 def normalize_number(value: float) -> int | float:
-    """Return safe integral finite results as ``int`` so JSON observations match browser output."""
-    if math.isfinite(value) and value.is_integer() and abs(value) <= _MAX_SAFE_INTEGER:
+    """Return safe integral finite results as ``int``; negative zero stays a float so its sign survives."""
+    if (
+        math.isfinite(value)
+        and value.is_integer()
+        and abs(value) <= _MAX_SAFE_INTEGER
+        and math.copysign(1.0, value) > 0
+    ):
         return int(value)
     return value
 
