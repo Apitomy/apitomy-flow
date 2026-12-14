@@ -5,7 +5,6 @@
 
 import copy
 import hashlib
-import sys
 from collections.abc import Mapping
 
 import rfc8785
@@ -44,9 +43,10 @@ def _as_jcs_numbers(value: JsonValue) -> JsonValue:
     if isinstance(value, int):
         if abs(value) <= _MAX_SAFE_INTEGER:
             return value
-        if abs(value) > sys.float_info.max:
-            raise ValueError(f"integer {value} is outside the IEEE-754 double range")
-        return float(value)
+        try:
+            return float(value)
+        except OverflowError as error:
+            raise ValueError(f"integer {value} is outside the IEEE-754 double range") from error
     if isinstance(value, list):
         return [_as_jcs_numbers(item) for item in value]
     return {key: _as_jcs_numbers(item) for key, item in value.items()}

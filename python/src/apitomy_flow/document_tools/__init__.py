@@ -4,7 +4,14 @@ Content revisions use RFC 8785 canonical JSON through the ``rfc8785`` package; i
 without the extra raises :class:`ImportError`. The engine core never imports it.
 """
 
-from .changesets import ChangeSetError, ChangeSetResult, apply_changeset
+from .changesets import ChangeSetError, ChangeSetResult, apply_changeset, apply_changeset_checked
 from .revision import content_revision, strip_layout
 
-__all__ = ["ChangeSetError", "ChangeSetResult", "apply_changeset", "content_revision", "strip_layout"]
+__all__ = [
+    "ChangeSetError",
+    "ChangeSetResult",
+    "apply_changeset",
+    "apply_changeset_checked",
+    "content_revision",
+    "strip_layout",
+]

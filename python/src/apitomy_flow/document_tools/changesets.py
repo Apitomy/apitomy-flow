@@ -47,22 +47,13 @@ class _OpFailure(Exception):
 
 
 def apply_changeset(document: Mapping[str, JsonValue], change_set: Mapping[str, JsonValue]) -> ChangeSetResult:
-    """Apply every op of ``change_set`` atomically to a deep copy of ``document``.
+    """Apply every op of ``change_set`` atomically to a deep copy of ``document``, ignoring ``baseRevision``.
 
-    When ``change_set`` carries a ``baseRevision`` it must equal :func:`content_revision` of the raw
-    ``document``, otherwise the set is rejected as ``stale``. Neither input is mutated.
+    Mirrors Java ``ChangeSets.apply`` and the browser ``applyChangeSet``. Neither input is mutated.
     """
     if not isinstance(document, Mapping):
         raise TypeError("workflow must be a JSON object")
-    if not isinstance(change_set, Mapping):
-        return _rejected("malformed", None, "Change set must be a JSON object")
-    if "baseRevision" in change_set:
-        current = content_revision(document)
-        base = change_set["baseRevision"]
-        if base != current:
-            shown = base if isinstance(base, str) else "null"
-            return _rejected("stale", None, f"Change set is based on {shown} but the workflow is at {current}")
-    ops = change_set.get("ops")
+    ops = change_set.get("ops") if isinstance(change_set, Mapping) else None
     if not isinstance(ops, list):
         return _rejected("malformed", None, 'A change set must have an "ops" array')
     draft: dict[str, Any] = copy.deepcopy(dict(document))
@@ -72,6 +63,34 @@ def apply_changeset(document: Mapping[str, JsonValue], change_set: Mapping[str, 
         except _OpFailure as failure:
             return _rejected(failure.code, index, failure.reason)
     return ChangeSetResult(document=draft)
+
+
+def apply_changeset_checked(document: Mapping[str, JsonValue], change_set: Mapping[str, JsonValue]) -> ChangeSetResult:
+    """Apply ``change_set`` only if its ``baseRevision`` equals :func:`content_revision` of the raw ``document``.
+
+    Mirrors Java ``ChangeSets.applyChecked`` and the browser ``applyChangeSetChecked``: a missing or different
+    ``baseRevision`` is rejected as ``stale`` without an op index. Neither input is mutated.
+    """
+    if not isinstance(change_set, Mapping):
+        return _rejected("malformed", None, "Change set must be a JSON object")
+    current = content_revision(document)
+    base = _java_text(change_set["baseRevision"]) if "baseRevision" in change_set else "null"
+    if base != current:
+        return _rejected("stale", None, f"Change set is based on {base} but the workflow is at {current}")
+    return apply_changeset(document, change_set)
+
+
+def _java_text(value: object) -> str:
+    """Render ``value`` like Jackson's ``JsonNode.asString(null)`` concatenated into a Java string."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if value is None:
+        return ""
+    if isinstance(value, int | float):
+        return str(value)
+    return "null"
 
 
 def _rejected(code: str, opIndex: int | None, reason: str) -> ChangeSetResult:
@@ -161,7 +180,8 @@ def _add_node(draft: dict[str, Any], op: dict[str, Any]) -> None:
     node = _require_object(op.get("node"), '"node"')
     if (
         not _is_string(node.get("id"))
-        or node.get("type") not in _NODE_TYPES
+        or not isinstance(node.get("type"), str)
+        or node["type"] not in _NODE_TYPES
         or not _is_string(node.get("name"))
         or not isinstance(node.get("config"), dict)
     ):

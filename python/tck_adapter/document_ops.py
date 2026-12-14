@@ -3,7 +3,7 @@
 from typing import Any
 
 try:
-    from apitomy_flow.document_tools import apply_changeset, content_revision
+    from apitomy_flow.document_tools import apply_changeset, apply_changeset_checked, content_revision
 
     AVAILABLE: bool = True
 except ImportError:
@@ -18,7 +18,10 @@ def run(command: dict[str, Any], observation: dict[str, Any]) -> None:
     if command["op"] == "revision":
         observation["revision"] = content_revision(document)
         return
-    result = apply_changeset(document, command["changeSet"])
+    changeSet = command["changeSet"]
+    # Same selection as the Java adapter: checked only when the change set carries a baseRevision.
+    checked = isinstance(changeSet, dict) and "baseRevision" in changeSet
+    result = (apply_changeset_checked if checked else apply_changeset)(document, changeSet)
     if result.error is None:
         observation["document"] = result.document
         return

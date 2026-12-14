@@ -1,7 +1,6 @@
 """Content revisions and change sets: shared TCK vectors plus native edge cases."""
 
 import copy
-import json
 from typing import Any
 
 import pytest
@@ -11,6 +10,7 @@ from apitomy_flow.document_tools import (
     ChangeSetError,
     ChangeSetResult,
     apply_changeset,
+    apply_changeset_checked,
     content_revision,
     strip_layout,
 )
@@ -19,7 +19,9 @@ from apitomy_flow.document_tools import (
 def _observe(command: dict[str, Any]) -> dict[str, Any]:
     if command["op"] == "revision":
         return {"revision": content_revision(command["document"])}
-    result = apply_changeset(command["document"], command["changeSet"])
+    changeSet = command["changeSet"]
+    apply = apply_changeset_checked if "baseRevision" in changeSet else apply_changeset
+    result = apply(command["document"], changeSet)
     if result.error is None:
         return {"document": result.document}
     error = {"category": "change-set", "code": result.error.code, "message": result.error.reason}
@@ -139,14 +141,48 @@ def test_success_and_failure_do_not_mutate_inputs() -> None:
     assert doc == before
 
 
-def test_base_revision_hashes_the_raw_document() -> None:
+def test_checked_hashes_the_raw_document() -> None:
     doc = _doc()
     doc["nodes"][1]["config"]["x-extra"] = None
     current = content_revision(doc)
-    assert apply_changeset(doc, _ops({"op": "removeEdge", "id": "ae"}, base=current)).error is None
-    stale = _error(apply_changeset(doc, _ops(base="sha256:00")))
+    assert apply_changeset_checked(doc, _ops({"op": "removeEdge", "id": "ae"}, base=current)).error is None
+    stale = _error(apply_changeset_checked(doc, _ops(base="sha256:00")))
     assert (stale.code, stale.opIndex) == ("stale", None)
     assert stale.reason == f"Change set is based on sha256:00 but the workflow is at {current}"
+
+
+@pytest.mark.parametrize(
+    ("base", "shown"),
+    [(None, ""), (5, "5"), (1.5, "1.5"), (True, "true"), ({}, "null"), ([], "null")],
+)
+def test_checked_non_string_base_revision_renders_like_java(base: Any, shown: str) -> None:
+    current = content_revision(_doc())
+    stale = _error(apply_changeset_checked(_doc(), {"baseRevision": base, "ops": []}))
+    assert stale == ChangeSetError("stale", None, f"Change set is based on {shown} but the workflow is at {current}")
+
+
+def test_checked_missing_base_revision_is_stale() -> None:
+    current = content_revision(_doc())
+    stale = _error(apply_changeset_checked(_doc(), _ops()))
+    assert stale == ChangeSetError("stale", None, f"Change set is based on null but the workflow is at {current}")
+
+
+def test_checked_rejects_non_object_change_set() -> None:
+    error = _error(apply_changeset_checked(_doc(), []))  # type: ignore[arg-type]
+    assert error == ChangeSetError("malformed", None, "Change set must be a JSON object")
+
+
+def test_unchecked_ignores_base_revision_and_rejects_non_object() -> None:
+    assert apply_changeset(_doc(), _ops({"op": "removeEdge", "id": "ae"}, base="sha256:00")).error is None
+    error = _error(apply_changeset(_doc(), []))  # type: ignore[arg-type]
+    assert error == ChangeSetError("malformed", None, 'A change set must have an "ops" array')
+
+
+@pytest.mark.parametrize("nodeType", [{}, [], 3, None])
+def test_add_node_with_non_string_type_is_malformed(nodeType: object) -> None:
+    node = {"id": "x", "type": nodeType, "name": "X", "config": {}}
+    error = _error(apply_changeset(_doc(), _ops({"op": "addNode", "node": node})))
+    assert (error.code, error.opIndex) == ("malformed", 0)
 
 
 @pytest.mark.parametrize(
@@ -203,4 +239,4 @@ def test_rename_cascades_and_ordering() -> None:
     renamed: Any = result.document
     assert renamed["edges"] == [{"id": "ae", "source": "b", "target": "e", "priority": 2, "isDefault": False}]
     assert (renamed["name"], renamed["description"]) == ("N", "")
-    assert json.dumps(renamed).count('"s"') == 0
+    assert [node["id"] for node in renamed["nodes"]] == ["b", "e"]
