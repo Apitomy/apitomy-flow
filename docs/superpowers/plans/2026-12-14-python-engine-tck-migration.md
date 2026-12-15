@@ -189,8 +189,8 @@ multi-language maintenance and by the TCK itself.
 Recorded at task 19 completion (template fields filled with the measured values).
 
 ```text
-Code revision: 0b2c7637ed8d852aa9c1c08da90e524aead48d95
-Corpus digest: 05c84ef9016bf42a1705ff6ffe7772ba50aa1bbebd4417b89c05b10c07f3d218
+Corpus digest (identity of record): 05c84ef9016bf42a1705ff6ffe7772ba50aa1bbebd4417b89c05b10c07f3d218
+Corpus revision: corpus as of 0b2c7637ed8d852aa9c1c08da90e524aead48d95 (last commit touching conformance/)
 Inventory source revision: working tree at 0b2c763 (flow-tck inventory scans the checked-out sources)
 Inventoried distinct behaviors: 1252 (1032 migration records)
 Eligible JSON-observable behaviors: 761
