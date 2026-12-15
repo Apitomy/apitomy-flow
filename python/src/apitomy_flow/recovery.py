@@ -19,8 +19,10 @@ class Recovery:
     @property
     def action(self) -> ErrorAction:
         """The validated recovery action."""
-        assert self.resolution.action is not None
-        return self.resolution.action
+        action = self.resolution.action
+        if action is None:
+            raise ValueError("Recovery resolution has no action; resolutions must be validated before use")
+        return action
 
     def awaits_external_delivery(self, node: WorkflowNode) -> bool:
         """Whether a RETRY parks ``node`` for redelivery instead of re-executing it locally."""

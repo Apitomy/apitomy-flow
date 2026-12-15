@@ -39,7 +39,7 @@ def event_key(config: ReceiveEventConfig, event: Mapping[str, object] | None) ->
     try:
         return key_text(resolve_expression(key.event_key(), _EMPTY, event if event is not None else _EMPTY))
     except Exception as error:
-        log.warning("Correlation event key expression failed: %s", error)
+        log.warning("Correlation event key expression failed: %s", error, exc_info=True)
         return None
 
 
@@ -59,7 +59,7 @@ def matches(config: ReceiveEventConfig, context: Mapping[str, object], event: Ma
             subscriptionKey = key_text(resolve_expression(key.subscription_key(), context))
             eventKey = key_text(resolve_expression(key.event_key(), _EMPTY, event))
         except Exception as error:
-            log.warning("Correlation key expression failed: %s", error)
+            log.warning("Correlation key expression failed: %s", error, exc_info=True)
             return False
         if subscriptionKey is None or subscriptionKey != eventKey:
             return False
@@ -68,6 +68,6 @@ def matches(config: ReceiveEventConfig, context: Mapping[str, object], event: Ma
             if not evaluate_condition(expression, context, event):
                 return False
         except Exception as error:
-            log.warning("Event match expression failed: %s", error)
+            log.warning("Event match expression failed: %s", error, exc_info=True)
             return False
     return True

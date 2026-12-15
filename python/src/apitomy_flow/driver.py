@@ -467,6 +467,7 @@ class Driver:
                 if error is None and result is not None and result.status is NodeResultStatus.COMPLETED:
                     error = validate_outputs(node, result.output)
             except Exception as failure:
+                log.debug("Node %s failed in phase %s", node.id, phase.value, exc_info=True)
                 error = contextual_error(phase, node, failure)
 
             if error is not None:

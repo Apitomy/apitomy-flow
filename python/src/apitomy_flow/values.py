@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Mapping
 from typing import Any
 
@@ -10,6 +11,8 @@ from .errors import WorkflowError, WorkflowErrorPhase
 from .expressions import resolve_expression
 from .model import NodeType, WorkflowInstance, WorkflowNode
 from .snapshots import thaw
+
+log = logging.getLogger(__name__)
 from .spi import NodeResult, NodeResultStatus
 
 _INPUT_TYPES = (NodeType.ACTION, NodeType.HUMAN_TASK)
@@ -92,6 +95,7 @@ def _render_output(output: Mapping[Any, Any]) -> str:
     try:
         return str(thaw(output))
     except Exception:
+        log.debug("Rendering node output for a diagnostic failed", exc_info=True)
         return "<output unavailable>"
 
 

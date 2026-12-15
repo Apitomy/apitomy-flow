@@ -110,3 +110,21 @@ def test_timeout_without_timeout_edge_raises_state_error() -> None:
 @pytest.mark.parametrize(("value", "text"), [(7, "7"), ("o-1", "o-1"), (True, "true"), (None, None)])
 def test_key_text_scalar_forms(value: object, text: str | None) -> None:
     assert key_text(value) == text
+
+
+def test_failing_match_expression_logs_exception_with_traceback(caplog: pytest.LogCaptureFixture) -> None:
+    """A failing match expression is a non-match but is logged with its traceback for diagnosis."""
+    import logging
+
+    from apitomy_flow.config import ReceiveEventConfig
+    from apitomy_flow.events import matches
+
+    parsed = workflow([start(), receive("r", "ping", match=["${undefinedFn(1)}"]), end()], [])
+    receiveNode = parsed.nodes[1]
+    config = receiveNode.typed_config()
+    assert isinstance(config, ReceiveEventConfig)
+    with caplog.at_level(logging.WARNING, logger="apitomy_flow.events"):
+        assert matches(config, {}, {"type": "ping"}) is False
+    records = [record for record in caplog.records if "Event match expression failed" in record.getMessage()]
+    assert len(records) == 1
+    assert records[0].exc_info is not None

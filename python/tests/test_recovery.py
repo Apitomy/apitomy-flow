@@ -124,3 +124,14 @@ def test_contextual_error_wrapping() -> None:
     assert (lookup.phase, lookup.nodeId, lookup.message) == (WorkflowErrorPhase.EXECUTOR_LOOKUP, "a", "KeyError")
     plain = contextual_error(WorkflowErrorPhase.EDGE_CONDITION, target, ValueError("v"))
     assert plain.message == "v" and plain.__cause__ is not None
+
+
+def test_recovery_action_raises_for_unvalidated_resolution() -> None:
+    """An action-less resolution raises a real error (not an ``assert``) so it survives ``python -O``."""
+    from apitomy_flow.errors import WorkflowError, WorkflowErrorPhase
+    from apitomy_flow.recovery import Recovery
+    from apitomy_flow.spi import ErrorResolution
+
+    error = WorkflowError(WorkflowErrorPhase.EXECUTION, "n", None, None, None, "boom", None)
+    with pytest.raises(ValueError, match="no action"):
+        _ = Recovery(ErrorResolution(None), error).action
