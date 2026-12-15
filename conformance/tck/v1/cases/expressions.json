@@ -1210,6 +1210,516 @@
                 {"at": "e1", "path": "/condition", "op": "equals", "value": true},
                 {"at": "e1", "path": "/error", "op": "absent"}
             ]
+        },
+        {
+            "id": "expression.parity.empty-and-blank-conditions-are-true",
+            "description": "Empty and blank sources are true conditions and resolve to null.",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.emptyConditionReturnsTrue", "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.blankConditionReturnsTrue", "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveNullOrBlankReturnsNull", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > empty condition returns true", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > blank condition returns true", "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve null or blank returns null"],
+            "program": [
+                {"id": "empty", "op": "expression", "source": ""},
+                {"id": "blank", "op": "expression", "source": "   "}
+            ],
+            "assertions": [
+                {"at": "empty", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "empty", "path": "/condition", "op": "equals", "value": true},
+                {"at": "empty", "path": "/error", "op": "absent"},
+                {"at": "blank", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "blank", "path": "/condition", "op": "equals", "value": true},
+                {"at": "blank", "path": "/error", "op": "absent"},
+                {"at": "empty", "path": "/value", "op": "equals", "value": {"kind": "json", "value": null}},
+                {"at": "blank", "path": "/value", "op": "equals", "value": {"kind": "json", "value": null}}
+            ]
+        },
+        {
+            "id": "expression.parity.empty-and-blank-with-event-resolve-to-null",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventBlankOrNullReturnsNull"],
+            "program": [
+                {"id": "empty", "op": "expression", "source": "", "context": {}, "event": {"orderId": "ord-42"}},
+                {"id": "blank", "op": "expression", "source": "   ", "context": {}, "event": {"orderId": "ord-42"}}
+            ],
+            "assertions": [
+                {"at": "empty", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "empty", "path": "/value", "op": "equals", "value": {"kind": "json", "value": null}},
+                {"at": "empty", "path": "/error", "op": "absent"},
+                {"at": "blank", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "blank", "path": "/value", "op": "equals", "value": {"kind": "json", "value": null}},
+                {"at": "blank", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.simple-equality",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.simpleEquality", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > simple equality"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "context.status == 'active'", "context": {"status": "active"}},
+                {"id": "c1", "op": "expression", "source": "context.status == 'inactive'", "context": {"status": "active"}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"},
+                {"at": "c1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c1", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.nested-map-access",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.nestedMapAccess", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > nested map access"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "context.result.status == 'affected'", "context": {"result": {"status": "affected"}}},
+                {"id": "c1", "op": "expression", "source": "context.result.status == 'clean'", "context": {"result": {"status": "affected"}}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"},
+                {"at": "c1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c1", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.numeric-comparison",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.numericComparison", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > numeric comparison"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "context.score > 80", "context": {"score": 85}},
+                {"id": "c1", "op": "expression", "source": "context.score > 90", "context": {"score": 85}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"},
+                {"at": "c1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c1", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.boolean-logic",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.booleanLogic", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > boolean logic"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "context.a && !context.b", "context": {"a": true, "b": false}},
+                {"id": "c1", "op": "expression", "source": "context.a && context.b", "context": {"a": true, "b": false}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"},
+                {"at": "c1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c1", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.missing-key-is-null",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.nullSafeAccess", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > null-safe access (missing key is null)"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "context.missing != null", "context": {"key": "value"}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c0", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.invalid-expressions",
+            "description": "Malformed sources are rejected as invalid syntax for conditions and value resolution.",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.invalidExpressionThrows", "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveInvalidExpressionThrows", "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventInvalidExpressionThrows", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > invalid expression throws", "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve invalid expression throws"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "this is not valid EL !!!"},
+                {"id": "resolve", "op": "expression", "source": "this is not valid !!!"},
+                {"id": "withEvent", "op": "expression", "source": "this is not valid !!!", "context": {}, "event": {"orderId": "ord-42"}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"},
+                {"at": "resolve", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "resolve", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "resolve", "path": "/value", "op": "absent"},
+                {"at": "resolve", "path": "/condition", "op": "absent"},
+                {"at": "withEvent", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "withEvent", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "withEvent", "path": "/value", "op": "absent"},
+                {"at": "withEvent", "path": "/condition", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.context-and-event",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.evaluateWithContextAndEvent", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > evaluate with context and event"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "event.repository == context.repository", "context": {"repository": "apitomy/axiom"}, "event": {"repository": "apitomy/axiom", "action": "merged"}},
+                {"id": "c1", "op": "expression", "source": "event.action == 'merged'", "context": {"repository": "apitomy/axiom"}, "event": {"repository": "apitomy/axiom", "action": "merged"}},
+                {"id": "c2", "op": "expression", "source": "event.action == 'closed'", "context": {"repository": "apitomy/axiom"}, "event": {"repository": "apitomy/axiom", "action": "merged"}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"},
+                {"at": "c1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c1", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c1", "path": "/error", "op": "absent"},
+                {"at": "c2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c2", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c2", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.nested-event",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.evaluateWithNestedEvent", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > evaluate with nested event"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "event.pull_request.number == context.prNumber", "context": {"prNumber": 42}, "event": {"pull_request": {"number": 42}}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.resolve-values",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveReturnsValue", "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve returns value"],
+            "program": [
+                {"id": "r0", "op": "expression", "source": "context.name", "context": {"name": "Alice", "score": 95}},
+                {"id": "r1", "op": "expression", "source": "context.score", "context": {"name": "Alice", "score": 95}}
+            ],
+            "assertions": [
+                {"at": "r0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "r0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "Alice"}},
+                {"at": "r0", "path": "/error", "op": "absent"},
+                {"at": "r1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "r1", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 95}},
+                {"at": "r1", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.resolve-nested-values",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveNestedValue", "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve nested value"],
+            "program": [
+                {"id": "r0", "op": "expression", "source": "context.loan.amount", "context": {"loan": {"amount": 50000, "currency": "USD"}}},
+                {"id": "r1", "op": "expression", "source": "context.loan.currency", "context": {"loan": {"amount": 50000, "currency": "USD"}}}
+            ],
+            "assertions": [
+                {"at": "r0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "r0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 50000}},
+                {"at": "r0", "path": "/error", "op": "absent"},
+                {"at": "r1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "r1", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "USD"}},
+                {"at": "r1", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.resolve-event-values",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventReturnsValueFromEvent", "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventCanReferenceBothContextAndEvent"],
+            "program": [
+                {"id": "r0", "op": "expression", "source": "event.orderId", "context": {"storeId": "s1", "prefix": "ORD-"}, "event": {"orderId": "ord-42", "storeId": "s1", "id": "42"}},
+                {"id": "r1", "op": "expression", "source": "context.prefix", "context": {"storeId": "s1", "prefix": "ORD-"}, "event": {"orderId": "ord-42", "storeId": "s1", "id": "42"}},
+                {"id": "r2", "op": "expression", "source": "event.id", "context": {"storeId": "s1", "prefix": "ORD-"}, "event": {"orderId": "ord-42", "storeId": "s1", "id": "42"}}
+            ],
+            "assertions": [
+                {"at": "r0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "r0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "ord-42"}},
+                {"at": "r0", "path": "/error", "op": "absent"},
+                {"at": "r1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "r1", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "ORD-"}},
+                {"at": "r1", "path": "/error", "op": "absent"},
+                {"at": "r2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "r2", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "42"}},
+                {"at": "r2", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.resolve-nested-event-field",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventSupportsNestedFieldAccess"],
+            "program": [
+                {"id": "r0", "op": "expression", "source": "event.payload.customer.email", "context": {}, "event": {"payload": {"customer": {"email": "a@b.com"}}}}
+            ],
+            "assertions": [
+                {"at": "r0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "r0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "a@b.com"}},
+                {"at": "r0", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.parsed-json-nested-access",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.jacksonObjectNodeNestedAccess", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > nested object access (parsed JSON)"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "context.eventPayload.repository == 'apitomy/flow'", "context": {"eventPayload": {"repository": "apitomy/flow", "pull_request": {"number": 42, "author": {"login": "alice"}, "merged": true}, "labels": ["bug", "urgent"]}}},
+                {"id": "c1", "op": "expression", "source": "context.eventPayload.pull_request.number == 42", "context": {"eventPayload": {"repository": "apitomy/flow", "pull_request": {"number": 42, "author": {"login": "alice"}, "merged": true}, "labels": ["bug", "urgent"]}}},
+                {"id": "c2", "op": "expression", "source": "context.eventPayload.pull_request.author.login == 'alice'", "context": {"eventPayload": {"repository": "apitomy/flow", "pull_request": {"number": 42, "author": {"login": "alice"}, "merged": true}, "labels": ["bug", "urgent"]}}},
+                {"id": "c3", "op": "expression", "source": "context.eventPayload.pull_request.merged", "context": {"eventPayload": {"repository": "apitomy/flow", "pull_request": {"number": 42, "author": {"login": "alice"}, "merged": true}, "labels": ["bug", "urgent"]}}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"},
+                {"at": "c1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c1", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c1", "path": "/error", "op": "absent"},
+                {"at": "c2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c2", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c2", "path": "/error", "op": "absent"},
+                {"at": "c3", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c3", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c3", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.array-bracket-access",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.jacksonArrayAccessBracketNotation", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > array access via bracket notation"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "context.eventPayload.labels[0] == 'bug'", "context": {"eventPayload": {"labels": ["bug", "urgent"]}}},
+                {"id": "c1", "op": "expression", "source": "context.eventPayload.labels[1] == 'urgent'", "context": {"eventPayload": {"labels": ["bug", "urgent"]}}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"},
+                {"at": "c1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c1", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c1", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.array-dot-index-is-invalid",
+            "description": "Dot-number array access is not EL syntax and is rejected at parse time.",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.jacksonArrayAccessDotNotationUnsupported", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > array access via dot notation is unsupported (throws)"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context.eventPayload.labels.0 == 'bug'", "context": {"eventPayload": {"labels": ["bug", "urgent"]}}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "evaluate", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "evaluate", "path": "/value", "op": "absent"},
+                {"at": "evaluate", "path": "/condition", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.numeric-string-equality",
+            "requires": ["expression-common-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > numeric coercion in equality (number vs numeric string)"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "context.score == '85'", "context": {"score": 85}},
+                {"id": "c1", "op": "expression", "source": "context.score == '86'", "context": {"score": 85}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"},
+                {"at": "c1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c1", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.comparison-operators",
+            "requires": ["expression-common-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > comparison operators"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "context.n >= 10", "context": {"n": 10}},
+                {"id": "c1", "op": "expression", "source": "context.n <= 9", "context": {"n": 10}},
+                {"id": "c2", "op": "expression", "source": "context.n < 20", "context": {"n": 10}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"},
+                {"at": "c1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c1", "path": "/error", "op": "absent"},
+                {"at": "c2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c2", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c2", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.relational-against-null-is-false",
+            "requires": ["expression-common-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > relational operators against null are false"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "context.missing > 5", "context": {}},
+                {"id": "c1", "op": "expression", "source": "context.missing < 5", "context": {}},
+                {"id": "c2", "op": "expression", "source": "context.missing >= 5", "context": {}},
+                {"id": "c3", "op": "expression", "source": "context.missing <= 5", "context": {}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c0", "path": "/error", "op": "absent"},
+                {"at": "c1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c1", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c1", "path": "/error", "op": "absent"},
+                {"at": "c2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c2", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c2", "path": "/error", "op": "absent"},
+                {"at": "c3", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c3", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c3", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.keyword-operators",
+            "requires": ["expression-common-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > keyword operators (and, or, not, eq, ne, gt, lt)"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "context.a and not context.b", "context": {"a": true, "b": false, "score": 85}},
+                {"id": "c1", "op": "expression", "source": "context.a or context.b", "context": {"a": true, "b": false, "score": 85}},
+                {"id": "c2", "op": "expression", "source": "context.score gt 80", "context": {"a": true, "b": false, "score": 85}},
+                {"id": "c3", "op": "expression", "source": "context.score lt 80", "context": {"a": true, "b": false, "score": 85}},
+                {"id": "c4", "op": "expression", "source": "context.score eq 85", "context": {"a": true, "b": false, "score": 85}},
+                {"id": "c5", "op": "expression", "source": "context.score ne 85", "context": {"a": true, "b": false, "score": 85}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"},
+                {"at": "c1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c1", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c1", "path": "/error", "op": "absent"},
+                {"at": "c2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c2", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c2", "path": "/error", "op": "absent"},
+                {"at": "c3", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c3", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c3", "path": "/error", "op": "absent"},
+                {"at": "c4", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c4", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c4", "path": "/error", "op": "absent"},
+                {"at": "c5", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c5", "path": "/condition", "op": "equals", "value": false},
+                {"at": "c5", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.empty-operator",
+            "requires": ["expression-common-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > empty operator"],
+            "program": [
+                {"id": "missing", "op": "expression", "source": "empty context.missing", "context": {}},
+                {"id": "emptyList", "op": "expression", "source": "empty context.list", "context": {"list": []}},
+                {"id": "list", "op": "expression", "source": "empty context.list", "context": {"list": [1]}},
+                {"id": "emptyStr", "op": "expression", "source": "empty context.str", "context": {"str": ""}},
+                {"id": "str", "op": "expression", "source": "empty context.str", "context": {"str": "x"}}
+            ],
+            "assertions": [
+                {"at": "missing", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "missing", "path": "/condition", "op": "equals", "value": true},
+                {"at": "missing", "path": "/error", "op": "absent"},
+                {"at": "emptyList", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "emptyList", "path": "/condition", "op": "equals", "value": true},
+                {"at": "emptyList", "path": "/error", "op": "absent"},
+                {"at": "list", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "list", "path": "/condition", "op": "equals", "value": false},
+                {"at": "list", "path": "/error", "op": "absent"},
+                {"at": "emptyStr", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "emptyStr", "path": "/condition", "op": "equals", "value": true},
+                {"at": "emptyStr", "path": "/error", "op": "absent"},
+                {"at": "str", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "str", "path": "/condition", "op": "equals", "value": false},
+                {"at": "str", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.arithmetic",
+            "requires": ["expression-common-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > arithmetic"],
+            "program": [
+                {"id": "add", "op": "expression", "source": "context.a + context.b", "context": {"a": 2, "b": 3}},
+                {"id": "mul", "op": "expression", "source": "context.a * 2", "context": {"a": 4}},
+                {"id": "mod", "op": "expression", "source": "10 mod 3"},
+                {"id": "div", "op": "expression", "source": "10 div 4"}
+            ],
+            "assertions": [
+                {"at": "add", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "add", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 5}},
+                {"at": "add", "path": "/error", "op": "absent"},
+                {"at": "mul", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "mul", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 8}},
+                {"at": "mul", "path": "/error", "op": "absent"},
+                {"at": "mod", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "mod", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 1}},
+                {"at": "mod", "path": "/error", "op": "absent"},
+                {"at": "div", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "div", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 2.5}},
+                {"at": "div", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.parentheses-and-precedence",
+            "requires": ["expression-common-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > parentheses and precedence"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "(context.a + context.b) == context.c", "context": {"a": 1, "b": 2, "c": 3}},
+                {"id": "c1", "op": "expression", "source": "context.a + context.b == context.c", "context": {"a": 1, "b": 2, "c": 3}},
+                {"id": "c2", "op": "expression", "source": "context.a == 1 || context.b == 99 && context.c == 99", "context": {"a": 1, "b": 2, "c": 3}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"},
+                {"at": "c1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c1", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c1", "path": "/error", "op": "absent"},
+                {"at": "c2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c2", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c2", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.bracket-string-key",
+            "requires": ["expression-common-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > bracket access with string key"],
+            "program": [
+                {"id": "c0", "op": "expression", "source": "context.map['a-b'] == 'hit'", "context": {"map": {"a-b": "hit"}}}
+            ],
+            "assertions": [
+                {"at": "c0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "c0", "path": "/condition", "op": "equals", "value": true},
+                {"at": "c0", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.parity.syntax-classification",
+            "description": "Syntax classification of valid, blank and malformed sources (isValidExpression).",
+            "requires": ["expression-common-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#isValidExpression > accepts valid expressions and blanks", "ui/src/simulation/elEvaluator.test.ts#isValidExpression > rejects malformed expressions"],
+            "program": [
+                {"id": "eq", "op": "expression", "source": "context.status == 'active'"},
+                {"id": "empty", "op": "expression", "source": ""},
+                {"id": "and", "op": "expression", "source": "context.a && context.b"},
+                {"id": "words", "op": "expression", "source": "this is not valid !!!"},
+                {"id": "unterminated", "op": "expression", "source": "context.status == 'unterminated"},
+                {"id": "parenMember", "op": "expression", "source": "context.(bad)"},
+                {"id": "dangling", "op": "expression", "source": "context.a &&"}
+            ],
+            "assertions": [
+                {"at": "eq", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "empty", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "and", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "words", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "unterminated", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "parenMember", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "dangling", "path": "/classification", "op": "equals", "value": "invalid"}
+            ]
         }
     ]
 }

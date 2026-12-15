@@ -55,7 +55,8 @@
                 "expression.dialect.map-literal",
                 "expression.dialect.lambda",
                 "expression.dialect.assignment-and-sequence",
-                "template.classify.engine-only-syntax"
+                "template.classify.engine-only-syntax",
+                "validation.rules.engine-only-task-title-syntax"
             ]
         },
         {
@@ -233,6 +234,83 @@
                 "Java adapter characterization 2026-12-14: '1 / -0' and '1 / (0 * -1)' observe nonFinite Infinity"
             ],
             "caseIds": ["expression.common.division-by-negative-zero"]
+        },
+        {
+            "id": "browser-edge-duplicate-rules",
+            "kind": "tracked-defect",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "Java and Python count timeout edges in DUPLICATE_EDGE and default edges in DUPLICATE_EDGE_PRIORITY; the browser validator excludes timeout edges from duplicate-edge pairs and default edges from priority counting.",
+            "rationale": "Unreconciled rule difference found by the task 19 audit. The browser unit tests assert the browser behavior and no Java test covers it; Python follows Java. Both outcomes are warnings, so runtime acceptance is unaffected. Encoded per profile until the validators are reconciled; it must not be widened to other codes.",
+            "sources": [
+                "engine/src/main/java/io/apitomy/flow/validation/WorkflowValidator.java:123-132 (DUPLICATE_EDGE over all edges)",
+                "engine/src/main/java/io/apitomy/flow/validation/WorkflowValidator.java:308-313 (DUPLICATE_EDGE_PRIORITY over all outgoing edges)",
+                "ui/src/validation/validateWorkflow.ts:105 (DUPLICATE_EDGE skips timeout edges)",
+                "ui/src/validation/validateWorkflow.ts:267-269 (priority counts skip default edges)",
+                "ui/src/validation/validateWorkflow.test.ts:187,471,483,495"
+            ],
+            "caseIds": [
+                "validation.rules.multiple-default-edges",
+                "validation.rules.default-sharing-priority-is-not-a-duplicate-priority",
+                "validation.rules.fallback-default-edge-is-not-redundant",
+                "validation.rules.timeout-edge-sharing-a-target-is-not-a-duplicate",
+                "validation.rules.timeout-edge-first-sharing-a-target-is-not-a-duplicate",
+                "validation.rules.duplicate-normal-edges-beside-a-timeout-edge"
+            ]
+        },
+        {
+            "id": "browser-null-workflow-identity",
+            "kind": "intentional",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "A JSON null workflow id or name is a decodable definition for Java/Python (MISSING_WORKFLOW_ID/NAME plus every semantic problem); the browser raw-shape preflight rejects the non-string field and reports only the shape problem.",
+            "rationale": "The browser validates untrusted imported JSON and stops at shape problems before normalizing; Java/Python decode null into an absent identity and continue. Blank or empty strings behave identically in all three.",
+            "sources": [
+                "ui/src/validation/workflowShape.ts:28-29 (typeof raw.id === 'string')",
+                "ui/src/validation/validateWorkflow.ts:15-16 (shape problems short-circuit)",
+                "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java:443 (missingWorkflowId)"
+            ],
+            "caseIds": ["validation.rules.missing-workflow-id", "validation.rules.missing-workflow-name"]
+        },
+        {
+            "id": "browser-blank-task-description",
+            "kind": "tracked-defect",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "The browser reports MISSING_TASK_DESCRIPTION for a whitespace-only description; Java and Python only report a description key that is absent.",
+            "rationale": "Unreconciled warning-rule difference found by the task 19 audit; Python follows Java. Absent descriptions agree in all three.",
+            "sources": [
+                "engine/src/main/java/io/apitomy/flow/validation/WorkflowValidator.java:406 (config().containsKey(\"description\"))",
+                "ui/src/validation/validateWorkflow.ts:368 (blank description check)",
+                "ui/src/validation/validateWorkflow.test.ts:353"
+            ],
+            "caseIds": ["validation.rules.whitespace-task-description"]
+        },
+        {
+            "id": "browser-start-input-default-validation",
+            "kind": "tracked-defect",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "The browser checks START input defaultValue types (DEFAULT_VALUE_TYPE_MISMATCH, untyped inputs as string); Java and Python check defaultValue only on human-task outputs.",
+            "rationale": "Unreconciled warning-rule difference found by the task 19 audit, related to the browser-only start-default application (browser-start-input-defaults). Python follows Java.",
+            "sources": [
+                "ui/src/validation/validateWorkflow.ts:423-429 (start input default check)",
+                "engine/src/main/java/io/apitomy/flow/validation/WorkflowValidator.java:619-624 (output defaults only)",
+                "ui/src/validation/validateWorkflow.test.ts:716-737"
+            ],
+            "caseIds": [
+                "validation.rules.start-input-default-type-mismatch",
+                "validation.rules.untyped-start-input-is-a-string"
+            ]
+        },
+        {
+            "id": "browser-automated-cycle-first-only",
+            "kind": "tracked-defect",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "Java and Python report AUTOMATED_CYCLE once per independent action-only cycle; the browser stops after the first cycle.",
+            "rationale": "WorkflowValidatorTest.detectsAllIndependentAutomatedCycles requires every independent cycle; the browser depth-first search returns after the first report. Warning only; encoded until the browser is fixed.",
+            "sources": [
+                "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java:374 (detectsAllIndependentAutomatedCycles)",
+                "engine/src/main/java/io/apitomy/flow/validation/WorkflowValidator.java:681-686",
+                "ui/src/validation/validateWorkflow.ts:645-648 (return after first cycle)"
+            ],
+            "caseIds": ["validation.rules.independent-automated-cycles"]
         }
     ]
 }

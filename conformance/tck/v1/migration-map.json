@@ -388,205 +388,296 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Passes a Java null source to evaluate(); the expression command source is a JSON string, so a null source is a native API-boundary input."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.emptyConditionReturnsTrue",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.emptyConditionReturnsTrue",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.empty-and-blank-conditions-are-true"
+            ],
+            "caseIds": [
+                "expression.parity.empty-and-blank-conditions-are-true"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.blankConditionReturnsTrue",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.blankConditionReturnsTrue",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.empty-and-blank-conditions-are-true"
+            ],
+            "caseIds": [
+                "expression.parity.empty-and-blank-conditions-are-true"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.simpleEquality",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.simpleEquality",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.simple-equality"
+            ],
+            "caseIds": [
+                "expression.parity.simple-equality"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.nestedMapAccess",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.nestedMapAccess",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.nested-map-access"
+            ],
+            "caseIds": [
+                "expression.parity.nested-map-access"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.numericComparison",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.numericComparison",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.numeric-comparison"
+            ],
+            "caseIds": [
+                "expression.parity.numeric-comparison"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.booleanLogic",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.booleanLogic",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.boolean-logic"
+            ],
+            "caseIds": [
+                "expression.parity.boolean-logic"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.nullSafeAccess",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.nullSafeAccess",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.missing-key-is-null"
+            ],
+            "caseIds": [
+                "expression.parity.missing-key-is-null"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.invalidExpressionThrows",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.invalidExpressionThrows",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.invalid-expressions"
+            ],
+            "caseIds": [
+                "expression.parity.invalid-expressions"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.evaluateWithContextAndEvent",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.evaluateWithContextAndEvent",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.context-and-event"
+            ],
+            "caseIds": [
+                "expression.parity.context-and-event"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.evaluateWithNestedEvent",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.evaluateWithNestedEvent",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.nested-event"
+            ],
+            "caseIds": [
+                "expression.parity.nested-event"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveReturnsValue",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.resolveReturnsValue",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.resolve-values"
+            ],
+            "caseIds": [
+                "expression.parity.resolve-values"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveNestedValue",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.resolveNestedValue",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.resolve-nested-values"
+            ],
+            "caseIds": [
+                "expression.parity.resolve-nested-values"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveNullOrBlankReturnsNull",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.resolveNullOrBlankReturnsNull",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.empty-and-blank-conditions-are-true"
+            ],
+            "caseIds": [
+                "expression.parity.empty-and-blank-conditions-are-true"
+            ],
+            "disposition": "native",
+            "reason": "A null expression source has no JSON command form (the expression command source is a string); the empty/blank rows are shared."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveInvalidExpressionThrows",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.resolveInvalidExpressionThrows",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.invalid-expressions"
+            ],
+            "caseIds": [
+                "expression.parity.invalid-expressions"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventReturnsValueFromEvent",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.resolveWithEventReturnsValueFromEvent",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.resolve-event-values"
+            ],
+            "caseIds": [
+                "expression.parity.resolve-event-values"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventSupportsNestedFieldAccess",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.resolveWithEventSupportsNestedFieldAccess",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.resolve-nested-event-field"
+            ],
+            "caseIds": [
+                "expression.parity.resolve-nested-event-field"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventCanReferenceBothContextAndEvent",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.resolveWithEventCanReferenceBothContextAndEvent",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.resolve-event-values"
+            ],
+            "caseIds": [
+                "expression.parity.resolve-event-values"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventBlankOrNullReturnsNull",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.resolveWithEventBlankOrNullReturnsNull",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.empty-and-blank-with-event-resolve-to-null"
+            ],
+            "caseIds": [
+                "expression.parity.empty-and-blank-with-event-resolve-to-null"
+            ],
+            "disposition": "native",
+            "reason": "A null expression source has no JSON command form (the expression command source is a string); the empty/blank rows are shared."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventInvalidExpressionThrows",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.resolveWithEventInvalidExpressionThrows",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.invalid-expressions"
+            ],
+            "caseIds": [
+                "expression.parity.invalid-expressions"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.jacksonObjectNodeNestedAccess",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.jacksonObjectNodeNestedAccess",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.parsed-json-nested-access"
+            ],
+            "caseIds": [
+                "expression.parity.parsed-json-nested-access"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.jacksonArrayAccessBracketNotation",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.jacksonArrayAccessBracketNotation",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.array-bracket-access"
+            ],
+            "caseIds": [
+                "expression.parity.array-bracket-access"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.jacksonArrayAccessDotNotationUnsupported",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
             "sourceSymbol": "ConditionEvaluatorTest.jacksonArrayAccessDotNotationUnsupported",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.array-dot-index-is-invalid"
+            ],
+            "caseIds": [
+                "expression.parity.array-dot-index-is-invalid"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ConformanceTest.java#ConformanceTest.expressionContract",
@@ -4336,783 +4427,1145 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.noStartNode",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.no-start-node"
+            ],
+            "caseIds": [
+                "validation.rules.no-start-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.multipleStartNodes",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.multipleStartNodes",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.multiple-start-nodes"
+            ],
+            "caseIds": [
+                "validation.rules.multiple-start-nodes"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noEndNode",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.noEndNode",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.no-end-node"
+            ],
+            "caseIds": [
+                "validation.rules.no-end-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidEdgeSource",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.invalidEdgeSource",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-edge-source"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-edge-source"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidEdgeTarget",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.invalidEdgeTarget",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-edge-target"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-edge-target"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateNodeId",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.duplicateNodeId",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-node-id"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-node-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateEdgeId",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.duplicateEdgeId",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-edge-id"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-edge-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.startHasIncoming",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.startHasIncoming",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.start-has-incoming"
+            ],
+            "caseIds": [
+                "validation.rules.start-has-incoming"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.endHasOutgoing",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.endHasOutgoing",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.end-has-outgoing"
+            ],
+            "caseIds": [
+                "validation.rules.end-has-outgoing"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingActionInputs",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingActionInputs",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-action-inputs-warning-and-no-missing-outputs"
+            ],
+            "caseIds": [
+                "validation.rules.missing-action-inputs-warning-and-no-missing-outputs"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingActionOutputsIsNotAProblem",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingActionOutputsIsNotAProblem",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-action-inputs-warning-and-no-missing-outputs"
+            ],
+            "caseIds": [
+                "validation.rules.missing-action-inputs-warning-and-no-missing-outputs"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingActionType",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingActionType",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-action-type"
+            ],
+            "caseIds": [
+                "validation.rules.missing-action-type"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noOutgoingEdges",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.noOutgoingEdges",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.no-outgoing-edges"
+            ],
+            "caseIds": [
+                "validation.rules.no-outgoing-edges"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.disconnectedNode",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.disconnectedNode",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.disconnected-node"
+            ],
+            "caseIds": [
+                "validation.rules.disconnected-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noDefaultEdge",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.noDefaultEdge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.no-default-edge"
+            ],
+            "caseIds": [
+                "validation.rules.no-default-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.multipleDefaultEdges",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.multipleDefaultEdges",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.multiple-default-edges"
+            ],
+            "caseIds": [
+                "validation.rules.multiple-default-edges"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingEventType",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingEventType",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-event-type"
+            ],
+            "caseIds": [
+                "validation.rules.missing-event-type"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.invalidLookbackIsError",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-lookback-forever",
+                "validation.rules.invalid-lookback-pt0s",
+                "validation.rules.invalid-lookback-minus-pt5m",
+                "validation.rules.invalid-lookback-p1m"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-lookback-forever",
+                "validation.rules.invalid-lookback-pt0s",
+                "validation.rules.invalid-lookback-minus-pt5m",
+                "validation.rules.invalid-lookback-p1m"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonStringLookbackIsError",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.nonStringLookbackIsError",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-lookback-number"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-lookback-number"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.validLookbackValuesAccepted",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.valid-lookback-run-start",
+                "validation.rules.valid-lookback-none",
+                "validation.rules.valid-lookback-pt10m",
+                "validation.rules.valid-lookback-p1dt2h"
+            ],
+            "caseIds": [
+                "validation.rules.valid-lookback-run-start",
+                "validation.rules.valid-lookback-none",
+                "validation.rules.valid-lookback-pt10m",
+                "validation.rules.valid-lookback-p1dt2h"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingTaskDescription",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingTaskDescription",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-task-description-and-outputs"
+            ],
+            "caseIds": [
+                "validation.rules.missing-task-description-and-outputs"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidTaskTitleExpressionIsAWarning",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.invalidTaskTitleExpressionIsAWarning",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-task-title-expression"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-task-title-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validTaskTitleExpressionHasNoProblem",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.validTaskTitleExpressionHasNoProblem",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.concatenating-task-title-expression"
+            ],
+            "caseIds": [
+                "validation.rules.concatenating-task-title-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidTaskBodyExpressionIsAWarning",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.invalidTaskBodyExpressionIsAWarning",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-task-body-malformed",
+                "validation.rules.invalid-task-body-unterminated"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-task-body-malformed",
+                "validation.rules.invalid-task-body-unterminated"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validTaskBodyTemplateHasNoProblem",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.validTaskBodyTemplateHasNoProblem",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.valid-markdown-task-body"
+            ],
+            "caseIds": [
+                "validation.rules.valid-markdown-task-body"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingTaskOutputs",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingTaskOutputs",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-task-description-and-outputs"
+            ],
+            "caseIds": [
+                "validation.rules.missing-task-description-and-outputs"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.selectWidgetWithoutOptionsWarns",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.selectWidgetWithoutOptionsWarns",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-select-without-options"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-select-without-options"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.selectWidgetWithOptionsIsClean",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.selectWidgetWithOptionsIsClean",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-select-with-options"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-select-with-options"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.malformedOptionWithoutValueWarns",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.malformedOptionWithoutValueWarns",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-option-without-value"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-option-without-value"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.widgetOnNonStringTypeWarns",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.widgetOnNonStringTypeWarns",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-textarea-on-number"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-textarea-on-number"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.defaultValueTypeMismatchWarns",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.defaultValueTypeMismatchWarns",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-default-type-mismatch"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-default-type-mismatch"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.minimalOutputsProduceNoMetadataWarnings",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.minimalOutputsProduceNoMetadataWarnings",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-minimal-output"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-minimal-output"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingWaitDuration",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingWaitDuration",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-wait-duration"
+            ],
+            "caseIds": [
+                "validation.rules.missing-wait-duration"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingStartInputs",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingStartInputs",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-start-inputs"
+            ],
+            "caseIds": [
+                "validation.rules.missing-start-inputs"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.detectsSingleAutomatedCycle",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.detectsSingleAutomatedCycle",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.single-automated-cycle"
+            ],
+            "caseIds": [
+                "validation.rules.single-automated-cycle"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.detectsAllIndependentAutomatedCycles",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.detectsAllIndependentAutomatedCycles",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.independent-automated-cycles"
+            ],
+            "caseIds": [
+                "validation.rules.independent-automated-cycles"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noAutomatedCycleForAcyclicActions",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.noAutomatedCycleForAcyclicActions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.acyclic-actions"
+            ],
+            "caseIds": [
+                "validation.rules.acyclic-actions"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nullIdActionNodeIsRejectedBeforeCycleDetection",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.nullIdActionNodeIsRejectedBeforeCycleDetection",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-node-id-precedes-cycle-detection"
+            ],
+            "caseIds": [
+                "validation.rules.missing-node-id-precedes-cycle-detection"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validWorkflowHasNoErrors",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.validWorkflowHasNoErrors",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.valid-workflow-has-no-errors"
+            ],
+            "caseIds": [
+                "validation.rules.valid-workflow-has-no-errors"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingWorkflowId",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingWorkflowId",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-workflow-id"
+            ],
+            "caseIds": [
+                "validation.rules.missing-workflow-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankWorkflowId",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.blankWorkflowId",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.blank-workflow-id"
+            ],
+            "caseIds": [
+                "validation.rules.blank-workflow-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingWorkflowName",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingWorkflowName",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-workflow-name"
+            ],
+            "caseIds": [
+                "validation.rules.missing-workflow-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankWorkflowName",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.blankWorkflowName",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.empty-workflow-name"
+            ],
+            "caseIds": [
+                "validation.rules.empty-workflow-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.emptyWorkflow",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.emptyWorkflow",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.empty-workflow"
+            ],
+            "caseIds": [
+                "validation.rules.empty-workflow"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingNodeId",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingNodeId",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-node-id"
+            ],
+            "caseIds": [
+                "validation.rules.missing-node-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingNodeName",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingNodeName",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-node-name"
+            ],
+            "caseIds": [
+                "validation.rules.missing-node-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingEdgeId",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingEdgeId",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-edge-id"
+            ],
+            "caseIds": [
+                "validation.rules.missing-edge-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.selfLoopEdge",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.selfLoopEdge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.self-loop-edge"
+            ],
+            "caseIds": [
+                "validation.rules.self-loop-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateEdge",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.duplicateEdge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-edge"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidActionTypeValue",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.invalidActionTypeValue",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-action-type-number"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-action-type-number"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankActionTypeValue",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.blankActionTypeValue",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-action-type-blank"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-action-type-blank"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidInputsType",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.invalidInputsType",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-inputs-type-string"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-inputs-type-string"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidOutputsType",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.invalidOutputsType",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-outputs-type-string"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-outputs-type-string"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.emptyActionInputExpression",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.emptyActionInputExpression",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.empty-action-input-expression"
+            ],
+            "caseIds": [
+                "validation.rules.empty-action-input-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.emptyTaskInputExpression",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.emptyTaskInputExpression",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.empty-task-input-expression"
+            ],
+            "caseIds": [
+                "validation.rules.empty-task-input-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.defaultEdgeWithCondition",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.defaultEdgeWithCondition",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.default-edge-with-condition"
+            ],
+            "caseIds": [
+                "validation.rules.default-edge-with-condition"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.singleConditionalEdge",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.singleConditionalEdge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.single-conditional-edge"
+            ],
+            "caseIds": [
+                "validation.rules.single-conditional-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.singleUnconditionalEdgeNoProblem",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.singleUnconditionalEdgeNoProblem",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.single-unconditional-edge-is-clean"
+            ],
+            "caseIds": [
+                "validation.rules.single-unconditional-edge-is-clean"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.redundantDefaultEdge",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.redundantDefaultEdge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.redundant-default-edge"
+            ],
+            "caseIds": [
+                "validation.rules.redundant-default-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.conditionalDefaultEdgeIsNotRedundant",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.conditionalDefaultEdgeIsNotRedundant",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.default-edge-with-condition"
+            ],
+            "caseIds": [
+                "validation.rules.default-edge-with-condition"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.fallbackDefaultEdgeIsNotRedundant",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.fallbackDefaultEdgeIsNotRedundant",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.fallback-default-edge-is-not-redundant"
+            ],
+            "caseIds": [
+                "validation.rules.fallback-default-edge-is-not-redundant"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.timeoutEdgesDoNotCountAsOutgoingEdges",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.timeoutEdgesDoNotCountAsOutgoingEdges",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.timeout-edges-do-not-count-as-outgoing"
+            ],
+            "caseIds": [
+                "validation.rules.timeout-edges-do-not-count-as-outgoing"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.timeoutEdgeIsNeverFlaggedAsRedundantDefault",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.timeoutEdgeIsNeverFlaggedAsRedundantDefault",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.timeout-edge-is-never-a-redundant-default"
+            ],
+            "caseIds": [
+                "validation.rules.timeout-edge-is-never-a-redundant-default"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidEventTypeValue",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.invalidEventTypeValue",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.validation.non-string-event-type-is-rejected"
+            ],
+            "caseIds": [
+                "events.validation.non-string-event-type-is-rejected"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankEventTypeValue",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.blankEventTypeValue",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-event-type-blank"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-event-type-blank"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidWaitDuration",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.invalidWaitDuration",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-wait-duration"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-wait-duration"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validWaitDuration",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.validWaitDuration",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.valid-wait-duration"
+            ],
+            "caseIds": [
+                "validation.rules.valid-wait-duration"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidInputDefinitionMissingName",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.invalidInputDefinitionMissingName",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.input-definition-without-name"
+            ],
+            "caseIds": [
+                "validation.rules.input-definition-without-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateInputName",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.duplicateInputName",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-input-name"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-input-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateOutputName",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.duplicateOutputName",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-action-output-name"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-action-output-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateOutputNameOnHumanTask",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.duplicateOutputNameOnHumanTask",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-human-task-output-name"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-human-task-output-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateEffectiveContextKeyViaContextKeyAlias",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.duplicateEffectiveContextKeyViaContextKeyAlias",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-effective-context-key"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-effective-context-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.distinctContextKeysDoNotCollide",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.distinctContextKeysDoNotCollide",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.distinct-context-keys"
+            ],
+            "caseIds": [
+                "validation.rules.distinct-context-keys"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingContextKeyOnEventOutputMapping",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingContextKeyOnEventOutputMapping",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-missing-context-key"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-missing-context-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingExpressionOnEventOutputMapping",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.missingExpressionOnEventOutputMapping",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-missing-expression"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-missing-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidExpressionOnEventOutputMapping",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.invalidExpressionOnEventOutputMapping",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-balanced-invalid-expression"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-balanced-invalid-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateContextKeyAcrossEventOutputMappings",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.duplicateContextKeyAcrossEventOutputMappings",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-duplicate-context-key"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-duplicate-context-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonStringContextKeyOnEventOutputMappingIsTreatedAsMissing",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.nonStringContextKeyOnEventOutputMappingIsTreatedAsMissing",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-non-string-context-key"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-non-string-context-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonStringExpressionOnEventOutputMappingIsTreatedAsMissing",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.nonStringExpressionOnEventOutputMappingIsTreatedAsMissing",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-non-string-expression"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-non-string-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonMapEventOutputMappingEntryIsTreatedAsMissingContextKey",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.nonMapEventOutputMappingEntryIsTreatedAsMissingContextKey",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-null-entry"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-null-entry"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validEventOutputMappingsProduceNoOutputMappingProblems",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.validEventOutputMappingsProduceNoOutputMappingProblems",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-valid-mapping"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-valid-mapping"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validatorHandlesNullEdgeTarget",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.validatorHandlesNullEdgeTarget",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.null-edge-target"
+            ],
+            "caseIds": [
+                "validation.rules.null-edge-target"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validatorHandlesNullEdgeSource",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.validatorHandlesNullEdgeSource",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.null-edge-source"
+            ],
+            "caseIds": [
+                "validation.rules.null-edge-source"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validatorHandlesNullConfigNode",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.validatorHandlesNullConfigNode",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.null-config-is-treated-as-empty"
+            ],
+            "caseIds": [
+                "validation.rules.null-config-is-treated-as-empty"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.balancedForkJoinHasNoParallelProblems",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.balancedForkJoinHasNoParallelProblems",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.balanced-action-fork-join"
+            ],
+            "caseIds": [
+                "validation.rules.balanced-action-fork-join"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.mixedForkEdgesIsError",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.mixedForkEdgesIsError",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.mixed-fork-edges-with-join"
+            ],
+            "caseIds": [
+                "validation.rules.mixed-fork-edges-with-join"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.forkBranchReachingEndIsError",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
             "sourceSymbol": "WorkflowValidatorTest.forkBranchReachingEndIsError",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.fork-branches-reaching-separate-ends"
+            ],
+            "caseIds": [
+                "validation.rules.fork-branches-reaching-separate-ends"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/changeset/appliedLayout.test.ts#changesStructure > is true for node and edge additions and removals and for re-pointed edges",
@@ -8370,124 +8823,177 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Passes a JavaScript null source to evaluateCondition(); native API-boundary input (no JSON command form)."
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > empty condition returns true",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > empty condition returns true",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.empty-and-blank-conditions-are-true"
+            ],
+            "caseIds": [
+                "expression.parity.empty-and-blank-conditions-are-true"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > blank condition returns true",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > blank condition returns true",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.empty-and-blank-conditions-are-true"
+            ],
+            "caseIds": [
+                "expression.parity.empty-and-blank-conditions-are-true"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > simple equality",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > simple equality",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.simple-equality"
+            ],
+            "caseIds": [
+                "expression.parity.simple-equality"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > nested map access",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > nested map access",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.nested-map-access"
+            ],
+            "caseIds": [
+                "expression.parity.nested-map-access"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > numeric comparison",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > numeric comparison",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.numeric-comparison"
+            ],
+            "caseIds": [
+                "expression.parity.numeric-comparison"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > boolean logic",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > boolean logic",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.boolean-logic"
+            ],
+            "caseIds": [
+                "expression.parity.boolean-logic"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > null-safe access (missing key is null)",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > null-safe access (missing key is null)",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.missing-key-is-null"
+            ],
+            "caseIds": [
+                "expression.parity.missing-key-is-null"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > invalid expression throws",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > invalid expression throws",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.invalid-expressions"
+            ],
+            "caseIds": [
+                "expression.parity.invalid-expressions"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > evaluate with context and event",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > evaluate with context and event",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.context-and-event"
+            ],
+            "caseIds": [
+                "expression.parity.context-and-event"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > evaluate with nested event",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > evaluate with nested event",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.nested-event"
+            ],
+            "caseIds": [
+                "expression.parity.nested-event"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > nested object access (parsed JSON)",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > nested object access (parsed JSON)",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.parsed-json-nested-access"
+            ],
+            "caseIds": [
+                "expression.parity.parsed-json-nested-access"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > array access via bracket notation",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > array access via bracket notation",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.array-bracket-access"
+            ],
+            "caseIds": [
+                "expression.parity.array-bracket-access"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > array access via dot notation is unsupported (throws)",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > array access via dot notation is unsupported (throws)",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.array-dot-index-is-invalid"
+            ],
+            "caseIds": [
+                "expression.parity.array-dot-index-is-invalid"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > non-boolean result coerces to false (matches Boolean.TRUE.equals)",
@@ -8507,126 +9013,184 @@
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "resolveExpression — parity with ConditionEvaluatorTest > resolve returns value",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.resolve-values"
+            ],
+            "caseIds": [
+                "expression.parity.resolve-values"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve nested value",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "resolveExpression — parity with ConditionEvaluatorTest > resolve nested value",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.resolve-nested-values"
+            ],
+            "caseIds": [
+                "expression.parity.resolve-nested-values"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve null or blank returns null",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "resolveExpression — parity with ConditionEvaluatorTest > resolve null or blank returns null",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.empty-and-blank-conditions-are-true"
+            ],
+            "caseIds": [
+                "expression.parity.empty-and-blank-conditions-are-true"
+            ],
+            "disposition": "native",
+            "reason": "A null expression source has no JSON command form (the expression command source is a string); the empty/blank rows are shared."
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve invalid expression throws",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "resolveExpression — parity with ConditionEvaluatorTest > resolve invalid expression throws",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.invalid-expressions"
+            ],
+            "caseIds": [
+                "expression.parity.invalid-expressions"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > numeric coercion in equality (number vs numeric string)",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "EL coercion and keyword operators > numeric coercion in equality (number vs numeric string)",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.numeric-string-equality"
+            ],
+            "caseIds": [
+                "expression.parity.numeric-string-equality"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > comparison operators",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "EL coercion and keyword operators > comparison operators",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.comparison-operators"
+            ],
+            "caseIds": [
+                "expression.parity.comparison-operators"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > relational operators against null are false",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "EL coercion and keyword operators > relational operators against null are false",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.relational-against-null-is-false"
+            ],
+            "caseIds": [
+                "expression.parity.relational-against-null-is-false"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > keyword operators (and, or, not, eq, ne, gt, lt)",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "EL coercion and keyword operators > keyword operators (and, or, not, eq, ne, gt, lt)",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.keyword-operators"
+            ],
+            "caseIds": [
+                "expression.parity.keyword-operators"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > empty operator",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "EL coercion and keyword operators > empty operator",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.empty-operator"
+            ],
+            "caseIds": [
+                "expression.parity.empty-operator"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > arithmetic",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "EL coercion and keyword operators > arithmetic",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.arithmetic"
+            ],
+            "caseIds": [
+                "expression.parity.arithmetic"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > parentheses and precedence",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "EL coercion and keyword operators > parentheses and precedence",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.parentheses-and-precedence"
+            ],
+            "caseIds": [
+                "expression.parity.parentheses-and-precedence"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#EL coercion and keyword operators > bracket access with string key",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "EL coercion and keyword operators > bracket access with string key",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.bracket-string-key"
+            ],
+            "caseIds": [
+                "expression.parity.bracket-string-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#isValidExpression > accepts valid expressions and blanks",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "isValidExpression > accepts valid expressions and blanks",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.syntax-classification"
+            ],
+            "caseIds": [
+                "expression.parity.syntax-classification"
+            ],
+            "disposition": "native",
+            "reason": "A null expression source has no JSON command form (the expression command source is a string); the empty/blank rows are shared."
         },
         {
             "sourceId": "ui/src/simulation/elEvaluator.test.ts#isValidExpression > rejects malformed expressions",
             "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
             "sourceSymbol": "isValidExpression > rejects malformed expressions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "expression.parity.syntax-classification"
+            ],
+            "caseIds": [
+                "expression.parity.syntax-classification"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/parallelRegions.test.ts#analyzeParallelRegions > classifies a fork and its matching join",
@@ -11058,207 +11622,309 @@
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > structural rules > NO_START_NODE when no start",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.no-start-node"
+            ],
+            "caseIds": [
+                "validation.rules.no-start-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > MULTIPLE_START_NODES",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > structural rules > MULTIPLE_START_NODES",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.multiple-start-nodes"
+            ],
+            "caseIds": [
+                "validation.rules.multiple-start-nodes"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > NO_END_NODE",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > structural rules > NO_END_NODE",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.no-end-node-start-only"
+            ],
+            "caseIds": [
+                "validation.rules.no-end-node-start-only"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > INVALID_EDGE_SOURCE",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > structural rules > INVALID_EDGE_SOURCE",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-edge-source"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-edge-source"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > INVALID_EDGE_TARGET",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > structural rules > INVALID_EDGE_TARGET",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-edge-target"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-edge-target"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > DUPLICATE_NODE_ID",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > structural rules > DUPLICATE_NODE_ID",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-node-id-without-edges"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-node-id-without-edges"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > DUPLICATE_EDGE_ID",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > structural rules > DUPLICATE_EDGE_ID",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-edge-id"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-edge-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > START_HAS_INCOMING",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > structural rules > START_HAS_INCOMING",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.start-has-incoming"
+            ],
+            "caseIds": [
+                "validation.rules.start-has-incoming"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > END_HAS_OUTGOING",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > structural rules > END_HAS_OUTGOING",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.end-has-outgoing"
+            ],
+            "caseIds": [
+                "validation.rules.end-has-outgoing"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > MISSING_ACTION_TYPE",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > structural rules > MISSING_ACTION_TYPE",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-action-type"
+            ],
+            "caseIds": [
+                "validation.rules.missing-action-type"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > connectivity rules > DISCONNECTED_NODE",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > connectivity rules > DISCONNECTED_NODE",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.disconnected-node"
+            ],
+            "caseIds": [
+                "validation.rules.disconnected-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > connectivity rules > NO_OUTGOING_EDGES",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > connectivity rules > NO_OUTGOING_EDGES",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.no-outgoing-edges"
+            ],
+            "caseIds": [
+                "validation.rules.no-outgoing-edges"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > NO_DEFAULT_EDGE with conditional edges",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > edge/condition rules > NO_DEFAULT_EDGE with conditional edges",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.no-default-edge"
+            ],
+            "caseIds": [
+                "validation.rules.no-default-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > MULTIPLE_DEFAULT_EDGES",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > edge/condition rules > MULTIPLE_DEFAULT_EDGES",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.multiple-default-edges"
+            ],
+            "caseIds": [
+                "validation.rules.multiple-default-edges"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > INVALID_CONDITION for unbalanced parentheses",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > edge/condition rules > INVALID_CONDITION for unbalanced parentheses",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.condition-unbalanced-parentheses"
+            ],
+            "caseIds": [
+                "validation.rules.condition-unbalanced-parentheses"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > INVALID_CONDITION for unclosed string literal",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > edge/condition rules > INVALID_CONDITION for unclosed string literal",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.condition-unclosed-string"
+            ],
+            "caseIds": [
+                "validation.rules.condition-unclosed-string"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > INVALID_CONDITION for unbalanced brackets",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > edge/condition rules > INVALID_CONDITION for unbalanced brackets",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.condition-unbalanced-brackets"
+            ],
+            "caseIds": [
+                "validation.rules.condition-unbalanced-brackets"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > no INVALID_CONDITION for valid expression",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > edge/condition rules > no INVALID_CONDITION for valid expression",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.condition-valid-expression"
+            ],
+            "caseIds": [
+                "validation.rules.condition-valid-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > no INVALID_CONDITION for escaped quote inside string",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > edge/condition rules > no INVALID_CONDITION for escaped quote inside string",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.condition-escaped-quote"
+            ],
+            "caseIds": [
+                "validation.rules.condition-escaped-quote"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > no INVALID_CONDITION for escaped backslash before closing quote",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > edge/condition rules > no INVALID_CONDITION for escaped backslash before closing quote",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.condition-escaped-backslash"
+            ],
+            "caseIds": [
+                "validation.rules.condition-escaped-backslash"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > no DUPLICATE_EDGE_PRIORITY when default edge shares priority with conditional",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > edge/condition rules > no DUPLICATE_EDGE_PRIORITY when default edge shares priority with conditional",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.default-sharing-priority-is-not-a-duplicate-priority"
+            ],
+            "caseIds": [
+                "validation.rules.default-sharing-priority-is-not-a-duplicate-priority"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > MISSING_EVENT_TYPE",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > MISSING_EVENT_TYPE",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-event-type"
+            ],
+            "caseIds": [
+                "validation.rules.missing-event-type"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > INVALID_LOOKBACK for %s",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "validation.rules.invalid-lookback-forever",
+                "validation.rules.invalid-lookback-pt0s",
+                "validation.rules.invalid-lookback-p0d",
+                "validation.rules.invalid-lookback-minus-pt5m",
+                "validation.rules.invalid-lookback-p1m",
+                "validation.rules.invalid-lookback-pt"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-lookback-forever",
+                "validation.rules.invalid-lookback-pt0s",
+                "validation.rules.invalid-lookback-p0d",
+                "validation.rules.invalid-lookback-minus-pt5m",
+                "validation.rules.invalid-lookback-p1m",
+                "validation.rules.invalid-lookback-pt"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "['forever', 'PT0S', 'P0D', '-PT5M', 'P1M', 'PT']",
@@ -11277,9 +11943,21 @@
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > accepts lookback %s",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "validation.rules.valid-lookback-run-start",
+                "validation.rules.valid-lookback-none",
+                "validation.rules.valid-lookback-pt10m",
+                "validation.rules.valid-lookback-p1dt2h",
+                "validation.rules.valid-lookback-pt0-5s"
+            ],
+            "caseIds": [
+                "validation.rules.valid-lookback-run-start",
+                "validation.rules.valid-lookback-none",
+                "validation.rules.valid-lookback-pt10m",
+                "validation.rules.valid-lookback-p1dt2h",
+                "validation.rules.valid-lookback-pt0-5s"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "['run-start', 'none', 'PT10M', 'P1DT2H', 'PT0.5S']",
@@ -11297,693 +11975,1003 @@
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > MISSING_START_INPUTS",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.missing-start-inputs"
+            ],
+            "caseIds": [
+                "validation.rules.missing-start-inputs"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > EMPTY_ACTION_INPUT_EXPRESSION when action input has empty expression",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > EMPTY_ACTION_INPUT_EXPRESSION when action input has empty expression",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.empty-action-input-expression"
+            ],
+            "caseIds": [
+                "validation.rules.empty-action-input-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > no EMPTY_ACTION_INPUT_EXPRESSION when all expressions filled",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > no EMPTY_ACTION_INPUT_EXPRESSION when all expressions filled",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.filled-action-input-expressions"
+            ],
+            "caseIds": [
+                "validation.rules.filled-action-input-expressions"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > EMPTY_TASK_INPUT_EXPRESSION when human task input has empty expression",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > EMPTY_TASK_INPUT_EXPRESSION when human task input has empty expression",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.empty-task-input-expression"
+            ],
+            "caseIds": [
+                "validation.rules.empty-task-input-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > no EMPTY_TASK_INPUT_EXPRESSION when all expressions filled",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > no EMPTY_TASK_INPUT_EXPRESSION when all expressions filled",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.filled-task-input-expressions"
+            ],
+            "caseIds": [
+                "validation.rules.filled-task-input-expressions"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_TASK_BODY_EXPRESSION warning for a malformed or unterminated body",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > INVALID_TASK_BODY_EXPRESSION warning for a malformed or unterminated body",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-task-body-malformed",
+                "validation.rules.invalid-task-body-unterminated"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-task-body-malformed",
+                "validation.rules.invalid-task-body-unterminated"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts a valid markdown body template",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > accepts a valid markdown body template",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.valid-markdown-task-body"
+            ],
+            "caseIds": [
+                "validation.rules.valid-markdown-task-body"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_TASK_TITLE_EXPRESSION warning for malformed title",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > INVALID_TASK_TITLE_EXPRESSION warning for malformed title",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-task-title-expression"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-task-title-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts a concatenating title expression",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > accepts a concatenating title expression",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.concatenating-task-title-expression"
+            ],
+            "caseIds": [
+                "validation.rules.concatenating-task-title-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > UNSUPPORTED_EXPRESSION_DIALECT for a title using engine-only syntax",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > UNSUPPORTED_EXPRESSION_DIALECT for a title using engine-only syntax",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.engine-only-task-title-syntax"
+            ],
+            "caseIds": [
+                "validation.rules.engine-only-task-title-syntax"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > MISSING_TASK_DESCRIPTION for whitespace-only description",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > MISSING_TASK_DESCRIPTION for whitespace-only description",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.whitespace-task-description"
+            ],
+            "caseIds": [
+                "validation.rules.whitespace-task-description"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > rejects object match configs before checking duplicate receivers",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > semantic rules > rejects object match configs before checking duplicate receivers",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.object-match-configs-are-rejected"
+            ],
+            "caseIds": [
+                "validation.rules.object-match-configs-are-rejected"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > valid workflows > valid workflow has no errors",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > valid workflows > valid workflow has no errors",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.valid-workflow-has-no-errors"
+            ],
+            "caseIds": [
+                "validation.rules.valid-workflow-has-no-errors"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > workflow identity > MISSING_WORKFLOW_ID when id is empty",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > workflow identity > MISSING_WORKFLOW_ID when id is empty",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.empty-workflow-id"
+            ],
+            "caseIds": [
+                "validation.rules.empty-workflow-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > workflow identity > MISSING_WORKFLOW_NAME when name is empty",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > workflow identity > MISSING_WORKFLOW_NAME when name is empty",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.empty-workflow-name"
+            ],
+            "caseIds": [
+                "validation.rules.empty-workflow-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > empty workflow > EMPTY_WORKFLOW when no nodes",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > empty workflow > EMPTY_WORKFLOW when no nodes",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.empty-workflow"
+            ],
+            "caseIds": [
+                "validation.rules.empty-workflow"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > node identity > MISSING_NODE_ID when id is empty",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > node identity > MISSING_NODE_ID when id is empty",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.empty-node-id"
+            ],
+            "caseIds": [
+                "validation.rules.empty-node-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > node identity > MISSING_NODE_NAME when name is empty",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > node identity > MISSING_NODE_NAME when name is empty",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.empty-node-name"
+            ],
+            "caseIds": [
+                "validation.rules.empty-node-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge identity > MISSING_EDGE_ID when id is empty",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > edge identity > MISSING_EDGE_ID when id is empty",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.empty-edge-id"
+            ],
+            "caseIds": [
+                "validation.rules.empty-edge-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > self-loop edge > SELF_LOOP_EDGE when source equals target",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > self-loop edge > SELF_LOOP_EDGE when source equals target",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.self-loop-edge"
+            ],
+            "caseIds": [
+                "validation.rules.self-loop-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate edge > DUPLICATE_EDGE when same source and target",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > duplicate edge > DUPLICATE_EDGE when same source and target",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-edge"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate edge > no DUPLICATE_EDGE when a timeout edge shares a target with a normal edge",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > duplicate edge > no DUPLICATE_EDGE when a timeout edge shares a target with a normal edge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.timeout-edge-sharing-a-target-is-not-a-duplicate"
+            ],
+            "caseIds": [
+                "validation.rules.timeout-edge-sharing-a-target-is-not-a-duplicate"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate edge > no DUPLICATE_EDGE when the timeout edge comes first",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > duplicate edge > no DUPLICATE_EDGE when the timeout edge comes first",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.timeout-edge-first-sharing-a-target-is-not-a-duplicate"
+            ],
+            "caseIds": [
+                "validation.rules.timeout-edge-first-sharing-a-target-is-not-a-duplicate"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate edge > DUPLICATE_EDGE still reported for two normal edges alongside a timeout edge",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > duplicate edge > DUPLICATE_EDGE still reported for two normal edges alongside a timeout edge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-normal-edges-beside-a-timeout-edge"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-normal-edges-beside-a-timeout-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > action type value > INVALID_ACTION_TYPE_VALUE when actionType is a number",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > action type value > INVALID_ACTION_TYPE_VALUE when actionType is a number",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-action-type-number"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-action-type-number"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > action type value > INVALID_ACTION_TYPE_VALUE when actionType is blank",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > action type value > INVALID_ACTION_TYPE_VALUE when actionType is blank",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-action-type-blank"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-action-type-blank"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid inputs type > INVALID_INPUTS_TYPE when inputs is a string",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > invalid inputs type > INVALID_INPUTS_TYPE when inputs is a string",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-inputs-type-string"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-inputs-type-string"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid inputs type > INVALID_INPUTS_TYPE when inputs is an array",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > invalid inputs type > INVALID_INPUTS_TYPE when inputs is an array",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-inputs-type-array"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-inputs-type-array"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid outputs type > INVALID_OUTPUTS_TYPE when outputs is a string",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > invalid outputs type > INVALID_OUTPUTS_TYPE when outputs is a string",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-outputs-type-string"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-outputs-type-string"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > default edge with condition > DEFAULT_EDGE_WITH_CONDITION",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > default edge with condition > DEFAULT_EDGE_WITH_CONDITION",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.default-edge-with-condition"
+            ],
+            "caseIds": [
+                "validation.rules.default-edge-with-condition"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > single conditional edge > SINGLE_CONDITIONAL_EDGE when only edge has condition",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > single conditional edge > SINGLE_CONDITIONAL_EDGE when only edge has condition",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.single-conditional-edge"
+            ],
+            "caseIds": [
+                "validation.rules.single-conditional-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > single conditional edge > no SINGLE_CONDITIONAL_EDGE when edge is unconditional",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > single conditional edge > no SINGLE_CONDITIONAL_EDGE when edge is unconditional",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.single-unconditional-edge-is-clean"
+            ],
+            "caseIds": [
+                "validation.rules.single-unconditional-edge-is-clean"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > REDUNDANT_DEFAULT_EDGE on the edge when the only outgoing edge is an unconditional default",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > redundant default edge > REDUNDANT_DEFAULT_EDGE on the edge when the only outgoing edge is an unconditional default",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.redundant-default-edge"
+            ],
+            "caseIds": [
+                "validation.rules.redundant-default-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE when the only default edge has a condition",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE when the only default edge has a condition",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.default-edge-with-condition"
+            ],
+            "caseIds": [
+                "validation.rules.default-edge-with-condition"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE when the default is a fallback for other edges",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE when the default is a fallback for other edges",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.fallback-default-edge-is-not-redundant"
+            ],
+            "caseIds": [
+                "validation.rules.fallback-default-edge-is-not-redundant"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE for a single non-default edge",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE for a single non-default edge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.single-non-default-edge-is-not-redundant"
+            ],
+            "caseIds": [
+                "validation.rules.single-non-default-edge-is-not-redundant"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > timeout edges do not count as outgoing edges",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > redundant default edge > timeout edges do not count as outgoing edges",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.timeout-edges-do-not-count-as-outgoing"
+            ],
+            "caseIds": [
+                "validation.rules.timeout-edges-do-not-count-as-outgoing"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > never flags a timeout edge",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > redundant default edge > never flags a timeout edge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.timeout-edge-is-never-a-redundant-default"
+            ],
+            "caseIds": [
+                "validation.rules.timeout-edge-is-never-a-redundant-default"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid event type value > INVALID_EVENT_TYPE_VALUE when eventType is a number",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > invalid event type value > INVALID_EVENT_TYPE_VALUE when eventType is a number",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.validation.non-string-event-type-is-rejected"
+            ],
+            "caseIds": [
+                "events.validation.non-string-event-type-is-rejected"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid event type value > INVALID_EVENT_TYPE_VALUE when eventType is blank",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > invalid event type value > INVALID_EVENT_TYPE_VALUE when eventType is blank",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-event-type-blank"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-event-type-blank"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid wait duration > INVALID_WAIT_DURATION when duration is not ISO 8601",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > invalid wait duration > INVALID_WAIT_DURATION when duration is not ISO 8601",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.invalid-wait-duration"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-wait-duration"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid wait duration > no INVALID_WAIT_DURATION for valid ISO 8601",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > invalid wait duration > no INVALID_WAIT_DURATION for valid ISO 8601",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.valid-wait-duration"
+            ],
+            "caseIds": [
+                "validation.rules.valid-wait-duration"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > input definition validation > INVALID_INPUT_DEFINITION when input has no name",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > input definition validation > INVALID_INPUT_DEFINITION when input has no name",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.input-definition-without-name"
+            ],
+            "caseIds": [
+                "validation.rules.input-definition-without-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > input definition validation > INVALID_INPUT_DEFINITION when input name is blank",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > input definition validation > INVALID_INPUT_DEFINITION when input name is blank",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.input-definition-blank-name"
+            ],
+            "caseIds": [
+                "validation.rules.input-definition-blank-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate input name > DUPLICATE_INPUT_NAME when start has duplicate inputs",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > duplicate input name > DUPLICATE_INPUT_NAME when start has duplicate inputs",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-input-name"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-input-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > start input default value > DEFAULT_VALUE_TYPE_MISMATCH when a start input default does not match its type",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > start input default value > DEFAULT_VALUE_TYPE_MISMATCH when a start input default does not match its type",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.start-input-default-type-mismatch"
+            ],
+            "caseIds": [
+                "validation.rules.start-input-default-type-mismatch"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > start input default value > treats an untyped start input as string",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > start input default value > treats an untyped start input as string",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.untyped-start-input-is-a-string"
+            ],
+            "caseIds": [
+                "validation.rules.untyped-start-input-is-a-string"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > start input default value > no DEFAULT_VALUE_TYPE_MISMATCH when start input defaults match their types",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > start input default value > no DEFAULT_VALUE_TYPE_MISMATCH when start input defaults match their types",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.start-input-defaults-matching-types"
+            ],
+            "caseIds": [
+                "validation.rules.start-input-defaults-matching-types"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME on action node",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME on action node",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-action-output-name"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-action-output-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME on human task node",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME on human task node",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-human-task-output-name"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-human-task-output-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME when a contextKey alias collides with another output",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME when a contextKey alias collides with another output",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.duplicate-effective-context-key"
+            ],
+            "caseIds": [
+                "validation.rules.duplicate-effective-context-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > no DUPLICATE_OUTPUT_NAME when contextKeys are distinct",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > duplicate output name > no DUPLICATE_OUTPUT_NAME when contextKeys are distinct",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.distinct-context-keys"
+            ],
+            "caseIds": [
+                "validation.rules.distinct-context-keys"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when a mapping has no contextKey",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when a mapping has no contextKey",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-missing-context-key"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-missing-context-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_EXPRESSION when a mapping has no expression",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > MISSING_OUTPUT_EXPRESSION when a mapping has no expression",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-missing-expression"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-missing-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > accepts a complete correlationKey",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > accepts a complete correlationKey",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.correlation-key-complete"
+            ],
+            "caseIds": [
+                "validation.rules.correlation-key-complete"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_CORRELATION_KEY_EXPRESSION when an expression is absent",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > MISSING_CORRELATION_KEY_EXPRESSION when an expression is absent",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.correlation-key-missing-expression"
+            ],
+            "caseIds": [
+                "validation.rules.correlation-key-missing-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > INVALID_CORRELATION_KEY_EXPRESSION when an expression does not parse",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > INVALID_CORRELATION_KEY_EXPRESSION when an expression does not parse",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.correlation-key-unparseable"
+            ],
+            "caseIds": [
+                "validation.rules.correlation-key-unparseable"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > INVALID_CORRELATION_KEY when correlationKey is not an object",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > INVALID_CORRELATION_KEY when correlationKey is not an object",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.correlation-key-not-an-object"
+            ],
+            "caseIds": [
+                "validation.rules.correlation-key-not-an-object"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > INVALID_OUTPUT_EXPRESSION when a mapping's expression is not valid EL",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > INVALID_OUTPUT_EXPRESSION when a mapping's expression is not valid EL",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-unbalanced-expression"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-unbalanced-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > DUPLICATE_OUTPUT_NAME when two mappings on the same node share a contextKey",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > DUPLICATE_OUTPUT_NAME when two mappings on the same node share a contextKey",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-duplicate-context-key"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-duplicate-context-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > no output-mapping problems for a valid mapping",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > no output-mapping problems for a valid mapping",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-valid-mapping"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-valid-mapping"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > INVALID_OUTPUT_EXPRESSION for a malformed expression that is delimiter-balanced",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > INVALID_OUTPUT_EXPRESSION for a malformed expression that is delimiter-balanced",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-balanced-invalid-expression"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-balanced-invalid-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when contextKey is not a string",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when contextKey is not a string",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-non-string-context-key"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-non-string-context-key"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_EXPRESSION when expression is not a string",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > MISSING_OUTPUT_EXPRESSION when expression is not a string",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-non-string-expression"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-non-string-expression"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when a mapping entry is not an object",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when a mapping entry is not an object",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.event-mapping-null-entry"
+            ],
+            "caseIds": [
+                "validation.rules.event-mapping-null-entry"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > SELECT_MISSING_OPTIONS when select widget has no options",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > human-task output metadata > SELECT_MISSING_OPTIONS when select widget has no options",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-select-without-options"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-select-without-options"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > no SELECT_MISSING_OPTIONS when select widget has options",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > human-task output metadata > no SELECT_MISSING_OPTIONS when select widget has options",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-select-with-options"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-select-with-options"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > MALFORMED_OUTPUT_OPTION when an option has no value",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > human-task output metadata > MALFORMED_OUTPUT_OPTION when an option has no value",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-option-without-value"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-option-without-value"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > WIDGET_TYPE_MISMATCH when widget set on a non-string type",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > human-task output metadata > WIDGET_TYPE_MISMATCH when widget set on a non-string type",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-select-on-number"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-select-on-number"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > DEFAULT_VALUE_TYPE_MISMATCH when default does not match type",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > human-task output metadata > DEFAULT_VALUE_TYPE_MISMATCH when default does not match type",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-default-type-mismatch"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-default-type-mismatch"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > no DEFAULT_VALUE_TYPE_MISMATCH when default matches type",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > human-task output metadata > no DEFAULT_VALUE_TYPE_MISMATCH when default matches type",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-default-matching-type"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-default-matching-type"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > minimal output (name/type/required only) produces no metadata warnings",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > human-task output metadata > minimal output (name/type/required only) produces no metadata warnings",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.task-output-minimal-output"
+            ],
+            "caseIds": [
+                "validation.rules.task-output-minimal-output"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > parallel structure > no longer emits the retired UNCONDITIONAL_MULTIPLE_EDGES warning",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > parallel structure > no longer emits the retired UNCONDITIONAL_MULTIPLE_EDGES warning",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.balanced-wait-fork-join"
+            ],
+            "caseIds": [
+                "validation.rules.balanced-wait-fork-join"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > parallel structure > a well-formed structured fork/join produces no parallel-structure errors",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > parallel structure > a well-formed structured fork/join produces no parallel-structure errors",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.balanced-wait-fork-join"
+            ],
+            "caseIds": [
+                "validation.rules.balanced-wait-fork-join"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > parallel structure > MIXED_FORK_EDGES when a node mixes unconditional and conditional edges",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > parallel structure > MIXED_FORK_EDGES when a node mixes unconditional and conditional edges",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.mixed-fork-edges-to-ends"
+            ],
+            "caseIds": [
+                "validation.rules.mixed-fork-edges-to-ends"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > parallel structure > PARALLEL_BRANCH_REACHES_END when a branch can hit END before the join",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > parallel structure > PARALLEL_BRANCH_REACHES_END when a branch can hit END before the join",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.fork-branch-reaching-end-before-join"
+            ],
+            "caseIds": [
+                "validation.rules.fork-branch-reaching-end-before-join"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > parallel structure > skips parallel analysis when there are edge-reference errors",
             "sourceFile": "ui/src/validation/validateWorkflow.test.ts",
             "sourceSymbol": "validateWorkflow > parallel structure > skips parallel analysis when there are edge-reference errors",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.edge-reference-errors-skip-parallel-analysis"
+            ],
+            "caseIds": [
+                "validation.rules.edge-reference-errors-skip-parallel-analysis"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/tck/TckAdapterTest.java#TckAdapterTest.describeThenRuntimeThenExpressionShareOneProcessWithoutLeaks",

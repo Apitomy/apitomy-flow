@@ -27,7 +27,8 @@ FILES = {  # path: (category, description, modules)
     "cases/introspection.json": ("introspection", "Info method eligibility and metadata for parked nodes (Java-backed scenarios).", ["g_info"]),
     "cases/history.json": ("history", "History inputs, human-task titles and bodies captured per visit (Java-backed scenarios).", ["g_history"]),
     "cases/parallel.json": ("parallel", None, ["g_parallel"]),
-    "cases/expressions.json": ("expressions", None, ["g_expressions"]),
+    "cases/expressions.json": ("expressions", None, ["g_expressions", "g_conditions"]),
+    "cases/validation.json": ("validation", None, ["g_validation"]),
     "cases/templates.json": ("templates", "Text template parsing, classification and rendering (hand-authored, characterized against Java and browser).", ["g_templates"]),
 }
 

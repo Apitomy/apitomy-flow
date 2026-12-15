@@ -5,8 +5,13 @@ from pathlib import Path
 from typing import Any
 
 from flow_tck.corpus import load_corpus
-from flow_tck.inventory import (SourceTest, draft_migration_records, family_row_ids, inventory_sources,
-                                validate_inventory)
+from flow_tck.inventory import (
+    SourceTest,
+    draft_migration_records,
+    family_row_ids,
+    inventory_sources,
+    validate_inventory,
+)
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[3]
 CORPUS_ROOT: Path = REPO_ROOT / "conformance" / "tck" / "v1"

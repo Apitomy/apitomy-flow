@@ -57,7 +57,12 @@ NATIVE = {
         "Exercises Java HumanTaskInfo convenience constructors, not engine behavior.",
 }
 
-MODULES = ["g_lifecycle", "g_loan", "g_actions", "g_recovery", "g_events", "g_info", "g_history", "g_parallel", "g_expressions", "g_templates"]
+from mapmanual import MANUAL_MIXED, MANUAL_NATIVE, MANUAL_SHARED
+
+MIXED.update(MANUAL_MIXED)
+NATIVE.update(MANUAL_NATIVE)
+
+MODULES = ["g_lifecycle", "g_loan", "g_actions", "g_recovery", "g_events", "g_info", "g_history", "g_parallel", "g_expressions", "g_templates", "g_validation", "g_conditions"]
 
 
 def main():
@@ -70,6 +75,10 @@ def main():
                 if "/src/main/" in p:
                     continue  # production-source provenance (no native test to migrate)
                 covered.setdefault(p, []).append(c["id"])
+    for source, caseIds in MANUAL_SHARED.items():
+        for caseId in caseIds:
+            if caseId not in covered.setdefault(source, []):
+                covered[source].append(caseId)
     before = sum(r["disposition"] == "pending" for r in data["records"])
     seen = set()
     for r in data["records"]:

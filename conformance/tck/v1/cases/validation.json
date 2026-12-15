@@ -294,6 +294,1480 @@
             "assertions": [
                 {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
             ]
+        },
+        {
+            "id": "validation.rules.no-start-node",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noStartNode", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > NO_START_NODE when no start"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "NO_START_NODE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "DISCONNECTED_NODE", "severity": "error", "nodeId": "end", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.multiple-start-nodes",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.multipleStartNodes", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > MULTIPLE_START_NODES"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s1", "name": "s1", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "s2", "name": "s2", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "s1", "target": "end", "priority": 0, "isDefault": false}, {"id": "e2", "source": "s2", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MULTIPLE_START_NODES", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "s1", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.no-end-node",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noEndNode"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "NO_END_NODE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "NO_OUTGOING_EDGES", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}, {"code": "NO_PATH_TO_END", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "NO_PATH_TO_END", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.no-end-node-start-only",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > NO_END_NODE"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "NO_END_NODE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "NO_OUTGOING_EDGES", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}, {"code": "NO_PATH_TO_END", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-edge-source",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidEdgeSource", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > INVALID_EDGE_SOURCE"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "nonexistent", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGE_SOURCE", "severity": "error", "nodeId": null, "edgeId": "e1", "field": null}, {"code": "NO_OUTGOING_EDGES", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}, {"code": "UNREACHABLE_NODE", "severity": "warning", "nodeId": "end", "edgeId": null, "field": null}, {"code": "NO_PATH_TO_END", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-edge-target",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidEdgeTarget", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > INVALID_EDGE_TARGET"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "nonexistent", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGE_TARGET", "severity": "error", "nodeId": null, "edgeId": "e1", "field": null}, {"code": "DISCONNECTED_NODE", "severity": "error", "nodeId": "end", "edgeId": null, "field": null}, {"code": "UNREACHABLE_NODE", "severity": "warning", "nodeId": "end", "edgeId": null, "field": null}, {"code": "NO_PATH_TO_END", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.duplicate-node-id",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateNodeId"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "dup", "name": "dup", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "dup", "name": "dup", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "dup", "target": "dup", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DUPLICATE_NODE_ID", "severity": "error", "nodeId": "dup", "edgeId": null, "field": null}, {"code": "SELF_LOOP_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e1", "field": null}, {"code": "START_HAS_INCOMING", "severity": "error", "nodeId": "dup", "edgeId": null, "field": null}, {"code": "END_HAS_OUTGOING", "severity": "error", "nodeId": "dup", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "dup", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.duplicate-node-id-without-edges",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > DUPLICATE_NODE_ID"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "dup", "name": "dup", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "dup", "name": "dup", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DUPLICATE_NODE_ID", "severity": "error", "nodeId": "dup", "edgeId": null, "field": null}, {"code": "NO_OUTGOING_EDGES", "severity": "error", "nodeId": "dup", "edgeId": null, "field": null}, {"code": "DISCONNECTED_NODE", "severity": "error", "nodeId": "dup", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "dup", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.duplicate-edge-id",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateEdgeId", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > DUPLICATE_EDGE_ID"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "dup", "source": "start", "target": "end", "priority": 0, "isDefault": false}, {"id": "dup", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DUPLICATE_EDGE_ID", "severity": "error", "nodeId": null, "edgeId": "dup", "field": null}, {"code": "DUPLICATE_EDGE", "severity": "warning", "nodeId": null, "edgeId": "dup", "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "UNBALANCED_PARALLEL", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.start-has-incoming",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.startHasIncoming", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > START_HAS_INCOMING"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "start", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "START_HAS_INCOMING", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "PARALLEL_BRANCH_REACHES_END", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.end-has-outgoing",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.endHasOutgoing", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > END_HAS_OUTGOING"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}, {"id": "e2", "source": "end", "target": "a", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "END_HAS_OUTGOING", "severity": "error", "nodeId": "end", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "NO_OUTGOING_EDGES", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}, {"code": "NO_PATH_TO_END", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.missing-action-inputs-warning-and-no-missing-outputs",
+            "description": "An action without inputs is reported; an action without outputs is not.",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingActionInputs", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingActionOutputsIsNotAProblem"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.missing-action-type",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingActionType", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > MISSING_ACTION_TYPE"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.null-config-is-treated-as-empty",
+            "description": "A null config validates as an empty config (MISSING_ACTION_TYPE).",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validatorHandlesNullConfigNode"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": null, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.no-outgoing-edges",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noOutgoingEdges", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > connectivity rules > NO_OUTGOING_EDGES"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "NO_OUTGOING_EDGES", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}, {"code": "DISCONNECTED_NODE", "severity": "error", "nodeId": "end", "edgeId": null, "field": null}, {"code": "UNREACHABLE_NODE", "severity": "warning", "nodeId": "end", "edgeId": null, "field": null}, {"code": "NO_PATH_TO_END", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "NO_PATH_TO_END", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.disconnected-node",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.disconnectedNode", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > connectivity rules > DISCONNECTED_NODE"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "orphan", "name": "orphan", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "orphan", "edgeId": null, "field": null}, {"code": "DISCONNECTED_NODE", "severity": "error", "nodeId": "orphan", "edgeId": null, "field": null}, {"code": "UNREACHABLE_NODE", "severity": "warning", "nodeId": "orphan", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.no-default-edge",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noDefaultEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > NO_DEFAULT_EDGE with conditional edges"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "edge1", "source": "start", "target": "a1", "priority": 1, "isDefault": false, "condition": "context.x == 1"}, {"id": "edge2", "source": "start", "target": "a2", "priority": 2, "isDefault": false, "condition": "context.x == 2"}, {"id": "edge3", "source": "a1", "target": "end", "priority": 0, "isDefault": false}, {"id": "edge4", "source": "a2", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a1", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a2", "edgeId": null, "field": null}, {"code": "NO_DEFAULT_EDGE", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.multiple-default-edges",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.multipleDefaultEdges", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > MULTIPLE_DEFAULT_EDGES"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end1", "name": "end1", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end2", "name": "end2", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end1", "priority": 2147483647, "isDefault": true}, {"id": "e2", "source": "start", "target": "end2", "priority": 2147483647, "isDefault": true}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-edge-duplicate-rules", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MULTIPLE_DEFAULT_EDGES", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-edge-duplicate-rules", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MULTIPLE_DEFAULT_EDGES", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.condition-unbalanced-parentheses",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > INVALID_CONDITION for unbalanced parentheses"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false, "condition": "(context.x == 1"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "SINGLE_CONDITIONAL_EDGE", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "INVALID_CONDITION", "severity": "warning", "nodeId": null, "edgeId": "e1", "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.condition-unclosed-string",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > INVALID_CONDITION for unclosed string literal"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false, "condition": "context.x == 'hello"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "SINGLE_CONDITIONAL_EDGE", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "INVALID_CONDITION", "severity": "warning", "nodeId": null, "edgeId": "e1", "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.condition-unbalanced-brackets",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > INVALID_CONDITION for unbalanced brackets"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false, "condition": "context.items[0"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "SINGLE_CONDITIONAL_EDGE", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "INVALID_CONDITION", "severity": "warning", "nodeId": null, "edgeId": "e1", "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.condition-valid-expression",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > no INVALID_CONDITION for valid expression"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false, "condition": "context.x == 1 && (context.y == 'hello')"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "SINGLE_CONDITIONAL_EDGE", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.condition-escaped-quote",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > no INVALID_CONDITION for escaped quote inside string"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false, "condition": "context.x == 'it\\'s ok'"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "SINGLE_CONDITIONAL_EDGE", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.condition-escaped-backslash",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > no INVALID_CONDITION for escaped backslash before closing quote"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false, "condition": "context.x == 'hello\\\\'"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "SINGLE_CONDITIONAL_EDGE", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.default-sharing-priority-is-not-a-duplicate-priority",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > no DUPLICATE_EDGE_PRIORITY when default edge shares priority with conditional"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false, "condition": "context.x == 1"}, {"id": "e2", "source": "start", "target": "end", "priority": 0, "isDefault": true}, {"id": "e3", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-edge-duplicate-rules", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-edge-duplicate-rules", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.default-edge-with-condition",
+            "description": "A conditional default edge is DEFAULT_EDGE_WITH_CONDITION, never REDUNDANT_DEFAULT_EDGE.",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.defaultEdgeWithCondition", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.conditionalDefaultEdgeIsNotRedundant", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > default edge with condition > DEFAULT_EDGE_WITH_CONDITION", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE when the only default edge has a condition"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": true, "condition": "context.x == 1"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DEFAULT_EDGE_WITH_CONDITION", "severity": "warning", "nodeId": null, "edgeId": "e1", "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.single-conditional-edge",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.singleConditionalEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > single conditional edge > SINGLE_CONDITIONAL_EDGE when only edge has condition"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false, "condition": "context.x == 1"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "SINGLE_CONDITIONAL_EDGE", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.single-unconditional-edge-is-clean",
+            "description": "A single unconditional edge is neither SINGLE_CONDITIONAL_EDGE nor REDUNDANT_DEFAULT_EDGE.",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.singleUnconditionalEdgeNoProblem", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > single conditional edge > no SINGLE_CONDITIONAL_EDGE when edge is unconditional"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "validation.rules.redundant-default-edge",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.redundantDefaultEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > REDUNDANT_DEFAULT_EDGE on the edge when the only outgoing edge is an unconditional default"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "REDUNDANT_DEFAULT_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e1", "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.fallback-default-edge-is-not-redundant",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.fallbackDefaultEdgeIsNotRedundant", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE when the default is a fallback for other edges"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false, "condition": "context.x == 1"}, {"id": "e2", "source": "start", "target": "b", "priority": 0, "isDefault": true}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-edge-duplicate-rules", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-edge-duplicate-rules", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.single-non-default-edge-is-not-redundant",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE for a single non-default edge"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.timeout-edges-do-not-count-as-outgoing",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.timeoutEdgesDoNotCountAsOutgoingEdges", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > timeout edges do not count as outgoing edges"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "done", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "expired", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "done", "priority": 0, "isDefault": true}, {"id": "t", "source": "r", "target": "expired", "priority": 0, "isDefault": false, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "REDUNDANT_DEFAULT_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e2", "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.timeout-edge-is-never-a-redundant-default",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.timeoutEdgeIsNeverFlaggedAsRedundantDefault", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > never flags a timeout edge"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "done", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "expired", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "done", "priority": 0, "isDefault": false}, {"id": "t", "source": "r", "target": "expired", "priority": 0, "isDefault": true, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "TIMEOUT_EDGE_WITH_CONDITION", "severity": "warning", "nodeId": null, "edgeId": "t", "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.self-loop-edge",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.selfLoopEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > self-loop edge > SELF_LOOP_EDGE when source equals target"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "a", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "SELF_LOOP_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e2", "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "AUTOMATED_CYCLE", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "PARALLEL_BRANCH_REACHES_END", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.duplicate-edge",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate edge > DUPLICATE_EDGE when same source and target"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}, {"id": "e2", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DUPLICATE_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e2", "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.timeout-edge-sharing-a-target-is-not-a-duplicate",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate edge > no DUPLICATE_EDGE when a timeout edge shares a target with a normal edge"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"timeout": "PT5M"}, "position": {"x": 0, "y": 0}}, {"id": "work", "name": "work", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "recv", "priority": 0, "isDefault": false}, {"id": "e1", "source": "recv", "target": "work", "priority": 0, "isDefault": true}, {"id": "e2", "source": "recv", "target": "work", "priority": 0, "isDefault": false, "isTimeout": true}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-edge-duplicate-rules", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DUPLICATE_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e2", "field": null}, {"code": "REDUNDANT_DEFAULT_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e1", "field": null}, {"code": "MISSING_EVENT_TYPE", "severity": "warning", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-edge-duplicate-rules", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "REDUNDANT_DEFAULT_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e1", "field": null}, {"code": "MISSING_EVENT_TYPE", "severity": "warning", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.timeout-edge-first-sharing-a-target-is-not-a-duplicate",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate edge > no DUPLICATE_EDGE when the timeout edge comes first"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"timeout": "PT5M"}, "position": {"x": 0, "y": 0}}, {"id": "work", "name": "work", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "recv", "priority": 0, "isDefault": false}, {"id": "e1", "source": "recv", "target": "work", "priority": 0, "isDefault": false, "isTimeout": true}, {"id": "e2", "source": "recv", "target": "work", "priority": 0, "isDefault": true}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-edge-duplicate-rules", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DUPLICATE_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e2", "field": null}, {"code": "REDUNDANT_DEFAULT_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e2", "field": null}, {"code": "MISSING_EVENT_TYPE", "severity": "warning", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-edge-duplicate-rules", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "REDUNDANT_DEFAULT_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e2", "field": null}, {"code": "MISSING_EVENT_TYPE", "severity": "warning", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.duplicate-normal-edges-beside-a-timeout-edge",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate edge > DUPLICATE_EDGE still reported for two normal edges alongside a timeout edge"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"timeout": "PT5M"}, "position": {"x": 0, "y": 0}}, {"id": "work", "name": "work", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e0", "source": "start", "target": "recv", "priority": 0, "isDefault": false}, {"id": "e1", "source": "recv", "target": "work", "priority": 0, "isDefault": false, "isTimeout": true}, {"id": "e2", "source": "recv", "target": "work", "priority": 0, "isDefault": true}, {"id": "e3", "source": "recv", "target": "work", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-edge-duplicate-rules", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DUPLICATE_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e2", "field": null}, {"code": "DUPLICATE_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e3", "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_EVENT_TYPE", "severity": "warning", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MIXED_FORK_EDGES", "severity": "error", "nodeId": "recv", "edgeId": null, "field": null}]}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-edge-duplicate-rules", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DUPLICATE_EDGE", "severity": "warning", "nodeId": null, "edgeId": "e3", "field": null}, {"code": "MISSING_EVENT_TYPE", "severity": "warning", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MIXED_FORK_EDGES", "severity": "error", "nodeId": "recv", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.missing-workflow-id",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingWorkflowId"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": null, "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-null-workflow-identity", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_WORKFLOW_ID", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-null-workflow-identity", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_WORKFLOW_ID", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.blank-workflow-id",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankWorkflowId"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "  ", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_WORKFLOW_ID", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.empty-workflow-id",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > workflow identity > MISSING_WORKFLOW_ID when id is empty"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_WORKFLOW_ID", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.missing-workflow-name",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingWorkflowName"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": null, "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-null-workflow-identity", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_WORKFLOW_NAME", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-null-workflow-identity", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_WORKFLOW_NAME", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.empty-workflow-name",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankWorkflowName", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > workflow identity > MISSING_WORKFLOW_NAME when name is empty"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_WORKFLOW_NAME", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.empty-workflow",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.emptyWorkflow", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > empty workflow > EMPTY_WORKFLOW when no nodes"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "EMPTY_WORKFLOW", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.missing-node-id",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingNodeId"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": null, "name": "A", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_NODE_ID", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.empty-node-id",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > node identity > MISSING_NODE_ID when id is empty"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "", "name": "A", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_NODE_ID", "severity": "error", "nodeId": "", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.missing-node-id-precedes-cycle-detection",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nullIdActionNodeIsRejectedBeforeCycleDetection"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": null, "name": "N", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a1", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a2", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e4", "source": "a2", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_NODE_ID", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.missing-node-name",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingNodeName"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": null, "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_NODE_NAME", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.empty-node-name",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > node identity > MISSING_NODE_NAME when name is empty"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_NODE_NAME", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.missing-edge-id",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingEdgeId"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": null, "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_EDGE_ID", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.empty-edge-id",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge identity > MISSING_EDGE_ID when id is empty"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_EDGE_ID", "severity": "error", "nodeId": null, "edgeId": "", "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.null-edge-target",
+            "description": "A null edge target is reported instead of failing validation.",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validatorHandlesNullEdgeTarget"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e-bad", "source": "start", "target": null, "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_EDGE_TARGET", "severity": "error", "nodeId": null, "edgeId": "e-bad", "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.null-edge-source",
+            "description": "A null edge source is reported instead of failing validation.",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validatorHandlesNullEdgeSource"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e-bad", "source": null, "target": "end", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_EDGE_SOURCE", "severity": "error", "nodeId": null, "edgeId": "e-bad", "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-action-type-number",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidActionTypeValue", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > action type value > INVALID_ACTION_TYPE_VALUE when actionType is a number"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": 42}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_ACTION_TYPE_VALUE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-action-type-blank",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankActionTypeValue", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > action type value > INVALID_ACTION_TYPE_VALUE when actionType is blank"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "  "}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_ACTION_TYPE_VALUE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-inputs-type-string",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidInputsType", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid inputs type > INVALID_INPUTS_TYPE when inputs is a string"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "inputs": "not-a-map"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_INPUTS_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-inputs-type-array",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid inputs type > INVALID_INPUTS_TYPE when inputs is an array"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "inputs": ["a", "b"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_INPUTS_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-outputs-type-string",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidOutputsType", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid outputs type > INVALID_OUTPUTS_TYPE when outputs is a string"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "outputs": "not-a-list"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_OUTPUTS_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.empty-action-input-expression",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.emptyActionInputExpression", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > EMPTY_ACTION_INPUT_EXPRESSION when action input has empty expression"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "inputs": {"url": "", "method": "context.method"}, "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "EMPTY_ACTION_INPUT_EXPRESSION", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.filled-action-input-expressions",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > no EMPTY_ACTION_INPUT_EXPRESSION when all expressions filled"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "inputs": {"url": "context.url", "method": "context.method"}, "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "validation.rules.empty-task-input-expression",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.emptyTaskInputExpression", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > EMPTY_TASK_INPUT_EXPRESSION when human task input has empty expression"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "inputs": {"score": ""}, "outputs": [{"name": "decision", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "EMPTY_TASK_INPUT_EXPRESSION", "severity": "warning", "nodeId": "ht", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.filled-task-input-expressions",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > no EMPTY_TASK_INPUT_EXPRESSION when all expressions filled"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "inputs": {"score": "context.score"}, "outputs": [{"name": "decision", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "validation.rules.missing-event-type",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingEventType", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > MISSING_EVENT_TYPE"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_EVENT_TYPE", "severity": "warning", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-event-type-blank",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankEventTypeValue", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid event type value > INVALID_EVENT_TYPE_VALUE when eventType is blank"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "  "}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EVENT_TYPE_VALUE", "severity": "warning", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-lookback-forever",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "forever"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-lookback-pt0s",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "PT0S"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-lookback-p0d",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "P0D"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-lookback-minus-pt5m",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "-PT5M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-lookback-p1m",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "P1M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-lookback-pt",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "PT"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-lookback-number",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonStringLookbackIsError"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": 10}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.valid-lookback-run-start",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "run-start"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.valid-lookback-none",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "none"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.valid-lookback-pt10m",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "PT10M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.valid-lookback-p1dt2h",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "P1DT2H"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.valid-lookback-pt0-5s",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "PT0.5S"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.missing-task-description-and-outputs",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingTaskDescription", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingTaskOutputs"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_TASK_DESCRIPTION", "severity": "warning", "nodeId": "ht", "edgeId": null, "field": null}, {"code": "MISSING_TASK_OUTPUTS", "severity": "warning", "nodeId": "ht", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.whitespace-task-description",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > MISSING_TASK_DESCRIPTION for whitespace-only description"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"description": "   ", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-blank-task-description", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-blank-task-description", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_TASK_DESCRIPTION", "severity": "warning", "nodeId": "t", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-task-title-expression",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidTaskTitleExpressionIsAWarning", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_TASK_TITLE_EXPRESSION warning for malformed title"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"title": "'Review ' +=", "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TASK_TITLE_EXPRESSION", "severity": "warning", "nodeId": "t", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.concatenating-task-title-expression",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validTaskTitleExpressionHasNoProblem", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts a concatenating title expression"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"title": "'Review ' += context.id", "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.engine-only-task-title-syntax",
+            "description": "Method-call syntax in a title is accepted by the Jakarta engine and flagged as unsupported by the subset dialect.",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > UNSUPPORTED_EXPRESSION_DIALECT for a title using engine-only syntax"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"title": "context.id.toUpperCase()", "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]},
+                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "t", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-task-body-malformed",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidTaskBodyExpressionIsAWarning", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_TASK_BODY_EXPRESSION warning for a malformed or unterminated body"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"body": "Hi ${'a' +=}", "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TASK_BODY_EXPRESSION", "severity": "warning", "nodeId": "t", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-task-body-unterminated",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidTaskBodyExpressionIsAWarning", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_TASK_BODY_EXPRESSION warning for a malformed or unterminated body"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"body": "Hi ${context.name", "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TASK_BODY_EXPRESSION", "severity": "warning", "nodeId": "t", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.valid-markdown-task-body",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validTaskBodyTemplateHasNoProblem", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts a valid markdown body template"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"body": "## ${context.id}\n\nPlain {braces} and **${'x' += context.y}**", "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.object-match-configs-are-rejected",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > rejects object match configs before checking duplicate receivers"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r1", "name": "r1", "type": "receive-event", "config": {"eventType": "deploy", "match": {"repo": "a", "branch": "main"}}, "position": {"x": 0, "y": 0}}, {"id": "r2", "name": "r2", "type": "receive-event", "config": {"eventType": "deploy", "match": {"branch": "main", "repo": "a"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r1", "target": "end", "priority": 0, "isDefault": false}, {"id": "e3", "source": "start", "target": "r2", "priority": 0, "isDefault": false}, {"id": "e4", "source": "r2", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_MATCH_TYPE", "severity": "error", "nodeId": "r1", "edgeId": null, "field": null}, {"code": "INVALID_MATCH_TYPE", "severity": "error", "nodeId": "r2", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.missing-wait-duration",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingWaitDuration"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "w", "name": "Wait", "type": "wait", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "w", "priority": 0, "isDefault": false}, {"id": "e2", "source": "w", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_WAIT_DURATION", "severity": "warning", "nodeId": "w", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-wait-duration",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidWaitDuration", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid wait duration > INVALID_WAIT_DURATION when duration is not ISO 8601"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "w", "name": "Wait", "type": "wait", "config": {"duration": "30 minutes"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "w", "priority": 0, "isDefault": false}, {"id": "e2", "source": "w", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_WAIT_DURATION", "severity": "error", "nodeId": "w", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.valid-wait-duration",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validWaitDuration", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid wait duration > no INVALID_WAIT_DURATION for valid ISO 8601"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "wt", "name": "wt", "type": "wait", "config": {"duration": "PT30M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wt", "priority": 0, "isDefault": false}, {"id": "e2", "source": "wt", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "validation.rules.missing-start-inputs",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingStartInputs", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > MISSING_START_INPUTS"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.input-definition-without-name",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidInputDefinitionMissingName", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > input definition validation > INVALID_INPUT_DEFINITION when input has no name"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.input-definition-blank-name",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > input definition validation > INVALID_INPUT_DEFINITION when input name is blank"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "  ", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_INPUT_DEFINITION", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.duplicate-input-name",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateInputName", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate input name > DUPLICATE_INPUT_NAME when start has duplicate inputs"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}, {"name": "x", "type": "number", "required": false}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DUPLICATE_INPUT_NAME", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.start-input-default-type-mismatch",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > start input default value > DEFAULT_VALUE_TYPE_MISMATCH when a start input default does not match its type"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "n", "type": "number", "defaultValue": "abc"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-start-input-default-validation", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-start-input-default-validation", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DEFAULT_VALUE_TYPE_MISMATCH", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.untyped-start-input-is-a-string",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > start input default value > treats an untyped start input as string"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "s", "defaultValue": 5}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-start-input-default-validation", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-start-input-default-validation", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DEFAULT_VALUE_TYPE_MISMATCH", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.start-input-defaults-matching-types",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > start input default value > no DEFAULT_VALUE_TYPE_MISMATCH when start input defaults match their types"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "a", "type": "string", "defaultValue": "x"}, {"name": "b", "type": "number", "defaultValue": 0}, {"name": "c", "type": "boolean", "defaultValue": false}, {"name": "d", "type": "object", "defaultValue": {"k": 1}}, {"name": "e", "type": "string", "defaultValue": null}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "validation.rules.duplicate-action-output-name",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateOutputName", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME on action node"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "outputs": [{"name": "result", "type": "string", "required": true}, {"name": "result", "type": "number", "required": false}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "DUPLICATE_OUTPUT_NAME", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.duplicate-human-task-output-name",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateOutputNameOnHumanTask", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME on human task node"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "decision", "type": "string", "required": true}, {"name": "decision", "type": "boolean", "required": false}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DUPLICATE_OUTPUT_NAME", "severity": "warning", "nodeId": "ht", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.duplicate-effective-context-key",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateEffectiveContextKeyViaContextKeyAlias", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME when a contextKey alias collides with another output"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "outputs": [{"name": "result", "type": "string", "required": true}, {"name": "other", "type": "number", "required": false, "contextKey": "result"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "DUPLICATE_OUTPUT_NAME", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.distinct-context-keys",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.distinctContextKeysDoNotCollide", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > no DUPLICATE_OUTPUT_NAME when contextKeys are distinct"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "outputs": [{"name": "result", "type": "string", "required": true, "contextKey": "firstResult"}, {"name": "result", "type": "number", "required": false, "contextKey": "secondResult"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.event-mapping-missing-context-key",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingContextKeyOnEventOutputMapping", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when a mapping has no contextKey"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"expression": "event.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_OUTPUT_CONTEXT_KEY", "severity": "warning", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.event-mapping-missing-expression",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingExpressionOnEventOutputMapping", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_EXPRESSION when a mapping has no expression"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "orderId"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_OUTPUT_EXPRESSION", "severity": "warning", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.event-mapping-balanced-invalid-expression",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidExpressionOnEventOutputMapping", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > INVALID_OUTPUT_EXPRESSION for a malformed expression that is delimiter-balanced"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "orderId", "expression": "event. .id !!!"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.event-mapping-unbalanced-expression",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > INVALID_OUTPUT_EXPRESSION when a mapping's expression is not valid EL"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "orderId", "expression": "(((unbalanced"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.event-mapping-duplicate-context-key",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateContextKeyAcrossEventOutputMappings", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > DUPLICATE_OUTPUT_NAME when two mappings on the same node share a contextKey"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "orderId", "expression": "event.id"}, {"contextKey": "orderId", "expression": "event.otherId"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DUPLICATE_OUTPUT_NAME", "severity": "warning", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.event-mapping-non-string-context-key",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonStringContextKeyOnEventOutputMappingIsTreatedAsMissing", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when contextKey is not a string"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": 42, "expression": "event.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_OUTPUT_CONTEXT_KEY", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.event-mapping-non-string-expression",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonStringExpressionOnEventOutputMappingIsTreatedAsMissing", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_EXPRESSION when expression is not a string"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "answer", "expression": 42}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_OUTPUT_EXPRESSION", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.event-mapping-null-entry",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonMapEventOutputMappingEntryIsTreatedAsMissingContextKey", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when a mapping entry is not an object"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [null]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_OUTPUT_CONTEXT_KEY", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.event-mapping-valid-mapping",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validEventOutputMappingsProduceNoOutputMappingProblems", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > no output-mapping problems for a valid mapping"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "orderId", "expression": "event.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.correlation-key-complete",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > accepts a complete correlationKey"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "correlationKey": {"subscriptionKey": "context.orderId", "eventKey": "event.data.orderId"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.correlation-key-missing-expression",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_CORRELATION_KEY_EXPRESSION when an expression is absent"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "correlationKey": {"subscriptionKey": "context.orderId"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_CORRELATION_KEY_EXPRESSION", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.correlation-key-unparseable",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > INVALID_CORRELATION_KEY_EXPRESSION when an expression does not parse"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "correlationKey": {"subscriptionKey": "(((unbalanced", "eventKey": "event.id"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_CORRELATION_KEY_EXPRESSION", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.correlation-key-not-an-object",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > INVALID_CORRELATION_KEY when correlationKey is not an object"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "correlationKey": "context.orderId"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_CORRELATION_KEY", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.task-output-select-without-options",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.selectWidgetWithoutOptionsWarns", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > SELECT_MISSING_OPTIONS when select widget has no options"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "choice", "type": "string", "widget": "select"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "SELECT_MISSING_OPTIONS", "severity": "warning", "nodeId": "ht", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.task-output-select-with-options",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.selectWidgetWithOptionsIsClean", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > no SELECT_MISSING_OPTIONS when select widget has options"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "choice", "type": "string", "widget": "select", "options": [{"label": "A", "value": "a"}]}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "validation.rules.task-output-option-without-value",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.malformedOptionWithoutValueWarns", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > MALFORMED_OUTPUT_OPTION when an option has no value"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "choice", "type": "string", "widget": "select", "options": [{"label": "A"}]}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MALFORMED_OUTPUT_OPTION", "severity": "warning", "nodeId": "ht", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.task-output-textarea-on-number",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.widgetOnNonStringTypeWarns"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "n", "type": "number", "widget": "textarea"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "WIDGET_TYPE_MISMATCH", "severity": "warning", "nodeId": "ht", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.task-output-select-on-number",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > WIDGET_TYPE_MISMATCH when widget set on a non-string type"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "n", "type": "number", "widget": "select", "options": [{"label": "A", "value": "a"}]}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "WIDGET_TYPE_MISMATCH", "severity": "warning", "nodeId": "ht", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.task-output-default-type-mismatch",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.defaultValueTypeMismatchWarns", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > DEFAULT_VALUE_TYPE_MISMATCH when default does not match type"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "n", "type": "number", "defaultValue": "not-a-number"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "DEFAULT_VALUE_TYPE_MISMATCH", "severity": "warning", "nodeId": "ht", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.task-output-default-matching-type",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > no DEFAULT_VALUE_TYPE_MISMATCH when default matches type"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "n", "type": "number", "defaultValue": 42}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "validation.rules.task-output-minimal-output",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.minimalOutputsProduceNoMetadataWarnings", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > minimal output (name/type/required only) produces no metadata warnings"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "decision", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "validation.rules.single-automated-cycle",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.detectsSingleAutomatedCycle"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a1", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a2", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e4", "source": "a2", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a1", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a2", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "a2", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "AUTOMATED_CYCLE", "severity": "warning", "nodeId": "a1", "edgeId": null, "field": null}, {"code": "PARALLEL_BRANCH_REACHES_END", "severity": "error", "nodeId": "a2", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.independent-automated-cycles",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.detectsAllIndependentAutomatedCycles"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "b1", "name": "b1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "b2", "name": "b2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a1", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a2", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e4", "source": "a2", "target": "b1", "priority": 0, "isDefault": false}, {"id": "e5", "source": "b1", "target": "b2", "priority": 0, "isDefault": false}, {"id": "e6", "source": "b2", "target": "b1", "priority": 0, "isDefault": false}, {"id": "e7", "source": "b2", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-automated-cycle-first-only", "assertions": [{"at": "validate", "path": "/problems", "op": "length", "value": 11}, {"at": "validate", "path": "/problems/0", "op": "equals", "value": {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a1", "edgeId": null, "field": null}}, {"at": "validate", "path": "/problems/1", "op": "equals", "value": {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a2", "edgeId": null, "field": null}}, {"at": "validate", "path": "/problems/2", "op": "equals", "value": {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "b1", "edgeId": null, "field": null}}, {"at": "validate", "path": "/problems/3", "op": "equals", "value": {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "b2", "edgeId": null, "field": null}}, {"at": "validate", "path": "/problems/4/code", "op": "equals", "value": "DUPLICATE_EDGE_PRIORITY"}, {"at": "validate", "path": "/problems/4/severity", "op": "equals", "value": "warning"}, {"at": "validate", "path": "/problems/5/code", "op": "equals", "value": "DUPLICATE_EDGE_PRIORITY"}, {"at": "validate", "path": "/problems/5/severity", "op": "equals", "value": "warning"}, {"at": "validate", "path": "/problems/6", "op": "equals", "value": {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}}, {"at": "validate", "path": "/problems/7", "op": "equals", "value": {"code": "AUTOMATED_CYCLE", "severity": "warning", "nodeId": "b1", "edgeId": null, "field": null}}, {"at": "validate", "path": "/problems/8", "op": "equals", "value": {"code": "AUTOMATED_CYCLE", "severity": "warning", "nodeId": "a1", "edgeId": null, "field": null}}, {"at": "validate", "path": "/problems/9", "op": "equals", "value": {"code": "PARALLEL_BRANCH_REACHES_END", "severity": "error", "nodeId": "a2", "edgeId": null, "field": null}}, {"at": "validate", "path": "/problems/10", "op": "equals", "value": {"code": "PARALLEL_BRANCH_REACHES_END", "severity": "error", "nodeId": "b2", "edgeId": null, "field": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-automated-cycle-first-only", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a1", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a2", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "b1", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "b2", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "a2", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "b2", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "AUTOMATED_CYCLE", "severity": "warning", "nodeId": "a1", "edgeId": null, "field": null}, {"code": "PARALLEL_BRANCH_REACHES_END", "severity": "error", "nodeId": "a2", "edgeId": null, "field": null}, {"code": "PARALLEL_BRANCH_REACHES_END", "severity": "error", "nodeId": "b2", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.rules.acyclic-actions",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noAutomatedCycleForAcyclicActions"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a1", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a2", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a1", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a2", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.valid-workflow-has-no-errors",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validWorkflowHasNoErrors", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > valid workflows > valid workflow has no errors"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.balanced-action-fork-join",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.balancedForkJoinHasNoParallelProblems"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t1"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t2"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "tj"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "start", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a1", "target": "j", "priority": 0, "isDefault": false}, {"id": "e4", "source": "a2", "target": "j", "priority": 0, "isDefault": false}, {"id": "e5", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a1", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a2", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "j", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.balanced-wait-fork-join",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > parallel structure > no longer emits the retired UNCONDITIONAL_MULTIPLE_EDGES warning", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > parallel structure > a well-formed structured fork/join produces no parallel-structure errors"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "wait", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "y"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "wait", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "s", "source": "start", "target": "f", "priority": 0, "isDefault": false}, {"id": "fa", "source": "f", "target": "a", "priority": 0, "isDefault": false}, {"id": "fb", "source": "f", "target": "b", "priority": 0, "isDefault": false}, {"id": "aj", "source": "a", "target": "j", "priority": 0, "isDefault": false}, {"id": "bj", "source": "b", "target": "j", "priority": 0, "isDefault": false}, {"id": "je", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "b", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "f", "edgeId": null, "field": null}, {"code": "MISSING_WAIT_DURATION", "severity": "warning", "nodeId": "f", "edgeId": null, "field": null}, {"code": "MISSING_WAIT_DURATION", "severity": "warning", "nodeId": "j", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.mixed-fork-edges-with-join",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.mixedForkEdgesIsError"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "t2"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "tj"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "start", "target": "b", "priority": 1, "isDefault": false, "condition": "context.x == 1"}, {"id": "e3", "source": "a", "target": "j", "priority": 0, "isDefault": false}, {"id": "e4", "source": "b", "target": "j", "priority": 0, "isDefault": false}, {"id": "e5", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "b", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "j", "edgeId": null, "field": null}, {"code": "NO_DEFAULT_EDGE", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MIXED_FORK_EDGES", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.mixed-fork-edges-to-ends",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > parallel structure > MIXED_FORK_EDGES when a node mixes unconditional and conditional edges"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "ea", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "eb", "source": "start", "target": "b", "priority": 0, "isDefault": false, "condition": "context.x == 1"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "NO_DEFAULT_EDGE", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MIXED_FORK_EDGES", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.fork-branches-reaching-separate-ends",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.forkBranchReachingEndIsError"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t1"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t2"}, "position": {"x": 0, "y": 0}}, {"id": "end1", "name": "end1", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end2", "name": "end2", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "start", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a1", "target": "end1", "priority": 0, "isDefault": false}, {"id": "e4", "source": "a2", "target": "end2", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a1", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a2", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "PARALLEL_BRANCH_REACHES_END", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.fork-branch-reaching-end-before-join",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > parallel structure > PARALLEL_BRANCH_REACHES_END when a branch can hit END before the join"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "y"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "wait", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end1", "name": "end1", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end2", "name": "end2", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "fa", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "fb", "source": "start", "target": "b", "priority": 0, "isDefault": false}, {"id": "aj", "source": "a", "target": "j", "priority": 0, "isDefault": false}, {"id": "be", "source": "b", "target": "end2", "priority": 0, "isDefault": false}, {"id": "je", "source": "j", "target": "end1", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "b", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_WAIT_DURATION", "severity": "warning", "nodeId": "j", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "PARALLEL_BRANCH_REACHES_END", "severity": "error", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.edge-reference-errors-skip-parallel-analysis",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > parallel structure > skips parallel analysis when there are edge-reference errors"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "fa", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "fb", "source": "start", "target": "nonexistent", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGE_TARGET", "severity": "error", "nodeId": null, "edgeId": "fb", "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
         }
     ]
 }
