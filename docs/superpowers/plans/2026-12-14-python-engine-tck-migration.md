@@ -184,25 +184,38 @@ multi-language maintenance and by the TCK itself.
 - [ ] Language-only assertions remain covered natively.
 - [ ] Removing the old wrapper changes no production behavior and does not reduce effective coverage.
 
-## 7. Completion evidence template
+## 7. Completion evidence
+
+Recorded at task 19 completion (template fields filled with the measured values).
 
 ```text
-Code revision:
-Corpus digest:
-Inventory source revision:
-Inventoried distinct behaviors:
-Eligible JSON-observable behaviors:
-Shared eligible behaviors and percentage:
-All-three shared behaviors:
-Java/Python shared behaviors:
-Native-only behaviors with reviewed reasons:
+Code revision: 0b2c7637ed8d852aa9c1c08da90e524aead48d95
+Corpus digest: 05c84ef9016bf42a1705ff6ffe7772ba50aa1bbebd4417b89c05b10c07f3d218
+Inventory source revision: working tree at 0b2c763 (flow-tck inventory scans the checked-out sources)
+Inventoried distinct behaviors: 1252 (1032 migration records)
+Eligible JSON-observable behaviors: 761
+Shared eligible behaviors and percentage: 757 (99.47%)
+All-three shared behaviors: 498 (cases applicable to all three: 527)
+Java/Python shared behaviors: 245 (cases Java/Python only: 280); single-profile shared: 14 (cases: 29)
+Native-only behaviors with reviewed reasons: 491 (reasons in migration-map.json; counts in coverage.json)
+Eligible but unshared (jsonObservable native): 4 - raw instance wire field assertions
+  (workflowInstanceRoundTrips, instanceStatusSerializesAsLowerCase, serializesActiveBranchesToJson) and
+  legacy wire without activeBranches (deserializesLegacyJsonWithoutActiveBranches)
 Pending/unmapped behaviors: 0
-Required cases passing per profile:
-Not-applicable cases per profile and reasons:
-Intentional deviations and tracked defects:
-Interchange directions and passed scenario counts:
-Installed wheel/sdist verification:
-Links/paths to JSON, JUnit, and native test reports:
+Required cases passing per profile: java-runtime-v1 815/815, python-runtime-v1 814/814,
+  browser-simulation-v1 548/548
+Not-applicable cases per profile and reasons: java 21 (expression-subset not-required 7, simulation-step
+  not-applicable 14); python 22 (expression-jakarta unsupported 8, simulation-step not-applicable 14);
+  browser 288 (runtime host/recovery/events/wire not-applicable 280, expression-jakarta unsupported 8)
+Intentional deviations and tracked defects: intentional 17 (82 cases); tracked-defect 4 (10 cases:
+  browser-edge-duplicate-rules, browser-blank-task-description, browser-start-input-default-validation,
+  browser-automated-cycle-first-only), no tracking issues filed yet
+Interchange directions and passed scenario counts: java->python 13/13, python->java 13/13,
+  java->java 13/13, python->python 13/13
+Installed wheel/sdist verification: not part of task 19 (CI/packaging task)
+Links/paths to JSON, JUnit, and native test reports: .tck/final/{java,python,browser}.{json,xml},
+  .tck/final/interchange-*.json, .tck/final/coverage.json, engine/target/surefire-reports,
+  vitest/pytest console summaries in .superpowers/sdd/2026-12-14-python-engine-tck/task-19-report.md
 ```
 
 ## 8. Completion notes
