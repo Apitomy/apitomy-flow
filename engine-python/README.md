@@ -7,7 +7,7 @@ canonicalization through `rfc8785`.
 Development uses `uv`:
 
 ```bash
-uv run --project python pytest python/tests
-uv run --project python mypy python/src
-uv run --project python ruff check python
+uv run --project engine-python pytest engine-python/tests
+uv run --project engine-python mypy engine-python/src
+uv run --project engine-python ruff check engine-python
 ```

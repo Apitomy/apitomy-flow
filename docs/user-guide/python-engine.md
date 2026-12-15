@@ -17,17 +17,17 @@ pip install "apitomy-flow[document-tools]"  # adds RFC 8785 content revisions an
 ```
 
 The distribution is not yet published to PyPI (see [current contracts](current-contracts.md)); build it from
-source with `uv build --project python` and install the wheel from `python/dist/`. The import package is
+source with `uv build --project engine-python` and install the wheel from `engine-python/dist/`. The import package is
 `apitomy_flow`; the package ships `py.typed` type information.
 
 ## Complete example
 
 This example registers a synchronous executor, parks on a human task, persists and reloads the waiting
 instance, and completes the task. It is verified in CI against the installed wheel and sdist
-(`python/examples/pending_approval.py`):
+(`engine-python/examples/pending_approval.py`):
 
 ```python
---8<-- "python/examples/pending_approval.py"
+--8<-- "engine-python/examples/pending_approval.py"
 ```
 
 ## Registering executors

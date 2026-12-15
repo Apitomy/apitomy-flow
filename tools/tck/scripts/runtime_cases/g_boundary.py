@@ -12,7 +12,7 @@ from g_boundary_expect import EXPECT
 from g_validation import pin
 from lib import *
 
-J = "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest."
+J = "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest."
 U = "ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > "
 VAL = ["validation-v1"]
 

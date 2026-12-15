@@ -4062,7 +4062,7 @@
                 "runtime-wire-v1"
             ],
             "provenance": [
-                "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.instanceWireFormatIsStableAcrossJacksonVersions"
+                "engine-java/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.instanceWireFormatIsStableAcrossJacksonVersions"
             ],
             "program": [
                 {

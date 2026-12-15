@@ -1,7 +1,7 @@
 """Inventory native Java and Vitest tests and validate the migration map against them.
 
 Scanning is deliberately lexical: Java methods annotated ``@Test``, ``@ParameterizedTest`` or
-``@TestFactory`` under ``engine/src/test/java`` and Vitest ``it``/``test`` calls in ``ui/src`` test files.
+``@TestFactory`` under ``engine-java/src/test/java`` and Vitest ``it``/``test`` calls in ``ui/src`` test files.
 Generated tests (parameterized rows, dynamic factories, loops, template-literal titles) are recorded as one
 family per source declaration. The migration map must give each family an explicit fixture record rather
 than claiming every generated row was enumerated.
@@ -16,7 +16,7 @@ from typing import Any
 
 from flow_tck.corpus import Corpus
 
-JAVA_TEST_ROOT: str = "engine/src/test/java"
+JAVA_TEST_ROOT: str = "engine-java/src/test/java"
 VITEST_ROOT: str = "ui/src"
 VITEST_SUFFIXES: tuple[str, ...] = (".test.ts", ".test.tsx")
 
@@ -24,7 +24,7 @@ CATEGORY_TEST: str = "test"
 CATEGORY_PARAMETERIZED: str = "parameterized-family"
 CATEGORY_DYNAMIC: str = "dynamic-family"
 
-JAVA_PACKAGE: str = "engine/src/test/java/io/apitomy/flow/"
+JAVA_PACKAGE: str = "engine-java/src/test/java/io/apitomy/flow/"
 
 #: Source files listed in the migration matrix (docs/superpowers/plans/...-migration.md, sections 3 and 4).
 #: Their tests start as ``pending`` until the matrix review assigns ``shared`` or ``native`` per test.
@@ -79,7 +79,7 @@ NATIVE_UI_REASON: str = (
 )
 
 def _java_id(path: str, symbol: str) -> str:
-    """Return the source ID of a Java test below ``engine/src/test/java/io/apitomy/flow/``."""
+    """Return the source ID of a Java test below ``engine-java/src/test/java/io/apitomy/flow/``."""
     return f"{JAVA_PACKAGE}{path}#{symbol}"
 
 

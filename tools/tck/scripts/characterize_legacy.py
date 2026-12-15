@@ -21,7 +21,7 @@ from flow_tck.process import AdapterProcess
 REPO_ROOT: Path = Path(__file__).resolve().parents[3]
 CONFORMANCE: Path = REPO_ROOT / "conformance"
 ADAPTERS: dict[str, tuple[list[str], Path]] = {
-    "java": (["engine/tck-adapter.sh"], REPO_ROOT),
+    "java": (["engine-java/tck-adapter.sh"], REPO_ROOT),
     "browser": (["node", ".tck-dist/adapter.mjs"], REPO_ROOT / "ui"),
 }
 

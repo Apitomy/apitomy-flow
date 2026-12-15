@@ -7,7 +7,7 @@ echo "=== Building Apitomy Flow ==="
 echo ""
 
 echo "--- Engine (Java) ---"
-cd "$SCRIPT_DIR/engine"
+cd "$SCRIPT_DIR/engine-java"
 mvn clean install -q
 echo "Engine build complete."
 echo ""
@@ -22,11 +22,11 @@ echo ""
 
 echo "--- Python engine ---"
 cd "$SCRIPT_DIR"
-uv sync --project python --locked --extra document-tools
-uv run --project python ruff check python
-uv run --project python mypy python/src python/tck_adapter python/examples
-uv run --project python pytest -q python/tests
-uv build --project python
+uv sync --project engine-python --locked --extra document-tools
+uv run --project engine-python ruff check engine-python
+uv run --project engine-python mypy engine-python/src engine-python/tck_adapter engine-python/examples
+uv run --project engine-python pytest -q engine-python/tests
+uv build --project engine-python
 echo "Python build complete."
 echo ""
 
@@ -34,7 +34,7 @@ echo "--- Conformance TCK ---"
 uv sync --project tools/tck --locked
 uv run --project tools/tck python -m flow_tck validate
 uv run --project tools/tck python -m flow_tck inventory --strict
-"$SCRIPT_DIR/engine/tck-adapter.sh" --prepare
+"$SCRIPT_DIR/engine-java/tck-adapter.sh" --prepare
 (cd "$SCRIPT_DIR/ui" && npm run build:tck)
 if [[ ! -f "$SCRIPT_DIR/.tck/adapters.json" ]]; then
     mkdir -p "$SCRIPT_DIR/.tck"

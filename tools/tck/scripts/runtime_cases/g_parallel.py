@@ -308,5 +308,5 @@ def cases():
              eq("last", "/state/joinArrivals", {}), calls("last", 1)),
         host={"executors": {"tj": echo("joined", True)}},
         description="Convenience completion is rejected while several branches are parked; explicit node completion advances one branch.",
-        provenance=["engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java#WorkflowEngine.completeCurrentNode"]))
+        provenance=["engine-java/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java#WorkflowEngine.completeCurrentNode"]))
     return cs

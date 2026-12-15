@@ -5,7 +5,7 @@ against the test body, not matched by name). ``MANUAL_MIXED`` records tests whos
 shared (case IDs come from provenance or ``MANUAL_SHARED``) while a residual stays native, with the reason.
 ``MANUAL_NATIVE`` records tests with no JSON-observable engine behavior, with the reason.
 """
-J = "engine/src/test/java/io/apitomy/flow/"
+J = "engine-java/src/test/java/io/apitomy/flow/"
 U = "ui/src/"
 CE = J + "engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest."
 EL = U + "simulation/elEvaluator.test.ts#"

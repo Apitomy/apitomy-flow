@@ -12,8 +12,8 @@ compares them. The runner never imports an engine. The authoritative contract re
 |---|---|
 | `conformance/tck/v1/` | Schemas, `manifest.json`, `profiles.json`, `deviations.json`, `migration-map.json`, `cases/` |
 | `tools/tck/` | `flow_tck` runner (Python 3.12+, `pytest`, `jsonschema`), its tests, and case-authoring scripts |
-| `engine/tck-adapter.sh` | Java adapter launcher (`--prepare` compiles it and writes the test classpath) |
-| `python/tck_adapter/` | Python adapter; not part of the published distribution |
+| `engine-java/tck-adapter.sh` | Java adapter launcher (`--prepare` compiles it and writes the test classpath) |
+| `engine-python/tck_adapter/` | Python adapter; not part of the published distribution |
 | `ui/tck/` | Browser-simulator adapter, bundled by `npm run build:tck` to `ui/.tck-dist/adapter.mjs` |
 
 ## Running the TCK
@@ -21,9 +21,9 @@ compares them. The runner never imports an engine. The authoritative contract re
 Prepare the adapters and the local adapter configuration once (`.tck/` is ignored by git):
 
 ```bash
-engine/tck-adapter.sh --prepare
+engine-java/tck-adapter.sh --prepare
 (cd ui && npm ci && npm run build:tck)
-uv sync --project python --locked --extra document-tools
+uv sync --project engine-python --locked --extra document-tools
 uv sync --project tools/tck --locked
 mkdir -p .tck && cp tools/tck/adapters.local.json.example .tck/adapters.json
 ```

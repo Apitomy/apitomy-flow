@@ -33,7 +33,14 @@ jobs:
         with:
           ref: v${{ inputs.release-version }}
 
-      # Tags created before the Maven Wrapper was added lack engine/mvnw. Take the wrapper from the
+      # Tags created before the engine directory was renamed keep the Java engine in engine/.
+      - name: Normalize legacy engine directory
+        run: |
+          if [ ! -d engine-java ] && [ -d engine ]; then
+            mv engine engine-java
+          fi
+
+      # Tags created before the Maven Wrapper was added lack engine-java/mvnw. Take the wrapper from the
       # workflow's own commit so older tags can still be (re-)published with the pinned Maven version.
       - name: Checkout Maven Wrapper
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -41,16 +48,16 @@ jobs:
           ref: ${{ github.sha }}
           path: .wrapper-source
           sparse-checkout: |
-            engine/mvnw
-            engine/.mvn
+            engine-java/mvnw
+            engine-java/.mvn
           sparse-checkout-cone-mode: false
 
       - name: Provide Maven Wrapper
         run: |
-          if [ ! -x engine/mvnw ]; then
-            cp .wrapper-source/engine/mvnw engine/mvnw
-            mkdir -p engine/.mvn
-            cp -r .wrapper-source/engine/.mvn/wrapper engine/.mvn/
+          if [ ! -x engine-java/mvnw ]; then
+            cp .wrapper-source/engine-java/mvnw engine-java/mvnw
+            mkdir -p engine-java/.mvn
+            cp -r .wrapper-source/engine-java/.mvn/wrapper engine-java/.mvn/
           fi
           rm -rf .wrapper-source
 
@@ -66,7 +73,7 @@ jobs:
         uses: Apitomy/apitomy-github-actions/retry@e10e64b8a9ca86982f45a1ea512847219ae2605e # v1.0.1
         with:
           command: ./mvnw -B --version
-          working-directory: engine
+          working-directory: engine-java
           max-attempts: 5
           initial-delay: 5
 
@@ -92,7 +99,7 @@ jobs:
 
       - name: Build
         run: ./mvnw -B clean install -DskipTests
-        working-directory: engine
+        working-directory: engine-java
 
 
       - name: Maven Deploy
@@ -101,7 +108,7 @@ jobs:
           timeout_minutes: 45
           max_attempts: 5
           retry_wait_seconds: 120
-          command: cd engine && ./mvnw deploy -Prelease --batch-mode --settings /home/runner/.m2/settings.xml -DskipTests
+          command: cd engine-java && ./mvnw deploy -Prelease --batch-mode --settings /home/runner/.m2/settings.xml -DskipTests
 
       # Slack, when run on its own: success to the general channel, failure to the
       # important one. release.yaml reports the publishes it calls itself.

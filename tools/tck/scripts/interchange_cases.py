@@ -165,7 +165,7 @@ cases.append({
                    "source runtime, which records one join arrival; the destination imports that export, completes "
                    "the join and the workflow. Every seeded instant must survive both hops exactly.",
     "requires": ["routing-pending-v1", "parallel-v1", "runtime-wire-v1"],
-    "provenance": ["engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#"
+    "provenance": ["engine-java/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#"
                    "WorkflowSerializationTest.instanceWireFormatIsStableAcrossJacksonVersions"],
     "program": [done("a", "a", {"fromA": 1})],
     "assertions": [eq("a", "/state/status", "waiting"), eq("a", "/state/joinArrivals", {"j": ["aj"]}),

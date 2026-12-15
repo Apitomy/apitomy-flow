@@ -24,13 +24,13 @@ jobs:
         uses: Apitomy/apitomy-github-actions/retry@e10e64b8a9ca86982f45a1ea512847219ae2605e # v1.0.1
         with:
           command: ./mvnw -B --version
-          working-directory: engine
+          working-directory: engine-java
           max-attempts: 5
           initial-delay: 5
 
       - name: Build and test
         run: ./mvnw -B clean install
-        working-directory: engine
+        working-directory: engine-java
 
   ui-build:
     name: UI Lint + Build + Test
@@ -115,21 +115,21 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
-          cache-dependency-glob: python/uv.lock
+          cache-dependency-glob: engine-python/uv.lock
       - name: Sync locked dependencies
-        run: uv sync --project python --locked --extra document-tools
+        run: uv sync --project engine-python --locked --extra document-tools
       - name: Lint
-        run: uv run --project python ruff check python
+        run: uv run --project engine-python ruff check engine-python
       - name: Typecheck
-        run: uv run --project python mypy python/src python/tck_adapter python/examples
+        run: uv run --project engine-python mypy engine-python/src engine-python/tck_adapter engine-python/examples
       # Includes test_installed_package.py: wheel and sdist are each built and installed (core only, no
       # rfc8785) into clean venvs outside the checkout, then a resume smoke test and the example run there.
       - name: Test
-        run: uv run --project python pytest python/tests
+        run: uv run --project engine-python pytest engine-python/tests
       - name: Run example
-        run: uv run --project python python python/examples/pending_approval.py
+        run: uv run --project engine-python python engine-python/examples/pending_approval.py
       - name: Build wheel and sdist
-        run: uv build --project python
+        run: uv build --project engine-python
 
   tck-tooling:
     name: TCK Tooling + Corpus Gates
@@ -186,23 +186,23 @@ jobs:
           python-version: "3.12"
           enable-cache: true
           cache-dependency-glob: |
-            python/uv.lock
+            engine-python/uv.lock
             tools/tck/uv.lock
       - name: Download Maven (with retry)
         uses: Apitomy/apitomy-github-actions/retry@e10e64b8a9ca86982f45a1ea512847219ae2605e # v1.0.1
         with:
           command: ./mvnw -B --version
-          working-directory: engine
+          working-directory: engine-java
           max-attempts: 5
           initial-delay: 5
       - name: Prepare Java adapter
-        run: engine/tck-adapter.sh --prepare
+        run: engine-java/tck-adapter.sh --prepare
       - name: Prepare browser adapter
         run: npm ci && npm run build:tck
         working-directory: ui
       - name: Prepare Python adapter and TCK tooling
         run: |
-          uv sync --project python --locked --extra document-tools
+          uv sync --project engine-python --locked --extra document-tools
           uv sync --project tools/tck --locked
       - name: Write adapter configuration
         run: mkdir -p .tck && cp tools/tck/adapters.local.json.example .tck/adapters.json

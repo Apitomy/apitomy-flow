@@ -486,7 +486,7 @@
             "id": "document-tools.change-set.non-object-is-malformed",
             "description": "A non-object change set is malformed (never stale), with no op index.",
             "requires": ["document-tools-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/changeset/ChangeSetConformanceTest.java#ChangeSetConformanceTest.nonObjectChangeSetIsMalformed", "ui/src/changeset/applyChangeSet.test.ts#applyChangeSetChecked > reports a non-object change set as malformed rather than stale"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/changeset/ChangeSetConformanceTest.java#ChangeSetConformanceTest.nonObjectChangeSetIsMalformed", "ui/src/changeset/applyChangeSet.test.ts#applyChangeSetChecked > reports a non-object change set as malformed rather than stale"],
             "program": [
                 {"id": "string", "op": "applyChanges", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}, "changeSet": "x"},
                 {"id": "array", "op": "applyChanges", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}, "changeSet": []},

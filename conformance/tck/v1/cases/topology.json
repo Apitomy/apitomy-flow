@@ -173,7 +173,7 @@
         {
             "id": "topology.regions.diamond-fork-and-join",
             "requires": ["parallel-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.classifiesForkAndJoin", "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.joinIncomingEdgesAreAllIncoming"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.classifiesForkAndJoin", "engine-java/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.joinIncomingEdgesAreAllIncoming"],
             "program": [
                 {"id": "analyze", "op": "topology", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "start", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a1", "target": "j", "priority": 0, "isDefault": false}, {"id": "e4", "source": "a2", "target": "j", "priority": 0, "isDefault": false}, {"id": "e5", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -201,7 +201,7 @@
         {
             "id": "topology.regions.exclusive-choice-with-actions-is-not-a-fork",
             "requires": ["parallel-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.exclusiveChoiceIsNotAFork"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.exclusiveChoiceIsNotAFork"],
             "program": [
                 {"id": "analyze", "op": "topology", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 1, "isDefault": false, "condition": "context.x == 1"}, {"id": "e2", "source": "start", "target": "b", "priority": 2147483647, "isDefault": true}, {"id": "e3", "source": "a", "target": "end", "priority": 0, "isDefault": false}, {"id": "e4", "source": "b", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -225,7 +225,7 @@
         {
             "id": "topology.regions.mixed-fork-edges-with-actions",
             "requires": ["parallel-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.mixedForkEdgesReported"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.mixedForkEdgesReported"],
             "program": [
                 {"id": "analyze", "op": "topology", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "start", "target": "b", "priority": 1, "isDefault": false, "condition": "context.x == 1"}, {"id": "e3", "source": "a", "target": "end", "priority": 0, "isDefault": false}, {"id": "e4", "source": "b", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -249,7 +249,7 @@
         {
             "id": "topology.regions.branches-to-separate-ends",
             "requires": ["parallel-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.forkWithoutJoinReported", "ui/src/simulation/parallelRegions.test.ts#analyzeParallelRegions > reports FORK_WITHOUT_JOIN when branches never re-converge"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.forkWithoutJoinReported", "ui/src/simulation/parallelRegions.test.ts#analyzeParallelRegions > reports FORK_WITHOUT_JOIN when branches never re-converge"],
             "program": [
                 {"id": "analyze", "op": "topology", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end1", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end2", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "start", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a1", "target": "end1", "priority": 0, "isDefault": false}, {"id": "e4", "source": "a2", "target": "end2", "priority": 0, "isDefault": false}]}}
             ],

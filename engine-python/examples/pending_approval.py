@@ -1,6 +1,6 @@
 """Pending-approval example: a synchronous executor, a parked human task, persistence, and resumption.
 
-Run with ``uv run --project python python python/examples/pending_approval.py`` or, against an installed
+Run with ``uv run --project engine-python python engine-python/examples/pending_approval.py`` or, against an installed
 ``apitomy-flow`` distribution, ``python pending_approval.py``. Prints the final status and context as JSON.
 """
 

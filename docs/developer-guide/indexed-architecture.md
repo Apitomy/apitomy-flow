@@ -50,7 +50,7 @@ before production optimizations. The recorded indexed samples below are from `09
 recovery/selection corrections. Run the same commands on a selected revision for a fresh measurement:
 
 ```bash
-# From engine/
+# From engine-java/
 mvn -Dtest=ArchitectureBenchmarkTest -Dflow.benchmark=true test
 
 # From ui/, after npm ci

@@ -1,6 +1,6 @@
 """Recursive ownership snapshots for JSON payloads.
 
-Mirrors the Java ``JsonSnapshots`` policy (see ``engine/OWNERSHIP.md``): mappings and lists are copied once
+Mirrors the Java ``JsonSnapshots`` policy (see ``engine-java/OWNERSHIP.md``): mappings and lists are copied once
 into private read-only containers; already-owned containers are shared; strings, numbers, booleans, and
 ``None`` are retained; any other object is an opaque, host-owned reference that is neither copied nor
 serialized. Cyclic structures are rejected.

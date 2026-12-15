@@ -26,8 +26,8 @@ Three components, side by side:
 
 | Component | Path | Technology | Purpose |
 |-----------|------|-----------|---------|
-| **Engine** | `engine/` | Java 21 / Maven | Stateless workflow execution library |
-| **Python Engine** | `python/` | Python 3.12+ / uv | [Embeddable Python engine](docs/user-guide/python-engine.md) using the EL subset |
+| **Engine** | `engine-java/` | Java 21 / Maven | Stateless workflow execution library |
+| **Python Engine** | `engine-python/` | Python 3.12+ / uv | [Embeddable Python engine](docs/user-guide/python-engine.md) using the EL subset |
 | **Visual Editor** | `ui/` | React 19 / TypeScript / Vite | Editor and viewer components |
 
 The Java engine, Python engine and browser simulator are held to one shared behavioral contract, the
@@ -72,15 +72,15 @@ To build components individually:
 
 ```bash
 # Engine only
-cd engine && mvn clean install
+cd engine-java && mvn clean install
 
 # UI only
 cd ui && npm install && npm run lint && npm test && npm run build
 
 # Python engine only (from the repository root)
-uv sync --project python --locked --extra document-tools
-uv run --project python pytest python/tests
-uv build --project python
+uv sync --project engine-python --locked --extra document-tools
+uv run --project engine-python pytest engine-python/tests
+uv build --project engine-python
 ```
 
 ## Development

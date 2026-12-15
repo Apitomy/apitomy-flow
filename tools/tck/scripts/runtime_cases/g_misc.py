@@ -6,7 +6,7 @@ import json
 
 from lib import *
 
-M = "engine/src/test/java/io/apitomy/flow/"
+M = "engine-java/src/test/java/io/apitomy/flow/"
 UC = "ui/src/changeset/applyChangeSet.test.ts#"
 ROUTE = ["routing-pending-v1"]
 #: Content revision of DOC, agreed by all three document-tool implementations (asserted by the case's own
@@ -148,7 +148,7 @@ def cases():
                              variant(["python-runtime-v1", "browser-simulation-v1"], "java-float-scalar-text",
                                      [eq("start", "/state/history/1/title", "7"),
                                       eq("next", "/state/history/2/title", "100000000000000000000")])],
-                   provenance=["engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java:377 (title String.valueOf)"]))
+                   provenance=["engine-java/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java:377 (title String.valueOf)"]))
     keyed = wf([start(), receive("wait", "order", match=[],
                                  correlationKey={"subscriptionKey": "context.n", "eventKey": "event.data.n"}), end()],
                [e("e1", "start", "wait"), e("e2", "wait", "end")])
@@ -166,6 +166,6 @@ def cases():
                              variant(["python-runtime-v1"], "java-float-scalar-text",
                                      [eq("info", "/info/subscriptionKey", "7"), eq("small", "/key", "7"),
                                       eq("large", "/key", "100000000000000000000")])],
-                   provenance=["engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java:546 (correlation key String.valueOf)"]))
+                   provenance=["engine-java/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java:546 (correlation key String.valueOf)"]))
     return cs
 

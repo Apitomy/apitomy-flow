@@ -24,12 +24,12 @@ jobs:
         with:
           python-version: "3.12"
       - name: Sync locked dependencies
-        run: uv sync --project python --locked --extra document-tools
+        run: uv sync --project engine-python --locked --extra document-tools
       - name: Build wheel and sdist
-        run: uv build --project python --out-dir dist
+        run: uv build --project engine-python --out-dir dist
       # Verifies the exact files built above; the same files are uploaded below.
       - name: Verify installed wheel and sdist
-        run: uv run --project python pytest python/tests/test_installed_package.py
+        run: uv run --project engine-python pytest engine-python/tests/test_installed_package.py
         env:
           APITOMY_FLOW_DIST_DIR: ${{ github.workspace }}/dist
       - name: Upload distribution artifacts

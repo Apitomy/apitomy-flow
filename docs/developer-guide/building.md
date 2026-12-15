@@ -27,7 +27,7 @@ The script exits immediately on any failure (`set -euo pipefail`).
 ## Engine Only
 
 ```bash
-cd engine
+cd engine-java
 mvn clean install
 ```
 
@@ -49,15 +49,15 @@ npm run build      # TypeScript type checking + Vite library build
 From the repository root:
 
 ```bash
-uv sync --project python --locked --extra document-tools
-uv run --project python pytest python/tests
-uv run --project python mypy python/src python/tck_adapter python/examples
-uv run --project python ruff check python
-uv build --project python      # wheel and sdist in python/dist/
+uv sync --project engine-python --locked --extra document-tools
+uv run --project engine-python pytest engine-python/tests
+uv run --project engine-python mypy engine-python/src engine-python/tck_adapter engine-python/examples
+uv run --project engine-python ruff check engine-python
+uv build --project engine-python      # wheel and sdist in engine-python/dist/
 ```
 
-`python/tests/test_installed_package.py` builds the wheel and sdist, installs each core-only into a clean
-virtual environment outside the checkout, and runs a resume smoke test plus `python/examples/`.
+`engine-python/tests/test_installed_package.py` builds the wheel and sdist, installs each core-only into a clean
+virtual environment outside the checkout, and runs a resume smoke test plus `engine-python/examples/`.
 
 ## Conformance TCK
 

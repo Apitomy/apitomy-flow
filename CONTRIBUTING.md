@@ -31,7 +31,7 @@ See the [README](README.md) for prerequisites and setup instructions.
 ./build.sh
 
 # Engine only
-cd engine && mvn clean install
+cd engine-java && mvn clean install
 
 # UI only
 cd ui && npm install && npm run lint && npm test && npm run build
@@ -40,10 +40,10 @@ cd ui && npm install && npm run lint && npm test && npm run build
 cd ui && npm run dev
 
 # Python engine (from the repository root)
-uv sync --project python --locked --extra document-tools
-uv run --project python pytest python/tests
-uv run --project python mypy python/src python/tck_adapter python/examples
-uv run --project python ruff check python
+uv sync --project engine-python --locked --extra document-tools
+uv run --project engine-python pytest engine-python/tests
+uv run --project engine-python mypy engine-python/src engine-python/tck_adapter engine-python/examples
+uv run --project engine-python ruff check engine-python
 ```
 
 Publishing credentials are never needed to build or test. See

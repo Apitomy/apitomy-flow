@@ -5,7 +5,7 @@ order) and analyzer problems. Unmodifiable-collection and fresh-set assertions a
 """
 from lib import *
 
-J = "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest."
+J = "engine-java/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest."
 U = "ui/src/simulation/parallelRegions.test.ts#analyzeParallelRegions > "
 PAR = ["parallel-v1"]
 

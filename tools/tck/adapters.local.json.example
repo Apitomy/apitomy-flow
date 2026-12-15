@@ -3,14 +3,14 @@
         {
             "id": "java",
             "profile": "java-runtime-v1",
-            "command": ["engine/tck-adapter.sh"],
+            "command": ["engine-java/tck-adapter.sh"],
             "cwd": "."
         },
         {
             "id": "python",
             "profile": "python-runtime-v1",
             "command": ["uv", "run", "--project", ".", "python", "-m", "tck_adapter"],
-            "cwd": "python"
+            "cwd": "engine-python"
         },
         {
             "id": "browser",

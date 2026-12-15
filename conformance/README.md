@@ -20,7 +20,7 @@ language-specific fixture is required.
 | `changesets.json` | Change-set vectors for every op, `unset`, every error code, cascades, renames and ordering; `"@current"` as `baseRevision` is replaced by the input workflow's content revision; expected workflows are compared without layout |
 | `config-v1.json`, `config-invalid-v1.json` | All built-in configs, nullability/defaults, optional positions, nested host extensions, and shared rejection cases |
 
-Run from `engine/`: `mvn test`. Run from `ui/`: `npm test` and `npx tsc --noEmit`.
+Run from `engine-java/`: `mvn test`. Run from `ui/`: `npm test` and `npx tsc --noEmit`.
 See [typed configuration](../docs/user-guide/typed-configuration.md) for schema versioning and migration.
 Focused runners are `ConformanceTest`/`ParallelTopologyTest` and
 `src/simulation/conformance.test.ts`/`src/simulation/parallelTopology.test.ts`.

@@ -47,7 +47,7 @@
     },
     "profiles": {
         "java-runtime-v1": {
-            "description": "Java engine (engine/).",
+            "description": "Java engine (engine-java/).",
             "capabilities": {
                 "definition-v1": {
                     "status": "required"
@@ -94,7 +94,7 @@
             }
         },
         "python-runtime-v1": {
-            "description": "Python engine (python/).",
+            "description": "Python engine (engine-python/).",
             "capabilities": {
                 "definition-v1": {
                     "status": "required"

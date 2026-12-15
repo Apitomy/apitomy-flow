@@ -69,7 +69,7 @@ it('top level', () => {});
 
 def scratchRepo(tmpPath: Path) -> Path:
     """Create a scratch repository with one Java and one Vitest source."""
-    writeFile(tmpPath, "engine/src/test/java/io/apitomy/flow/engine/SampleTest.java", JAVA_SOURCE)
+    writeFile(tmpPath, "engine-java/src/test/java/io/apitomy/flow/engine/SampleTest.java", JAVA_SOURCE)
     writeFile(tmpPath, "ui/src/simulation/sample.test.ts", TS_SOURCE)
     writeFile(tmpPath, "ui/src/simulation/notATest.ts", "it('ignored', () => {});\n")
     return tmpPath
@@ -82,14 +82,14 @@ def byId(sources: list[SourceTest]) -> dict[str, SourceTest]:
 
 def test_java_methods_are_inventoried_with_categories(tmp_path: Path) -> None:
     sources = byId(inventory_sources(scratchRepo(tmp_path)))
-    prefix = "engine/src/test/java/io/apitomy/flow/engine/SampleTest.java#SampleTest."
+    prefix = "engine-java/src/test/java/io/apitomy/flow/engine/SampleTest.java#SampleTest."
     assert sources[prefix + "plainTest"].category == "test"
     assert sources[prefix + "publicTest"].category == "test"
     assert sources[prefix + "parameterized"].category == "parameterized-family"
     assert sources[prefix + "generated"].category == "dynamic-family"
     assert prefix + "helperIsNotATest" not in sources
     assert sources[prefix + "plainTest"].language == "java"
-    assert sources[prefix + "plainTest"].file == "engine/src/test/java/io/apitomy/flow/engine/SampleTest.java"
+    assert sources[prefix + "plainTest"].file == "engine-java/src/test/java/io/apitomy/flow/engine/SampleTest.java"
     assert sources[prefix + "plainTest"].symbol == "SampleTest.plainTest"
 
 
@@ -117,7 +117,7 @@ def test_duplicate_symbols_receive_distinct_ids(tmp_path: Path) -> None:
 def test_repository_inventory_covers_every_test_file() -> None:
     sources = inventory_sources(REPO_ROOT)
     files = {s.file for s in sources}
-    javaFiles = {str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT / "engine/src/test/java").rglob("*Test.java")}
+    javaFiles = {str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT / "engine-java/src/test/java").rglob("*Test.java")}
     vitestFiles = {str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT / "ui/src").rglob("*.test.ts*")}
     assert javaFiles <= files
     assert vitestFiles <= files
@@ -172,15 +172,15 @@ def test_draft_records_mark_matrix_sources_pending_and_ui_remainder_native() -> 
                    "test", "vitest"),
         SourceTest("ui/src/simulation/simulate.test.ts#routes", "ui/src/simulation/simulate.test.ts", "routes",
                    "test", "vitest"),
-        SourceTest("engine/src/test/java/io/apitomy/flow/engine/ArchitectureBenchmarkTest.java#A.b",
-                   "engine/src/test/java/io/apitomy/flow/engine/ArchitectureBenchmarkTest.java", "A.b",
+        SourceTest("engine-java/src/test/java/io/apitomy/flow/engine/ArchitectureBenchmarkTest.java#A.b",
+                   "engine-java/src/test/java/io/apitomy/flow/engine/ArchitectureBenchmarkTest.java", "A.b",
                    "test", "java"),
     ]
     records = {r["sourceFile"]: r for r in draft_migration_records(sources)}
     assert records["ui/src/components/Foo.test.tsx"]["disposition"] == "native"
     assert records["ui/src/components/Foo.test.tsx"]["reason"]
     assert records["ui/src/simulation/simulate.test.ts"]["disposition"] == "pending"
-    benchmark = records["engine/src/test/java/io/apitomy/flow/engine/ArchitectureBenchmarkTest.java"]
+    benchmark = records["engine-java/src/test/java/io/apitomy/flow/engine/ArchitectureBenchmarkTest.java"]
     assert benchmark["disposition"] == "native"
 
 

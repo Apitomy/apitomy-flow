@@ -1215,7 +1215,7 @@
             "id": "expression.parity.empty-and-blank-conditions-are-true",
             "description": "Empty and blank sources are true conditions and resolve to null.",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.emptyConditionReturnsTrue", "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.blankConditionReturnsTrue", "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveNullOrBlankReturnsNull", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > empty condition returns true", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > blank condition returns true", "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve null or blank returns null"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.emptyConditionReturnsTrue", "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.blankConditionReturnsTrue", "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveNullOrBlankReturnsNull", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > empty condition returns true", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > blank condition returns true", "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve null or blank returns null"],
             "program": [
                 {"id": "empty", "op": "expression", "source": ""},
                 {"id": "blank", "op": "expression", "source": "   "}
@@ -1234,7 +1234,7 @@
         {
             "id": "expression.parity.empty-and-blank-with-event-resolve-to-null",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventBlankOrNullReturnsNull"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventBlankOrNullReturnsNull"],
             "program": [
                 {"id": "empty", "op": "expression", "source": "", "context": {}, "event": {"orderId": "ord-42"}},
                 {"id": "blank", "op": "expression", "source": "   ", "context": {}, "event": {"orderId": "ord-42"}}
@@ -1251,7 +1251,7 @@
         {
             "id": "expression.parity.simple-equality",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.simpleEquality", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > simple equality"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.simpleEquality", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > simple equality"],
             "program": [
                 {"id": "c0", "op": "expression", "source": "context.status == 'active'", "context": {"status": "active"}},
                 {"id": "c1", "op": "expression", "source": "context.status == 'inactive'", "context": {"status": "active"}}
@@ -1268,7 +1268,7 @@
         {
             "id": "expression.parity.nested-map-access",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.nestedMapAccess", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > nested map access"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.nestedMapAccess", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > nested map access"],
             "program": [
                 {"id": "c0", "op": "expression", "source": "context.result.status == 'affected'", "context": {"result": {"status": "affected"}}},
                 {"id": "c1", "op": "expression", "source": "context.result.status == 'clean'", "context": {"result": {"status": "affected"}}}
@@ -1285,7 +1285,7 @@
         {
             "id": "expression.parity.numeric-comparison",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.numericComparison", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > numeric comparison"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.numericComparison", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > numeric comparison"],
             "program": [
                 {"id": "c0", "op": "expression", "source": "context.score > 80", "context": {"score": 85}},
                 {"id": "c1", "op": "expression", "source": "context.score > 90", "context": {"score": 85}}
@@ -1302,7 +1302,7 @@
         {
             "id": "expression.parity.boolean-logic",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.booleanLogic", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > boolean logic"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.booleanLogic", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > boolean logic"],
             "program": [
                 {"id": "c0", "op": "expression", "source": "context.a && !context.b", "context": {"a": true, "b": false}},
                 {"id": "c1", "op": "expression", "source": "context.a && context.b", "context": {"a": true, "b": false}}
@@ -1319,7 +1319,7 @@
         {
             "id": "expression.parity.missing-key-is-null",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.nullSafeAccess", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > null-safe access (missing key is null)"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.nullSafeAccess", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > null-safe access (missing key is null)"],
             "program": [
                 {"id": "c0", "op": "expression", "source": "context.missing != null", "context": {"key": "value"}}
             ],
@@ -1333,7 +1333,7 @@
             "id": "expression.parity.invalid-expressions",
             "description": "Malformed sources are rejected as invalid syntax for conditions and value resolution.",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.invalidExpressionThrows", "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveInvalidExpressionThrows", "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventInvalidExpressionThrows", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > invalid expression throws", "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve invalid expression throws"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.invalidExpressionThrows", "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveInvalidExpressionThrows", "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventInvalidExpressionThrows", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > invalid expression throws", "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve invalid expression throws"],
             "program": [
                 {"id": "evaluate", "op": "expression", "source": "this is not valid EL !!!"},
                 {"id": "resolve", "op": "expression", "source": "this is not valid !!!"},
@@ -1357,7 +1357,7 @@
         {
             "id": "expression.parity.context-and-event",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.evaluateWithContextAndEvent", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > evaluate with context and event"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.evaluateWithContextAndEvent", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > evaluate with context and event"],
             "program": [
                 {"id": "c0", "op": "expression", "source": "event.repository == context.repository", "context": {"repository": "apitomy/axiom"}, "event": {"repository": "apitomy/axiom", "action": "merged"}},
                 {"id": "c1", "op": "expression", "source": "event.action == 'merged'", "context": {"repository": "apitomy/axiom"}, "event": {"repository": "apitomy/axiom", "action": "merged"}},
@@ -1378,7 +1378,7 @@
         {
             "id": "expression.parity.nested-event",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.evaluateWithNestedEvent", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > evaluate with nested event"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.evaluateWithNestedEvent", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > evaluate with nested event"],
             "program": [
                 {"id": "c0", "op": "expression", "source": "event.pull_request.number == context.prNumber", "context": {"prNumber": 42}, "event": {"pull_request": {"number": 42}}}
             ],
@@ -1391,7 +1391,7 @@
         {
             "id": "expression.parity.resolve-values",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveReturnsValue", "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve returns value"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveReturnsValue", "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve returns value"],
             "program": [
                 {"id": "r0", "op": "expression", "source": "context.name", "context": {"name": "Alice", "score": 95}},
                 {"id": "r1", "op": "expression", "source": "context.score", "context": {"name": "Alice", "score": 95}}
@@ -1408,7 +1408,7 @@
         {
             "id": "expression.parity.resolve-nested-values",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveNestedValue", "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve nested value"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveNestedValue", "ui/src/simulation/elEvaluator.test.ts#resolveExpression — parity with ConditionEvaluatorTest > resolve nested value"],
             "program": [
                 {"id": "r0", "op": "expression", "source": "context.loan.amount", "context": {"loan": {"amount": 50000, "currency": "USD"}}},
                 {"id": "r1", "op": "expression", "source": "context.loan.currency", "context": {"loan": {"amount": 50000, "currency": "USD"}}}
@@ -1425,7 +1425,7 @@
         {
             "id": "expression.parity.resolve-event-values",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventReturnsValueFromEvent", "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventCanReferenceBothContextAndEvent"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventReturnsValueFromEvent", "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventCanReferenceBothContextAndEvent"],
             "program": [
                 {"id": "r0", "op": "expression", "source": "event.orderId", "context": {"storeId": "s1", "prefix": "ORD-"}, "event": {"orderId": "ord-42", "storeId": "s1", "id": "42"}},
                 {"id": "r1", "op": "expression", "source": "context.prefix", "context": {"storeId": "s1", "prefix": "ORD-"}, "event": {"orderId": "ord-42", "storeId": "s1", "id": "42"}},
@@ -1446,7 +1446,7 @@
         {
             "id": "expression.parity.resolve-nested-event-field",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventSupportsNestedFieldAccess"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.resolveWithEventSupportsNestedFieldAccess"],
             "program": [
                 {"id": "r0", "op": "expression", "source": "event.payload.customer.email", "context": {}, "event": {"payload": {"customer": {"email": "a@b.com"}}}}
             ],
@@ -1459,7 +1459,7 @@
         {
             "id": "expression.parity.parsed-json-nested-access",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.jacksonObjectNodeNestedAccess", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > nested object access (parsed JSON)"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.jacksonObjectNodeNestedAccess", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > nested object access (parsed JSON)"],
             "program": [
                 {"id": "c0", "op": "expression", "source": "context.eventPayload.repository == 'apitomy/flow'", "context": {"eventPayload": {"repository": "apitomy/flow", "pull_request": {"number": 42, "author": {"login": "alice"}, "merged": true}, "labels": ["bug", "urgent"]}}},
                 {"id": "c1", "op": "expression", "source": "context.eventPayload.pull_request.number == 42", "context": {"eventPayload": {"repository": "apitomy/flow", "pull_request": {"number": 42, "author": {"login": "alice"}, "merged": true}, "labels": ["bug", "urgent"]}}},
@@ -1484,7 +1484,7 @@
         {
             "id": "expression.parity.array-bracket-access",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.jacksonArrayAccessBracketNotation", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > array access via bracket notation"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.jacksonArrayAccessBracketNotation", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > array access via bracket notation"],
             "program": [
                 {"id": "c0", "op": "expression", "source": "context.eventPayload.labels[0] == 'bug'", "context": {"eventPayload": {"labels": ["bug", "urgent"]}}},
                 {"id": "c1", "op": "expression", "source": "context.eventPayload.labels[1] == 'urgent'", "context": {"eventPayload": {"labels": ["bug", "urgent"]}}}
@@ -1502,7 +1502,7 @@
             "id": "expression.parity.array-dot-index-is-invalid",
             "description": "Dot-number array access is not EL syntax and is rejected at parse time.",
             "requires": ["expression-common-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.jacksonArrayAccessDotNotationUnsupported", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > array access via dot notation is unsupported (throws)"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.jacksonArrayAccessDotNotationUnsupported", "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > array access via dot notation is unsupported (throws)"],
             "program": [
                 {"id": "evaluate", "op": "expression", "source": "context.eventPayload.labels.0 == 'bug'", "context": {"eventPayload": {"labels": ["bug", "urgent"]}}}
             ],

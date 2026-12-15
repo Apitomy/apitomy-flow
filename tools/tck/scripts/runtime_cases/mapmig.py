@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from flow_tck.legacy import dump_json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4] / "conformance" / "tck" / "v1"
-E = "engine/src/test/java/io/apitomy/flow/engine/"
+E = "engine-java/src/test/java/io/apitomy/flow/engine/"
 
 def sid(cls, m):
     return f"{E}{cls}.java#{cls}.{m}"

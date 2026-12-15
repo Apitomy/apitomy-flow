@@ -6,7 +6,7 @@
             "id": "introspection.eligibility.action-future-and-completed-nodes-are-ineligible",
             "description": "Only the active parked activation is eligible; future, completed, unknown and start nodes are not, and other info kinds return null.",
             "requires": ["runtime-host-v1", "runtime-events-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.futureAndPreviouslyCompletedNodesAreIneligible"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.futureAndPreviouslyCompletedNodesAreIneligible"],
             "host": {"executors": {"pending": {"responses": [{"kind": "result", "status": "pending", "output": {}}], "repeatLast": true}}},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "first", "name": "first", "type": "action", "config": {"actionType": "pending"}, "position": {"x": 0, "y": 0}}, {"id": "future", "name": "future", "type": "action", "config": {"actionType": "pending"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-first", "source": "start", "target": "first", "priority": 0}, {"id": "first-future", "source": "first", "target": "future", "priority": 0}, {"id": "future-end", "source": "future", "target": "end", "priority": 0}]}, "context": {}},
@@ -101,7 +101,7 @@
             "id": "introspection.eligibility.action-parallel-siblings-remain-addressable",
             "description": "Both parked siblings are addressable; convenience methods return the first eligible branch; a completed sibling becomes ineligible while the other stays eligible.",
             "requires": ["runtime-host-v1", "runtime-events-v1", "parallel-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.activeSiblingQueriesRespectNodeTypeAndRemainEligibleAfterOtherBranchCompletes"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.activeSiblingQueriesRespectNodeTypeAndRemainEligibleAfterOtherBranchCompletes"],
             "host": {"executors": {"pending": {"responses": [{"kind": "result", "status": "pending", "output": {}}], "repeatLast": true}}},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "left", "name": "left", "type": "action", "config": {"actionType": "pending"}, "position": {"x": 0, "y": 0}}, {"id": "right", "name": "right", "type": "action", "config": {"actionType": "pending"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-left", "source": "start", "target": "left", "priority": 0}, {"id": "start-right", "source": "start", "target": "right", "priority": 0}, {"id": "left-end", "source": "left", "target": "end", "priority": 0}, {"id": "right-end", "source": "right", "target": "end", "priority": 0}]}, "context": {}},
@@ -188,7 +188,7 @@
             "id": "introspection.eligibility.human-task-future-and-completed-nodes-are-ineligible",
             "description": "Only the active parked activation is eligible; future, completed, unknown and start nodes are not, and other info kinds return null.",
             "requires": ["runtime-host-v1", "runtime-events-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.futureAndPreviouslyCompletedNodesAreIneligible"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.futureAndPreviouslyCompletedNodesAreIneligible"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "first", "name": "first", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "future", "name": "future", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-first", "source": "start", "target": "first", "priority": 0}, {"id": "first-future", "source": "first", "target": "future", "priority": 0}, {"id": "future-end", "source": "future", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "first-action", "op": "info", "kind": "action", "nodeId": "first"},
@@ -282,7 +282,7 @@
             "id": "introspection.eligibility.human-task-parallel-siblings-remain-addressable",
             "description": "Both parked siblings are addressable; convenience methods return the first eligible branch; a completed sibling becomes ineligible while the other stays eligible.",
             "requires": ["runtime-host-v1", "runtime-events-v1", "parallel-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.activeSiblingQueriesRespectNodeTypeAndRemainEligibleAfterOtherBranchCompletes"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.activeSiblingQueriesRespectNodeTypeAndRemainEligibleAfterOtherBranchCompletes"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "left", "name": "left", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "right", "name": "right", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-left", "source": "start", "target": "left", "priority": 0}, {"id": "start-right", "source": "start", "target": "right", "priority": 0}, {"id": "left-end", "source": "left", "target": "end", "priority": 0}, {"id": "right-end", "source": "right", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "left-action", "op": "info", "kind": "action", "nodeId": "left"},
@@ -368,7 +368,7 @@
             "id": "introspection.eligibility.receive-event-future-and-completed-nodes-are-ineligible",
             "description": "Only the active parked activation is eligible; future, completed, unknown and start nodes are not, and other info kinds return null.",
             "requires": ["runtime-host-v1", "runtime-events-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.futureAndPreviouslyCompletedNodesAreIneligible"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.futureAndPreviouslyCompletedNodesAreIneligible"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "first", "name": "first", "type": "receive-event", "config": {"eventType": "approved"}, "position": {"x": 0, "y": 0}}, {"id": "future", "name": "future", "type": "receive-event", "config": {"eventType": "approved"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-first", "source": "start", "target": "first", "priority": 0}, {"id": "first-future", "source": "first", "target": "future", "priority": 0}, {"id": "future-end", "source": "future", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "first-action", "op": "info", "kind": "action", "nodeId": "first"},
@@ -462,7 +462,7 @@
             "id": "introspection.eligibility.receive-event-parallel-siblings-remain-addressable",
             "description": "Both parked siblings are addressable; convenience methods return the first eligible branch; a completed sibling becomes ineligible while the other stays eligible.",
             "requires": ["runtime-host-v1", "runtime-events-v1", "parallel-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.activeSiblingQueriesRespectNodeTypeAndRemainEligibleAfterOtherBranchCompletes"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.activeSiblingQueriesRespectNodeTypeAndRemainEligibleAfterOtherBranchCompletes"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "left", "name": "left", "type": "receive-event", "config": {"eventType": "approved"}, "position": {"x": 0, "y": 0}}, {"id": "right", "name": "right", "type": "receive-event", "config": {"eventType": "approved"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-left", "source": "start", "target": "left", "priority": 0}, {"id": "start-right", "source": "start", "target": "right", "priority": 0}, {"id": "left-end", "source": "left", "target": "end", "priority": 0}, {"id": "right-end", "source": "right", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "left-action", "op": "info", "kind": "action", "nodeId": "left"},
@@ -548,7 +548,7 @@
             "id": "introspection.eligibility.wait-future-and-completed-nodes-are-ineligible",
             "description": "Only the active parked activation is eligible; future, completed, unknown and start nodes are not, and other info kinds return null.",
             "requires": ["runtime-host-v1", "runtime-events-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.futureAndPreviouslyCompletedNodesAreIneligible"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.futureAndPreviouslyCompletedNodesAreIneligible"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "first", "name": "first", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "future", "name": "future", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-first", "source": "start", "target": "first", "priority": 0}, {"id": "first-future", "source": "first", "target": "future", "priority": 0}, {"id": "future-end", "source": "future", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "first-action", "op": "info", "kind": "action", "nodeId": "first"},
@@ -642,7 +642,7 @@
             "id": "introspection.eligibility.wait-parallel-siblings-remain-addressable",
             "description": "Both parked siblings are addressable; convenience methods return the first eligible branch; a completed sibling becomes ineligible while the other stays eligible.",
             "requires": ["runtime-host-v1", "runtime-events-v1", "parallel-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.activeSiblingQueriesRespectNodeTypeAndRemainEligibleAfterOtherBranchCompletes"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineEligibilityTest.java#WorkflowEngineEligibilityTest.activeSiblingQueriesRespectNodeTypeAndRemainEligibleAfterOtherBranchCompletes"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "left", "name": "left", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "right", "name": "right", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-left", "source": "start", "target": "left", "priority": 0}, {"id": "start-right", "source": "start", "target": "right", "priority": 0}, {"id": "left-end", "source": "left", "target": "end", "priority": 0}, {"id": "right-end", "source": "right", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "left-action", "op": "info", "kind": "action", "nodeId": "left"},
@@ -728,7 +728,7 @@
             "id": "introspection.convenience.first-eligible-branch-of-the-requested-kind",
             "description": "Without a node ID, each info method skips parked branches of other kinds.",
             "requires": ["runtime-host-v1", "runtime-events-v1", "parallel-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.concurrentReceiveEventsAreBranchAddressable"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.concurrentReceiveEventsAreBranchAddressable"],
             "host": {"executors": {"pending": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "call", "name": "call", "type": "action", "config": {"actionType": "pending"}, "position": {"x": 0, "y": 0}}, {"id": "event", "name": "event", "type": "receive-event", "config": {"eventType": "approved"}, "position": {"x": 0, "y": 0}}, {"id": "join", "name": "join", "type": "action", "config": {"actionType": "noop"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "s-task", "source": "start", "target": "task", "priority": 0}, {"id": "s-call", "source": "start", "target": "call", "priority": 0}, {"id": "s-event", "source": "start", "target": "event", "priority": 0}, {"id": "task-join", "source": "task", "target": "join", "priority": 0}, {"id": "call-join", "source": "call", "target": "join", "priority": 0}, {"id": "event-join", "source": "event", "target": "join", "priority": 0}, {"id": "join-end", "source": "join", "target": "end", "priority": 0}]}, "context": {}},
@@ -750,7 +750,7 @@
         {
             "id": "introspection.terminal.completed-instance-has-no-info",
             "requires": ["runtime-host-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.getActionInfoReturnsNullForNonWaiting"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.getActionInfoReturnsNullForNonWaiting"],
             "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {"executed": "test"}}]}}},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}},
@@ -772,7 +772,7 @@
         {
             "id": "introspection.terminal.completed-wait-has-no-info",
             "requires": ["runtime-host-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.getWaitInfoReturnsNullForCompletedInstance"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.getWaitInfoReturnsNullForCompletedInstance"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": [{"name": "input", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "delay", "name": "delay", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "delay", "priority": 0}, {"id": "e2", "source": "delay", "target": "end", "priority": 0}]}, "context": {"input": "test"}},
                 {"id": "complete", "op": "complete", "result": {"status": "completed"}},
@@ -804,7 +804,7 @@
             "id": "introspection.inputs.unresolvable-inputs-fail-the-info-call-only",
             "description": "Info re-resolves inputs against the current context; a failure is reported to the caller without changing the parked instance.",
             "requires": ["runtime-host-v1", "parallel-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.readOnlyInputIntrospectionReportsFailureWithoutMutatingParkedState"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineStructuredErrorTest.java#WorkflowEngineStructuredErrorTest.readOnlyInputIntrospectionReportsFailureWithoutMutatingParkedState"],
             "host": {"executors": {"pending": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}, "noop": {"responses": [{"kind": "result", "status": "completed", "output": {}}]}}},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "call", "name": "call", "type": "action", "config": {"actionType": "pending", "inputs": {"next": "context.n + 1"}}, "position": {"x": 0, "y": 0}}, {"id": "review", "name": "review", "type": "human-task", "config": {"inputs": {"v": "context.n + 1"}}, "position": {"x": 0, "y": 0}}, {"id": "edit", "name": "edit", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "join", "name": "join", "type": "action", "config": {"actionType": "noop"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "s-call", "source": "start", "target": "call", "priority": 0}, {"id": "s-review", "source": "start", "target": "review", "priority": 0}, {"id": "s-edit", "source": "start", "target": "edit", "priority": 0}, {"id": "call-join", "source": "call", "target": "join", "priority": 0}, {"id": "review-join", "source": "review", "target": "join", "priority": 0}, {"id": "edit-join", "source": "edit", "target": "join", "priority": 0}, {"id": "join-end", "source": "join", "target": "end", "priority": 0}]}, "context": {"n": 1}},
@@ -832,7 +832,7 @@
             "id": "introspection.action.pending-action-details",
             "description": "Action expected outputs are reported as declared (no human-task widget/label defaults).",
             "requires": ["runtime-host-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.getActionInfoReturnsPendingActionDetails"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.getActionInfoReturnsPendingActionDetails"],
             "host": {"executors": {"agent-call": {"responses": [{"kind": "result", "status": "pending", "output": {"correlationId": "req-42"}}]}}},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "agent-call", "inputs": {"prompt": "context.userPrompt"}, "outputs": [{"name": "response", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0}, {"id": "e2", "source": "a", "target": "end", "priority": 0}]}, "context": {"userPrompt": "Analyze this CVE"}},
@@ -845,7 +845,7 @@
         {
             "id": "introspection.action.null-for-parked-human-task",
             "requires": ["runtime-host-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.getActionInfoReturnsNullForHumanTask", "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.getWaitInfoReturnsNullForHumanTask"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.getActionInfoReturnsNullForHumanTask", "engine-java/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.getWaitInfoReturnsNullForHumanTask"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "wf-2", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "info", "op": "info", "kind": "action"},
@@ -859,7 +859,7 @@
         {
             "id": "introspection.action.expected-output-context-key",
             "requires": ["runtime-host-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.getActionInfoParsesContextKey"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.getActionInfoParsesContextKey"],
             "host": {"executors": {"process": {"responses": [{"kind": "result", "status": "pending", "output": {}}]}}},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "process", "inputs": {}, "outputs": [{"name": "result", "type": "string", "required": true, "contextKey": "orderResult"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {}},
@@ -872,7 +872,7 @@
         {
             "id": "introspection.wait.parks-and-exposes-duration",
             "requires": ["runtime-host-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.enginePausesAtWaitNode", "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.getWaitInfoReturnsDuration", "engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.completeWaitNodeResumesExecution"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.enginePausesAtWaitNode", "engine-java/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.getWaitInfoReturnsDuration", "engine-java/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.completeWaitNodeResumesExecution"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": [{"name": "input", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "delay", "name": "delay", "type": "wait", "config": {"duration": "PT2H"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "delay", "priority": 0}, {"id": "e2", "source": "delay", "target": "end", "priority": 0}]}, "context": {"input": "test"}},
                 {"id": "info", "op": "info", "kind": "wait"},
@@ -890,7 +890,7 @@
             "id": "introspection.wait.after-synchronous-action",
             "description": "Durations use the canonical seconds-based ISO-8601 form: one day is PT24H.",
             "requires": ["runtime-host-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.waitNodeChainedWithActions"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.waitNodeChainedWithActions"],
             "host": {"executors": {"process": {"responses": [{"kind": "result", "status": "completed", "output": {"processed": true}}]}}},
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": [{"name": "input", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "act", "name": "act", "type": "action", "config": {"actionType": "process"}, "position": {"x": 0, "y": 0}}, {"id": "delay", "name": "delay", "type": "wait", "config": {"duration": "P1D"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "act", "priority": 0}, {"id": "e2", "source": "act", "target": "delay", "priority": 0}, {"id": "e3", "source": "delay", "target": "end", "priority": 0}]}, "context": {"input": "test"}},
@@ -908,7 +908,7 @@
         {
             "id": "introspection.wait.runtime-parks-at-wait-node",
             "requires": ["routing-pending-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.enginePausesAtWaitNode"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WaitNodeTest.java#WaitNodeTest.enginePausesAtWaitNode"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": [{"name": "input", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "delay", "name": "delay", "type": "wait", "config": {"duration": "PT30M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "delay", "priority": 0}, {"id": "e2", "source": "delay", "target": "end", "priority": 0}]}, "context": {"input": "test"}}
             ],
@@ -923,7 +923,7 @@
         {
             "id": "introspection.human-task.minimal-output-applies-defaults",
             "requires": ["runtime-host-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java#WorkflowEngineHumanTaskOutputTest.minimalOutputAppliesDefaults"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java#WorkflowEngineHumanTaskOutputTest.minimalOutputAppliesDefaults"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "decision", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "info", "op": "info", "kind": "human-task"}
@@ -935,7 +935,7 @@
         {
             "id": "introspection.human-task.widget-inferred-from-type",
             "requires": ["runtime-host-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java#WorkflowEngineHumanTaskOutputTest.widgetInferredFromType"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java#WorkflowEngineHumanTaskOutputTest.widgetInferredFromType"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "amount", "type": "number"}, {"name": "active", "type": "boolean"}, {"name": "payload", "type": "object"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "info", "op": "info", "kind": "human-task"}
@@ -947,7 +947,7 @@
         {
             "id": "introspection.human-task.explicit-metadata-passes-through",
             "requires": ["runtime-host-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java#WorkflowEngineHumanTaskOutputTest.explicitMetadataPassesThrough"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java#WorkflowEngineHumanTaskOutputTest.explicitMetadataPassesThrough"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "notes", "type": "string", "label": "Reviewer Notes", "description": "Explain your decision", "widget": "textarea", "defaultValue": "n/a"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "info", "op": "info", "kind": "human-task"}
@@ -959,7 +959,7 @@
         {
             "id": "introspection.human-task.select-options",
             "requires": ["runtime-host-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java#WorkflowEngineHumanTaskOutputTest.selectOptionsAreParsed"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskOutputTest.java#WorkflowEngineHumanTaskOutputTest.selectOptionsAreParsed"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "category", "type": "string", "widget": "select", "defaultValue": "a", "options": [{"label": "Alpha", "value": "a"}, {"label": "Beta", "value": "b"}]}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "info", "op": "info", "kind": "human-task"}
@@ -971,7 +971,7 @@
         {
             "id": "introspection.human-task.output-context-key",
             "requires": ["runtime-host-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.getHumanTaskInfoParsesContextKey"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineContextKeyTest.java#WorkflowEngineContextKeyTest.getHumanTaskInfoParsesContextKey"],
             "program": [
                 {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "Approve", "inputs": {}, "outputs": [{"name": "approved", "type": "boolean", "required": true, "contextKey": "managerApproved"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-task", "source": "start", "target": "task", "priority": 0}, {"id": "task-end", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
                 {"id": "info", "op": "info", "kind": "human-task"}

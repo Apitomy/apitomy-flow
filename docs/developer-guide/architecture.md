@@ -71,7 +71,7 @@ The browser classifies expressions as supported, malformed subset syntax, or uns
 
 ## Python engine
 
-`python/src/apitomy_flow` mirrors the Java engine's public operations with snake_case names
+`engine-python/src/apitomy_flow` mirrors the Java engine's public operations with snake_case names
 (`start_workflow`, `complete_node`, `matches_event`, ...). It uses the same call-local branch queue, edge
 priority rules, budgets, recovery phases, and instance wire format. Nested JSON is held in owned read-only
 snapshots, and `Instant`/`Duration` keep nanosecond precision. Expressions use a parser and evaluator for the

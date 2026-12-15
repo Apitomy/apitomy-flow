@@ -34,7 +34,7 @@ pip install "apitomy-flow[document-tools]"  # optional RFC 8785 revisions and ch
 ```
 
 Requires Python 3.12+. The distribution is not yet published to PyPI; until it is, build it with
-`uv build --project python` and install the wheel from `python/dist/`. See
+`uv build --project engine-python` and install the wheel from `engine-python/dist/`. See
 [Python Engine](../user-guide/python-engine.md).
 
 ## Visual Editor (React)
@@ -72,6 +72,6 @@ cd apitomy-flow
 ./build.sh
 ```
 
-This builds the Java engine (`engine/`), the UI (`ui/`) and the Python engine (`python/`), then runs the
+This builds the Java engine (`engine-java/`), the UI (`ui/`) and the Python engine (`engine-python/`), then runs the
 conformance TCK. See
 [Building](../developer-guide/building.md) for details.

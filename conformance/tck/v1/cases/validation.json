@@ -298,7 +298,7 @@
         {
             "id": "validation.rules.no-start-node",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noStartNode", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > NO_START_NODE when no start"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noStartNode", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > NO_START_NODE when no start"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": []}}
             ],
@@ -309,7 +309,7 @@
         {
             "id": "validation.rules.multiple-start-nodes",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.multipleStartNodes", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > MULTIPLE_START_NODES"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.multipleStartNodes", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > MULTIPLE_START_NODES"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s1", "name": "s1", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "s2", "name": "s2", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "s1", "target": "end", "priority": 0, "isDefault": false}, {"id": "e2", "source": "s2", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -320,7 +320,7 @@
         {
             "id": "validation.rules.no-end-node",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noEndNode"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noEndNode"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}]}}
             ],
@@ -342,7 +342,7 @@
         {
             "id": "validation.rules.invalid-edge-source",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidEdgeSource", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > INVALID_EDGE_SOURCE"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidEdgeSource", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > INVALID_EDGE_SOURCE"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "nonexistent", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -353,7 +353,7 @@
         {
             "id": "validation.rules.invalid-edge-target",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidEdgeTarget", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > INVALID_EDGE_TARGET"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidEdgeTarget", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > INVALID_EDGE_TARGET"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "nonexistent", "priority": 0, "isDefault": false}]}}
             ],
@@ -364,7 +364,7 @@
         {
             "id": "validation.rules.duplicate-node-id",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateNodeId"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateNodeId"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "dup", "name": "dup", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "dup", "name": "dup", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "dup", "target": "dup", "priority": 0, "isDefault": false}]}}
             ],
@@ -386,7 +386,7 @@
         {
             "id": "validation.rules.duplicate-edge-id",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateEdgeId", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > DUPLICATE_EDGE_ID"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateEdgeId", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > DUPLICATE_EDGE_ID"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "dup", "source": "start", "target": "end", "priority": 0, "isDefault": false}, {"id": "dup", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -397,7 +397,7 @@
         {
             "id": "validation.rules.start-has-incoming",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.startHasIncoming", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > START_HAS_INCOMING"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.startHasIncoming", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > START_HAS_INCOMING"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "start", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -408,7 +408,7 @@
         {
             "id": "validation.rules.end-has-outgoing",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.endHasOutgoing", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > END_HAS_OUTGOING"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.endHasOutgoing", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > END_HAS_OUTGOING"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}, {"id": "e2", "source": "end", "target": "a", "priority": 0, "isDefault": false}]}}
             ],
@@ -420,7 +420,7 @@
             "id": "validation.rules.missing-action-inputs-warning-and-no-missing-outputs",
             "description": "An action without inputs is reported; an action without outputs is not.",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingActionInputs", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingActionOutputsIsNotAProblem"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingActionInputs", "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingActionOutputsIsNotAProblem"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -431,7 +431,7 @@
         {
             "id": "validation.rules.missing-action-type",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingActionType", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > MISSING_ACTION_TYPE"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingActionType", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > MISSING_ACTION_TYPE"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -443,7 +443,7 @@
             "id": "validation.rules.null-config-is-treated-as-empty",
             "description": "A null config validates as an empty config (MISSING_ACTION_TYPE).",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validatorHandlesNullConfigNode"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validatorHandlesNullConfigNode"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": null, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -454,7 +454,7 @@
         {
             "id": "validation.rules.no-outgoing-edges",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noOutgoingEdges", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > connectivity rules > NO_OUTGOING_EDGES"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noOutgoingEdges", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > connectivity rules > NO_OUTGOING_EDGES"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}]}}
             ],
@@ -465,7 +465,7 @@
         {
             "id": "validation.rules.disconnected-node",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.disconnectedNode", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > connectivity rules > DISCONNECTED_NODE"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.disconnectedNode", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > connectivity rules > DISCONNECTED_NODE"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "orphan", "name": "orphan", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -476,7 +476,7 @@
         {
             "id": "validation.rules.no-default-edge",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noDefaultEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > NO_DEFAULT_EDGE with conditional edges"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noDefaultEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > NO_DEFAULT_EDGE with conditional edges"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "edge1", "source": "start", "target": "a1", "priority": 1, "isDefault": false, "condition": "context.x == 1"}, {"id": "edge2", "source": "start", "target": "a2", "priority": 2, "isDefault": false, "condition": "context.x == 2"}, {"id": "edge3", "source": "a1", "target": "end", "priority": 0, "isDefault": false}, {"id": "edge4", "source": "a2", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -487,7 +487,7 @@
         {
             "id": "validation.rules.multiple-default-edges",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.multipleDefaultEdges", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > MULTIPLE_DEFAULT_EDGES"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.multipleDefaultEdges", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > edge/condition rules > MULTIPLE_DEFAULT_EDGES"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end1", "name": "end1", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end2", "name": "end2", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end1", "priority": 2147483647, "isDefault": true}, {"id": "e2", "source": "start", "target": "end2", "priority": 2147483647, "isDefault": true}]}}
             ],
@@ -580,7 +580,7 @@
             "id": "validation.rules.default-edge-with-condition",
             "description": "A conditional default edge is DEFAULT_EDGE_WITH_CONDITION, never REDUNDANT_DEFAULT_EDGE.",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.defaultEdgeWithCondition", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.conditionalDefaultEdgeIsNotRedundant", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > default edge with condition > DEFAULT_EDGE_WITH_CONDITION", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE when the only default edge has a condition"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.defaultEdgeWithCondition", "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.conditionalDefaultEdgeIsNotRedundant", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > default edge with condition > DEFAULT_EDGE_WITH_CONDITION", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE when the only default edge has a condition"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": true, "condition": "context.x == 1"}]}}
             ],
@@ -591,7 +591,7 @@
         {
             "id": "validation.rules.single-conditional-edge",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.singleConditionalEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > single conditional edge > SINGLE_CONDITIONAL_EDGE when only edge has condition"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.singleConditionalEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > single conditional edge > SINGLE_CONDITIONAL_EDGE when only edge has condition"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false, "condition": "context.x == 1"}]}}
             ],
@@ -603,7 +603,7 @@
             "id": "validation.rules.single-unconditional-edge-is-clean",
             "description": "A single unconditional edge is neither SINGLE_CONDITIONAL_EDGE nor REDUNDANT_DEFAULT_EDGE.",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.singleUnconditionalEdgeNoProblem", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > single conditional edge > no SINGLE_CONDITIONAL_EDGE when edge is unconditional"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.singleUnconditionalEdgeNoProblem", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > single conditional edge > no SINGLE_CONDITIONAL_EDGE when edge is unconditional"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -614,7 +614,7 @@
         {
             "id": "validation.rules.redundant-default-edge",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.redundantDefaultEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > REDUNDANT_DEFAULT_EDGE on the edge when the only outgoing edge is an unconditional default"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.redundantDefaultEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > REDUNDANT_DEFAULT_EDGE on the edge when the only outgoing edge is an unconditional default"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": true}]}}
             ],
@@ -625,7 +625,7 @@
         {
             "id": "validation.rules.fallback-default-edge-is-not-redundant",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.fallbackDefaultEdgeIsNotRedundant", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE when the default is a fallback for other edges"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.fallbackDefaultEdgeIsNotRedundant", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > no REDUNDANT_DEFAULT_EDGE when the default is a fallback for other edges"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false, "condition": "context.x == 1"}, {"id": "e2", "source": "start", "target": "b", "priority": 0, "isDefault": true}]}}
             ],
@@ -649,7 +649,7 @@
         {
             "id": "validation.rules.timeout-edges-do-not-count-as-outgoing",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.timeoutEdgesDoNotCountAsOutgoingEdges", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > timeout edges do not count as outgoing edges"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.timeoutEdgesDoNotCountAsOutgoingEdges", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > timeout edges do not count as outgoing edges"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "done", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "expired", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "done", "priority": 0, "isDefault": true}, {"id": "t", "source": "r", "target": "expired", "priority": 0, "isDefault": false, "isTimeout": true}]}}
             ],
@@ -660,7 +660,7 @@
         {
             "id": "validation.rules.timeout-edge-is-never-a-redundant-default",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.timeoutEdgeIsNeverFlaggedAsRedundantDefault", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > never flags a timeout edge"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.timeoutEdgeIsNeverFlaggedAsRedundantDefault", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > redundant default edge > never flags a timeout edge"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "done", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "expired", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "done", "priority": 0, "isDefault": false}, {"id": "t", "source": "r", "target": "expired", "priority": 0, "isDefault": true, "isTimeout": true}]}}
             ],
@@ -671,7 +671,7 @@
         {
             "id": "validation.rules.self-loop-edge",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.selfLoopEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > self-loop edge > SELF_LOOP_EDGE when source equals target"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.selfLoopEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > self-loop edge > SELF_LOOP_EDGE when source equals target"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "a", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -682,7 +682,7 @@
         {
             "id": "validation.rules.duplicate-edge",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate edge > DUPLICATE_EDGE when same source and target"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateEdge", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate edge > DUPLICATE_EDGE when same source and target"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}, {"id": "e2", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -732,7 +732,7 @@
         {
             "id": "validation.rules.missing-workflow-id",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingWorkflowId"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingWorkflowId"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": null, "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -745,7 +745,7 @@
         {
             "id": "validation.rules.blank-workflow-id",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankWorkflowId"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankWorkflowId"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "  ", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -767,7 +767,7 @@
         {
             "id": "validation.rules.missing-workflow-name",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingWorkflowName"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingWorkflowName"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": null, "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -780,7 +780,7 @@
         {
             "id": "validation.rules.empty-workflow-name",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankWorkflowName", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > workflow identity > MISSING_WORKFLOW_NAME when name is empty"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankWorkflowName", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > workflow identity > MISSING_WORKFLOW_NAME when name is empty"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -791,7 +791,7 @@
         {
             "id": "validation.rules.empty-workflow",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.emptyWorkflow", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > empty workflow > EMPTY_WORKFLOW when no nodes"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.emptyWorkflow", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > empty workflow > EMPTY_WORKFLOW when no nodes"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [], "edges": []}}
             ],
@@ -802,7 +802,7 @@
         {
             "id": "validation.rules.missing-node-id",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingNodeId"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingNodeId"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": null, "name": "A", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -824,7 +824,7 @@
         {
             "id": "validation.rules.missing-node-id-precedes-cycle-detection",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nullIdActionNodeIsRejectedBeforeCycleDetection"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nullIdActionNodeIsRejectedBeforeCycleDetection"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": null, "name": "N", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a1", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a2", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e4", "source": "a2", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -835,7 +835,7 @@
         {
             "id": "validation.rules.missing-node-name",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingNodeName"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingNodeName"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": null, "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -857,7 +857,7 @@
         {
             "id": "validation.rules.missing-edge-id",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingEdgeId"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingEdgeId"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": null, "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -880,7 +880,7 @@
             "id": "validation.rules.null-edge-target",
             "description": "A null edge target is reported instead of failing validation.",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validatorHandlesNullEdgeTarget"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validatorHandlesNullEdgeTarget"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e-bad", "source": "start", "target": null, "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -892,7 +892,7 @@
             "id": "validation.rules.null-edge-source",
             "description": "A null edge source is reported instead of failing validation.",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validatorHandlesNullEdgeSource"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validatorHandlesNullEdgeSource"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e-bad", "source": null, "target": "end", "priority": 0, "isDefault": false}, {"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -903,7 +903,7 @@
         {
             "id": "validation.rules.invalid-action-type-number",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidActionTypeValue", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > action type value > INVALID_ACTION_TYPE_VALUE when actionType is a number"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidActionTypeValue", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > action type value > INVALID_ACTION_TYPE_VALUE when actionType is a number"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": 42}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -914,7 +914,7 @@
         {
             "id": "validation.rules.invalid-action-type-blank",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankActionTypeValue", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > action type value > INVALID_ACTION_TYPE_VALUE when actionType is blank"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankActionTypeValue", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > action type value > INVALID_ACTION_TYPE_VALUE when actionType is blank"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "  "}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -925,7 +925,7 @@
         {
             "id": "validation.rules.invalid-inputs-type-string",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidInputsType", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid inputs type > INVALID_INPUTS_TYPE when inputs is a string"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidInputsType", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid inputs type > INVALID_INPUTS_TYPE when inputs is a string"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "inputs": "not-a-map"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -947,7 +947,7 @@
         {
             "id": "validation.rules.invalid-outputs-type-string",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidOutputsType", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid outputs type > INVALID_OUTPUTS_TYPE when outputs is a string"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidOutputsType", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid outputs type > INVALID_OUTPUTS_TYPE when outputs is a string"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "outputs": "not-a-list"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -958,7 +958,7 @@
         {
             "id": "validation.rules.empty-action-input-expression",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.emptyActionInputExpression", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > EMPTY_ACTION_INPUT_EXPRESSION when action input has empty expression"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.emptyActionInputExpression", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > EMPTY_ACTION_INPUT_EXPRESSION when action input has empty expression"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "inputs": {"url": "", "method": "context.method"}, "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -980,7 +980,7 @@
         {
             "id": "validation.rules.empty-task-input-expression",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.emptyTaskInputExpression", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > EMPTY_TASK_INPUT_EXPRESSION when human task input has empty expression"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.emptyTaskInputExpression", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > EMPTY_TASK_INPUT_EXPRESSION when human task input has empty expression"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "inputs": {"score": ""}, "outputs": [{"name": "decision", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1002,7 +1002,7 @@
         {
             "id": "validation.rules.missing-event-type",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingEventType", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > MISSING_EVENT_TYPE"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingEventType", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > MISSING_EVENT_TYPE"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1013,7 +1013,7 @@
         {
             "id": "validation.rules.invalid-event-type-blank",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankEventTypeValue", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid event type value > INVALID_EVENT_TYPE_VALUE when eventType is blank"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.blankEventTypeValue", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid event type value > INVALID_EVENT_TYPE_VALUE when eventType is blank"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "  "}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1024,7 +1024,7 @@
         {
             "id": "validation.rules.invalid-lookback-forever",
             "requires": ["validation-v1"],
-            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError", "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError", "engine-java/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "forever"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1035,7 +1035,7 @@
         {
             "id": "validation.rules.invalid-lookback-pt0s",
             "requires": ["validation-v1"],
-            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError", "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError", "engine-java/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "PT0S"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1057,7 +1057,7 @@
         {
             "id": "validation.rules.invalid-lookback-minus-pt5m",
             "requires": ["validation-v1"],
-            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "-PT5M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1068,7 +1068,7 @@
         {
             "id": "validation.rules.invalid-lookback-p1m",
             "requires": ["validation-v1"],
-            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError", "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError", "engine-java/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "P1M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1090,7 +1090,7 @@
         {
             "id": "validation.rules.invalid-lookback-empty",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": ""}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1101,7 +1101,7 @@
         {
             "id": "validation.rules.invalid-lookback-uppercase-keyword",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "RUN-START"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1112,7 +1112,7 @@
         {
             "id": "validation.rules.invalid-lookback-unit-suffix",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "10m"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1123,7 +1123,7 @@
         {
             "id": "validation.rules.invalid-lookback-number",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonStringLookbackIsError"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonStringLookbackIsError"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": 10}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1134,7 +1134,7 @@
         {
             "id": "validation.rules.valid-lookback-run-start",
             "requires": ["validation-v1"],
-            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s", "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "run-start"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1145,7 +1145,7 @@
         {
             "id": "validation.rules.valid-lookback-none",
             "requires": ["validation-v1"],
-            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s", "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "none"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1156,7 +1156,7 @@
         {
             "id": "validation.rules.valid-lookback-pt10m",
             "requires": ["validation-v1"],
-            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s", "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "PT10M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1167,7 +1167,7 @@
         {
             "id": "validation.rules.valid-lookback-p1dt2h",
             "requires": ["validation-v1"],
-            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts lookback %s", "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validLookbackValuesAccepted"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "P1DT2H"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1189,7 +1189,7 @@
         {
             "id": "validation.rules.missing-task-description-and-outputs",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingTaskDescription", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingTaskOutputs"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingTaskDescription", "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingTaskOutputs"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1213,7 +1213,7 @@
         {
             "id": "validation.rules.invalid-task-title-expression",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidTaskTitleExpressionIsAWarning", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_TASK_TITLE_EXPRESSION warning for malformed title"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidTaskTitleExpressionIsAWarning", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_TASK_TITLE_EXPRESSION warning for malformed title"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"title": "'Review ' +=", "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1224,7 +1224,7 @@
         {
             "id": "validation.rules.concatenating-task-title-expression",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validTaskTitleExpressionHasNoProblem", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts a concatenating title expression"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validTaskTitleExpressionHasNoProblem", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts a concatenating title expression"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"title": "'Review ' += context.id", "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1249,7 +1249,7 @@
         {
             "id": "validation.rules.invalid-task-body-malformed",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidTaskBodyExpressionIsAWarning", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_TASK_BODY_EXPRESSION warning for a malformed or unterminated body"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidTaskBodyExpressionIsAWarning", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_TASK_BODY_EXPRESSION warning for a malformed or unterminated body"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"body": "Hi ${'a' +=}", "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1260,7 +1260,7 @@
         {
             "id": "validation.rules.invalid-task-body-unterminated",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidTaskBodyExpressionIsAWarning", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_TASK_BODY_EXPRESSION warning for a malformed or unterminated body"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidTaskBodyExpressionIsAWarning", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_TASK_BODY_EXPRESSION warning for a malformed or unterminated body"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"body": "Hi ${context.name", "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1271,7 +1271,7 @@
         {
             "id": "validation.rules.valid-markdown-task-body",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validTaskBodyTemplateHasNoProblem", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts a valid markdown body template"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validTaskBodyTemplateHasNoProblem", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > accepts a valid markdown body template"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"body": "## ${context.id}\n\nPlain {braces} and **${'x' += context.y}**", "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1293,7 +1293,7 @@
         {
             "id": "validation.rules.missing-wait-duration",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingWaitDuration"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingWaitDuration"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "w", "name": "Wait", "type": "wait", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "w", "priority": 0, "isDefault": false}, {"id": "e2", "source": "w", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1304,7 +1304,7 @@
         {
             "id": "validation.rules.invalid-wait-duration",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidWaitDuration", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid wait duration > INVALID_WAIT_DURATION when duration is not ISO 8601"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidWaitDuration", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid wait duration > INVALID_WAIT_DURATION when duration is not ISO 8601"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "w", "name": "Wait", "type": "wait", "config": {"duration": "30 minutes"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "w", "priority": 0, "isDefault": false}, {"id": "e2", "source": "w", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1315,7 +1315,7 @@
         {
             "id": "validation.rules.valid-wait-duration",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validWaitDuration", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid wait duration > no INVALID_WAIT_DURATION for valid ISO 8601"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validWaitDuration", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > invalid wait duration > no INVALID_WAIT_DURATION for valid ISO 8601"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "wt", "name": "wt", "type": "wait", "config": {"duration": "PT30M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wt", "priority": 0, "isDefault": false}, {"id": "e2", "source": "wt", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1326,7 +1326,7 @@
         {
             "id": "validation.rules.missing-start-inputs",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingStartInputs", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > MISSING_START_INPUTS"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingStartInputs", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > MISSING_START_INPUTS"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1337,7 +1337,7 @@
         {
             "id": "validation.rules.input-definition-without-name",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidInputDefinitionMissingName", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > input definition validation > INVALID_INPUT_DEFINITION when input has no name"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidInputDefinitionMissingName", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > input definition validation > INVALID_INPUT_DEFINITION when input has no name"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1359,7 +1359,7 @@
         {
             "id": "validation.rules.duplicate-input-name",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateInputName", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate input name > DUPLICATE_INPUT_NAME when start has duplicate inputs"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateInputName", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate input name > DUPLICATE_INPUT_NAME when start has duplicate inputs"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}, {"name": "x", "type": "number", "required": false}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1407,7 +1407,7 @@
         {
             "id": "validation.rules.duplicate-action-output-name",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateOutputName", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME on action node"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateOutputName", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME on action node"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "outputs": [{"name": "result", "type": "string", "required": true}, {"name": "result", "type": "number", "required": false}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1418,7 +1418,7 @@
         {
             "id": "validation.rules.duplicate-human-task-output-name",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateOutputNameOnHumanTask", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME on human task node"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateOutputNameOnHumanTask", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME on human task node"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "decision", "type": "string", "required": true}, {"name": "decision", "type": "boolean", "required": false}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1429,7 +1429,7 @@
         {
             "id": "validation.rules.duplicate-effective-context-key",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateEffectiveContextKeyViaContextKeyAlias", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME when a contextKey alias collides with another output"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateEffectiveContextKeyViaContextKeyAlias", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > DUPLICATE_OUTPUT_NAME when a contextKey alias collides with another output"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "outputs": [{"name": "result", "type": "string", "required": true}, {"name": "other", "type": "number", "required": false, "contextKey": "result"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1440,7 +1440,7 @@
         {
             "id": "validation.rules.distinct-context-keys",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.distinctContextKeysDoNotCollide", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > no DUPLICATE_OUTPUT_NAME when contextKeys are distinct"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.distinctContextKeysDoNotCollide", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > duplicate output name > no DUPLICATE_OUTPUT_NAME when contextKeys are distinct"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test", "outputs": [{"name": "result", "type": "string", "required": true, "contextKey": "firstResult"}, {"name": "result", "type": "number", "required": false, "contextKey": "secondResult"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1451,7 +1451,7 @@
         {
             "id": "validation.rules.event-mapping-missing-context-key",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingContextKeyOnEventOutputMapping", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when a mapping has no contextKey"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingContextKeyOnEventOutputMapping", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when a mapping has no contextKey"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"expression": "event.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1462,7 +1462,7 @@
         {
             "id": "validation.rules.event-mapping-missing-expression",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingExpressionOnEventOutputMapping", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_EXPRESSION when a mapping has no expression"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.missingExpressionOnEventOutputMapping", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_EXPRESSION when a mapping has no expression"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "orderId"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1473,7 +1473,7 @@
         {
             "id": "validation.rules.event-mapping-balanced-invalid-expression",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidExpressionOnEventOutputMapping", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > INVALID_OUTPUT_EXPRESSION for a malformed expression that is delimiter-balanced"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidExpressionOnEventOutputMapping", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > INVALID_OUTPUT_EXPRESSION for a malformed expression that is delimiter-balanced"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "orderId", "expression": "event. .id !!!"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1495,7 +1495,7 @@
         {
             "id": "validation.rules.event-mapping-duplicate-context-key",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateContextKeyAcrossEventOutputMappings", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > DUPLICATE_OUTPUT_NAME when two mappings on the same node share a contextKey"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.duplicateContextKeyAcrossEventOutputMappings", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > DUPLICATE_OUTPUT_NAME when two mappings on the same node share a contextKey"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "orderId", "expression": "event.id"}, {"contextKey": "orderId", "expression": "event.otherId"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1506,7 +1506,7 @@
         {
             "id": "validation.rules.event-mapping-non-string-context-key",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonStringContextKeyOnEventOutputMappingIsTreatedAsMissing", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when contextKey is not a string"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonStringContextKeyOnEventOutputMappingIsTreatedAsMissing", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when contextKey is not a string"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": 42, "expression": "event.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1517,7 +1517,7 @@
         {
             "id": "validation.rules.event-mapping-non-string-expression",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonStringExpressionOnEventOutputMappingIsTreatedAsMissing", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_EXPRESSION when expression is not a string"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonStringExpressionOnEventOutputMappingIsTreatedAsMissing", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_EXPRESSION when expression is not a string"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "answer", "expression": 42}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1528,7 +1528,7 @@
         {
             "id": "validation.rules.event-mapping-null-entry",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonMapEventOutputMappingEntryIsTreatedAsMissingContextKey", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when a mapping entry is not an object"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.nonMapEventOutputMappingEntryIsTreatedAsMissingContextKey", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > MISSING_OUTPUT_CONTEXT_KEY when a mapping entry is not an object"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [null]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1539,7 +1539,7 @@
         {
             "id": "validation.rules.event-mapping-valid-mapping",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validEventOutputMappingsProduceNoOutputMappingProblems", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > no output-mapping problems for a valid mapping"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validEventOutputMappingsProduceNoOutputMappingProblems", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > receive-event output mappings > no output-mapping problems for a valid mapping"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "orderId", "expression": "event.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1594,7 +1594,7 @@
         {
             "id": "validation.rules.task-output-select-without-options",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.selectWidgetWithoutOptionsWarns", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > SELECT_MISSING_OPTIONS when select widget has no options"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.selectWidgetWithoutOptionsWarns", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > SELECT_MISSING_OPTIONS when select widget has no options"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "choice", "type": "string", "widget": "select"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1605,7 +1605,7 @@
         {
             "id": "validation.rules.task-output-select-with-options",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.selectWidgetWithOptionsIsClean", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > no SELECT_MISSING_OPTIONS when select widget has options"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.selectWidgetWithOptionsIsClean", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > no SELECT_MISSING_OPTIONS when select widget has options"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "choice", "type": "string", "widget": "select", "options": [{"label": "A", "value": "a"}]}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1616,7 +1616,7 @@
         {
             "id": "validation.rules.task-output-option-without-value",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.malformedOptionWithoutValueWarns", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > MALFORMED_OUTPUT_OPTION when an option has no value"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.malformedOptionWithoutValueWarns", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > MALFORMED_OUTPUT_OPTION when an option has no value"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "choice", "type": "string", "widget": "select", "options": [{"label": "A"}]}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1627,7 +1627,7 @@
         {
             "id": "validation.rules.task-output-textarea-on-number",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.widgetOnNonStringTypeWarns"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.widgetOnNonStringTypeWarns"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "n", "type": "number", "widget": "textarea"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1649,7 +1649,7 @@
         {
             "id": "validation.rules.task-output-default-type-mismatch",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.defaultValueTypeMismatchWarns", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > DEFAULT_VALUE_TYPE_MISMATCH when default does not match type"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.defaultValueTypeMismatchWarns", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > DEFAULT_VALUE_TYPE_MISMATCH when default does not match type"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "n", "type": "number", "defaultValue": "not-a-number"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1671,7 +1671,7 @@
         {
             "id": "validation.rules.task-output-minimal-output",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.minimalOutputsProduceNoMetadataWarnings", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > minimal output (name/type/required only) produces no metadata warnings"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.minimalOutputsProduceNoMetadataWarnings", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > human-task output metadata > minimal output (name/type/required only) produces no metadata warnings"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "ht", "name": "ht", "type": "human-task", "config": {"description": "Do it", "outputs": [{"name": "decision", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "ht", "priority": 0, "isDefault": false}, {"id": "e2", "source": "ht", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1682,7 +1682,7 @@
         {
             "id": "validation.rules.single-automated-cycle",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.detectsSingleAutomatedCycle"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.detectsSingleAutomatedCycle"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a1", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a2", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e4", "source": "a2", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1693,7 +1693,7 @@
         {
             "id": "validation.rules.independent-automated-cycles",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.detectsAllIndependentAutomatedCycles"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.detectsAllIndependentAutomatedCycles"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "b1", "name": "b1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "b2", "name": "b2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a1", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a2", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e4", "source": "a2", "target": "b1", "priority": 0, "isDefault": false}, {"id": "e5", "source": "b1", "target": "b2", "priority": 0, "isDefault": false}, {"id": "e6", "source": "b2", "target": "b1", "priority": 0, "isDefault": false}, {"id": "e7", "source": "b2", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1706,7 +1706,7 @@
         {
             "id": "validation.rules.acyclic-actions",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noAutomatedCycleForAcyclicActions"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noAutomatedCycleForAcyclicActions"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a1", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a2", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1717,7 +1717,7 @@
         {
             "id": "validation.rules.valid-workflow-has-no-errors",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validWorkflowHasNoErrors", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > valid workflows > valid workflow has no errors"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.validWorkflowHasNoErrors", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > valid workflows > valid workflow has no errors"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "test"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "a", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1728,7 +1728,7 @@
         {
             "id": "validation.rules.balanced-action-fork-join",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.balancedForkJoinHasNoParallelProblems"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.balancedForkJoinHasNoParallelProblems"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t1"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t2"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "tj"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "start", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a1", "target": "j", "priority": 0, "isDefault": false}, {"id": "e4", "source": "a2", "target": "j", "priority": 0, "isDefault": false}, {"id": "e5", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1750,7 +1750,7 @@
         {
             "id": "validation.rules.mixed-fork-edges-with-join",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.mixedForkEdgesIsError"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.mixedForkEdgesIsError"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "t2"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "tj"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "e2", "source": "start", "target": "b", "priority": 1, "isDefault": false, "condition": "context.x == 1"}, {"id": "e3", "source": "a", "target": "j", "priority": 0, "isDefault": false}, {"id": "e4", "source": "b", "target": "j", "priority": 0, "isDefault": false}, {"id": "e5", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1772,7 +1772,7 @@
         {
             "id": "validation.rules.fork-branches-reaching-separate-ends",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.forkBranchReachingEndIsError"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.forkBranchReachingEndIsError"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a1", "name": "a1", "type": "action", "config": {"actionType": "t1"}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "action", "config": {"actionType": "t2"}, "position": {"x": 0, "y": 0}}, {"id": "end1", "name": "end1", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end2", "name": "end2", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "a1", "priority": 0, "isDefault": false}, {"id": "e2", "source": "start", "target": "a2", "priority": 0, "isDefault": false}, {"id": "e3", "source": "a1", "target": "end1", "priority": 0, "isDefault": false}, {"id": "e4", "source": "a2", "target": "end2", "priority": 0, "isDefault": false}]}}
             ],
@@ -1805,7 +1805,7 @@
         {
             "id": "validation.boundary.null-workflow",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNullWorkflowAndGraphEntriesWithoutIncidentalExceptions"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNullWorkflowAndGraphEntriesWithoutIncidentalExceptions"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": null}
             ],
@@ -1816,7 +1816,7 @@
         {
             "id": "validation.boundary.null-node-entry",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNullWorkflowAndGraphEntriesWithoutIncidentalExceptions"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNullWorkflowAndGraphEntriesWithoutIncidentalExceptions"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [null], "edges": []}}
             ],
@@ -1827,7 +1827,7 @@
         {
             "id": "validation.boundary.null-edge-entry",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNullWorkflowAndGraphEntriesWithoutIncidentalExceptions"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNullWorkflowAndGraphEntriesWithoutIncidentalExceptions"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [null]}}
             ],
@@ -1838,7 +1838,7 @@
         {
             "id": "validation.boundary.null-node-and-edge-entries",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsJsonNullEntriesAfterDeserialization"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsJsonNullEntriesAfterDeserialization"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [null], "edges": [null]}}
             ],
@@ -1849,7 +1849,7 @@
         {
             "id": "validation.boundary.non-object-node-entry",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsRawCollectionElementsWithoutClassCastExceptions"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsRawCollectionElementsWithoutClassCastExceptions"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": ["bad"], "edges": []}}
             ],
@@ -1862,7 +1862,7 @@
         {
             "id": "validation.boundary.empty-object-edge-entry",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsRawCollectionElementsWithoutClassCastExceptions"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsRawCollectionElementsWithoutClassCastExceptions"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [], "edges": [{}]}}
             ],
@@ -1873,7 +1873,7 @@
         {
             "id": "validation.boundary.null-node-type",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMissingNodeKindsAndIdsBeforeTraversal"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMissingNodeKindsAndIdsBeforeTraversal"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": null, "config": {}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -1884,7 +1884,7 @@
         {
             "id": "validation.boundary.null-node-id",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMissingNodeKindsAndIdsBeforeTraversal"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMissingNodeKindsAndIdsBeforeTraversal"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": null, "name": "A", "type": "start", "config": {}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -1895,7 +1895,7 @@
         {
             "id": "validation.boundary.blank-edge-source",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNonFinitePositionAndBlankEndpoints"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNonFinitePositionAndBlankEndpoints"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "bad", "source": " ", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -1906,7 +1906,7 @@
         {
             "id": "validation.boundary.literal-inputs-and-host-config",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.acceptsLiteralInputsAndAbsentLayoutWithHostConfig"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.acceptsLiteralInputsAndAbsentLayoutWithHostConfig"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": {"actionType": "noop", "inputs": {"count": 3, "enabled": false, "data": {"x": [1]}}, "outputs": [], "host": {"custom": true}}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -1917,7 +1917,7 @@
         {
             "id": "validation.boundary.nested-action-inputs-list",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": {"actionType": "noop", "inputs": []}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -1928,7 +1928,7 @@
         {
             "id": "validation.boundary.nested-action-outputs-map",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": {"actionType": "noop", "outputs": {}}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -1939,7 +1939,7 @@
         {
             "id": "validation.boundary.nested-action-null-output",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": {"outputs": [null]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -1950,7 +1950,7 @@
         {
             "id": "validation.boundary.nested-action-numeric-output-name",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": {"outputs": [{"name": 3}]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -1961,7 +1961,7 @@
         {
             "id": "validation.boundary.nested-start-inputs-map",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "start", "config": {"inputs": {}}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -1972,7 +1972,7 @@
         {
             "id": "validation.boundary.nested-start-null-input",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "start", "config": {"inputs": [null]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -1983,7 +1983,7 @@
         {
             "id": "validation.boundary.nested-start-string-required",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "start", "config": {"inputs": [{"name": "x", "required": "false"}]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -1994,7 +1994,7 @@
         {
             "id": "validation.boundary.nested-human-task-object-description",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "human-task", "config": {"description": {}}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -2005,7 +2005,7 @@
         {
             "id": "validation.boundary.nested-human-task-numeric-title",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "human-task", "config": {"title": 42}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -2016,7 +2016,7 @@
         {
             "id": "validation.boundary.nested-human-task-numeric-body",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "human-task", "config": {"body": 42}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -2027,7 +2027,7 @@
         {
             "id": "validation.boundary.nested-human-task-options-map",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "human-task", "config": {"outputs": [{"name": "x", "options": {}}]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -2038,7 +2038,7 @@
         {
             "id": "validation.boundary.nested-human-task-null-option",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "human-task", "config": {"outputs": [{"name": "x", "options": [null]}]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -2049,7 +2049,7 @@
         {
             "id": "validation.boundary.nested-receive-event-match-map",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "receive-event", "config": {"match": {}}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -2060,7 +2060,7 @@
         {
             "id": "validation.boundary.nested-receive-event-null-match-entry",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "receive-event", "config": {"match": [null]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],
@@ -2071,7 +2071,7 @@
         {
             "id": "validation.boundary.nested-wait-numeric-duration",
             "requires": ["validation-v1"],
-            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "wait", "config": {"duration": 3}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
             ],

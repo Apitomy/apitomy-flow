@@ -7,7 +7,7 @@ sources (``evaluate(null)``/``resolve(null)``) have no JSON command form and sta
 """
 from lib import *
 
-J = "engine/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest."
+J = "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest."
 U = "ui/src/simulation/elEvaluator.test.ts#"
 UE = U + "evaluateCondition — parity with ConditionEvaluatorTest > "
 UR = U + "resolveExpression — parity with ConditionEvaluatorTest > "

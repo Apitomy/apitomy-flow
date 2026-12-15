@@ -2,8 +2,8 @@
 # Launches the Java TCK adapter (JSON Lines on stdin/stdout).
 #
 # Prepare once (Maven output goes to stderr, never to the protocol stream):
-#   engine/tck-adapter.sh --prepare
-# Then configure the runner with: "command": ["engine/tck-adapter.sh"], "cwd": "."
+#   engine-java/tck-adapter.sh --prepare
+# Then configure the runner with: "command": ["engine-java/tck-adapter.sh"], "cwd": "."
 set -euo pipefail
 
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,7 +17,7 @@ if [[ "${1:-}" == "--prepare" ]]; then
 fi
 
 if [[ ! -f "$classpathFile" || ! -d "$dir/target/test-classes/io/apitomy/flow/tck" ]]; then
-    echo "Java TCK adapter is not prepared; run: engine/tck-adapter.sh --prepare" >&2
+    echo "Java TCK adapter is not prepared; run: engine-java/tck-adapter.sh --prepare" >&2
     exit 2
 fi
 

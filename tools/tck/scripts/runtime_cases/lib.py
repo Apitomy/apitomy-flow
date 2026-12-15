@@ -236,4 +236,4 @@ def flat(*items):
 
 
 def src(cls, method):
-    return f"engine/src/test/java/io/apitomy/flow/engine/{cls}.java#{cls}.{method}"
+    return f"engine-java/src/test/java/io/apitomy/flow/engine/{cls}.java#{cls}.{method}"

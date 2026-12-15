@@ -9,7 +9,7 @@ assertions and validator source, then characterized against all three validators
 from lib import *
 from g_validation_expect import EXPECT
 
-J = "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest."
+J = "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest."
 U = "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > "
 VAL = ["validation-v1"]
 
@@ -233,11 +233,11 @@ def definitions():
         add(f"invalid-lookback-{bad.lower().replace('-', 'minus-')}", through(recv(eventType="t", lookback=bad)),
             [U + "semantic rules > INVALID_LOOKBACK for %s"]
             + ([J + "invalidLookbackIsError"] if bad in ("forever", "PT0S", "-PT5M", "P1M") else [])
-            + (["engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"]
+            + (["engine-java/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"]
                if bad in ("forever", "PT0S", "P1M") else []))
     for slug, bad in [("empty", ""), ("uppercase-keyword", "RUN-START"), ("unit-suffix", "10m")]:
         add(f"invalid-lookback-{slug}", through(recv(eventType="t", lookback=bad)),
-            ["engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"])
+            ["engine-java/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"])
     add("invalid-lookback-number", through(recv(eventType="t", lookback=10)), [J + "nonStringLookbackIsError"])
     for ok in ["run-start", "none", "PT10M", "P1DT2H", "PT0.5S"]:
         add(f"valid-lookback-{ok.lower().replace('.', '-')}", through(recv(eventType="t", lookback=ok)),

@@ -129,9 +129,9 @@ def test_command_must_match_required_capability(tmp_path: Path) -> None:
 def test_adapter_config_resolves_cwd_against_repo_root(tmp_path: Path) -> None:
     configPath = tmp_path / "adapters.json"
     configPath.write_text(json.dumps({"adapters": [
-        {"id": "java", "profile": "java-runtime-v1", "command": ["java", "-jar", "a.jar"], "cwd": "engine"}]}))
+        {"id": "java", "profile": "java-runtime-v1", "command": ["java", "-jar", "a.jar"], "cwd": "engine-java"}]}))
     configs = load_adapter_configs(configPath, REPO_ROOT)
-    assert configs == [AdapterConfig("java", "java-runtime-v1", ("java", "-jar", "a.jar"), REPO_ROOT / "engine")]
+    assert configs == [AdapterConfig("java", "java-runtime-v1", ("java", "-jar", "a.jar"), REPO_ROOT / "engine-java")]
     with pytest.raises(ConfigError):
         load_adapter_configs(tmp_path / "missing.json", REPO_ROOT)
     configPath.write_text(json.dumps({"adapters": [{"id": "java", "profile": "p", "command": "java -jar"}]}))
