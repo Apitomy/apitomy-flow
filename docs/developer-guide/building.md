@@ -86,7 +86,7 @@ guide.
 apitomy-flow/
   build.sh                     Full build script
   serve-docs.sh                Local MkDocs server
-  engine/                      Java workflow engine
+  engine-java/                 Java workflow engine
     pom.xml
     src/main/java/             Source code
     src/test/java/             JUnit 5 tests
@@ -96,7 +96,7 @@ apitomy-flow/
     eslint.config.js
     src/                       Source code
     src/validation/*.test.ts   Vitest tests
-  python/                      Python engine (apitomy-flow)
+  engine-python/               Python engine (apitomy-flow)
     pyproject.toml, uv.lock
     src/apitomy_flow/          Source code
     tck_adapter/               Test-only TCK adapter (not packaged)

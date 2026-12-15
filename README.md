@@ -136,13 +136,13 @@ The sketch assumes the named parked nodes exist in your definition. See
 ## Project Structure
 
 ```
-engine/                  Java workflow engine library
+engine-java/              Java workflow engine library
   src/main/java/io/apitomy/flow/
     model/               Workflow, WorkflowNode, WorkflowEdge, WorkflowInstance, HumanTaskInfo, ReceiveEventInfo
     engine/              WorkflowEngine, ConditionEvaluator, JsonNodeELResolver
     spi/                 NodeExecutor, WorkflowEventListener, WorkflowErrorHandler
     validation/          WorkflowShape preflight and WorkflowValidator
-python/                  Python engine (apitomy-flow), test-only TCK adapter, examples
+engine-python/            Python engine (apitomy-flow), test-only TCK adapter, examples
 conformance/tck/v1/      Shared TCK corpus: cases, schemas, profiles, deviations, migration map
 tools/tck/               Independent TCK runner (flow_tck)
 ui/                      React visual editor components
