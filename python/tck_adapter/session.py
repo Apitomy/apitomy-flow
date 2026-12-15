@@ -33,7 +33,7 @@ from apitomy_flow.expressions import (
     resolve_expression,
 )
 from apitomy_flow.topology import analyze_parallel_regions
-from apitomy_flow.validation import validate_document
+from apitomy_flow.validation import validate_shape, validate_workflow
 from tck_adapter import document_ops
 from tck_adapter.host import ScriptedHost, parse_status
 from tck_adapter.observations import checkpoint, is_mapped, normalized_error, problems, typed_value
@@ -98,10 +98,7 @@ class Session:
         elif op == "template":
             self._template(command, observation)
         elif op == "validate":
-            try:
-                observation["problems"] = problems(validate_document(command["workflow"]))
-            except ValueError as error:  # documented codec boundary failure after an empty shape preflight
-                observation["error"] = {"category": "definition", "message": str(error)}
+            self._validate(command["workflow"], observation)
         elif op == "definitionRoundTrip":
             parsed = self._parse(command["workflow"], observation)
             if parsed is not None:
@@ -249,6 +246,19 @@ class Session:
         observation["error"] = normalized_error(error)
         if not is_mapped(error):
             self._host.harness_error("adapterFailure", f"unmapped exception {type(error).__name__}: {error}")
+
+    def _validate(self, document: object, observation: dict[str, Any]) -> None:
+        """validate_document, with only the codec step's documented ValueError mapped to a definition error."""
+        shape = validate_shape(document)
+        if shape or not isinstance(document, dict):
+            observation["problems"] = problems(shape)
+            return
+        try:
+            workflow = workflow_from_dict(document)
+        except ValueError as error:  # codec boundary failure after an empty shape preflight
+            observation["error"] = {"category": "definition", "message": str(error)}
+            return
+        observation["problems"] = problems(validate_workflow(workflow))
 
     def _parse(self, document: object, observation: dict[str, Any]) -> Workflow | None:
         try:

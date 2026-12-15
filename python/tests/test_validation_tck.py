@@ -12,15 +12,20 @@ from tck_support import applicable_cases, check, pointer, profile_assertions
 
 from apitomy_flow import workflow_from_dict
 from apitomy_flow.topology import analyze_parallel_regions
-from apitomy_flow.validation import validate_document
+from apitomy_flow.validation import validate_shape, validate_workflow
 
 
 def _observe(command: dict[str, Any]) -> dict[str, Any]:
     if command["op"] == "validate":
+        document = command["workflow"]
+        shape = validate_shape(document)
+        if shape:
+            return {"problems": [p.to_dict() for p in shape]}
         try:
-            return {"problems": [p.to_dict() for p in validate_document(command["workflow"])]}
+            parsed = workflow_from_dict(document)
         except ValueError as error:  # codec boundary failure after an empty shape preflight
             return {"error": {"category": "definition", "message": str(error)}}
+        return {"problems": [p.to_dict() for p in validate_workflow(parsed)]}
     wf = workflow_from_dict(command["workflow"])
     analysis = analyze_parallel_regions(wf)
     return {

@@ -9,6 +9,9 @@ from lib import *
 M = "engine/src/test/java/io/apitomy/flow/"
 UC = "ui/src/changeset/applyChangeSet.test.ts#"
 ROUTE = ["routing-pending-v1"]
+#: Content revision of DOC, agreed by all three document-tool implementations (asserted by the case's own
+#: ``revision`` command, so a wrong constant fails the case rather than passing silently).
+DOC_REVISION = "sha256:979b0f6659cc68186a0c8ed82f4e0599f8390f50b0cae5f718988ea133689a3a"
 DOC = {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}
 
 
@@ -37,6 +40,15 @@ def document_cases():
                    description="A non-object change set is malformed (never stale), with no op index.",
                    provenance=[M + "changeset/ChangeSetConformanceTest.java#ChangeSetConformanceTest.nonObjectChangeSetIsMalformed",
                                UC + "applyChangeSetChecked > reports a non-object change set as malformed rather than stale"]))
+    # Checked application succeeds when the base revision matches (the stale side is change-set.stale-base-revision).
+    cs.append(case("document-tools.change-set.matching-base-revision-applies", ["document-tools-v1"],
+                   [{"id": "base", "op": "revision", "document": DOC},
+                    {"id": "apply", "op": "applyChanges", "document": DOC,
+                     "changeSet": {"id": "cs", "baseRevision": DOC_REVISION, "author": "agent:test", "summary": "t",
+                                   "ops": [{"op": "metadata", "patch": {"name": "Renamed"}}]}}],
+                   [eq("base", "/revision", DOC_REVISION), absent("apply", "/error"),
+                    eq("apply", "/document/name", "Renamed")],
+                   provenance=[UC + "applyChangeSetChecked > applies when the base revision matches and rejects as stale otherwise"]))
     # Metamorphic: layout-only edits and key order never change the content revision. The expected value is the
     # reviewed conformance/content-revision.json vector "key order and positions do not matter".
     revision = "sha256:e09ffb8ddf410850689c559223eab3d60b3ab7686e2f5f56f7133bce0f53f357"
@@ -95,6 +107,20 @@ def cases():
                    description="Fork children are ordered by priority, ties by declaration order; join arrivals are "
                                "recorded in arrival order.",
                    provenance=[M + "engine/GraphReuseTest.java#GraphReuseTest.adjacencyPreservesPriorityTiesAndIncomingDefinitionOrderWithoutRebuilding"]))
+    # ------------------------------------------------------------------ definition wire round trip
+    kinds = wf([start(), n("act", "action", actionType="x"), n("task", "human-task", description="d"),
+                n("recv", "receive-event", eventType="t"), n("pause", "wait", duration="PT1M"), end()],
+               [e("e1", "start", "act"), e("e2", "act", "task"), e("e3", "task", "recv"), e("e4", "recv", "pause"),
+                e("e5", "pause", "end")])
+    cs.append(case("definition.wire.round-trip-keeps-nodes-edges-and-kebab-case-kinds", ["definition-v1"],
+                   [{"id": "import", "op": "definitionRoundTrip", "workflow": kinds}],
+                   [eq("import", "/document/nodes", kinds["nodes"]), length("import", "/document/edges", len(kinds["edges"]))]
+                   + [has("import", f"/document/edges/{i}", edge) for i, edge in enumerate(kinds["edges"])] + [
+                    eq("import", "/document/id", "w"), eq("import", "/document/name", "W")],
+                   description="Every node kind serializes with its kebab-case wire name; nodes and supplied edge fields "
+                               "round-trip unchanged (runtimes may add explicit null condition/label).",
+                   provenance=[M + "model/WorkflowSerializationTest.java#WorkflowSerializationTest.workflowRoundTrips",
+                               M + "model/WorkflowSerializationTest.java#WorkflowSerializationTest.nodeTypesSerializeAsKebabCase"]))
     # ------------------------------------------------------------------ null config round trip
     nullConfig = {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "S", "type": "start", "config": None, "position": POS},
                                                     {"id": "e", "name": "E", "type": "end", "config": None, "position": POS}],

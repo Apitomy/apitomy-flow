@@ -113,6 +113,8 @@ def main():
             seen.add(s)
             r["disposition"] = "native"
             r["reason"] = NATIVE[s]
+            r["caseIds"] = []
+            r["behaviorIds"] = []
             if s in ELIGIBLE_UNSHARED:
                 r["jsonObservable"] = True
     missing = set(covered) | set(NATIVE)

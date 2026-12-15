@@ -4397,13 +4397,11 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/WorkflowInstanceModelTest.java",
             "sourceSymbol": "WorkflowInstanceModelTest.serializesActiveBranchesToJson",
             "category": "test",
-            "behaviorIds": [
-                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"
-            ],
-            "caseIds": [
-                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"
-            ],
-            "disposition": "shared"
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "The TCK observes runtime instances through normalized checkpoints; the raw instance wire is only exchanged between adapters (interchange) and never asserted field by field, so this wire-format assertion is not yet shared. A future export-observation command could migrate it.",
+            "jsonObservable": true
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowInstanceModelTest.java#WorkflowInstanceModelTest.deserializesLegacyJsonWithoutActiveBranches",
@@ -4422,10 +4420,10 @@
             "sourceSymbol": "WorkflowSerializationTest.workflowRoundTrips",
             "category": "test",
             "behaviorIds": [
-                "definition.config.all-built-in-configs"
+                "definition.wire.round-trip-keeps-nodes-edges-and-kebab-case-kinds"
             ],
             "caseIds": [
-                "definition.config.all-built-in-configs"
+                "definition.wire.round-trip-keeps-nodes-edges-and-kebab-case-kinds"
             ],
             "disposition": "shared"
         },
@@ -4435,10 +4433,10 @@
             "sourceSymbol": "WorkflowSerializationTest.nodeTypesSerializeAsKebabCase",
             "category": "test",
             "behaviorIds": [
-                "definition.config.all-built-in-configs"
+                "definition.wire.round-trip-keeps-nodes-edges-and-kebab-case-kinds"
             ],
             "caseIds": [
-                "definition.config.all-built-in-configs"
+                "definition.wire.round-trip-keeps-nodes-edges-and-kebab-case-kinds"
             ],
             "disposition": "shared"
         },
@@ -4447,26 +4445,22 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java",
             "sourceSymbol": "WorkflowSerializationTest.workflowInstanceRoundTrips",
             "category": "test",
-            "behaviorIds": [
-                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"
-            ],
-            "caseIds": [
-                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"
-            ],
-            "disposition": "shared"
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "The TCK observes runtime instances through normalized checkpoints; the raw instance wire is only exchanged between adapters (interchange) and never asserted field by field, so this wire-format assertion is not yet shared. A future export-observation command could migrate it.",
+            "jsonObservable": true
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.instanceStatusSerializesAsLowerCase",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java",
             "sourceSymbol": "WorkflowSerializationTest.instanceStatusSerializesAsLowerCase",
             "category": "test",
-            "behaviorIds": [
-                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"
-            ],
-            "caseIds": [
-                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"
-            ],
-            "disposition": "shared"
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "The TCK observes runtime instances through normalized checkpoints; the raw instance wire is only exchanged between adapters (interchange) and never asserted field by field, so this wire-format assertion is not yet shared. A future export-observation command could migrate it.",
+            "jsonObservable": true
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.workflowHelperMethods",
@@ -4531,7 +4525,7 @@
                 "interchange.wire.nanosecond-timestamps-are-preserved"
             ],
             "disposition": "native",
-            "reason": "Jackson-version pinning and record equality are Java mechanics; exact instant text through the wire is shared. The JSON-observable part is shared through the listed cases."
+            "reason": "Jackson-version pinning and record equality are Java mechanics; the lowercase status text is the unshared instanceStatusSerializesAsLowerCase remainder; exact instant text through the wire is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNonStringDeclarationMappingAndOptionKeysBeforeAdaptation",
@@ -5961,12 +5955,12 @@
             "sourceSymbol": "applyChangeSetChecked > applies when the base revision matches and rejects as stale otherwise",
             "category": "test",
             "behaviorIds": [
-                "document-tools.change-set.stale-base-revision",
-                "document-tools.change-set.metadata-patch"
+                "document-tools.change-set.matching-base-revision-applies",
+                "document-tools.change-set.stale-base-revision"
             ],
             "caseIds": [
-                "document-tools.change-set.stale-base-revision",
-                "document-tools.change-set.metadata-patch"
+                "document-tools.change-set.matching-base-revision-applies",
+                "document-tools.change-set.stale-base-revision"
             ],
             "disposition": "shared"
         },

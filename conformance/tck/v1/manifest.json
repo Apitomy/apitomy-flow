@@ -523,6 +523,7 @@
                 "routing.output.omitted-context-key-uses-the-name",
                 "routing.output.blank-context-key-uses-the-name",
                 "parallel.routing.priority-ties-keep-declaration-order",
+                "definition.wire.round-trip-keeps-nodes-edges-and-kebab-case-kinds",
                 "definition.boundary.null-config-round-trips-as-empty",
                 "history.title.float-valued-text",
                 "events.key.float-valued-keys"
@@ -620,6 +621,7 @@
                 "document-tools.change-set.edge-endpoint-string-does-not-match-a-numeric-node-id",
                 "document-tools.change-set.missing-ops-is-malformed",
                 "document-tools.change-set.non-object-is-malformed",
+                "document-tools.change-set.matching-base-revision-applies",
                 "document-tools.revision.layout-only-edits-keep-the-revision"
             ]
         },

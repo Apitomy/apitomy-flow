@@ -130,20 +130,10 @@ MANUAL_SHARED.update({
         ["definition.config.all-built-in-configs"],
     M + "NodeConfigTest.java#NodeConfigTest.adaptersPreserveWireNullsExtensionsAndDefaults":
         ["definition.config.all-built-in-configs"],
-    M + "WorkflowSerializationTest.java#WorkflowSerializationTest.workflowRoundTrips":
-        ["definition.config.all-built-in-configs"],
-    M + "WorkflowSerializationTest.java#WorkflowSerializationTest.nodeTypesSerializeAsKebabCase":
-        ["definition.config.all-built-in-configs"],
-    M + "WorkflowSerializationTest.java#WorkflowSerializationTest.workflowInstanceRoundTrips":
-        ["serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"],
-    M + "WorkflowSerializationTest.java#WorkflowSerializationTest.instanceStatusSerializesAsLowerCase":
-        ["serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"],
     M + "WorkflowSerializationTest.java#WorkflowSerializationTest.edgeWithoutPrimitiveFlagsDeserializesWithJackson3Defaults":
         ["definition.boundary.extensions-and-edge-defaults"],
     M + "WorkflowSerializationTest.java#WorkflowSerializationTest.instanceWireFormatIsStableAcrossJacksonVersions":
         ["interchange.wire.nanosecond-timestamps-are-preserved"],
-    M + "WorkflowInstanceModelTest.java#WorkflowInstanceModelTest.serializesActiveBranchesToJson":
-        ["serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"],
     J + "changeset/ContentRevisionTest.java#ContentRevisionTest.stripLayoutDoesNotMutateInput":
         ["document-tools.revision.key-order-and-positions-do-not-matter"],
     U + "changeset/contentRevision.test.ts#canonicalJson > sorts keys, drops undefined properties and keeps array order":
@@ -153,7 +143,7 @@ MANUAL_SHARED.update({
     U + "changeset/applyChangeSet.test.ts#applyChangeSet > reports a human-readable reason":
         ["document-tools.change-set.removeedge-on-a-missing-edge"],
     U + "changeset/applyChangeSet.test.ts#applyChangeSetChecked > applies when the base revision matches and rejects as stale otherwise":
-        ["document-tools.change-set.stale-base-revision", "document-tools.change-set.metadata-patch"],
+        ["document-tools.change-set.stale-base-revision"],
     SC + "accepts every built-in config and preserves nested extensions and explicit nulls through editing":
         ["definition.config.all-built-in-configs"],
     U + "utils/workflowIo.test.ts#parseWorkflow > rejects a non-object top level":
@@ -180,7 +170,6 @@ MANUAL_MIXED.update({
     WB + "normalizes optional defaults, lays out missing positions, and preserves extensions through editing":
         "Canvas editing round trips and layout are browser presentation; edge defaults and extension "
         "preservation are shared." + ADAPTER_NOTE,
-    CE + "resolveNullOrBlankReturnsNull": NULL_SOURCE,
     M + "NodeConfigTest.java#NodeConfigTest.sharedExampleKeepsEveryConfigAndOptionalPosition":
         "Typed NodeConfig views (typedConfig, effectiveContextKey accessors) are Java API mechanics; validity and "
         "verbatim config preservation are shared." + ADAPTER_NOTE,
@@ -212,8 +201,9 @@ MANUAL_MIXED.update({
     U + "utils/workflowIo.test.ts#parseWorkflow > normalizes missing config and reports the missing action type":
         "Import normalization output is browser UX; null config validating as empty is shared." + ADAPTER_NOTE,
     M + "WorkflowSerializationTest.java#WorkflowSerializationTest.instanceWireFormatIsStableAcrossJacksonVersions":
-        "Jackson-version pinning and record equality are Java mechanics; exact instant text through the wire is "
-        "shared." + ADAPTER_NOTE,
+        "Jackson-version pinning and record equality are Java mechanics; the lowercase status text is the "
+        "unshared instanceStatusSerializesAsLowerCase remainder; exact instant text through the wire is shared."
+        + ADAPTER_NOTE,
 })
 
 OWNERSHIP = ("Native ownership/aliasing guarantee (deep copies, detached Jackson trees, structural sharing or "
@@ -293,8 +283,14 @@ MANUAL_NATIVE.update({
         "diff reports isTimeout changes"]},
 })
 
+RAW_WIRE = ("The TCK observes runtime instances through normalized checkpoints; the raw instance wire is only "
+            "exchanged between adapters (interchange) and never asserted field by field, so this wire-format "
+            "assertion is not yet shared. A future export-observation command could migrate it.")
 #: Native records whose behavior is JSON-observable and eligible for sharing but not yet migrated.
 ELIGIBLE_UNSHARED = {
+    M + "WorkflowSerializationTest.java#WorkflowSerializationTest.workflowInstanceRoundTrips": RAW_WIRE,
+    M + "WorkflowSerializationTest.java#WorkflowSerializationTest.instanceStatusSerializesAsLowerCase": RAW_WIRE,
+    M + "WorkflowInstanceModelTest.java#WorkflowInstanceModelTest.serializesActiveBranchesToJson": RAW_WIRE,
     M + "WorkflowInstanceModelTest.java#WorkflowInstanceModelTest.deserializesLegacyJsonWithoutActiveBranches":
         "Legacy wire instances without activeBranches/joinArrivals import with empty collections (Java/Python). "
         "The import command only accepts wire produced by an export, so a hand-written legacy instance needs a "

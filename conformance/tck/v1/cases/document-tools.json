@@ -502,6 +502,20 @@
             ]
         },
         {
+            "id": "document-tools.change-set.matching-base-revision-applies",
+            "requires": ["document-tools-v1"],
+            "provenance": ["ui/src/changeset/applyChangeSet.test.ts#applyChangeSetChecked > applies when the base revision matches and rejects as stale otherwise"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}, "changeSet": {"id": "cs", "baseRevision": "sha256:979b0f6659cc68186a0c8ed82f4e0599f8390f50b0cae5f718988ea133689a3a", "author": "agent:test", "summary": "t", "ops": [{"op": "metadata", "patch": {"name": "Renamed"}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:979b0f6659cc68186a0c8ed82f4e0599f8390f50b0cae5f718988ea133689a3a"},
+                {"at": "apply", "path": "/error", "op": "absent"},
+                {"at": "apply", "path": "/document/name", "op": "equals", "value": "Renamed"}
+            ]
+        },
+        {
             "id": "document-tools.revision.layout-only-edits-keep-the-revision",
             "description": "Moving, removing or reordering layout and keys leaves the content revision unchanged.",
             "requires": ["document-tools-v1"],

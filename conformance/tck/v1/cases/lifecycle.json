@@ -980,6 +980,26 @@
             ]
         },
         {
+            "id": "definition.wire.round-trip-keeps-nodes-edges-and-kebab-case-kinds",
+            "description": "Every node kind serializes with its kebab-case wire name; nodes and supplied edge fields round-trip unchanged (runtimes may add explicit null condition/label).",
+            "requires": ["definition-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.workflowRoundTrips", "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.nodeTypesSerializeAsKebabCase"],
+            "program": [
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "act", "name": "act", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "pause", "name": "pause", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "act", "priority": 0, "isDefault": false}, {"id": "e2", "source": "act", "target": "task", "priority": 0, "isDefault": false}, {"id": "e3", "source": "task", "target": "recv", "priority": 0, "isDefault": false}, {"id": "e4", "source": "recv", "target": "pause", "priority": 0, "isDefault": false}, {"id": "e5", "source": "pause", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "import", "path": "/document/nodes", "op": "equals", "value": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "act", "name": "act", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "t"}, "position": {"x": 0, "y": 0}}, {"id": "pause", "name": "pause", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}]},
+                {"at": "import", "path": "/document/edges", "op": "length", "value": 5},
+                {"at": "import", "path": "/document/edges/0", "op": "containsFields", "value": {"id": "e1", "source": "start", "target": "act", "priority": 0, "isDefault": false}},
+                {"at": "import", "path": "/document/edges/1", "op": "containsFields", "value": {"id": "e2", "source": "act", "target": "task", "priority": 0, "isDefault": false}},
+                {"at": "import", "path": "/document/edges/2", "op": "containsFields", "value": {"id": "e3", "source": "task", "target": "recv", "priority": 0, "isDefault": false}},
+                {"at": "import", "path": "/document/edges/3", "op": "containsFields", "value": {"id": "e4", "source": "recv", "target": "pause", "priority": 0, "isDefault": false}},
+                {"at": "import", "path": "/document/edges/4", "op": "containsFields", "value": {"id": "e5", "source": "pause", "target": "end", "priority": 0, "isDefault": false}},
+                {"at": "import", "path": "/document/id", "op": "equals", "value": "w"},
+                {"at": "import", "path": "/document/name", "op": "equals", "value": "W"}
+            ]
+        },
+        {
             "id": "definition.boundary.null-config-round-trips-as-empty",
             "requires": ["definition-v1"],
             "provenance": ["engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.nullConfigRoundTrips", "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.nullConfigDefaultsToEmptyMap"],
