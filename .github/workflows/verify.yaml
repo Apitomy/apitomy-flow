@@ -220,11 +220,13 @@ jobs:
         run: >-
           uv run --project tools/tck python -m flow_tck interchange --from python --to python
           --report-dir .tck/ci/pp
-      # compare rejects reports whose corpus digest differs from the checked-out corpus.
-      - name: Compare runtime reports
+      # compare rejects reports (runtime and interchange) whose corpus digest differs from the checked-out corpus.
+      - name: Compare runtime and interchange reports
         run: >-
           uv run --project tools/tck python -m flow_tck compare
           .tck/ci/run/java.json .tck/ci/run/python.json .tck/ci/run/browser.json
+          .tck/ci/jp/interchange-java-python.json .tck/ci/pj/interchange-python-java.json
+          .tck/ci/jj/interchange-java-java.json .tck/ci/pp/interchange-python-python.json
       - name: Upload TCK reports
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

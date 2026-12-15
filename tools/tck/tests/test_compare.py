@@ -93,3 +93,22 @@ def test_unknown_case_in_report_is_reported(corpus: Corpus) -> None:
     second = _report(corpus, "b")
     second["results"].append({"caseId": "ghost.case", "status": "passed", "reason": "", "observations": []})
     assert any("ghost.case" in problem for problem in compare_reports([_report(corpus, "a"), second], corpus))
+
+
+def _interchange(corpus: Corpus, digest: str | None = None, passed: bool = True) -> dict[str, Any]:
+    return {"from": "java", "to": "python", "corpusDigest": digest or corpus.digest, "passed": passed,
+            "errors": [], "results": [{"caseId": "interchange.x", "status": "passed" if passed else "failed"}]}
+
+
+def test_interchange_report_with_matching_digest_is_accepted(corpus: Corpus) -> None:
+    assert compare_reports([_report(corpus, "a"), _interchange(corpus)], corpus) == []
+
+
+def test_interchange_report_with_foreign_digest_is_reported(corpus: Corpus) -> None:
+    problems = compare_reports([_report(corpus, "a"), _interchange(corpus, "0" * 64)], corpus)
+    assert problems == [f"interchange java->python: corpus digest {'0' * 64} is not {corpus.digest}"]
+
+
+def test_failed_interchange_report_is_reported(corpus: Corpus) -> None:
+    problems = compare_reports([_interchange(corpus, passed=False)], corpus)
+    assert problems == ["interchange java->python: report did not pass"]

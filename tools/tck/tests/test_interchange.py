@@ -128,6 +128,19 @@ def test_cli_runs_one_direction_and_writes_a_report(root: Path, tmp_path: Path) 
     assert main(["interchange", "--from", "python", "--to", "nope", *arguments]) == 2
 
 
+@pytest.mark.parametrize("targetMode", ["wrong-final", "import-exit"])
+def test_cli_exits_nonzero_when_any_case_fails_or_errors(root: Path, tmp_path: Path, targetMode: str) -> None:
+    config = tmp_path / "adapters.json"
+    config.write_text(json.dumps({"adapters": [
+        {"id": "java", "profile": "java-runtime-v1", "command": [sys.executable, FAKE, "correct", "java-runtime-v1"],
+         "cwd": str(TESTS_DIR)},
+        {"id": "python", "profile": "python-runtime-v1",
+         "command": [sys.executable, FAKE, targetMode, "python-runtime-v1"], "cwd": str(TESTS_DIR)},
+    ]}), encoding="utf-8")
+    arguments = ["--root", str(root), "--adapter-config", str(config), "--report-dir", str(tmp_path / "reports")]
+    assert main(["interchange", "--from", "java", "--to", "python", *arguments]) == 1
+
+
 SEED_INSTANCE: dict[str, Any] = {
     "id": "seed-1", "workflowId": "w", "currentNodeId": "act", "status": "waiting", "context": {"n": 1},
     "history": [

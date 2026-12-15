@@ -108,8 +108,19 @@ def compare_reports(reports: list[dict[str, Any]], corpus: Corpus) -> list[str]:
     skipped). For each case executed by two or more reports, each base assertion is an equivalence claim: ``equals``
     targets are compared value-for-value (type-aware) and every other base assertion must hold in each
     report. Profile variants are never compared, so no equivalence is inferred for profile-specific outcomes.
+
+    Interchange reports (those with a ``from`` field) are checked only for the corpus digest, adapter errors and
+    their overall ``passed`` verdict; they take no part in observation equivalence.
     """
     problems: list[str] = []
+    for exchange in [report for report in reports if "from" in report]:
+        label = f"interchange {exchange['from']}->{exchange.get('to')}"
+        if exchange.get("corpusDigest") != corpus.digest:
+            problems.append(f"{label}: corpus digest {exchange.get('corpusDigest')} is not {corpus.digest}")
+        problems.extend(f"{label}: adapter error: {error}" for error in exchange.get("errors", []))
+        if exchange.get("passed") is not True:
+            problems.append(f"{label}: report did not pass")
+    reports = [report for report in reports if "from" not in report]
     casesById = {case["id"]: case for case in corpus.cases}
     for report in reports:
         adapter = report["adapter"]
