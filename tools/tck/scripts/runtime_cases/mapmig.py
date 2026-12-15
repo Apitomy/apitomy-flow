@@ -57,7 +57,7 @@ NATIVE = {
         "Exercises Java HumanTaskInfo convenience constructors, not engine behavior.",
 }
 
-from mapmanual import MANUAL_MIXED, MANUAL_NATIVE, MANUAL_SHARED
+from mapmanual import ELIGIBLE_UNSHARED, MANUAL_MIXED, MANUAL_NATIVE, MANUAL_SHARED
 
 ADAPTER_REASON = ("Native TCK adapter harness test: verifies the Java adapter protocol loop, request isolation and "
                   "scripted-host plumbing, not engine semantics.")
@@ -74,8 +74,8 @@ def main():
     for m in MODULES:
         for c in importlib.import_module(m).cases():
             for p in c.get("provenance", []):
-                if "/src/main/" in p:
-                    continue  # production-source provenance (no native test to migrate)
+                if "/src/main/" in p or p.startswith("conformance/"):
+                    continue  # production-source or corpus provenance (no native test to migrate)
                 covered.setdefault(p, []).append(c["id"])
     for source, caseIds in MANUAL_SHARED.items():
         for caseId in caseIds:
@@ -113,6 +113,8 @@ def main():
             seen.add(s)
             r["disposition"] = "native"
             r["reason"] = NATIVE[s]
+            if s in ELIGIBLE_UNSHARED:
+                r["jsonObservable"] = True
     missing = set(covered) | set(NATIVE)
     missing -= seen
     assert not missing, missing

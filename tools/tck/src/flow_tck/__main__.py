@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from flow_tck.corpus import CorpusError, load_corpus
+from flow_tck.coverage import coverage_metrics, metric_problems, render_metrics
 from flow_tck.interchange import render_interchange_summary, run_interchange, write_interchange_report
 from flow_tck.inventory import inventory_sources, validate_inventory
 from flow_tck.legacy import check_legacy_cases, write_legacy_cases
@@ -31,7 +32,10 @@ def _parser() -> argparse.ArgumentParser:
     validate.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="corpus root (manifest directory)")
     inventory = commands.add_parser("inventory", help="check the migration map against native tests")
     inventory.add_argument("--root", type=Path, default=DEFAULT_ROOT)
-    inventory.add_argument("--strict", action="store_true", help="treat pending dispositions as failures")
+    inventory.add_argument("--strict", action="store_true",
+                           help="release gate: pending records, zero-case required capabilities and a shared share "
+                                "below target fail")
+    inventory.add_argument("--json", type=Path, default=None, help="write the coverage metrics as JSON")
     run = commands.add_parser("run", help="run cases against configured adapters")
     run.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     run.add_argument("--adapter", action="append", default=[], help="adapter ID to run (repeatable; default all)")
@@ -67,6 +71,9 @@ def _strict_problems(root: Path) -> list[str]:
     covered = {entry["category"] for entry in corpus.manifest["caseFiles"] if entry["caseIds"]}
     problems.extend(f"required category '{category}' has no cases"
                     for category in corpus.manifest["requiredCategories"] if category not in covered)
+    problems.extend(metric_problems(coverage_metrics(corpus)))
+    problems.extend(f"deviation '{deviation['id']}' names no cases"
+                    for deviation in corpus.deviations["deviations"] if not deviation["caseIds"])
     return problems
 
 
@@ -97,8 +104,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             blocking = [p for p in problems if args.strict or p.kind != "pending"]
             for problem in problems:
                 print(f"{problem.kind}: {problem.sourceId}: {problem.message}")
+            metrics = coverage_metrics(corpus)
+            print(render_metrics(metrics))
+            if args.json is not None:
+                args.json.parent.mkdir(parents=True, exist_ok=True)
+                args.json.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+            gate = metric_problems(metrics) if args.strict else []
+            for problem in gate:
+                print(f"STRICT {problem}")
             print(f"{len(problems)} inventory problems ({len(blocking)} blocking)")
-            return 1 if blocking else 0
+            return 1 if blocking or gate else 0
         if args.command == "legacy":
             if args.write:
                 for written in write_legacy_cases(args.conformance):

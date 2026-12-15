@@ -322,7 +322,7 @@ def failure_reason_violations(cases: list[dict[str, Any]]) -> list[str]:
     """Return failureReason assertions that pin more than an allowed budget fragment for a runtime profile.
 
     Browser-only variants are exempt: the simulator has no structured error, so its SimError message is the
-    only diagnostic (deviation ``browser-history-and-diagnostics``).
+    only diagnostic (see README "Checkpoint": the browser SimState normalization).
     """
     violations: list[str] = []
     for case in cases:

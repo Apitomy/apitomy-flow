@@ -165,4 +165,17 @@ def cases():
                     eq("dangling", "/classification", "invalid")],
                    description="Syntax classification of valid, blank and malformed sources (isValidExpression).",
                    provenance=[UV + "accepts valid expressions and blanks", UV + "rejects malformed expressions"]))
+    # Full Jakarta EL (expression-jakarta-v1): syntax outside the shared subset, evaluated by the Jakarta engine.
+    # The same sources are rejected as unsupported by the subset profiles (expression.dialect.* variants).
+    jakarta = [("method-invocation", "'abc'.length()", 3), ("static-invocation", "Math.max(1, 2)", 2),
+               ("collection-literal", "[1, 2][0]", 1), ("map-literal", "{'key': 7}['key']", 7),
+               ("lambda", "(x -> x + 1)(2)", 3), ("assignment-and-sequence", "x = 1; x + 2", 3),
+               ("unicode-member", "context.café", 42), ("empty-engine-list", "empty []", True)]
+    for slug, source, expected in jakarta:
+        cs.append(case(f"expression.jakarta.{slug}", ["expression-jakarta-v1"],
+                       [expr("evaluate", source, {"café": 42})],
+                       value("evaluate", expected),
+                       description="Full Jakarta EL evaluates syntax the browser/Python subset rejects.",
+                       provenance=[f"conformance/tck/v1 case expression.dialect.{slug if slug != 'unicode-member' else 'unicode-latin-member'} (Java variant)"]))
     return cs
+

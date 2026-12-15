@@ -101,7 +101,15 @@
                 "expression.parity.arithmetic",
                 "expression.parity.parentheses-and-precedence",
                 "expression.parity.bracket-string-key",
-                "expression.parity.syntax-classification"
+                "expression.parity.syntax-classification",
+                "expression.jakarta.method-invocation",
+                "expression.jakarta.static-invocation",
+                "expression.jakarta.collection-literal",
+                "expression.jakarta.map-literal",
+                "expression.jakarta.lambda",
+                "expression.jakarta.assignment-and-sequence",
+                "expression.jakarta.unicode-member",
+                "expression.jakarta.empty-engine-list"
             ]
         },
         {
@@ -443,7 +451,19 @@
                 "parallel.runtime.nested-fork-join-fires-each-join-once",
                 "parallel.runtime.fork-into-pending-actions-parks-both",
                 "parallel.runtime.one-pending-and-one-completing-branch",
-                "parallel.runtime.convenience-completion-rejects-multiple-branches"
+                "parallel.runtime.convenience-completion-rejects-multiple-branches",
+                "parallel.generated.seed-197630155",
+                "parallel.generated.seed-654340793",
+                "parallel.generated.seed-734773729",
+                "parallel.generated.seed-155220144",
+                "parallel.generated.seed-81560607",
+                "parallel.generated.seed-512318906",
+                "parallel.generated.seed-354341638",
+                "parallel.generated.seed-174806287",
+                "parallel.generated.seed-642846069",
+                "parallel.generated.seed-131036143",
+                "parallel.generated.seed-53982271",
+                "parallel.generated.seed-252682077"
             ]
         },
         {
@@ -599,7 +619,8 @@
                 "document-tools.change-set.string-id-does-not-match-a-numeric-node-id",
                 "document-tools.change-set.edge-endpoint-string-does-not-match-a-numeric-node-id",
                 "document-tools.change-set.missing-ops-is-malformed",
-                "document-tools.change-set.non-object-is-malformed"
+                "document-tools.change-set.non-object-is-malformed",
+                "document-tools.revision.layout-only-edits-keep-the-revision"
             ]
         },
         {

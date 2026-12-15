@@ -2,6 +2,8 @@
 
 Each case was written from the cited native assertions and run against every applicable profile.
 """
+import json
+
 from lib import *
 
 M = "engine/src/test/java/io/apitomy/flow/"
@@ -35,7 +37,32 @@ def document_cases():
                    description="A non-object change set is malformed (never stale), with no op index.",
                    provenance=[M + "changeset/ChangeSetConformanceTest.java#ChangeSetConformanceTest.nonObjectChangeSetIsMalformed",
                                UC + "applyChangeSetChecked > reports a non-object change set as malformed rather than stale"]))
+    # Metamorphic: layout-only edits and key order never change the content revision. The expected value is the
+    # reviewed conformance/content-revision.json vector "key order and positions do not matter".
+    revision = "sha256:e09ffb8ddf410850689c559223eab3d60b3ab7686e2f5f56f7133bce0f53f357"
+    variants = layout_variants()
+    cs.append(case("document-tools.revision.layout-only-edits-keep-the-revision", ["document-tools-v1"],
+                   [{"id": slug, "op": "revision", "document": document} for slug, document in variants],
+                   [eq(slug, "/revision", revision) for slug, _ in variants],
+                   description="Moving, removing or reordering layout and keys leaves the content revision unchanged.",
+                   provenance=["conformance/tck/v1 case document-tools.revision.key-order-and-positions-do-not-matter"]))
     return cs
+
+
+def layout_variants():
+    """The reviewed content-revision vector document, re-laid-out and with reordered keys."""
+    base = {"id": "w", "name": "W",
+            "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}, "position": {"x": 10, "y": 20}},
+                      {"id": "e", "type": "end", "name": "End", "config": {}, "position": {"x": 300, "y": 20}}],
+            "edges": [{"id": "se", "source": "s", "target": "e", "priority": 0, "isDefault": False}]}
+    moved = json.loads(json.dumps(base))
+    for index, node in enumerate(moved["nodes"]):
+        node["position"] = {"x": -5 * index, "y": 999}
+    unpositioned = json.loads(json.dumps(base))
+    for node in unpositioned["nodes"]:
+        del node["position"]
+    reordered = json.loads(json.dumps(base, sort_keys=True))
+    return [("moved", moved), ("unpositioned", unpositioned), ("reordered", reordered)]
 
 
 def cases():

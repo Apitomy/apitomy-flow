@@ -20,7 +20,7 @@ def _observe(command: dict[str, Any]) -> dict[str, Any]:
     if command["op"] == "revision":
         return {"revision": content_revision(command["document"])}
     changeSet = command["changeSet"]
-    apply = apply_changeset_checked if "baseRevision" in changeSet else apply_changeset
+    apply = apply_changeset_checked if isinstance(changeSet, dict) and "baseRevision" in changeSet else apply_changeset
     result = apply(command["document"], changeSet)
     if result.error is None:
         return {"document": result.document}

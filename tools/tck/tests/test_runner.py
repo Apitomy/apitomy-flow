@@ -196,8 +196,12 @@ def test_cli_validate_default_root_ignores_cwd(monkeypatch: pytest.MonkeyPatch, 
 
 def test_cli_strict_rejects_pending_inventory(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     root = _scratch_corpus(tmp_path, [])
-    assert any(record["disposition"] == "pending"
-               for record in json.loads((root / "migration-map.json").read_text())["records"])
+    mapPath = root / "migration-map.json"
+    migration = json.loads(mapPath.read_text())
+    first = migration["records"][0]
+    first.update(disposition="pending", caseIds=[], behaviorIds=[])
+    first.pop("reason", None)
+    mapPath.write_text(json.dumps(migration))
     assert main(["run", "--root", str(root), "--adapter-config", str(_write_config(tmp_path, "correct")),
                  "--report-dir", str(tmp_path / "r"), "--strict"]) == 1
     assert "pending" in capsys.readouterr().out
@@ -218,3 +222,10 @@ def test_restarted_adapter_is_re_described(tmp_path: Path, restartMode: str) -> 
     assert "exited" in results[0].reason
     assert "describe" in results[1].reason
     assert not report.passed
+
+
+def test_cli_strict_rejects_deviations_without_cases(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    root = _scratch_corpus(tmp_path, [])
+    assert main(["run", "--root", str(root), "--adapter-config", str(_write_config(tmp_path, "correct")),
+                 "--report-dir", str(tmp_path / "r"), "--strict"]) == 1
+    assert "names no cases" in capsys.readouterr().out

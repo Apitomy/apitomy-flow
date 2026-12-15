@@ -102,6 +102,11 @@ null), `context`, `activeBranches [{branchId, nodeId}]`, `joinArrivals`, `failur
 `title` and `body` are present only when the engine recorded them. All values are read from the actual
 instance; adapters never derive them from topology or rewrite terminal cursors.
 
+The browser adapter maps its `SimState` onto this shape: `blocked` is reported as `waiting`, visits carry no
+timestamps (so `completed` comes from the simulator's own visit state), and a `SimError` message becomes
+`failureReason` without a structured phase. This is a normalization of an equivalent state, not an exemption:
+outcomes the simulator genuinely cannot produce are expressed as named per-case deviations.
+
 ### Node info
 
 `info` is `null` when the addressed node (or, without `nodeId`, every active branch) is not an eligible parked
@@ -192,12 +197,14 @@ that must make those cases fail.
 ## Hand-authored runtime cases
 
 The runtime cases in `actions`, `recovery`, `events`, `introspection` and `history`, and the non-legacy
-cases in `lifecycle` and `parallel`, are produced by the authoring builder in
-`tools/tck/scripts/runtime_cases/`. Edit that builder and rerun `build.py` rather than hand-editing these
+cases in `lifecycle`, `parallel`, `expressions`, `templates`, `validation`, `topology` and `document-tools`,
+are produced by the authoring builder in `tools/tck/scripts/runtime_cases/`. Edit that builder and rerun `build.py` rather than hand-editing these
 cases. Expectations come from reviewed Java tests and source, not from snapshots. `failureReason` may only be
 asserted with the budget fragments `transition limit` and `retry limit`. Phases, identities and messages are
 asserted through `recoveryCalls`, `callbacks[].error` and `causeMessage`. The `tools/tck` corpus tests enforce
-this for every runtime-applicable assertion.
+this for every runtime-applicable assertion. Validation cases pin the complete problem list; their expected
+lists (`g_validation_expect.py`, `g_boundary_expect.py`) were drafted by `characterize.py` from all three
+validators, reviewed against the native assertions, and every per-profile difference names a deviation.
 
 ## Runtime wire interchange
 
@@ -214,6 +221,48 @@ nanoseconds must survive. Every instant in the resumed wire must be valid RFC 33
 not compared across runtime clocks. Only profiles requiring `runtime-wire-v1` can take part; browser
 `SimState` is never runtime wire. Run Java→Java and Python→Python as controls alongside Java→Python and
 Python→Java. Reports are written as `interchange-<from>-<to>.json`.
+
+An interchange may instead declare a fixed `seed` (`workflow` and `instance` wire written in the case). Such
+a case has no start: `flow-tck run` sends its program as an `import` of the seed, and `flow-tck interchange`
+imports the seed on the source adapter, exports the result to the target, and additionally requires every
+seeded visit field and instant to survive both hops exactly.
+`interchange.wire.nanosecond-timestamps-are-preserved` uses this to import 9-digit fractional instants (one
+with a trailing zero) into each runtime and continue a partially joined fork in both directions.
+
+## Scalar text across engines
+
+Values converted to text, such as human-task titles and correlation keys, use each engine's scalar text.
+Integer-valued JSON numbers written without a fraction and strings agree. Float-valued numbers do not: Java
+renders `7.0` and `1.0E20`, while Python and the browser render `7` and `100000000000000000000` (deviation
+`java-float-scalar-text`, cases `history.title.float-valued-text` and `events.key.float-valued-keys`).
+Correlation keys are compared as text. **Hosts that mix Java and Python engines must not rely on
+float-valued correlation keys**; use strings or integers written without a fraction.
+
+## Coverage accounting and release gate
+
+`flow-tck inventory` reports the migration matrix section 1 metrics: distinct behaviors, eligible
+JSON-observable behaviors and the share backed by shared cases, behaviors executed by all three
+implementations versus the Java/Python pair, native-only behaviors by reason, per-profile not-applicable
+counts and deviations by kind (`--json PATH` writes them). A native record without cases may set
+`jsonObservable: true` to count an eligible behavior that is not yet shared. `inventory --strict` and
+`run --strict` fail on pending or unmapped records, a required capability with zero cases, a shared share
+below 90%, and (run) a deviation naming no cases.
+
+`flow-tck compare REPORT...` checks reports produced by `run`: every report must carry the digest of the
+corpus given by `--root`, have no adapter errors, and pass every case applicable to its profile (errored,
+failed, missing or misclassified cases are reported, never skipped). For each case that two or more reports
+executed, every base assertion is re-checked and `equals` targets are compared value for value; profile
+variants are never compared, so no equivalence is inferred for profile-specific outcomes.
+
+## Generated and metamorphic cases
+
+`parallel.generated.seed-*` cases are materialized by `tools/tck/scripts/runtime_cases/g_generated.py` from a
+fixed seed: small series-parallel graphs completed in a seeded order, with expectations from a structural
+fork/join model (parked branch counts after every completion, one visit per node, clean completion) and a
+serialization round trip after the first completion. Seeds that ever fail are kept in `REGRESSION_SEEDS`.
+`tools/tck/tests/test_metamorphic.py` keeps the metamorphic relations encoded in the corpus: layout-only
+edits keep the content revision, key order never changes JSON equality, serializing between completions
+preserves results, priority ties keep declaration order and Step agrees with Run.
 
 ## Migration map
 

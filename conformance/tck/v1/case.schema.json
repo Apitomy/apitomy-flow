@@ -536,6 +536,10 @@
                 "caseIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/caseId"}},
                 "disposition": {"enum": ["shared", "native", "pending"]},
                 "reason": {"type": "string"},
+                "jsonObservable": {
+                    "description": "On a native record without cases: the behavior is JSON-observable and eligible for sharing but not yet migrated (counted against the shared target, with the reason).",
+                    "type": "boolean"
+                },
                 "family": {
                     "description": "Generated-test family: the fixture source and the fixture IDs it expands to.",
                     "type": "object",

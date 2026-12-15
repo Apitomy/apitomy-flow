@@ -500,6 +500,22 @@
                 {"at": "number", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
                 {"at": "number", "path": "/error/field", "op": "absent"}
             ]
+        },
+        {
+            "id": "document-tools.revision.layout-only-edits-keep-the-revision",
+            "description": "Moving, removing or reordering layout and keys leaves the content revision unchanged.",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/tck/v1 case document-tools.revision.key-order-and-positions-do-not-matter"],
+            "program": [
+                {"id": "moved", "op": "revision", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}, "position": {"x": 0, "y": 999}}, {"id": "e", "type": "end", "name": "End", "config": {}, "position": {"x": -5, "y": 999}}], "edges": [{"id": "se", "source": "s", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "unpositioned", "op": "revision", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "se", "source": "s", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "reordered", "op": "revision", "document": {"edges": [{"id": "se", "isDefault": false, "priority": 0, "source": "s", "target": "e"}], "id": "w", "name": "W", "nodes": [{"config": {}, "id": "s", "name": "Start", "position": {"x": 10, "y": 20}, "type": "start"}, {"config": {}, "id": "e", "name": "End", "position": {"x": 300, "y": 20}, "type": "end"}]}}
+            ],
+            "assertions": [
+                {"at": "moved", "path": "/revision", "op": "equals", "value": "sha256:e09ffb8ddf410850689c559223eab3d60b3ab7686e2f5f56f7133bce0f53f357"},
+                {"at": "unpositioned", "path": "/revision", "op": "equals", "value": "sha256:e09ffb8ddf410850689c559223eab3d60b3ab7686e2f5f56f7133bce0f53f357"},
+                {"at": "reordered", "path": "/revision", "op": "equals", "value": "sha256:e09ffb8ddf410850689c559223eab3d60b3ab7686e2f5f56f7133bce0f53f357"}
+            ]
         }
     ]
 }

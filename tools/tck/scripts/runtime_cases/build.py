@@ -26,7 +26,7 @@ FILES = {  # path: (category, description, modules)
     "cases/events.json": ("events", "Receive-event matching, correlation keys, lookback, output mappings and timeouts (Java-backed scenarios).", ["g_events"]),
     "cases/introspection.json": ("introspection", "Info method eligibility and metadata for parked nodes (Java-backed scenarios).", ["g_info"]),
     "cases/history.json": ("history", "History inputs, human-task titles and bodies captured per visit (Java-backed scenarios).", ["g_history"]),
-    "cases/parallel.json": ("parallel", None, ["g_parallel"]),
+    "cases/parallel.json": ("parallel", None, ["g_parallel", "g_generated"]),
     "cases/expressions.json": ("expressions", None, ["g_expressions", "g_conditions"]),
     "cases/validation.json": ("validation", None, ["g_validation", "g_boundary"]),
     "cases/document-tools.json": ("document-tools", None, ["g_documents"]),

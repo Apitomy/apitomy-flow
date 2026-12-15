@@ -1016,6 +1016,518 @@
                     "value": "42"
                 }
             ]
+        },
+        {
+            "caseId": "routing.simulate.mapping-to-null-is-stored",
+            "profile": "java-runtime-v1",
+            "observations": [
+                {
+                    "commandId": "start",
+                    "state": {
+                        "instanceId": "3817915e-811d-436d-bd28-06af39484f15",
+                        "workflowId": "wf",
+                        "status": "waiting",
+                        "currentNodeId": "recv",
+                        "context": {},
+                        "activeBranches": [{"branchId": "root", "nodeId": "recv"}],
+                        "joinArrivals": {},
+                        "failureReason": null,
+                        "history": [
+                            {
+                                "nodeId": "start",
+                                "branchId": "root",
+                                "edgeId": null,
+                                "completed": true,
+                                "output": {}
+                            },
+                            {
+                                "nodeId": "recv",
+                                "branchId": "root",
+                                "edgeId": "e1",
+                                "completed": false,
+                                "output": null
+                            }
+                        ]
+                    },
+                    "executorCalls": [],
+                    "recoveryCalls": [],
+                    "callbacks": []
+                },
+                {
+                    "commandId": "deliver",
+                    "state": {
+                        "instanceId": "3817915e-811d-436d-bd28-06af39484f15",
+                        "workflowId": "wf",
+                        "status": "completed",
+                        "currentNodeId": "end",
+                        "context": {"orderId": null},
+                        "activeBranches": [],
+                        "joinArrivals": {},
+                        "failureReason": null,
+                        "history": [
+                            {
+                                "nodeId": "start",
+                                "branchId": "root",
+                                "edgeId": null,
+                                "completed": true,
+                                "output": {}
+                            },
+                            {
+                                "nodeId": "recv",
+                                "branchId": "root",
+                                "edgeId": "e1",
+                                "completed": true,
+                                "output": {"orderId": null}
+                            },
+                            {
+                                "nodeId": "end",
+                                "branchId": "root",
+                                "edgeId": "e2",
+                                "completed": true,
+                                "output": null
+                            }
+                        ]
+                    },
+                    "executorCalls": [],
+                    "recoveryCalls": [],
+                    "callbacks": []
+                }
+            ],
+            "mutations": [
+                {
+                    "id": "null-mapping-reported-absent",
+                    "commandId": "deliver",
+                    "action": "remove",
+                    "pointer": "/state/context/orderId"
+                }
+            ]
+        },
+        {
+            "caseId": "routing.simulate.action-output-context-key-override",
+            "profile": "java-runtime-v1",
+            "observations": [
+                {
+                    "commandId": "start",
+                    "state": {
+                        "instanceId": "49db714c-a0f4-4502-b19e-0ca2f218aef9",
+                        "workflowId": "wf",
+                        "status": "waiting",
+                        "currentNodeId": "act",
+                        "context": {},
+                        "activeBranches": [{"branchId": "root", "nodeId": "act"}],
+                        "joinArrivals": {},
+                        "failureReason": null,
+                        "history": [
+                            {
+                                "nodeId": "start",
+                                "branchId": "root",
+                                "edgeId": null,
+                                "completed": true,
+                                "output": {}
+                            },
+                            {
+                                "nodeId": "act",
+                                "branchId": "root",
+                                "edgeId": "e1",
+                                "completed": false,
+                                "output": null
+                            }
+                        ]
+                    },
+                    "executorCalls": [{"actionType": "x", "nodeId": "act", "inputs": {}, "response": "result"}],
+                    "recoveryCalls": [],
+                    "callbacks": []
+                },
+                {
+                    "commandId": "resume",
+                    "state": {
+                        "instanceId": "49db714c-a0f4-4502-b19e-0ca2f218aef9",
+                        "workflowId": "wf",
+                        "status": "completed",
+                        "currentNodeId": "end",
+                        "context": {"orderResult": "42"},
+                        "activeBranches": [],
+                        "joinArrivals": {},
+                        "failureReason": null,
+                        "history": [
+                            {
+                                "nodeId": "start",
+                                "branchId": "root",
+                                "edgeId": null,
+                                "completed": true,
+                                "output": {}
+                            },
+                            {
+                                "nodeId": "act",
+                                "branchId": "root",
+                                "edgeId": "e1",
+                                "completed": true,
+                                "output": {"orderResult": "42"}
+                            },
+                            {
+                                "nodeId": "end",
+                                "branchId": "root",
+                                "edgeId": "e2",
+                                "completed": true,
+                                "output": null
+                            }
+                        ]
+                    },
+                    "executorCalls": [],
+                    "recoveryCalls": [],
+                    "callbacks": []
+                }
+            ],
+            "mutations": [
+                {
+                    "id": "output-stored-under-name-not-alias",
+                    "commandId": "resume",
+                    "action": "replace",
+                    "pointer": "/state/context",
+                    "value": {"result": "42"}
+                }
+            ]
+        },
+        {
+            "caseId": "lifecycle.callbacks.start-to-end-order-and-snapshot-status",
+            "profile": "java-runtime-v1",
+            "observations": [
+                {
+                    "commandId": "start",
+                    "state": {
+                        "instanceId": "9994a71a-8e0a-4316-b634-6107ba814453",
+                        "workflowId": "wf-1",
+                        "status": "completed",
+                        "currentNodeId": "end",
+                        "context": {"executed": "test"},
+                        "activeBranches": [],
+                        "joinArrivals": {},
+                        "failureReason": null,
+                        "history": [
+                            {
+                                "nodeId": "start",
+                                "branchId": "root",
+                                "edgeId": null,
+                                "completed": true,
+                                "output": {}
+                            },
+                            {
+                                "nodeId": "action",
+                                "branchId": "root",
+                                "edgeId": "e1",
+                                "completed": true,
+                                "output": {"executed": "test"}
+                            },
+                            {
+                                "nodeId": "end",
+                                "branchId": "root",
+                                "edgeId": "e2",
+                                "completed": true,
+                                "output": null
+                            }
+                        ]
+                    },
+                    "executorCalls": [{"actionType": "test", "nodeId": "action", "inputs": {}, "response": "result"}],
+                    "recoveryCalls": [],
+                    "callbacks": [
+                        {"listener": "audit", "callback": "workflowStarted", "status": "running"},
+                        {
+                            "listener": "audit",
+                            "callback": "nodeEntered",
+                            "status": "running",
+                            "nodeId": "start"
+                        },
+                        {"listener": "audit", "callback": "edgeFollowed", "status": "running", "edgeId": "e1"},
+                        {
+                            "listener": "audit",
+                            "callback": "nodeEntered",
+                            "status": "running",
+                            "nodeId": "action"
+                        },
+                        {
+                            "listener": "audit",
+                            "callback": "nodeCompleted",
+                            "status": "running",
+                            "nodeId": "action",
+                            "resultStatus": "completed",
+                            "output": {"executed": "test"}
+                        },
+                        {"listener": "audit", "callback": "edgeFollowed", "status": "running", "edgeId": "e2"},
+                        {"listener": "audit", "callback": "nodeEntered", "status": "running", "nodeId": "end"},
+                        {"listener": "audit", "callback": "workflowCompleted", "status": "completed"}
+                    ]
+                }
+            ],
+            "mutations": [
+                {
+                    "id": "dropped-callback",
+                    "commandId": "start",
+                    "action": "remove",
+                    "pointer": "/callbacks/4"
+                },
+                {
+                    "id": "reordered-callbacks",
+                    "commandId": "start",
+                    "action": "replace",
+                    "pointer": "/callbacks/1",
+                    "value": {"listener": "audit", "callback": "edgeFollowed", "status": "running", "edgeId": "e1"}
+                }
+            ]
+        },
+        {
+            "caseId": "actions.retry.two-failures-then-success",
+            "profile": "java-runtime-v1",
+            "observations": [
+                {
+                    "commandId": "start",
+                    "state": {
+                        "instanceId": "0ca17701-a6cd-45e4-9dab-f3fad3a99cd4",
+                        "workflowId": "wf-1",
+                        "status": "completed",
+                        "currentNodeId": "end",
+                        "context": {"done": true},
+                        "activeBranches": [],
+                        "joinArrivals": {},
+                        "failureReason": null,
+                        "history": [
+                            {
+                                "nodeId": "start",
+                                "branchId": "root",
+                                "edgeId": null,
+                                "completed": true,
+                                "output": {}
+                            },
+                            {
+                                "nodeId": "action",
+                                "branchId": "root",
+                                "edgeId": "e1",
+                                "completed": true,
+                                "output": {"done": true}
+                            },
+                            {
+                                "nodeId": "end",
+                                "branchId": "root",
+                                "edgeId": "e2",
+                                "completed": true,
+                                "output": null
+                            }
+                        ]
+                    },
+                    "executorCalls": [
+                        {"actionType": "test", "nodeId": "action", "inputs": {}, "response": "result"},
+                        {"actionType": "test", "nodeId": "action", "inputs": {}, "response": "result"},
+                        {"actionType": "test", "nodeId": "action", "inputs": {}, "response": "result"}
+                    ],
+                    "recoveryCalls": [
+                        {
+                            "phase": "execution",
+                            "nodeId": "action",
+                            "edgeId": null,
+                            "expression": null,
+                            "field": null,
+                            "handlerNodeId": "action",
+                            "resultStatus": "failed",
+                            "hasCause": false,
+                            "suppressedCount": 0,
+                            "response": "retry"
+                        },
+                        {
+                            "phase": "execution",
+                            "nodeId": "action",
+                            "edgeId": null,
+                            "expression": null,
+                            "field": null,
+                            "handlerNodeId": "action",
+                            "resultStatus": "failed",
+                            "hasCause": false,
+                            "suppressedCount": 0,
+                            "response": "retry"
+                        }
+                    ],
+                    "callbacks": []
+                }
+            ],
+            "mutations": [
+                {
+                    "id": "missing-retry-execution",
+                    "commandId": "start",
+                    "action": "remove",
+                    "pointer": "/executorCalls/2"
+                },
+                {
+                    "id": "missing-recovery-call",
+                    "commandId": "start",
+                    "action": "remove",
+                    "pointer": "/recoveryCalls/1"
+                }
+            ]
+        },
+        {
+            "caseId": "events.mapping.later-error-leaves-no-partial-merge",
+            "profile": "java-runtime-v1",
+            "observations": [
+                {
+                    "commandId": "start",
+                    "state": {
+                        "instanceId": "47984b66-3671-414b-9069-dd2024e656d3",
+                        "workflowId": "wf",
+                        "status": "waiting",
+                        "currentNodeId": "wait",
+                        "context": {"existing": true},
+                        "activeBranches": [{"branchId": "root", "nodeId": "wait"}],
+                        "joinArrivals": {},
+                        "failureReason": null,
+                        "history": [
+                            {
+                                "nodeId": "start",
+                                "branchId": "root",
+                                "edgeId": null,
+                                "completed": true,
+                                "output": {}
+                            },
+                            {
+                                "nodeId": "wait",
+                                "branchId": "root",
+                                "edgeId": "e1",
+                                "completed": false,
+                                "output": null
+                            }
+                        ]
+                    },
+                    "executorCalls": [],
+                    "recoveryCalls": [],
+                    "callbacks": []
+                },
+                {
+                    "commandId": "complete",
+                    "state": {
+                        "instanceId": "47984b66-3671-414b-9069-dd2024e656d3",
+                        "workflowId": "wf",
+                        "status": "failed",
+                        "currentNodeId": "wait",
+                        "context": {"existing": true},
+                        "activeBranches": [{"branchId": "root", "nodeId": "wait"}],
+                        "joinArrivals": {},
+                        "failureReason": "OUTPUT_MAPPING node=wait field=total expression=event.amount + 1: Failed to evaluate condition: event.amount + 1; cause: io.apitomy.flow.engine.ConditionEvaluationException: Failed to evaluate condition: event.amount + 1; cause: java.lang.NumberFormatException: For input string: \"not-a-number\"",
+                        "history": [
+                            {
+                                "nodeId": "start",
+                                "branchId": "root",
+                                "edgeId": null,
+                                "completed": true,
+                                "output": {}
+                            },
+                            {
+                                "nodeId": "wait",
+                                "branchId": "root",
+                                "edgeId": "e1",
+                                "completed": false,
+                                "output": null
+                            }
+                        ]
+                    },
+                    "executorCalls": [],
+                    "recoveryCalls": [
+                        {
+                            "phase": "output-mapping",
+                            "nodeId": "wait",
+                            "edgeId": null,
+                            "expression": "event.amount + 1",
+                            "field": "total",
+                            "handlerNodeId": "wait",
+                            "resultStatus": "completed",
+                            "hasCause": true,
+                            "causeCategory": "engine",
+                            "suppressedCount": 0,
+                            "response": "fail"
+                        }
+                    ],
+                    "callbacks": []
+                }
+            ],
+            "mutations": [
+                {
+                    "id": "wrong-error-phase",
+                    "commandId": "complete",
+                    "action": "replace",
+                    "pointer": "/recoveryCalls/0/phase",
+                    "value": "execution"
+                }
+            ]
+        },
+        {
+            "caseId": "routing.simulate.lowest-priority-matching-edge-wins",
+            "profile": "java-runtime-v1",
+            "observations": [
+                {
+                    "commandId": "start",
+                    "state": {
+                        "instanceId": "defb4403-213e-4640-8931-739b01302db2",
+                        "workflowId": "wf",
+                        "status": "completed",
+                        "currentNodeId": "b",
+                        "context": {"x": 1},
+                        "activeBranches": [],
+                        "joinArrivals": {},
+                        "failureReason": null,
+                        "history": [
+                            {
+                                "nodeId": "start",
+                                "branchId": "root",
+                                "edgeId": null,
+                                "completed": true,
+                                "output": {}
+                            },
+                            {
+                                "nodeId": "b",
+                                "branchId": "root",
+                                "edgeId": "low",
+                                "completed": true,
+                                "output": null
+                            }
+                        ]
+                    },
+                    "executorCalls": [],
+                    "recoveryCalls": [],
+                    "callbacks": []
+                }
+            ],
+            "mutations": [
+                {
+                    "id": "extra-visit",
+                    "commandId": "start",
+                    "action": "insert",
+                    "pointer": "/state/history/2",
+                    "value": {"nodeId": "a", "branchId": "root", "edgeId": "high", "completed": true, "output": null}
+                }
+            ]
+        },
+        {
+            "caseId": "expression.parity.boolean-logic",
+            "profile": "java-runtime-v1",
+            "observations": [
+                {
+                    "commandId": "c0",
+                    "classification": "supported",
+                    "value": {"kind": "json", "value": true},
+                    "condition": true
+                },
+                {
+                    "commandId": "c1",
+                    "classification": "supported",
+                    "value": {"kind": "json", "value": false},
+                    "condition": false
+                }
+            ],
+            "mutations": [
+                {
+                    "id": "boolean-condition-as-number",
+                    "commandId": "c0",
+                    "action": "replace",
+                    "pointer": "/condition",
+                    "value": 1
+                }
+            ]
         }
     ]
 }

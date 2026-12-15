@@ -90,21 +90,6 @@
             ]
         },
         {
-            "id": "browser-history-and-diagnostics",
-            "kind": "intentional",
-            "profiles": ["browser-simulation-v1"],
-            "summary": "Browser SimState reports 'blocked' instead of 'waiting', records history without timestamps, and reports failures as SimError {message, nodeId, edgeId} without a structured runtime phase.",
-            "rationale": "SimState is not the WorkflowInstance wire format. 'blocked' normalizes to 'waiting'; missing phase and timestamp data are genuine differences, not normalized away.",
-            "sources": [
-                "ui/src/simulation/simulate.ts:41-60 (SimError, SimState)",
-                "ui/src/simulation/simulate.test.ts:183 ('surfaces a condition evaluation error tied to the offending edge')",
-                "ui/src/simulation/parallelTopology.test.ts:35-45 (failure asserted via error.message containing the problem code)",
-                "engine/src/main/java/io/apitomy/flow/spi/WorkflowError.java:14-17 (structured phases)",
-                "engine/src/main/java/io/apitomy/flow/model/HistoryEntry.java:30-38 (enteredOn/completedOn)"
-            ],
-            "caseIds": []
-        },
-        {
             "id": "budget-automatic-node-substitution",
             "kind": "intentional",
             "profiles": ["browser-simulation-v1"],

@@ -1720,6 +1720,118 @@
                 {"at": "parenMember", "path": "/classification", "op": "equals", "value": "invalid"},
                 {"at": "dangling", "path": "/classification", "op": "equals", "value": "invalid"}
             ]
+        },
+        {
+            "id": "expression.jakarta.method-invocation",
+            "description": "Full Jakarta EL evaluates syntax the browser/Python subset rejects.",
+            "requires": ["expression-jakarta-v1"],
+            "provenance": ["conformance/tck/v1 case expression.dialect.method-invocation (Java variant)"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "'abc'.length()", "context": {"café": 42}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 3}},
+                {"at": "evaluate", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.jakarta.static-invocation",
+            "description": "Full Jakarta EL evaluates syntax the browser/Python subset rejects.",
+            "requires": ["expression-jakarta-v1"],
+            "provenance": ["conformance/tck/v1 case expression.dialect.static-invocation (Java variant)"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "Math.max(1, 2)", "context": {"café": 42}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 2}},
+                {"at": "evaluate", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.jakarta.collection-literal",
+            "description": "Full Jakarta EL evaluates syntax the browser/Python subset rejects.",
+            "requires": ["expression-jakarta-v1"],
+            "provenance": ["conformance/tck/v1 case expression.dialect.collection-literal (Java variant)"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "[1, 2][0]", "context": {"café": 42}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 1}},
+                {"at": "evaluate", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.jakarta.map-literal",
+            "description": "Full Jakarta EL evaluates syntax the browser/Python subset rejects.",
+            "requires": ["expression-jakarta-v1"],
+            "provenance": ["conformance/tck/v1 case expression.dialect.map-literal (Java variant)"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "{'key': 7}['key']", "context": {"café": 42}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 7}},
+                {"at": "evaluate", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.jakarta.lambda",
+            "description": "Full Jakarta EL evaluates syntax the browser/Python subset rejects.",
+            "requires": ["expression-jakarta-v1"],
+            "provenance": ["conformance/tck/v1 case expression.dialect.lambda (Java variant)"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "(x -> x + 1)(2)", "context": {"café": 42}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 3}},
+                {"at": "evaluate", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.jakarta.assignment-and-sequence",
+            "description": "Full Jakarta EL evaluates syntax the browser/Python subset rejects.",
+            "requires": ["expression-jakarta-v1"],
+            "provenance": ["conformance/tck/v1 case expression.dialect.assignment-and-sequence (Java variant)"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "x = 1; x + 2", "context": {"café": 42}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 3}},
+                {"at": "evaluate", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.jakarta.unicode-member",
+            "description": "Full Jakarta EL evaluates syntax the browser/Python subset rejects.",
+            "requires": ["expression-jakarta-v1"],
+            "provenance": ["conformance/tck/v1 case expression.dialect.unicode-latin-member (Java variant)"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "context.café", "context": {"café": 42}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 42}},
+                {"at": "evaluate", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "expression.jakarta.empty-engine-list",
+            "description": "Full Jakarta EL evaluates syntax the browser/Python subset rejects.",
+            "requires": ["expression-jakarta-v1"],
+            "provenance": ["conformance/tck/v1 case expression.dialect.empty-engine-list (Java variant)"],
+            "program": [
+                {"id": "evaluate", "op": "expression", "source": "empty []", "context": {"café": 42}}
+            ],
+            "assertions": [
+                {"at": "evaluate", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "evaluate", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "evaluate", "path": "/error", "op": "absent"}
+            ]
         }
     ]
 }

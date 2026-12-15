@@ -17,7 +17,10 @@ from apitomy_flow.validation import validate_document
 
 def _observe(command: dict[str, Any]) -> dict[str, Any]:
     if command["op"] == "validate":
-        return {"problems": [p.to_dict() for p in validate_document(command["workflow"])]}
+        try:
+            return {"problems": [p.to_dict() for p in validate_document(command["workflow"])]}
+        except ValueError as error:  # codec boundary failure after an empty shape preflight
+            return {"error": {"category": "definition", "message": str(error)}}
     wf = workflow_from_dict(command["workflow"])
     analysis = analyze_parallel_regions(wf)
     return {

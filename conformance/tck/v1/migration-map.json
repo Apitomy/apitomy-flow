@@ -4413,7 +4413,8 @@
             "behaviorIds": [],
             "caseIds": [],
             "disposition": "native",
-            "reason": "Legacy wire instances without activeBranches/joinArrivals import with empty collections (Java/Python). The import command only accepts wire produced by an export, so a hand-written legacy instance needs a new interchange fixture form; retained natively until then."
+            "reason": "Legacy wire instances without activeBranches/joinArrivals import with empty collections (Java/Python). The import command only accepts wire produced by an export, so a hand-written legacy instance needs a new interchange fixture form; retained natively until then.",
+            "jsonObservable": true
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.workflowRoundTrips",

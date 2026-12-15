@@ -55,6 +55,31 @@ cd ui && npm run dev
 - Plain CSS with PatternFly CSS variables
 - Run `npm run lint` and `npm test` before committing
 
+### Engine behavior and the shared conformance kit (TCK)
+
+The Java engine, the Python engine and the browser simulation share one behavioral contract: the TCK corpus in
+`conformance/tck/v1` (see its [README](conformance/tck/v1/README.md)). When you add or change engine behavior:
+
+- **Add or update a TCK case** for every JSON-observable outcome (routing, context, history, validation
+  problems, errors, callbacks, wire). Author it through the builders in `tools/tck/scripts/runtime_cases/`
+  and write the expected values from the intended behavior and the source, never by copying whatever an
+  implementation currently returns. Never edit an existing expected value to make an implementation pass.
+- **Keep native tests only where a language mechanism needs them**: object identity and ownership, typed
+  API construction, caches, concurrency, UI presentation and editor behavior. A test that mixes both is
+  split: the JSON-observable part becomes a TCK case, the residual stays native.
+- **Record the test in `conformance/tck/v1/migration-map.json`** as `shared` (with case IDs) or `native`
+  (with a reason); `flow-tck inventory --strict` fails on new tests without a record.
+- **Name every intentional difference** between implementations as a per-case deviation in
+  `deviations.json` (kind `intentional` or `tracked-defect`), with sources. Never exempt a whole profile.
+
+Run the kit against all implementations before opening a pull request:
+
+```bash
+uv run --project tools/tck pytest tools/tck/tests
+uv run --project tools/tck python -m flow_tck inventory --strict
+uv run --project tools/tck python -m flow_tck run --adapter java --adapter python --adapter browser --strict
+```
+
 ## Pull Request Process
 
 1. **Ensure all CI checks pass** (engine build + test, UI lint + build + test)
