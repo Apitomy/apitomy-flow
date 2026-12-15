@@ -11,9 +11,9 @@ from .errors import WorkflowError, WorkflowErrorPhase
 from .expressions import resolve_expression
 from .model import NodeType, WorkflowInstance, WorkflowNode
 from .snapshots import thaw
+from .spi import NodeResult, NodeResultStatus
 
 log = logging.getLogger(__name__)
-from .spi import NodeResult, NodeResultStatus
 
 _INPUT_TYPES = (NodeType.ACTION, NodeType.HUMAN_TASK)
 
