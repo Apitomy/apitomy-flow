@@ -661,7 +661,7 @@ def _expand_topology(rows: list[JsonObject], source: str, characterization: Json
         workflow = topology_workflow(row)
         provenance = f"conformance/parallel-topology.json#{row['name']}"
         problem: JsonObject | None = row.get("problem")
-        program = [{"id": "analyze", "op": "topology", "workflow": workflow},
+        program: list[JsonObject] = [{"id": "analyze", "op": "topology", "workflow": workflow},
                    {"id": "validate", "op": "validate", "workflow": workflow}]
         caseId = f"topology.{name}"
         if problem:
@@ -673,7 +673,7 @@ def _expand_topology(rows: list[JsonObject], source: str, characterization: Json
                            description="Analyzer and validator agree on C2 parallel topology."))
         for choose in (True, False):
             if problem:
-                start = {"id": "start", "op": "start", "workflow": workflow, "context": {"choose": choose},
+                start: JsonObject = {"id": "start", "op": "start", "workflow": workflow, "context": {"choose": choose},
                          "parkActions": True}
                 runtime = [
                     _contains("start", "/error", {"category": "validation"}),

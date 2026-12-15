@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from apitomy_flow import Instant
-from tck_adapter.protocol import CAPABILITIES, PROFILE
+from tck_adapter.protocol import CAPABILITIES, PROFILE, source_revision
 from tck_adapter.session import Session
 
 PYTHON_DIR = Path(__file__).resolve().parents[1]
@@ -70,6 +70,19 @@ def test_describe_claims_profile_capabilities_with_document_tools_extra() -> Non
     assert response["capabilities"] == list(CAPABILITIES)
     assert "document-tools-v1" in response["capabilities"]
     assert "expression-jakarta-v1" not in response["capabilities"]
+
+
+def test_describe_reports_the_git_revision_unless_overridden(monkeypatch: Any) -> None:
+    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    monkeypatch.delenv("APITOMY_TCK_REVISION", raising=False)
+    assert source_revision() == head
+    monkeypatch.setenv("APITOMY_TCK_REVISION", "override")
+    assert source_revision() == "override"
+
+
+def test_revision_falls_back_to_unknown_outside_a_checkout(monkeypatch: Any, tmp_path: Path) -> None:
+    monkeypatch.delenv("APITOMY_TCK_REVISION", raising=False)
+    assert source_revision(tmp_path) == "unknown"
 
 
 def test_two_consecutive_runs_are_independent() -> None:

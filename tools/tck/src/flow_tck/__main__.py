@@ -110,8 +110,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.json.parent.mkdir(parents=True, exist_ok=True)
                 args.json.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
             gate = metric_problems(metrics) if args.strict else []
-            for problem in gate:
-                print(f"STRICT {problem}")
+            for gateProblem in gate:
+                print(f"STRICT {gateProblem}")
             print(f"{len(problems)} inventory problems ({len(blocking)} blocking)")
             return 1 if blocking or gate else 0
         if args.command == "legacy":
@@ -120,8 +120,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print(f"wrote {written}")
                 return 0
             drift = check_legacy_cases(args.conformance)
-            for problem in drift:
-                print(problem)
+            for driftProblem in drift:
+                print(driftProblem)
             print(f"{len(drift)} legacy drift problems")
             return 1 if drift else 0
         if args.command == "compare":

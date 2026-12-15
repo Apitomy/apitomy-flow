@@ -212,7 +212,7 @@ def load_corpus(root: Path) -> Corpus:
     if problems:
         raise CorpusError(problems)
     return Corpus(root=root, manifest=manifest, cases=tuple(cases), profiles=profiles, deviations=deviations,
-                  migration_map=migrationMap, digest=compute_digest(documents))
+                  migration_map=migrationMap or {}, digest=compute_digest(documents))
 
 
 def _build_registry(caseSchema: dict[str, Any], protocolSchema: dict[str, Any]) -> Registry:

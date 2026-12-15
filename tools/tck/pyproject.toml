@@ -14,6 +14,8 @@ flow-tck = "flow_tck.__main__:main"
 dev = [
     "pytest>=8.3",
     "ruff>=0.8",
+    "mypy>=1.13",
+    "types-jsonschema>=4.23",
 ]
 
 [build-system]
@@ -36,3 +38,8 @@ extend-exclude = ["scripts/runtime_cases"]
 [tool.ruff.lint]
 # pep8-naming (N) is deliberately not enabled: project convention uses camelCase locals.
 select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src"

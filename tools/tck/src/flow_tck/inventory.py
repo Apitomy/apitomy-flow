@@ -495,8 +495,8 @@ def family_row_ids(parameters: str | None) -> list[str]:
     if annotation:
         kind, arguments = annotation.groups()
         if kind == "ValueSource":
-            body = re.match(r"\s*(?:strings|booleans|ints|longs|doubles)\s*=\s*(.*)$", arguments, re.DOTALL)
-            text = body.group(1) if body else ""
+            valueMatch = re.match(r"\s*(?:strings|booleans|ints|longs|doubles)\s*=\s*(.*)$", arguments, re.DOTALL)
+            text = valueMatch.group(1) if valueMatch else ""
         elif kind == "EnumSource":
             names = re.search(r"\bnames\s*=\s*(\{.*?\}|\"[^\"]*\")", arguments, re.DOTALL)
             text = names.group(1) if names else ""

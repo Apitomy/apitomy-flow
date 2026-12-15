@@ -5,13 +5,28 @@ Expected engine failures are observations; only malformed or unknown requests yi
 
 import json
 import os
+import subprocess
 from collections.abc import Iterable
+from pathlib import Path
 from typing import Any, TextIO
 
 from tck_adapter import document_ops
 from tck_adapter.session import Session
 
 PROFILE: str = "python-runtime-v1"
+
+
+def source_revision(directory: Path | None = None) -> str:
+    """Return ``APITOMY_TCK_REVISION`` when set, else the git HEAD of ``directory``, else ``unknown``."""
+    override = os.environ.get("APITOMY_TCK_REVISION")
+    if override:
+        return override
+    cwd = directory if directory is not None else Path(__file__).resolve().parent
+    try:
+        result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=cwd, capture_output=True, text=True, check=False)
+    except OSError:
+        return "unknown"
+    return result.stdout.strip() if result.returncode == 0 and result.stdout.strip() else "unknown"
 
 #: Capabilities implemented by this adapter. ``document-tools-v1`` is claimed only when the optional
 #: ``document-tools`` extra is importable.
@@ -75,7 +90,7 @@ def handle(line: str) -> dict[str, Any]:
             "protocolVersion": 1,
             "requestId": requestId,
             "implementation": "apitomy-flow-python",
-            "revision": os.environ.get("APITOMY_TCK_REVISION") or "unknown",
+            "revision": source_revision(),
             "profile": PROFILE,
             "capabilities": list(CAPABILITIES),
         }
