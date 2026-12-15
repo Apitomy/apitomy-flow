@@ -8,8 +8,8 @@ expression/duration differences. Neither a manual rule count nor schema validity
 
 Inspect these paths at the same revision as the artifacts you run:
 
-- Java: `engine/src/main/java/io/apitomy/flow/validation/WorkflowShape.java`, `WorkflowValidator.java`,
-  and `engine/src/main/java/io/apitomy/flow/engine/ParallelRegions.java`.
+- Java: `engine-java/src/main/java/io/apitomy/flow/validation/WorkflowShape.java`, `WorkflowValidator.java`,
+  and `engine-java/src/main/java/io/apitomy/flow/engine/ParallelRegions.java`.
 - Browser: `ui/src/validation/workflowShape.ts`, `validateWorkflow.ts`, and
   `ui/src/simulation/parallelRegions.ts`.
 - Executable shared expectations: `conformance/validation.json`, `config-invalid-v1.json`,

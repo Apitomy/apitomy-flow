@@ -1,0 +1,167 @@
+# Python Engine
+
+`apitomy-flow` is an embeddable Python engine for the same workflow definitions and instance JSON as the
+Java engine. Like the Java engine it is stateless and synchronous: state in, updated state out. The host
+stores definitions and instances, schedules timers, stores events, and performs asynchronous work.
+
+The Python engine implements the browser-compatible **EL subset**, not Jakarta EL. Definitions that rely on
+full Jakarta EL must run on the Java engine. See [Expression dialect](#expression-dialect) below.
+
+## Installation
+
+The runtime core requires Python 3.12 or newer and has no third-party dependencies:
+
+```bash
+pip install apitomy-flow                    # runtime core
+pip install "apitomy-flow[document-tools]"  # adds RFC 8785 content revisions and change sets
+```
+
+The distribution is not yet published to PyPI (see [current contracts](current-contracts.md)); build it from
+source with `uv build --project engine-python` and install the wheel from `engine-python/dist/`. The import package is
+`apitomy_flow`; the package ships `py.typed` type information.
+
+## Complete example
+
+This example registers a synchronous executor, parks on a human task, persists and reloads the waiting
+instance, and completes the task. It is verified in CI against the installed wheel and sdist
+(`engine-python/examples/pending_approval.py`):
+
+```python
+--8<-- "engine-python/examples/pending_approval.py"
+```
+
+## Registering executors
+
+An `action` node delegates to the `NodeExecutor` whose `action_type()` equals the node's `actionType`.
+`execute(context)` receives a `NodeExecutionContext` with the `workflow`, `instance`, `node`, resolved
+`inputs` and `node_config`, and returns a `NodeResult`:
+
+| Status | Meaning |
+|---|---|
+| `NodeResultStatus.COMPLETED` | Output is validated against declared outputs, mapped, and merged; routing continues |
+| `NodeResultStatus.FAILED` | Enters recovery through the error handler |
+| `NodeResultStatus.PENDING` | The branch parks; the host completes it later (partial output may be merged) |
+
+Register executors with `ExecutorProvider.from_list([...])`, which snapshots the list and rejects duplicate
+or invalid action types, or implement `ExecutorProvider.get_executor(action_type)` for dynamic lookup.
+`WorkflowEngine(executor_provider, listeners, error_handler, *, clock=...)` takes every dependency in its
+constructor and is immutable. The optional `clock` returns an `Instant` and makes tests deterministic.
+
+## The start, complete, persist loop
+
+1. `start_workflow(workflow, initial_context, instance_id)` validates the definition (raising
+   `WorkflowValidationError`) and required start inputs, then advances every runnable branch until each one
+   parks or the instance terminates.
+2. Persist the returned `WorkflowInstance` with `dump_instance(instance)` (or `instance_to_dict`). The
+   instance JSON is the same wire format the Java engine reads and writes.
+3. When external input arrives, load the instance (`load_instance`), call `complete_node(...)`, and persist
+   the result. Instances are immutable; every call returns a new instance (no-op calls may return the input).
+
+Hosts serialize deliveries per instance and deduplicate them; the engine has no locking, storage or
+background threads.
+
+### Branch-addressed completion
+
+With parallel forks, several branches can be parked at once and `current_node_id` is `None`. Enumerate
+`instance.active_branches` and complete one branch at a time with
+`complete_node(workflow, instance, node_id, result)`. Completion resumes only the addressed branch; its
+unanswered siblings stay parked. `complete_current_node(workflow, instance, result)` is a convenience for the
+single-cursor case and raises `WorkflowStateError` when several branches are parked. Parked-node details come
+from `get_action_info`, `get_human_task_info`, `get_receive_event_info` and `get_wait_info`, each accepting
+an optional `node_id`.
+
+### Synchronous versus external asynchronous work
+
+Executors run synchronously inside the engine call. Return `COMPLETED` only for work that finished within
+the call. For long-running or remote work, start it idempotently (for example through an outbox committed
+with the instance), return `PENDING`, and later call `complete_node` with the real result. Human tasks, waits
+and receive-event nodes always park for external completion; the host schedules wait timers and completes
+the wait node when they fire.
+
+## Event correlation, timeouts and lookback
+
+Receive-event nodes behave as described in [Event Correlation](event-correlation.md); method names use
+snake_case:
+
+- `matches_event(workflow, instance, event, node_id=...)` is read-only. It checks the event `type`, the
+  correlation key (when configured), then every `match` expression with `context` and `event` in scope.
+- `evaluate_event_key(workflow, node_id, event)` evaluates the configured event key; store
+  `ReceiveEventInfo.subscription_key` in an indexed column to find candidate instances.
+- Deliver the chosen event with `complete_node(workflow, instance, node_id,
+  NodeResult(NodeResultStatus.COMPLETED, event))`. Output mappings see one pre-merge context and commit
+  atomically; a node without `outputs` does not merge event data.
+- `ReceiveEventInfo.timeout` is a `Duration`. Schedule a timer and call
+  `on_receive_event_timeout(workflow, instance, node_id)` when it fires; this follows the node's timeout edge
+  and is a no-op if the branch is no longer parked.
+- `ReceiveEventInfo.lookback` is a parsed `EventLookback` (`LookbackMode.RUN_START`, `NONE` or `DURATION`
+  with a `Duration`). Running the lookback search over stored events is the host's job.
+
+`Instant` and `Duration` keep Java's nanosecond precision, so instance timestamps survive Java/Python
+round trips exactly.
+
+## Error and listener policies
+
+Runtime failures are structured `WorkflowError` values with a `WorkflowErrorPhase` (`input-resolution`,
+`executor-lookup`, `execution`, `result-validation`, `output-validation`, `output-mapping`,
+`edge-condition`, `edge-selection`, `error-handler`) and the offending node, edge, or expression. A
+`WorkflowErrorHandler.handle_error(instance, node, result, error)` returns an `ErrorResolution`:
+`ErrorResolution.fail()`, `ErrorResolution.retry()` or `ErrorResolution.transition_to(node_id)`. Without a
+handler every error fails the instance. The same budgets as Java apply: 100 driver units per advancement and
+ten local executor retries after the first attempt. Routing RETRY re-evaluates edges without re-running the
+completed action. An exception raised by the error handler fails the instance once.
+
+`WorkflowEventListener` callbacks (`on_workflow_started`, `on_node_entered`, `on_node_completed`,
+`on_edge_followed`, `on_workflow_completed`, `on_workflow_failed`, `on_workflow_cancelled`) are synchronous
+observations, not transaction boundaries. Each listener exception is logged and swallowed independently.
+Host exception handling catches `Exception`, never `BaseException`.
+
+## Expression dialect
+
+Conditions, inputs, titles and correlation keys use the EL subset shared with the browser simulator:
+
+- Root beans `context` and `event`; property access (`context.order.id`), indexes (`context.items[0]`,
+  `context['key with spaces']`) and array `length`.
+- Literals: strings in single or double quotes, numbers, `true`, `false`, `null`.
+- Operators by increasing precedence: `?:`, `||`/`or`, `&&`/`and`, `==`/`eq` `!=`/`ne`, `<` `>` `<=` `>=`
+  (`lt` `gt` `le` `ge`), string concatenation `+=`, `+` `-`, `*` `/` `div` `%` `mod`, unary `-` `!` `not`
+  `empty`.
+- `+=` concatenates the text of both operands, for example `'Approve ' += context.amount`. `+` is numeric
+  addition (numeric strings are coerced), never concatenation.
+
+**Unsupported syntax** is classified separately from malformed syntax: lambdas (`->`), collection and map
+literals, assignment, `;` sequences, method calls, and non-ASCII identifiers. Validation reports a warning
+and evaluation raises an `ExpressionError` with category `unsupported`. `unsupported` does not certify that
+the text is valid Jakarta EL. Each call site keeps its existing failure policy: routing and input failures
+enter recovery, event matching returns `False`, and presentation text falls back.
+
+**Numeric boundary.** Evaluation follows the browser's JavaScript semantics, not Python's: booleans are not
+numbers, arithmetic is binary64, `%` takes the sign of the dividend, and division by zero produces a
+non-finite value. Persisted context must contain finite JSON numbers. Integers beyond 2^53 and opaque host
+objects are outside the cross-engine guarantee. Float-valued numbers render as `7` and
+`100000000000000000000` where Java renders `7.0` and `1.0E20`; do not rely on float-valued correlation keys
+when mixing engines.
+
+**Differences from the browser simulator.** Python shares the browser's expression semantics and renders
+template containers as compact JSON (Java uses map/list text). It differs where the browser is a simulator:
+the browser does not execute actions, fire timers, apply recovery, or persist runtime instances, and it
+applies start-input defaults where Python follows Java. Every difference is listed with evidence in
+`conformance/tck/v1/deviations.json`.
+
+## Java and Python instance interchange
+
+Instance JSON written by either runtime can be resumed by the other for the portable contract: pending
+actions, parked human tasks, waits and receivers, nested parallel arrivals, event mappings, timeout paths,
+recorded history input/title/body, and recovery after resume. Timestamps keep nanosecond text. The TCK
+checks Java→Python, Python→Java, and both same-runtime controls on every build.
+
+Interchange does not cover executor implementations (each host registers its own), opaque host objects in
+context, non-finite or very large numbers, float-valued correlation keys, or definitions that need Jakarta
+EL beyond the subset. Historical titles and bodies are preserved verbatim; a newly entered task may render
+container values differently by runtime.
+
+## Document tools
+
+With the `document-tools` extra, `apitomy_flow.document_tools` provides `content_revision` (RFC 8785
+canonical hash with layout stripped), `strip_layout`, and change-set application (`apply_changeset`,
+`apply_changeset_checked`). Importing it without the extra raises `ImportError`; the engine core never
+imports it.

@@ -38,7 +38,7 @@ jobs:
         uses: Apitomy/apitomy-github-actions/retry@e10e64b8a9ca86982f45a1ea512847219ae2605e # v1.0.1
         with:
           command: ./mvnw -B --version
-          working-directory: engine
+          working-directory: engine-java
           max-attempts: 5
           initial-delay: 5
 
@@ -58,7 +58,7 @@ jobs:
       - name: Compute Release and Snapshot Versions
         id: versions
         run: |
-          CURRENT_VERSION=$(cd engine && ./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          CURRENT_VERSION=$(cd engine-java && ./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
           RELEASE_VERSION="${CURRENT_VERSION%-SNAPSHOT}"
           MAJOR=$(echo "$RELEASE_VERSION" | cut -d. -f1)
           MINOR=$(echo "$RELEASE_VERSION" | cut -d. -f2)
@@ -73,7 +73,7 @@ jobs:
 
       - name: Set release version (engine)
         run: ./mvnw -B versions:set -DnewVersion=${{ steps.versions.outputs.release-version }} -DgenerateBackupPoms=false
-        working-directory: engine
+        working-directory: engine-java
 
       - name: Set release version (UI)
         run: npm version ${{ steps.versions.outputs.release-version }} --no-git-tag-version
@@ -82,7 +82,7 @@ jobs:
 
       - name: Build engine
         run: ./mvnw -B clean install
-        working-directory: engine
+        working-directory: engine-java
 
       - name: Build UI
         run: |
@@ -107,7 +107,7 @@ jobs:
             --title "${{ steps.versions.outputs.release-version }}" \
             --generate-notes \
             --prerelease=${{ contains(steps.versions.outputs.release-version, 'RC') || contains(steps.versions.outputs.release-version, 'alpha') || contains(steps.versions.outputs.release-version, 'beta') }} \
-            engine/target/apitomy-flow-engine-${{ steps.versions.outputs.release-version }}.jar
+            engine-java/target/apitomy-flow-engine-${{ steps.versions.outputs.release-version }}.jar
         env:
           GH_TOKEN: ${{ secrets.ACCESS_TOKEN }}
 
@@ -144,7 +144,7 @@ jobs:
         uses: Apitomy/apitomy-github-actions/retry@e10e64b8a9ca86982f45a1ea512847219ae2605e # v1.0.1
         with:
           command: ./mvnw -B --version
-          working-directory: engine
+          working-directory: engine-java
           max-attempts: 5
           initial-delay: 5
 
@@ -162,7 +162,7 @@ jobs:
 
       - name: Set next SNAPSHOT version (engine)
         run: ./mvnw -B versions:set -DnewVersion=${{ needs.release.outputs.snapshot-version }} -DgenerateBackupPoms=false
-        working-directory: engine
+        working-directory: engine-java
 
       - name: Set next SNAPSHOT version (UI)
         run: npm version ${{ needs.release.outputs.snapshot-version }} --no-git-tag-version

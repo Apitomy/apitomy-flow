@@ -55,6 +55,7 @@ nav:
     - Workflow Model: user-guide/workflow-model.md
     - Typed Configuration: user-guide/typed-configuration.md
     - Engine Usage: user-guide/engine-usage.md
+    - Python Engine: user-guide/python-engine.md
     - Node Executors: user-guide/node-executors.md
     - Event Correlation: user-guide/event-correlation.md
     - Error Handling: user-guide/error-handling.md
@@ -68,6 +69,7 @@ nav:
     - Building: developer-guide/building.md
     - Architecture: developer-guide/architecture.md
     - Engine Errors: developer-guide/engine-errors.md
+    - Conformance TCK: developer-guide/conformance-tck.md
     - Indexed Architecture: developer-guide/indexed-architecture.md
     - Documentation Checks: developer-guide/documentation-checks.md
     - Contributing: developer-guide/contributing.md

@@ -5,9 +5,9 @@ repository root unless the block explicitly changes directory. Runner output is 
 
 ## Java examples
 
-`engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java` exercises partial PENDING output,
+`engine-java/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java` exercises partial PENDING output,
 completion by node ID, required declared output names, aliases, recovery, and parked-sibling preservation.
-Its workflow builders live in that class and `engine/src/test/java/io/apitomy/flow/TestWorkflows.java`.
+Its workflow builders live in that class and `engine-java/src/test/java/io/apitomy/flow/TestWorkflows.java`.
 
 `ConformanceTest` consumes `conformance/routing.json`, including parallel resumes with a JSON round trip
 before each completion. `ParallelTopologyTest` covers conditional choices inside structured regions.
@@ -15,12 +15,12 @@ before each completion. `ParallelTopologyTest` covers conditional choices inside
 `JsonOwnershipTest` and `NodeConfigTest` exercise snapshot isolation and typed Java configuration.
 
 ```sh
-cd engine
+cd engine-java
 mvn -Dtest=AsyncActionNodeTest,ConformanceTest,ParallelTopologyTest,WorkflowEngineStructuredErrorTest,JsonOwnershipTest,NodeConfigTest test
 ```
 
 For a full start-to-finish application-style example, read
-`engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java`.
+`engine-java/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java`.
 
 ## Shared JSON and TypeScript examples
 

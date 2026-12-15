@@ -24,13 +24,13 @@ jobs:
         uses: Apitomy/apitomy-github-actions/retry@e10e64b8a9ca86982f45a1ea512847219ae2605e # v1.0.1
         with:
           command: ./mvnw -B --version
-          working-directory: engine
+          working-directory: engine-java
           max-attempts: 5
           initial-delay: 5
 
       - name: Build and test
         run: ./mvnw -B clean install
-        working-directory: engine
+        working-directory: engine-java
 
   ui-build:
     name: UI Lint + Build + Test
@@ -57,6 +57,9 @@ jobs:
         working-directory: ui
       - name: Typecheck
         run: npx tsc --noEmit
+        working-directory: ui
+      - name: Typecheck TCK adapter
+        run: npm run typecheck:tck
         working-directory: ui
       - name: Build
         run: npm run build
@@ -94,3 +97,140 @@ jobs:
       - name: Browser contracts and packed consumer
         run: npm run test:browser
         working-directory: ui
+
+  python:
+    name: Python ${{ matrix.python-version }} Lint + Type + Test + Package
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'Apitomy'
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.14"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Set up uv and Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+          cache-dependency-glob: engine-python/uv.lock
+      - name: Sync locked dependencies
+        run: uv sync --project engine-python --locked --extra document-tools
+      - name: Lint
+        run: uv run --project engine-python ruff check engine-python
+      - name: Typecheck
+        run: uv run --project engine-python mypy engine-python/src engine-python/tck_adapter engine-python/examples
+      # Includes test_installed_package.py: wheel and sdist are each built and installed (core only, no
+      # rfc8785) into clean venvs outside the checkout, then a resume smoke test and the example run there.
+      - name: Test
+        run: uv run --project engine-python pytest engine-python/tests
+      - name: Run example
+        run: uv run --project engine-python python engine-python/examples/pending_approval.py
+      - name: Build wheel and sdist
+        run: uv build --project engine-python
+
+  tck-tooling:
+    name: TCK Tooling + Corpus Gates
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'Apitomy'
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: tools/tck/uv.lock
+      - name: Sync locked dependencies
+        run: uv sync --project tools/tck --locked
+      - name: Lint
+        run: uv run --project tools/tck ruff check tools/tck
+      - name: Typecheck
+        run: uv run --project tools/tck mypy tools/tck/src
+      - name: Test harness
+        run: uv run --project tools/tck pytest tools/tck/tests
+      - name: Validate corpus, schemas and profiles
+        run: uv run --project tools/tck python -m flow_tck validate
+      - name: Strict migration inventory
+        run: uv run --project tools/tck python -m flow_tck inventory --strict
+      - name: Legacy case drift
+        run: uv run --project tools/tck python -m flow_tck legacy
+
+  tck-cross-runtime:
+    name: TCK Cross-Runtime (Java + Python + Browser)
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'Apitomy'
+    needs: tck-tooling
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26.15.0
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: |
+            engine-python/uv.lock
+            tools/tck/uv.lock
+      - name: Download Maven (with retry)
+        uses: Apitomy/apitomy-github-actions/retry@e10e64b8a9ca86982f45a1ea512847219ae2605e # v1.0.1
+        with:
+          command: ./mvnw -B --version
+          working-directory: engine-java
+          max-attempts: 5
+          initial-delay: 5
+      - name: Prepare Java adapter
+        run: engine-java/tck-adapter.sh --prepare
+      - name: Prepare browser adapter
+        run: npm ci && npm run build:tck
+        working-directory: ui
+      - name: Prepare Python adapter and TCK tooling
+        run: |
+          uv sync --project engine-python --locked --extra document-tools
+          uv sync --project tools/tck --locked
+      - name: Write adapter configuration
+        run: mkdir -p .tck && cp tools/tck/adapters.local.json.example .tck/adapters.json
+      - name: Run all profiles (strict)
+        run: >-
+          uv run --project tools/tck python -m flow_tck run --adapter java --adapter python --adapter browser
+          --strict --report-dir .tck/ci/run
+      - name: Interchange Java -> Python
+        run: uv run --project tools/tck python -m flow_tck interchange --from java --to python --report-dir .tck/ci/jp
+      - name: Interchange Python -> Java
+        run: uv run --project tools/tck python -m flow_tck interchange --from python --to java --report-dir .tck/ci/pj
+      - name: Interchange Java -> Java
+        run: uv run --project tools/tck python -m flow_tck interchange --from java --to java --report-dir .tck/ci/jj
+      - name: Interchange Python -> Python
+        run: >-
+          uv run --project tools/tck python -m flow_tck interchange --from python --to python
+          --report-dir .tck/ci/pp
+      # compare rejects reports (runtime and interchange) whose corpus digest differs from the checked-out corpus.
+      - name: Compare runtime and interchange reports
+        run: >-
+          uv run --project tools/tck python -m flow_tck compare
+          .tck/ci/run/java.json .tck/ci/run/python.json .tck/ci/run/browser.json
+          .tck/ci/jp/interchange-java-python.json .tck/ci/pj/interchange-python-java.json
+          .tck/ci/jj/interchange-java-java.json .tck/ci/pp/interchange-python-python.json
+      - name: Upload TCK reports
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: tck-reports
+          path: .tck/ci/
+          if-no-files-found: warn

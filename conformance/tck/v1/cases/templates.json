@@ -1,0 +1,160 @@
+{
+    "schemaVersion": 1,
+    "description": "Text template parsing, classification and rendering (hand-authored, characterized against Java and browser).",
+    "cases": [
+        {
+            "id": "template.parse.quotes-escapes-and-literal-braces",
+            "requires": ["template-v1"],
+            "provenance": ["ui/src/simulation/textTemplate.test.ts#parseTextTemplate > splits literal text and expressions, honoring quotes, nested braces and \\${ escapes"],
+            "program": [
+                {"id": "render", "op": "template", "source": "A ${context.x} B ${'}'} \\${lit} {x}", "context": {"x": "X"}}
+            ],
+            "assertions": [
+                {"at": "render", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "render", "path": "/segments", "op": "equals", "value": [{"kind": "literal", "text": "A "}, {"kind": "expression", "text": "context.x"}, {"kind": "literal", "text": " B "}, {"kind": "expression", "text": "'}'"}, {"kind": "literal", "text": " ${lit} {x}"}]},
+                {"at": "render", "path": "/text", "op": "equals", "value": "A X B } ${lit} {x}"},
+                {"at": "render", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "template.parse.quoted-braces-inside-expression",
+            "description": "Braces inside a quoted string do not close the expression; the expression is trimmed.",
+            "requires": ["template-v1"],
+            "program": [
+                {"id": "render", "op": "template", "source": "${ '{' += '}' }!", "context": {}}
+            ],
+            "assertions": [
+                {"at": "render", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "render", "path": "/segments", "op": "equals", "value": [{"kind": "expression", "text": "'{' += '}'"}, {"kind": "literal", "text": "!"}]},
+                {"at": "render", "path": "/text", "op": "equals", "value": "{}!"},
+                {"at": "render", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "template.parse.plain-text-and-lone-delimiters",
+            "requires": ["template-v1"],
+            "provenance": ["ui/src/simulation/textTemplate.test.ts#classifyTextTemplate > accepts plain text and valid expressions"],
+            "program": [
+                {"id": "render", "op": "template", "source": "# Title\n\n${context.a} and {braces} $ end", "context": {"a": "A"}}
+            ],
+            "assertions": [
+                {"at": "render", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "render", "path": "/segments", "op": "equals", "value": [{"kind": "literal", "text": "# Title\n\n"}, {"kind": "expression", "text": "context.a"}, {"kind": "literal", "text": " and {braces} $ end"}]},
+                {"at": "render", "path": "/text", "op": "equals", "value": "# Title\n\nA and {braces} $ end"},
+                {"at": "render", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "template.parse.empty-source",
+            "requires": ["template-v1"],
+            "program": [
+                {"id": "render", "op": "template", "source": "", "context": {}}
+            ],
+            "assertions": [
+                {"at": "render", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "render", "path": "/segments", "op": "equals", "value": []},
+                {"at": "render", "path": "/text", "op": "equals", "value": ""},
+                {"at": "render", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "template.parse.unterminated-expression",
+            "requires": ["template-v1"],
+            "provenance": ["ui/src/simulation/textTemplate.test.ts#parseTextTemplate > throws on unterminated or empty expressions", "ui/src/simulation/textTemplate.test.ts#classifyTextTemplate > rejects unterminated templates and invalid expressions"],
+            "program": [
+                {"id": "render", "op": "template", "source": "Hi ${context.x"}
+            ],
+            "assertions": [
+                {"at": "render", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "render", "path": "/segments", "op": "absent"},
+                {"at": "render", "path": "/text", "op": "equals", "value": null},
+                {"at": "render", "path": "/error", "op": "containsFields", "value": {"category": "template-syntax"}}
+            ]
+        },
+        {
+            "id": "template.parse.empty-expression",
+            "requires": ["template-v1"],
+            "provenance": ["ui/src/simulation/textTemplate.test.ts#parseTextTemplate > throws on unterminated or empty expressions"],
+            "program": [
+                {"id": "render", "op": "template", "source": "Hi ${ }"}
+            ],
+            "assertions": [
+                {"at": "render", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "render", "path": "/segments", "op": "absent"},
+                {"at": "render", "path": "/text", "op": "equals", "value": null},
+                {"at": "render", "path": "/error", "op": "containsFields", "value": {"category": "template-syntax"}}
+            ]
+        },
+        {
+            "id": "template.parse.unterminated-quote-in-expression",
+            "requires": ["template-v1"],
+            "program": [
+                {"id": "render", "op": "template", "source": "${'}"}
+            ],
+            "assertions": [
+                {"at": "render", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "render", "path": "/segments", "op": "absent"},
+                {"at": "render", "path": "/text", "op": "equals", "value": null},
+                {"at": "render", "path": "/error", "op": "containsFields", "value": {"category": "template-syntax"}}
+            ]
+        },
+        {
+            "id": "template.classify.invalid-expression",
+            "description": "Segments parse but the embedded expression is malformed. Rendering policy for the failing expression is call-site specific and is not asserted here.",
+            "requires": ["template-v1"],
+            "provenance": ["ui/src/simulation/textTemplate.test.ts#classifyTextTemplate > rejects unterminated templates and invalid expressions"],
+            "program": [
+                {"id": "render", "op": "template", "source": "Hi ${'a' +=}"}
+            ],
+            "assertions": [
+                {"at": "render", "path": "/classification", "op": "equals", "value": "invalid"},
+                {"at": "render", "path": "/segments", "op": "equals", "value": [{"kind": "literal", "text": "Hi "}, {"kind": "expression", "text": "'a' +="}]}
+            ]
+        },
+        {
+            "id": "template.render.scalars-null-and-booleans",
+            "requires": ["template-v1"],
+            "provenance": ["ui/src/simulation/textTemplate.test.ts#renderTextTemplate > renders null results as empty strings and converts other values to text"],
+            "program": [
+                {"id": "render", "op": "template", "source": "${context.n}|${context.missing}|${context.t}|${context.f}|${context.d}|${context.s}", "context": {"n": 42, "t": true, "f": false, "d": 2.5, "s": "x"}}
+            ],
+            "assertions": [
+                {"at": "render", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "render", "path": "/segments", "op": "equals", "value": [{"kind": "expression", "text": "context.n"}, {"kind": "literal", "text": "|"}, {"kind": "expression", "text": "context.missing"}, {"kind": "literal", "text": "|"}, {"kind": "expression", "text": "context.t"}, {"kind": "literal", "text": "|"}, {"kind": "expression", "text": "context.f"}, {"kind": "literal", "text": "|"}, {"kind": "expression", "text": "context.d"}, {"kind": "literal", "text": "|"}, {"kind": "expression", "text": "context.s"}]},
+                {"at": "render", "path": "/text", "op": "equals", "value": "42||true|false|2.5|x"},
+                {"at": "render", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
+            "id": "template.render.containers",
+            "requires": ["template-v1"],
+            "program": [
+                {"id": "render", "op": "template", "source": "${context.o} ${context.l}", "context": {"o": {"a": 1, "b": "x"}, "l": [1, "two", null]}}
+            ],
+            "assertions": [
+                {"at": "render", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "render", "path": "/segments", "op": "equals", "value": [{"kind": "expression", "text": "context.o"}, {"kind": "literal", "text": " "}, {"kind": "expression", "text": "context.l"}]},
+                {"at": "render", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "java-container-text-rendering", "assertions": [{"at": "render", "path": "/text", "op": "equals", "value": "{a=1, b=x} [1, two, null]"}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "java-container-text-rendering", "assertions": [{"at": "render", "path": "/text", "op": "equals", "value": "{\"a\":1,\"b\":\"x\"} [1,\"two\",null]"}]}
+            ]
+        },
+        {
+            "id": "template.classify.engine-only-syntax",
+            "requires": ["template-v1"],
+            "provenance": ["ui/src/simulation/textTemplate.test.ts#classifyTextTemplate > reports engine-only syntax as unsupported"],
+            "program": [
+                {"id": "render", "op": "template", "source": "Hi ${context.items.stream().count()}", "context": {"items": []}}
+            ],
+            "assertions": [
+                {"at": "render", "path": "/segments", "op": "equals", "value": [{"kind": "literal", "text": "Hi "}, {"kind": "expression", "text": "context.items.stream().count()"}]}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "render", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "render", "path": "/text", "op": "equals", "value": "Hi 0"}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "render", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "render", "path": "/text", "op": "equals", "value": null}, {"at": "render", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}]}
+            ]
+        }
+    ]
+}

@@ -1,0 +1,91 @@
+{
+    "schemaVersion": 1,
+    "description": "Protocol self-tests for the TCK runner (tools/tck/tests/test_protocol.py). Each vector validates one message against a protocol.schema.json definition.",
+    "vectors": [
+        {"id": "execute.brief-example", "definition": "executeRequest", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "expression.common.numeric-string-addition", "operation": "execute",
+            "caseId": "expression.common.numeric-string-addition",
+            "program": [{"id": "e", "op": "expression", "source": "42", "context": {}}], "host": {}}},
+        {"id": "execute.rejects-assertions", "definition": "executeRequest", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "operation": "execute", "caseId": "a.b",
+            "program": [{"id": "e", "op": "expression", "source": "42"}], "host": {},
+            "assertions": [{"at": "e", "path": "", "op": "present"}]}},
+        {"id": "execute.rejects-unknown-command", "definition": "executeRequest", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "operation": "execute", "caseId": "a.b",
+            "program": [{"id": "e", "op": "shell", "source": "rm"}], "host": {}}},
+        {"id": "execute.wrong-version", "definition": "executeRequest", "valid": false, "message": {
+            "protocolVersion": 2, "requestId": "a.b", "operation": "execute", "caseId": "a.b",
+            "program": [{"id": "e", "op": "expression", "source": "42"}], "host": {}}},
+        {"id": "describe.request", "definition": "describeRequest", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "describe", "operation": "describe"}},
+        {"id": "describe.response", "definition": "describeResponse", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "describe", "implementation": "apitomy-flow-java",
+            "revision": "abc123", "profile": "java-runtime-v1", "capabilities": ["definition-v1"]}},
+        {"id": "describe.response-missing-revision", "definition": "describeResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "describe", "implementation": "x", "profile": "java-runtime-v1",
+            "capabilities": []}},
+        {"id": "describe.response-unknown-field", "definition": "describeResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "describe", "implementation": "x", "revision": "r",
+            "profile": "java-runtime-v1", "capabilities": [], "extra": true}},
+        {"id": "observations.valid", "definition": "observationResponse", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "a.b",
+            "observations": [{"commandId": "e", "classification": "supported", "value": {"kind": "json", "value": 42}}]}},
+        {"id": "observations.missing-command-id", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"value": 1}]}},
+        {"id": "observations.unknown-observation-field", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "e", "verdict": "pass"}]}},
+        {"id": "observations.missing-array", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b"}},
+        {"id": "protocol-error.valid", "definition": "protocolErrorResponse", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "protocolError": {"code": "unknown-operation", "message": "nope"}}},
+        {"id": "protocol-error.missing-code", "definition": "protocolErrorResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "protocolError": {"message": "nope"}}},
+        {"id": "observations.checkpoint-valid", "definition": "observationResponse", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "s",
+            "state": {"status": "waiting", "currentNodeId": "a", "context": {}, "activeBranches": [{"branchId": "root", "nodeId": "a"}],
+                      "joinArrivals": {}, "failureReason": null,
+                      "history": [{"nodeId": "start", "branchId": "root", "edgeId": null, "completed": true, "output": null}]},
+            "executorCalls": [{"actionType": "x", "nodeId": "a", "inputs": {}, "response": "result"}],
+            "recoveryCalls": [{"phase": "execution", "nodeId": "a", "edgeId": null, "expression": null, "field": null,
+                               "handlerNodeId": "a", "resultStatus": null, "hasCause": true, "causeCategory": "scripted",
+                               "causeMessage": "m", "suppressedCount": 0, "response": "retry"}],
+            "callbacks": [{"listener": "audit", "callback": "workflowFailed", "status": "failed",
+                           "error": {"category": "workflow-error", "phase": "execution"}}]}]}},
+        {"id": "observations.native-value-tag", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b",
+            "observations": [{"commandId": "e", "value": {"kind": "native", "type": "java.lang.Object"}}]}},
+        {"id": "observations.unknown-error-category", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b",
+            "observations": [{"commandId": "e", "error": {"category": "illegal-state"}}]}},
+        {"id": "observations.workflow-error-needs-phase", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b",
+            "observations": [{"commandId": "e", "error": {"category": "workflow-error"}}]}},
+        {"id": "observations.checkpoint-missing-history", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "s",
+            "state": {"status": "waiting", "currentNodeId": "a", "context": {}, "activeBranches": [],
+                      "joinArrivals": {}, "failureReason": null}}]}},
+        {"id": "observations.unknown-executor-response", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "s",
+            "executorCalls": [{"actionType": "x", "nodeId": "a", "inputs": {}, "response": "maybe"}]}]}},
+        {"id": "observations.problem-missing-field", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "v",
+            "problems": [{"code": "X", "severity": "error", "nodeId": null, "edgeId": null}]}]}},
+        {"id": "observations.receive-event-info-valid", "definition": "observationResponse", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "i", "info": {
+            "nodeId": "r", "nodeName": "R", "eventType": "paid", "matchExpressions": [], "outputMappings": [
+            {"contextKey": "k", "expression": "event.id"}], "lookback": {"mode": "duration", "duration": "PT10M"},
+            "subscriptionKey": null, "timeout": "PT1H"}}]}},
+        {"id": "observations.info-native-lookback-mode", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "i", "info": {
+            "nodeId": "r", "nodeName": "R", "eventType": "paid", "matchExpressions": [], "outputMappings": [],
+            "lookback": {"mode": "RUN_START", "duration": null}, "subscriptionKey": null, "timeout": null}}]}},
+        {"id": "observations.action-info-valid", "definition": "observationResponse", "valid": true, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "i", "info": {
+            "nodeId": "a", "nodeName": "a", "actionType": "agent", "resolvedInputs": {"prompt": "x"},
+            "expectedOutputs": [{"name": "response", "type": "string", "required": true, "label": null,
+            "description": null, "widget": null, "defaultValue": null, "options": null, "contextKey": "r"}]}}]}},
+        {"id": "observations.info-unknown-field", "definition": "observationResponse", "valid": false, "message": {
+            "protocolVersion": 1, "requestId": "a.b", "observations": [{"commandId": "i", "info": {
+            "nodeId": "w", "nodeName": "w", "duration": "PT1M", "expiresAt": "soon"}}]}}
+    ]
+}

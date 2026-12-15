@@ -1,0 +1,45 @@
+[project]
+name = "flow-tck"
+version = "0.1.0"
+description = "Independent cross-runtime conformance kit (TCK) tooling for Apitomy Flow."
+requires-python = ">=3.12"
+dependencies = [
+    "jsonschema>=4.23",
+]
+
+[project.scripts]
+flow-tck = "flow_tck.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-jsonschema>=4.23",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/flow_tck"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+# Data-authoring builder for runtime case JSON (star-imported helpers, one-line fixture tables); not library code.
+extend-exclude = ["scripts/runtime_cases"]
+
+[tool.ruff.lint]
+# pep8-naming (N) is deliberately not enabled: project convention uses camelCase locals.
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src"

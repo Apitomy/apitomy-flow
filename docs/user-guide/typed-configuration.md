@@ -130,7 +130,7 @@ covers JSON only. Existing executor config maps and SPI signatures remain availa
 [Executable documentation examples](../developer-guide/documentation-checks.md) include the actual shared
 config fixture and focused Java/TypeScript runners, plus the built-package browser consumer.
 
-Run `mvn test` in `engine/`; run `npm test`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` in
+Run `mvn test` in `engine-java/`; run `npm test`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` in
 `ui/`. Compile-only consumer assertions check discrimination, recursive extensions, nullable/defaulted
 fields, optional positions, and package-root exports. ESLint's `no-explicit-any` rule is enabled globally;
 the implementation currently needs no exceptions. Deliberately malformed test fixtures use documented

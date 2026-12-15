@@ -1,0 +1,1006 @@
+{
+    "schemaVersion": 1,
+    "description": "Values the legacy conformance runners obtained from an engine at test time, pinned for the generated TCK cases (which re-assert them). Derived by tools/tck/scripts/characterize_legacy.py; the Java and browser adapters must agree on every value.",
+    "parallelDrivers": {
+        "exclusive-paths-merge-before-join.chosen-first": {
+            "completions": [
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {
+                        "selected": "x",
+                        "xOnly": 42
+                    }
+                },
+                {
+                    "nodeId": "merge",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "x",
+                "merge",
+                "end"
+            ]
+        },
+        "exclusive-paths-merge-before-join.chosen-last": {
+            "completions": [
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {
+                        "selected": "x",
+                        "xOnly": 42
+                    }
+                },
+                {
+                    "nodeId": "merge",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "x",
+                "merge",
+                "end"
+            ]
+        },
+        "exclusive-paths-merge-before-join.default-first": {
+            "completions": [
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {
+                        "selected": "y",
+                        "yOnly": 7
+                    }
+                },
+                {
+                    "nodeId": "merge",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "y",
+                "merge",
+                "end"
+            ]
+        },
+        "exclusive-paths-merge-before-join.default-last": {
+            "completions": [
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {
+                        "selected": "y",
+                        "yOnly": 7
+                    }
+                },
+                {
+                    "nodeId": "merge",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "y",
+                "merge",
+                "end"
+            ]
+        },
+        "direct-fork-to-join-branch.chosen-first": {
+            "completions": [
+                {
+                    "nodeId": "a",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "end"
+            ]
+        },
+        "direct-fork-to-join-branch.chosen-last": {
+            "completions": [
+                {
+                    "nodeId": "a",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "end"
+            ]
+        },
+        "direct-fork-to-join-branch.default-first": {
+            "completions": [
+                {
+                    "nodeId": "a",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "end"
+            ]
+        },
+        "direct-fork-to-join-branch.default-last": {
+            "completions": [
+                {
+                    "nodeId": "a",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "end"
+            ]
+        },
+        "nested-balanced-regions.chosen-first": {
+            "completions": [
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "end"
+            ]
+        },
+        "nested-balanced-regions.chosen-last": {
+            "completions": [
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "end"
+            ]
+        },
+        "nested-balanced-regions.default-first": {
+            "completions": [
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "end"
+            ]
+        },
+        "nested-balanced-regions.default-last": {
+            "completions": [
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "end"
+            ]
+        },
+        "repeated-nested-balanced-regions-with-asymmetric-branches.chosen-first": {
+            "completions": [
+                {
+                    "nodeId": "f",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {}
+                },
+                {
+                    "nodeId": "j",
+                    "output": {
+                        "repeat": true
+                    }
+                },
+                {
+                    "nodeId": "f",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {}
+                },
+                {
+                    "nodeId": "j",
+                    "output": {
+                        "repeat": false
+                    }
+                }
+            ],
+            "history": [
+                "start",
+                "f",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "j",
+                "f",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "j",
+                "end"
+            ]
+        },
+        "repeated-nested-balanced-regions-with-asymmetric-branches.chosen-last": {
+            "completions": [
+                {
+                    "nodeId": "f",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {}
+                },
+                {
+                    "nodeId": "j",
+                    "output": {
+                        "repeat": true
+                    }
+                },
+                {
+                    "nodeId": "f",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {}
+                },
+                {
+                    "nodeId": "j",
+                    "output": {
+                        "repeat": false
+                    }
+                }
+            ],
+            "history": [
+                "start",
+                "f",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "j",
+                "f",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "j",
+                "end"
+            ]
+        },
+        "repeated-nested-balanced-regions-with-asymmetric-branches.default-first": {
+            "completions": [
+                {
+                    "nodeId": "f",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {}
+                },
+                {
+                    "nodeId": "j",
+                    "output": {
+                        "repeat": true
+                    }
+                },
+                {
+                    "nodeId": "f",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {}
+                },
+                {
+                    "nodeId": "j",
+                    "output": {
+                        "repeat": false
+                    }
+                }
+            ],
+            "history": [
+                "start",
+                "f",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "j",
+                "f",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "j",
+                "end"
+            ]
+        },
+        "repeated-nested-balanced-regions-with-asymmetric-branches.default-last": {
+            "completions": [
+                {
+                    "nodeId": "f",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {}
+                },
+                {
+                    "nodeId": "j",
+                    "output": {
+                        "repeat": true
+                    }
+                },
+                {
+                    "nodeId": "f",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {}
+                },
+                {
+                    "nodeId": "j",
+                    "output": {
+                        "repeat": false
+                    }
+                }
+            ],
+            "history": [
+                "start",
+                "f",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "j",
+                "f",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "j",
+                "end"
+            ]
+        },
+        "inner-region-repeats-while-outer-sibling-waits.chosen-first": {
+            "completions": [
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {
+                        "repeat": true
+                    }
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {
+                        "repeat": false
+                    }
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "a",
+                "x",
+                "y",
+                "inner",
+                "end"
+            ]
+        },
+        "inner-region-repeats-while-outer-sibling-waits.chosen-last": {
+            "completions": [
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {
+                        "repeat": true
+                    }
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {
+                        "repeat": false
+                    }
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "a",
+                "x",
+                "y",
+                "inner",
+                "end"
+            ]
+        },
+        "inner-region-repeats-while-outer-sibling-waits.default-first": {
+            "completions": [
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {
+                        "repeat": true
+                    }
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {
+                        "repeat": false
+                    }
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "a",
+                "x",
+                "y",
+                "inner",
+                "end"
+            ]
+        },
+        "inner-region-repeats-while-outer-sibling-waits.default-last": {
+            "completions": [
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {
+                        "repeat": true
+                    }
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "inner",
+                    "output": {
+                        "repeat": false
+                    }
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "x",
+                "y",
+                "inner",
+                "a",
+                "x",
+                "y",
+                "inner",
+                "end"
+            ]
+        },
+        "join-also-forks-into-next-balanced-region.chosen-first": {
+            "completions": [
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "j",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "j",
+                "x",
+                "y",
+                "end"
+            ]
+        },
+        "join-also-forks-into-next-balanced-region.chosen-last": {
+            "completions": [
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "j",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "j",
+                "x",
+                "y",
+                "end"
+            ]
+        },
+        "join-also-forks-into-next-balanced-region.default-first": {
+            "completions": [
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "j",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "j",
+                "x",
+                "y",
+                "end"
+            ]
+        },
+        "join-also-forks-into-next-balanced-region.default-last": {
+            "completions": [
+                {
+                    "nodeId": "b",
+                    "output": {}
+                },
+                {
+                    "nodeId": "a",
+                    "output": {}
+                },
+                {
+                    "nodeId": "j",
+                    "output": {}
+                },
+                {
+                    "nodeId": "y",
+                    "output": {}
+                },
+                {
+                    "nodeId": "x",
+                    "output": {}
+                }
+            ],
+            "history": [
+                "start",
+                "a",
+                "b",
+                "j",
+                "x",
+                "y",
+                "end"
+            ]
+        }
+    },
+    "changeSetBaseRevisions": {
+        "base": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282",
+        "numeric": "sha256:dfb79770e4f9626d31c6c688c46b1fe8704dbb749258171e37983566a8a13f5a"
+    }
+}

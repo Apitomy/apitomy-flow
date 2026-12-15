@@ -46,3 +46,19 @@ dist-demo/
 playwright-report/
 test-results/
 ui/browser/consumer/artifacts/
+
+# TCK local adapter config and reports
+.tck/
+
+# Browser TCK adapter bundle
+ui/.tck-dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+engine-python/build/
+*.egg-info/

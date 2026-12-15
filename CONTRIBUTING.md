@@ -31,14 +31,23 @@ See the [README](README.md) for prerequisites and setup instructions.
 ./build.sh
 
 # Engine only
-cd engine && mvn clean install
+cd engine-java && mvn clean install
 
 # UI only
 cd ui && npm install && npm run lint && npm test && npm run build
 
 # UI dev server
 cd ui && npm run dev
+
+# Python engine (from the repository root)
+uv sync --project engine-python --locked --extra document-tools
+uv run --project engine-python pytest engine-python/tests
+uv run --project engine-python mypy engine-python/src engine-python/tck_adapter engine-python/examples
+uv run --project engine-python ruff check engine-python
 ```
+
+Publishing credentials are never needed to build or test. See
+[Conformance TCK](docs/developer-guide/conformance-tck.md) for preparing the adapters.
 
 ## Coding Standards
 
@@ -54,6 +63,38 @@ cd ui && npm run dev
 - Named exports, `function` declarations (not arrow-const)
 - Plain CSS with PatternFly CSS variables
 - Run `npm run lint` and `npm test` before committing
+
+### Python engine
+
+- Python 3.12+, managed with `uv`; commit `uv.lock` changes. The runtime core has no third-party dependencies.
+- Public APIs have docstrings and explicit type annotations; methods use snake_case, local variables
+  camelCase.
+- Run `ruff check`, `mypy` and `pytest` (commands above) before committing.
+
+### Engine behavior and the shared conformance kit (TCK)
+
+The Java engine, the Python engine and the browser simulation share one behavioral contract: the TCK corpus in
+`conformance/tck/v1` (see its [README](conformance/tck/v1/README.md)). When you add or change engine behavior:
+
+- **Add or update a TCK case** for every JSON-observable outcome (routing, context, history, validation
+  problems, errors, callbacks, wire). Author it through the builders in `tools/tck/scripts/runtime_cases/`
+  and write the expected values from the intended behavior and the source, never by copying whatever an
+  implementation currently returns. Never edit an existing expected value to make an implementation pass.
+- **Keep native tests only where a language mechanism needs them**: object identity and ownership, typed
+  API construction, caches, concurrency, UI presentation and editor behavior. A test that mixes both is
+  split: the JSON-observable part becomes a TCK case, the residual stays native.
+- **Record the test in `conformance/tck/v1/migration-map.json`** as `shared` (with case IDs) or `native`
+  (with a reason); `flow-tck inventory --strict` fails on new tests without a record.
+- **Name every intentional difference** between implementations as a per-case deviation in
+  `deviations.json` (kind `intentional` or `tracked-defect`), with sources. Never exempt a whole profile.
+
+Run the kit against all implementations before opening a pull request:
+
+```bash
+uv run --project tools/tck pytest tools/tck/tests
+uv run --project tools/tck python -m flow_tck inventory --strict
+uv run --project tools/tck python -m flow_tck run --adapter java --adapter python --adapter browser --strict
+```
 
 ## Pull Request Process
 

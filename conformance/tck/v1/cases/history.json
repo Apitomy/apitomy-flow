@@ -1,0 +1,632 @@
+{
+    "schemaVersion": 1,
+    "description": "History inputs, human-task titles and bodies captured per visit (Java-backed scenarios).",
+    "cases": [
+        {
+            "id": "history.title.expression",
+            "description": "The human-task title is resolved at entry and recorded on the visit; absent, blank, failing or null titles fall back to the node name.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.resolvesTitleExpressionAgainstContext"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "title": "'Review ' += context.cveId"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"cveId": "CVE-2024-1234"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "Review CVE-2024-1234"}
+            ]
+        },
+        {
+            "id": "history.title.expression.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.resolvesTitleExpressionAgainstContext"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "title": "'Review ' += context.cveId"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"cveId": "CVE-2024-1234"}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/title", "op": "equals", "value": "Review CVE-2024-1234"},
+                {"at": "info", "path": "/info/nodeName", "op": "equals", "value": "Review Task"}
+            ]
+        },
+        {
+            "id": "history.title.number-result",
+            "description": "The human-task title is resolved at entry and recorded on the visit; absent, blank, failing or null titles fall back to the node name.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.convertsNonStringResultsToText"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "title": "context.count"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"count": 42}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "42"}
+            ]
+        },
+        {
+            "id": "history.title.number-result.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.convertsNonStringResultsToText"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "title": "context.count"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"count": 42}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/title", "op": "equals", "value": "42"},
+                {"at": "info", "path": "/info/nodeName", "op": "equals", "value": "Review Task"}
+            ]
+        },
+        {
+            "id": "history.title.absent",
+            "description": "The human-task title is resolved at entry and recorded on the visit; absent, blank, failing or null titles fall back to the node name.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenAbsentOrBlank"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "Review Task"}
+            ]
+        },
+        {
+            "id": "history.title.absent.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenAbsentOrBlank"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/title", "op": "equals", "value": "Review Task"},
+                {"at": "info", "path": "/info/nodeName", "op": "equals", "value": "Review Task"}
+            ]
+        },
+        {
+            "id": "history.title.blank",
+            "description": "The human-task title is resolved at entry and recorded on the visit; absent, blank, failing or null titles fall back to the node name.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenAbsentOrBlank"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "title": "  "}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "Review Task"}
+            ]
+        },
+        {
+            "id": "history.title.blank.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenAbsentOrBlank"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "title": "  "}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/title", "op": "equals", "value": "Review Task"},
+                {"at": "info", "path": "/info/nodeName", "op": "equals", "value": "Review Task"}
+            ]
+        },
+        {
+            "id": "history.title.null-operand-failure",
+            "description": "The human-task title is resolved at entry and recorded on the visit; absent, blank, failing or null titles fall back to the node name.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenExpressionFailsOrIsNull"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "title": "'Review ' += context.missing"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "Review Task"}
+            ]
+        },
+        {
+            "id": "history.title.null-operand-failure.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenExpressionFailsOrIsNull"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "title": "'Review ' += context.missing"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/title", "op": "equals", "value": "Review Task"},
+                {"at": "info", "path": "/info/nodeName", "op": "equals", "value": "Review Task"}
+            ]
+        },
+        {
+            "id": "history.title.null-result",
+            "description": "The human-task title is resolved at entry and recorded on the visit; absent, blank, failing or null titles fall back to the node name.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenExpressionFailsOrIsNull"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "title": "context.missing"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "Review Task"}
+            ]
+        },
+        {
+            "id": "history.title.null-result.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenExpressionFailsOrIsNull"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "title": "context.missing"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/title", "op": "equals", "value": "Review Task"},
+                {"at": "info", "path": "/info/nodeName", "op": "equals", "value": "Review Task"}
+            ]
+        },
+        {
+            "id": "history.title.unparseable",
+            "description": "The human-task title is resolved at entry and recorded on the visit; absent, blank, failing or null titles fall back to the node name.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenExpressionFailsOrIsNull"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "title": "'unterminated"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "Review Task"}
+            ]
+        },
+        {
+            "id": "history.title.unparseable.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.fallsBackToNodeNameWhenExpressionFailsOrIsNull"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "title": "'unterminated"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/title", "op": "equals", "value": "Review Task"},
+                {"at": "info", "path": "/info/nodeName", "op": "equals", "value": "Review Task"}
+            ]
+        },
+        {
+            "id": "history.body.markdown-interpolation",
+            "description": "A configured body is rendered at entry and recorded on the visit; without a configured body nothing is recorded.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.interpolatesEmbeddedExpressionsIntoMarkdown"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "body": "## Review ${context.cveId}\n\nSeverity: **${context.severity}**"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"cveId": "CVE-1", "severity": "high"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/body", "op": "equals", "value": "## Review CVE-1\n\nSeverity: **high**"}
+            ]
+        },
+        {
+            "id": "history.body.markdown-interpolation.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.interpolatesEmbeddedExpressionsIntoMarkdown"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "body": "## Review ${context.cveId}\n\nSeverity: **${context.severity}**"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"cveId": "CVE-1", "severity": "high"}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/body", "op": "equals", "value": "## Review CVE-1\n\nSeverity: **high**"},
+                {"at": "info", "path": "/info/description", "op": "equals", "value": "Do it"}
+            ]
+        },
+        {
+            "id": "history.body.literal",
+            "description": "A configured body is rendered at entry and recorded on the visit; without a configured body nothing is recorded.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.returnsLiteralBodyUnchanged"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"body": "# Plain *markdown*"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/body", "op": "equals", "value": "# Plain *markdown*"}
+            ]
+        },
+        {
+            "id": "history.body.literal.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.returnsLiteralBodyUnchanged"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"body": "# Plain *markdown*"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/body", "op": "equals", "value": "# Plain *markdown*"},
+                {"at": "info", "path": "/info/description", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "history.body.number-result",
+            "description": "A configured body is rendered at entry and recorded on the visit; without a configured body nothing is recorded.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.convertsNonStringResultsToText"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"body": "Count: ${context.count}"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"count": 42}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/body", "op": "equals", "value": "Count: 42"}
+            ]
+        },
+        {
+            "id": "history.body.number-result.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.convertsNonStringResultsToText"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"body": "Count: ${context.count}"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"count": 42}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/body", "op": "equals", "value": "Count: 42"},
+                {"at": "info", "path": "/info/description", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "history.body.braces-and-quotes",
+            "description": "A configured body is rendered at entry and recorded on the visit; without a configured body nothing is recorded.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.handlesBracesAndQuotesInsideExpressions"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"body": "${'a}b'} ${context.v}"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"v": "x"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/body", "op": "equals", "value": "a}b x"}
+            ]
+        },
+        {
+            "id": "history.body.braces-and-quotes.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.handlesBracesAndQuotesInsideExpressions"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"body": "${'a}b'} ${context.v}"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"v": "x"}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/body", "op": "equals", "value": "a}b x"},
+                {"at": "info", "path": "/info/description", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "history.body.null-result-is-empty",
+            "description": "A configured body is rendered at entry and recorded on the visit; without a configured body nothing is recorded.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.replacesFailingOrNullExpressionsWithEmptyString"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "body": "A: ${context.missing}, B: ${context.v}"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"v": "ok"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/body", "op": "equals", "value": "A: , B: ok"}
+            ]
+        },
+        {
+            "id": "history.body.null-result-is-empty.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.replacesFailingOrNullExpressionsWithEmptyString"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "body": "A: ${context.missing}, B: ${context.v}"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"v": "ok"}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/body", "op": "equals", "value": "A: , B: ok"},
+                {"at": "info", "path": "/info/description", "op": "equals", "value": "Do it"}
+            ]
+        },
+        {
+            "id": "history.body.failure-is-empty",
+            "description": "A configured body is rendered at entry and recorded on the visit; without a configured body nothing is recorded.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.replacesFailingOrNullExpressionsWithEmptyString"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "body": "X ${'a' += context.missing} Y"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/body", "op": "equals", "value": "X  Y"}
+            ]
+        },
+        {
+            "id": "history.body.failure-is-empty.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.replacesFailingOrNullExpressionsWithEmptyString"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "body": "X ${'a' += context.missing} Y"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/body", "op": "equals", "value": "X  Y"},
+                {"at": "info", "path": "/info/description", "op": "equals", "value": "Do it"}
+            ]
+        },
+        {
+            "id": "history.body.absent-falls-back-to-description",
+            "description": "A configured body is rendered at entry and recorded on the visit; without a configured body nothing is recorded.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.fallsBackToDescriptionWhenAbsentOrBlank"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/body", "op": "absent"}
+            ]
+        },
+        {
+            "id": "history.body.absent-falls-back-to-description.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.fallsBackToDescriptionWhenAbsentOrBlank"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/body", "op": "equals", "value": "Do it"},
+                {"at": "info", "path": "/info/description", "op": "equals", "value": "Do it"}
+            ]
+        },
+        {
+            "id": "history.body.blank-falls-back-to-description",
+            "description": "A configured body is rendered at entry and recorded on the visit; without a configured body nothing is recorded.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.fallsBackToDescriptionWhenAbsentOrBlank"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "body": "   "}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/body", "op": "absent"}
+            ]
+        },
+        {
+            "id": "history.body.blank-falls-back-to-description.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.fallsBackToDescriptionWhenAbsentOrBlank"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "body": "   "}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/body", "op": "equals", "value": "Do it"},
+                {"at": "info", "path": "/info/description", "op": "equals", "value": "Do it"}
+            ]
+        },
+        {
+            "id": "history.body.absent-without-description",
+            "description": "A configured body is rendered at entry and recorded on the visit; without a configured body nothing is recorded.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.fallsBackToDescriptionWhenAbsentOrBlank"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/body", "op": "absent"}
+            ]
+        },
+        {
+            "id": "history.body.absent-without-description.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.fallsBackToDescriptionWhenAbsentOrBlank"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/body", "op": "equals", "value": null},
+                {"at": "info", "path": "/info/description", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "history.body.unparseable-falls-back-to-description",
+            "description": "A configured body is rendered at entry and recorded on the visit; without a configured body nothing is recorded.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.fallsBackToDescriptionWhenTemplateCannotBeParsed"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "body": "Hello ${context.name"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"name": "x"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/body", "op": "equals", "value": "Do it"}
+            ]
+        },
+        {
+            "id": "history.body.unparseable-falls-back-to-description.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.fallsBackToDescriptionWhenTemplateCannotBeParsed"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "Do it", "body": "Hello ${context.name"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"name": "x"}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/body", "op": "equals", "value": "Do it"},
+                {"at": "info", "path": "/info/description", "op": "equals", "value": "Do it"}
+            ]
+        },
+        {
+            "id": "history.body.escaped-delimiter-and-scalar-rendering",
+            "description": "A backslash escapes the template delimiter; booleans and numbers render as their JSON text.",
+            "requires": ["routing-pending-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "body": "E \\${literal} ${context.v} | B ${context.flag} | D ${context.dec} | N ${context.big}", "title": "context.flag"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"flag": true, "dec": 1.5, "big": 10000000, "v": "x"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/history/1/body", "op": "equals", "value": "E ${literal} x | B true | D 1.5 | N 10000000"},
+                {"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "true"}
+            ]
+        },
+        {
+            "id": "history.body.container-rendering",
+            "description": "Objects and arrays embedded in a title/body render with Java String.valueOf text in Java and compact JSON in the browser and Python.",
+            "requires": ["routing-pending-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "body": "O ${context.obj} | A ${context.arr} | M ${context.nested}", "title": "context.arr"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"obj": {"a": 1, "b": "x"}, "arr": [1, "two", null], "nested": {"k": {"z": [1]}}}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "java-container-text-rendering", "assertions": [{"at": "start", "path": "/state/history/1/body", "op": "equals", "value": "O {a=1, b=x} | A [1, two, null] | M {k={z=[1]}}"}, {"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "[1, two, null]"}]},
+                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "java-container-text-rendering", "assertions": [{"at": "start", "path": "/state/history/1/body", "op": "equals", "value": "O {\"a\":1,\"b\":\"x\"} | A [1,\"two\",null] | M {\"k\":{\"z\":[1]}}"}, {"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "[1,\"two\",null]"}]}
+            ]
+        },
+        {
+            "id": "history.body.container-rendering.info",
+            "requires": ["runtime-host-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "body": "O ${context.obj} | A ${context.arr} | M ${context.nested}", "title": "context.arr"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"obj": {"a": 1, "b": "x"}, "arr": [1, "two", null], "nested": {"k": {"z": [1]}}}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/nodeId", "op": "equals", "value": "task"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "java-container-text-rendering", "assertions": [{"at": "info", "path": "/info/body", "op": "equals", "value": "O {a=1, b=x} | A [1, two, null] | M {k={z=[1]}}"}, {"at": "info", "path": "/info/title", "op": "equals", "value": "[1, two, null]"}]},
+                {"profiles": ["python-runtime-v1"], "deviationId": "java-container-text-rendering", "assertions": [{"at": "info", "path": "/info/body", "op": "equals", "value": "O {\"a\":1,\"b\":\"x\"} | A [1,\"two\",null] | M {\"k\":{\"z\":[1]}}"}, {"at": "info", "path": "/info/title", "op": "equals", "value": "[1,\"two\",null]"}]}
+            ]
+        },
+        {
+            "id": "history.title-and-body.captured-at-entry-per-node",
+            "description": "Title and body are captured at entry: later context changes do not rewrite an earlier visit.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskTitleTest.java#WorkflowEngineHumanTaskTitleTest.recordsComputedTitleOnTheHumanTaskHistoryEntryOnly", "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskBodyTest.java#WorkflowEngineHumanTaskBodyTest.recordsResolvedBodyOnHistoryOnlyWhenABodyIsConfigured"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "titled", "name": "Titled", "type": "human-task", "config": {"title": "'Review ' += context.id", "body": "Item ${context.id}", "description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "untitled", "name": "Untitled", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "titled", "priority": 0}, {"id": "e2", "source": "titled", "target": "untitled", "priority": 0}, {"id": "e3", "source": "untitled", "target": "end", "priority": 0}]}, "context": {"id": "A-1"}},
+                {"id": "second", "op": "complete", "result": {"status": "completed", "output": {"id": "B-2"}}}
+            ],
+            "assertions": [
+                {"at": "second", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "second", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "second", "path": "/state/history/1/nodeId", "op": "equals", "value": "titled"},
+                {"at": "second", "path": "/state/history/2/nodeId", "op": "equals", "value": "untitled"},
+                {"at": "second", "path": "/state/history/1/title", "op": "equals", "value": "Review A-1"},
+                {"at": "second", "path": "/state/history/1/body", "op": "equals", "value": "Item A-1"},
+                {"at": "second", "path": "/state/history/2/title", "op": "equals", "value": "Untitled"},
+                {"at": "second", "path": "/state/history/2/body", "op": "absent"},
+                {"at": "second", "path": "/state/history/0/title", "op": "absent"},
+                {"at": "second", "path": "/state/history/0/body", "op": "absent"},
+                {"at": "second", "path": "/state/context", "op": "equals", "value": {"id": "B-2"}}
+            ]
+        },
+        {
+            "id": "history.title-and-body.loop-visits-capture-their-own-values",
+            "description": "Each loop visit records the title/body rendered from the context at that entry.",
+            "requires": ["routing-pending-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Task", "type": "human-task", "config": {"title": "'Pass ' += context.pass", "body": "Pass ${context.pass}"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "again", "source": "task", "target": "task", "priority": 0, "condition": "context.pass < 3"}, {"id": "done", "source": "task", "target": "end", "priority": 2147483647, "isDefault": true}]}, "context": {"pass": 1}},
+                {"id": "p2", "op": "complete", "result": {"status": "completed", "output": {"pass": 2}}, "nodeId": "task"},
+                {"id": "p3", "op": "complete", "result": {"status": "completed", "output": {"pass": 3}}, "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "p3", "path": "/state/history", "op": "length", "value": 4},
+                {"at": "p3", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "p3", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "p3", "path": "/state/history/2/nodeId", "op": "equals", "value": "task"},
+                {"at": "p3", "path": "/state/history/3/nodeId", "op": "equals", "value": "end"},
+                {"at": "p3", "path": "/state/history/1/title", "op": "equals", "value": "Pass 1"},
+                {"at": "p3", "path": "/state/history/2/title", "op": "equals", "value": "Pass 2"},
+                {"at": "p3", "path": "/state/history/1/body", "op": "equals", "value": "Pass 1"},
+                {"at": "p3", "path": "/state/history/2/body", "op": "equals", "value": "Pass 2"},
+                {"at": "p3", "path": "/state/history/1/output", "op": "equals", "value": {"pass": 2}},
+                {"at": "p3", "path": "/state/history/2/output", "op": "equals", "value": {"pass": 3}}
+            ]
+        },
+        {
+            "id": "history.title-and-body.info-reflects-current-context-across-loop-visits",
+            "description": "Each loop visit keeps its entry-time title, body and inputs; info resolves against the current context after a pending completion changes it.",
+            "requires": ["routing-pending-v1", "runtime-host-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Task", "type": "human-task", "config": {"title": "'Pass ' += context.pass", "body": "Pass ${context.pass}", "inputs": {"p": "context.pass"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "again", "source": "task", "target": "task", "priority": 0, "condition": "context.pass < 3"}, {"id": "done", "source": "task", "target": "end", "priority": 2147483647, "isDefault": true}]}, "context": {"pass": 1}},
+                {"id": "i1", "op": "info", "kind": "human-task"},
+                {"id": "p2", "op": "complete", "result": {"status": "completed", "output": {"pass": 2}}, "nodeId": "task"},
+                {"id": "drift", "op": "complete", "result": {"status": "pending", "output": {"pass": 9}}, "nodeId": "task"},
+                {"id": "i2", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "i1", "path": "/info/title", "op": "equals", "value": "Pass 1"},
+                {"at": "i1", "path": "/info/body", "op": "equals", "value": "Pass 1"},
+                {"at": "i1", "path": "/info/inputs", "op": "equals", "value": {"p": 1}},
+                {"at": "drift", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "drift", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "drift", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "drift", "path": "/state/history/2/nodeId", "op": "equals", "value": "task"},
+                {"at": "drift", "path": "/state/context", "op": "equals", "value": {"pass": 9}},
+                {"at": "drift", "path": "/state/history/1/title", "op": "equals", "value": "Pass 1"},
+                {"at": "drift", "path": "/state/history/1/body", "op": "equals", "value": "Pass 1"},
+                {"at": "drift", "path": "/state/history/1/input", "op": "equals", "value": {"p": 1}},
+                {"at": "drift", "path": "/state/history/2/title", "op": "equals", "value": "Pass 2"},
+                {"at": "drift", "path": "/state/history/2/body", "op": "equals", "value": "Pass 2"},
+                {"at": "drift", "path": "/state/history/2/input", "op": "equals", "value": {"p": 2}},
+                {"at": "i2", "path": "/info/title", "op": "equals", "value": "Pass 9"},
+                {"at": "i2", "path": "/info/body", "op": "equals", "value": "Pass 9"},
+                {"at": "i2", "path": "/info/inputs", "op": "equals", "value": {"p": 9}}
+            ]
+        },
+        {
+            "id": "history.inputs.start-action-and-human-inputs-as-of-entry",
+            "description": "START records declared values only; ACTION and HUMAN_TASK visits record inputs resolved at their own entry.",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHistoryInputTest.java#WorkflowEngineHistoryInputTest.recordsStartAndActionInputsAsOfEntry"],
+            "host": {"executors": {"overwrite": {"responses": [{"kind": "result", "status": "completed", "output": {"id": "changed"}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": [{"name": "id", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "Action", "type": "action", "config": {"actionType": "overwrite", "inputs": {"theId": "context.id", "limit": 5}}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Task", "type": "human-task", "config": {"inputs": {"theId": "context.id"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "task", "priority": 0}, {"id": "e3", "source": "task", "target": "end", "priority": 0}]}, "context": {"id": "original", "extra": 1}},
+                {"id": "done", "op": "complete", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "done", "path": "/state/context", "op": "equals", "value": {"id": "changed", "extra": 1}},
+                {"at": "done", "path": "/state/history/0/input", "op": "equals", "value": {"id": "original"}},
+                {"at": "done", "path": "/state/history/1/input", "op": "equals", "value": {"theId": "original", "limit": 5}},
+                {"at": "done", "path": "/state/history/2/input", "op": "equals", "value": {"theId": "changed"}},
+                {"at": "done", "path": "/state/history/3/input", "op": "absent"},
+                {"at": "start", "path": "/executorCalls/0/inputs", "op": "equals", "value": {"theId": "original", "limit": 5}}
+            ]
+        },
+        {
+            "id": "history.inputs.unresolvable-inputs-record-nothing",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHistoryInputTest.java#WorkflowEngineHistoryInputTest.unresolvableInputsRecordNothing"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Task", "type": "human-task", "config": {"inputs": {"bad": "this is not valid !!!"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/history/1/input", "op": "absent"},
+                {"at": "start", "path": "/state/history/0/input", "op": "absent"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"}
+            ]
+        },
+        {
+            "id": "history.inputs.preserved-through-wire-round-trip",
+            "requires": ["runtime-host-v1", "runtime-wire-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHistoryInputTest.java#WorkflowEngineHistoryInputTest.recordsStartAndActionInputsAsOfEntry"],
+            "host": {"executors": {"overwrite": {"responses": [{"kind": "result", "status": "completed", "output": {"id": "changed"}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {"inputs": [{"name": "id", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "Action", "type": "action", "config": {"actionType": "overwrite", "inputs": {"theId": "context.id", "limit": 5}}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Task", "type": "human-task", "config": {"inputs": {"theId": "context.id"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "task", "priority": 0}, {"id": "e3", "source": "task", "target": "end", "priority": 0}]}, "context": {"id": "original", "extra": 1}},
+                {"id": "persist", "op": "roundTrip"},
+                {"id": "done", "op": "complete", "result": {"status": "completed", "output": {}}}
+            ],
+            "assertions": [
+                {"at": "persist", "path": "/state/history/1/input", "op": "equals", "value": {"theId": "original", "limit": 5}},
+                {"at": "persist", "path": "/state/history/2/input", "op": "equals", "value": {"theId": "changed"}},
+                {"at": "done", "path": "/state/history/0/input", "op": "equals", "value": {"id": "original"}},
+                {"at": "done", "path": "/state/history/2/input", "op": "equals", "value": {"theId": "changed"}},
+                {"at": "done", "path": "/state/history/2/title", "op": "equals", "value": "Task"}
+            ]
+        },
+        {
+            "id": "history.title-and-body.preserved-through-wire-round-trip",
+            "requires": ["routing-pending-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "titled", "name": "Titled", "type": "human-task", "config": {"title": "'Review ' += context.id", "body": "Item ${context.id}", "description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "untitled", "name": "Untitled", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "titled", "priority": 0}, {"id": "e2", "source": "titled", "target": "untitled", "priority": 0}, {"id": "e3", "source": "untitled", "target": "end", "priority": 0}]}, "context": {"id": "A-1"}},
+                {"id": "persist", "op": "roundTrip"},
+                {"id": "second", "op": "complete", "result": {"status": "completed", "output": {"id": "B-2"}}}
+            ],
+            "assertions": [
+                {"at": "persist", "path": "/state/history/1/title", "op": "equals", "value": "Review A-1"},
+                {"at": "persist", "path": "/state/history/1/body", "op": "equals", "value": "Item A-1"},
+                {"at": "second", "path": "/state/history/1/title", "op": "equals", "value": "Review A-1"},
+                {"at": "second", "path": "/state/history/1/body", "op": "equals", "value": "Item A-1"}
+            ]
+        }
+    ]
+}

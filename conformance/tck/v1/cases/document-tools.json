@@ -1,0 +1,535 @@
+{
+    "schemaVersion": 1,
+    "description": "Content revisions and change sets (migrated from conformance/content-revision.json and conformance/changesets.json).",
+    "cases": [
+        {
+            "id": "document-tools.revision.minimal",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/content-revision.json#minimal"],
+            "program": [
+                {"id": "revision", "op": "revision", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "se", "source": "s", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "revision", "path": "/revision", "op": "equals", "value": "sha256:e09ffb8ddf410850689c559223eab3d60b3ab7686e2f5f56f7133bce0f53f357"}
+            ]
+        },
+        {
+            "id": "document-tools.revision.key-order-and-positions-do-not-matter",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/content-revision.json#key order and positions do not matter"],
+            "program": [
+                {"id": "revision", "op": "revision", "document": {"edges": [{"isDefault": false, "priority": 0, "target": "e", "source": "s", "id": "se"}], "nodes": [{"position": {"x": 10, "y": 20}, "config": {}, "name": "Start", "type": "start", "id": "s"}, {"id": "e", "type": "end", "name": "End", "config": {}, "position": {"x": 300, "y": 20}}], "name": "W", "id": "w"}}
+            ],
+            "assertions": [
+                {"at": "revision", "path": "/revision", "op": "equals", "value": "sha256:e09ffb8ddf410850689c559223eab3d60b3ab7686e2f5f56f7133bce0f53f357"}
+            ]
+        },
+        {
+            "id": "document-tools.revision.number-formatting",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/content-revision.json#number formatting"],
+            "program": [
+                {"id": "revision", "op": "revision", "document": {"id": "w", "name": "W", "version": 3, "nodes": [{"id": "a", "type": "action", "name": "A", "config": {"x-num": {"a": 1.0, "b": 1.5, "c": 1e+21, "d": 0.1, "e": 0, "f": 9007199254740991, "g": 1e-07}}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "revision", "path": "/revision", "op": "equals", "value": "sha256:af7eaff8d8d393c28bd7063d0083d7ed7486e031aecd6ed86b6f61e076aff25c"}
+            ]
+        },
+        {
+            "id": "document-tools.revision.string-escaping-and-utf-16-key-order",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/content-revision.json#string escaping and UTF-16 key order"],
+            "program": [
+                {"id": "revision", "op": "revision", "document": {"id": "w", "name": "W", "description": "Quote \" slash \\ ctrl \u0001 tab \t emoji 😀", "nodes": [{"id": "a", "type": "action", "name": "A", "config": {"z": 1, "é": 2, "a": 3, "€": 4, "😀": 5, "דּ": 6}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "revision", "path": "/revision", "op": "equals", "value": "sha256:02224449d8fad22348134372b3356ae58fe2d8b6c11b687d3e2233eec7d192b9"}
+            ]
+        },
+        {
+            "id": "document-tools.revision.null-config-values-are-content",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/content-revision.json#null config values are content"],
+            "program": [
+                {"id": "revision", "op": "revision", "document": {"id": "w", "name": "W", "nodes": [{"id": "a", "type": "action", "name": "A", "config": {"actionType": null}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "revision", "path": "/revision", "op": "equals", "value": "sha256:f7594ccafb4c5779a72def76e38266f5a92e7854bbffc35e224f8487227143bb"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.insert-wait-between-action-and-end",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#insert wait between action and end"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "removeEdge", "id": "ae"}, {"op": "addNode", "node": {"id": "w", "type": "wait", "name": "Pause", "config": {"duration": "PT1M"}}}, {"op": "addEdge", "edge": {"id": "aw", "source": "a", "target": "w", "priority": 0, "isDefault": false}}, {"op": "addEdge", "edge": {"id": "we", "source": "w", "target": "e", "priority": 0, "isDefault": false}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "equals", "value": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}, {"id": "w", "type": "wait", "name": "Pause", "config": {"duration": "PT1M"}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "aw", "source": "a", "target": "w", "priority": 0, "isDefault": false}, {"id": "we", "source": "w", "target": "e", "priority": 0, "isDefault": false}]}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "length", "value": 5}, {"at": "apply", "path": "/document/id", "op": "equals", "value": "orders"}, {"at": "apply", "path": "/document/name", "op": "equals", "value": "Orders"}, {"at": "apply", "path": "/document/version", "op": "equals", "value": 1}, {"at": "apply", "path": "/document/edges", "op": "equals", "value": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "aw", "source": "a", "target": "w", "priority": 0, "isDefault": false}, {"id": "we", "source": "w", "target": "e", "priority": 0, "isDefault": false}]}, {"at": "apply", "path": "/document/nodes", "op": "length", "value": 4}, {"at": "apply", "path": "/document/nodes/0", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/0/id", "op": "equals", "value": "s"}, {"at": "apply", "path": "/document/nodes/0/type", "op": "equals", "value": "start"}, {"at": "apply", "path": "/document/nodes/0/name", "op": "equals", "value": "Start"}, {"at": "apply", "path": "/document/nodes/0/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/0/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/1", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/1/id", "op": "equals", "value": "a"}, {"at": "apply", "path": "/document/nodes/1/type", "op": "equals", "value": "action"}, {"at": "apply", "path": "/document/nodes/1/name", "op": "equals", "value": "Call"}, {"at": "apply", "path": "/document/nodes/1/config", "op": "equals", "value": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"at": "apply", "path": "/document/nodes/1/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/2", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/2/id", "op": "equals", "value": "e"}, {"at": "apply", "path": "/document/nodes/2/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/2/name", "op": "equals", "value": "End"}, {"at": "apply", "path": "/document/nodes/2/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/2/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/3", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/3/id", "op": "equals", "value": "w"}, {"at": "apply", "path": "/document/nodes/3/type", "op": "equals", "value": "wait"}, {"at": "apply", "path": "/document/nodes/3/name", "op": "equals", "value": "Pause"}, {"at": "apply", "path": "/document/nodes/3/config", "op": "equals", "value": {"duration": "PT1M"}}, {"at": "apply", "path": "/document/nodes/3/position", "op": "present"}]}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.updatenode-merges-config-shallowly-and-renames-label",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#updateNode merges config shallowly and renames label"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "updateNode", "id": "a", "patch": {"name": "Call API", "config": {"actionType": "https"}}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "equals", "value": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call API", "config": {"actionType": "https", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "length", "value": 5}, {"at": "apply", "path": "/document/id", "op": "equals", "value": "orders"}, {"at": "apply", "path": "/document/name", "op": "equals", "value": "Orders"}, {"at": "apply", "path": "/document/version", "op": "equals", "value": 1}, {"at": "apply", "path": "/document/edges", "op": "equals", "value": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, {"at": "apply", "path": "/document/nodes", "op": "length", "value": 3}, {"at": "apply", "path": "/document/nodes/0", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/0/id", "op": "equals", "value": "s"}, {"at": "apply", "path": "/document/nodes/0/type", "op": "equals", "value": "start"}, {"at": "apply", "path": "/document/nodes/0/name", "op": "equals", "value": "Start"}, {"at": "apply", "path": "/document/nodes/0/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/0/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/1", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/1/id", "op": "equals", "value": "a"}, {"at": "apply", "path": "/document/nodes/1/type", "op": "equals", "value": "action"}, {"at": "apply", "path": "/document/nodes/1/name", "op": "equals", "value": "Call API"}, {"at": "apply", "path": "/document/nodes/1/config", "op": "equals", "value": {"actionType": "https", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"at": "apply", "path": "/document/nodes/1/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/2", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/2/id", "op": "equals", "value": "e"}, {"at": "apply", "path": "/document/nodes/2/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/2/name", "op": "equals", "value": "End"}, {"at": "apply", "path": "/document/nodes/2/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/2/position", "op": "present"}]}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.updatenode-unset-removes-a-config-key",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#updateNode unset removes a config key"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "updateNode", "id": "a", "patch": {}, "unset": ["timeout"]}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "equals", "value": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "length", "value": 5}, {"at": "apply", "path": "/document/id", "op": "equals", "value": "orders"}, {"at": "apply", "path": "/document/name", "op": "equals", "value": "Orders"}, {"at": "apply", "path": "/document/version", "op": "equals", "value": 1}, {"at": "apply", "path": "/document/edges", "op": "equals", "value": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, {"at": "apply", "path": "/document/nodes", "op": "length", "value": 3}, {"at": "apply", "path": "/document/nodes/0", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/0/id", "op": "equals", "value": "s"}, {"at": "apply", "path": "/document/nodes/0/type", "op": "equals", "value": "start"}, {"at": "apply", "path": "/document/nodes/0/name", "op": "equals", "value": "Start"}, {"at": "apply", "path": "/document/nodes/0/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/0/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/1", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/1/id", "op": "equals", "value": "a"}, {"at": "apply", "path": "/document/nodes/1/type", "op": "equals", "value": "action"}, {"at": "apply", "path": "/document/nodes/1/name", "op": "equals", "value": "Call"}, {"at": "apply", "path": "/document/nodes/1/config", "op": "equals", "value": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}}}, {"at": "apply", "path": "/document/nodes/1/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/2", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/2/id", "op": "equals", "value": "e"}, {"at": "apply", "path": "/document/nodes/2/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/2/name", "op": "equals", "value": "End"}, {"at": "apply", "path": "/document/nodes/2/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/2/position", "op": "present"}]}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.updatenode-unset-of-an-inherited-property-name-is-a-no-op",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#updateNode unset of an inherited property name is a no-op"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "updateNode", "id": "a", "patch": {}, "unset": ["toString"]}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "equals", "value": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "length", "value": 5}, {"at": "apply", "path": "/document/id", "op": "equals", "value": "orders"}, {"at": "apply", "path": "/document/name", "op": "equals", "value": "Orders"}, {"at": "apply", "path": "/document/version", "op": "equals", "value": 1}, {"at": "apply", "path": "/document/edges", "op": "equals", "value": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, {"at": "apply", "path": "/document/nodes", "op": "length", "value": 3}, {"at": "apply", "path": "/document/nodes/0", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/0/id", "op": "equals", "value": "s"}, {"at": "apply", "path": "/document/nodes/0/type", "op": "equals", "value": "start"}, {"at": "apply", "path": "/document/nodes/0/name", "op": "equals", "value": "Start"}, {"at": "apply", "path": "/document/nodes/0/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/0/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/1", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/1/id", "op": "equals", "value": "a"}, {"at": "apply", "path": "/document/nodes/1/type", "op": "equals", "value": "action"}, {"at": "apply", "path": "/document/nodes/1/name", "op": "equals", "value": "Call"}, {"at": "apply", "path": "/document/nodes/1/config", "op": "equals", "value": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"at": "apply", "path": "/document/nodes/1/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/2", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/2/id", "op": "equals", "value": "e"}, {"at": "apply", "path": "/document/nodes/2/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/2/name", "op": "equals", "value": "End"}, {"at": "apply", "path": "/document/nodes/2/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/2/position", "op": "present"}]}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.nested-mapping-is-replaced-whole",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#nested mapping is replaced whole"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "updateNode", "id": "a", "patch": {"config": {"inputs": {"url": "context.url"}}}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "equals", "value": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "length", "value": 5}, {"at": "apply", "path": "/document/id", "op": "equals", "value": "orders"}, {"at": "apply", "path": "/document/name", "op": "equals", "value": "Orders"}, {"at": "apply", "path": "/document/version", "op": "equals", "value": 1}, {"at": "apply", "path": "/document/edges", "op": "equals", "value": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, {"at": "apply", "path": "/document/nodes", "op": "length", "value": 3}, {"at": "apply", "path": "/document/nodes/0", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/0/id", "op": "equals", "value": "s"}, {"at": "apply", "path": "/document/nodes/0/type", "op": "equals", "value": "start"}, {"at": "apply", "path": "/document/nodes/0/name", "op": "equals", "value": "Start"}, {"at": "apply", "path": "/document/nodes/0/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/0/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/1", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/1/id", "op": "equals", "value": "a"}, {"at": "apply", "path": "/document/nodes/1/type", "op": "equals", "value": "action"}, {"at": "apply", "path": "/document/nodes/1/name", "op": "equals", "value": "Call"}, {"at": "apply", "path": "/document/nodes/1/config", "op": "equals", "value": {"actionType": "http", "inputs": {"url": "context.url"}, "timeout": "PT5S"}}, {"at": "apply", "path": "/document/nodes/1/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/2", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/2/id", "op": "equals", "value": "e"}, {"at": "apply", "path": "/document/nodes/2/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/2/name", "op": "equals", "value": "End"}, {"at": "apply", "path": "/document/nodes/2/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/2/position", "op": "present"}]}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.null-in-patch-is-stored-as-a-value",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#null in patch is stored as a value"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "updateNode", "id": "a", "patch": {"config": {"timeout": null}}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "equals", "value": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": null}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "length", "value": 5}, {"at": "apply", "path": "/document/id", "op": "equals", "value": "orders"}, {"at": "apply", "path": "/document/name", "op": "equals", "value": "Orders"}, {"at": "apply", "path": "/document/version", "op": "equals", "value": 1}, {"at": "apply", "path": "/document/edges", "op": "equals", "value": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, {"at": "apply", "path": "/document/nodes", "op": "length", "value": 3}, {"at": "apply", "path": "/document/nodes/0", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/0/id", "op": "equals", "value": "s"}, {"at": "apply", "path": "/document/nodes/0/type", "op": "equals", "value": "start"}, {"at": "apply", "path": "/document/nodes/0/name", "op": "equals", "value": "Start"}, {"at": "apply", "path": "/document/nodes/0/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/0/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/1", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/1/id", "op": "equals", "value": "a"}, {"at": "apply", "path": "/document/nodes/1/type", "op": "equals", "value": "action"}, {"at": "apply", "path": "/document/nodes/1/name", "op": "equals", "value": "Call"}, {"at": "apply", "path": "/document/nodes/1/config", "op": "equals", "value": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": null}}, {"at": "apply", "path": "/document/nodes/1/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/2", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/2/id", "op": "equals", "value": "e"}, {"at": "apply", "path": "/document/nodes/2/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/2/name", "op": "equals", "value": "End"}, {"at": "apply", "path": "/document/nodes/2/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/2/position", "op": "present"}]}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.renamenode-rewrites-attached-edges",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#renameNode rewrites attached edges"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "renameNode", "id": "a", "newId": "call"}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "equals", "value": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "call", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "call", "priority": 0, "isDefault": false}, {"id": "ae", "source": "call", "target": "e", "priority": 0, "isDefault": false}]}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "length", "value": 5}, {"at": "apply", "path": "/document/id", "op": "equals", "value": "orders"}, {"at": "apply", "path": "/document/name", "op": "equals", "value": "Orders"}, {"at": "apply", "path": "/document/version", "op": "equals", "value": 1}, {"at": "apply", "path": "/document/edges", "op": "equals", "value": [{"id": "sa", "source": "s", "target": "call", "priority": 0, "isDefault": false}, {"id": "ae", "source": "call", "target": "e", "priority": 0, "isDefault": false}]}, {"at": "apply", "path": "/document/nodes", "op": "length", "value": 3}, {"at": "apply", "path": "/document/nodes/0", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/0/id", "op": "equals", "value": "s"}, {"at": "apply", "path": "/document/nodes/0/type", "op": "equals", "value": "start"}, {"at": "apply", "path": "/document/nodes/0/name", "op": "equals", "value": "Start"}, {"at": "apply", "path": "/document/nodes/0/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/0/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/1", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/1/id", "op": "equals", "value": "call"}, {"at": "apply", "path": "/document/nodes/1/type", "op": "equals", "value": "action"}, {"at": "apply", "path": "/document/nodes/1/name", "op": "equals", "value": "Call"}, {"at": "apply", "path": "/document/nodes/1/config", "op": "equals", "value": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"at": "apply", "path": "/document/nodes/1/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/2", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/2/id", "op": "equals", "value": "e"}, {"at": "apply", "path": "/document/nodes/2/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/2/name", "op": "equals", "value": "End"}, {"at": "apply", "path": "/document/nodes/2/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/2/position", "op": "present"}]}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.renamenode-to-the-same-id-is-a-no-op",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#renameNode to the same id is a no-op"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "renameNode", "id": "a", "newId": "a"}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "equals", "value": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "length", "value": 5}, {"at": "apply", "path": "/document/id", "op": "equals", "value": "orders"}, {"at": "apply", "path": "/document/name", "op": "equals", "value": "Orders"}, {"at": "apply", "path": "/document/version", "op": "equals", "value": 1}, {"at": "apply", "path": "/document/edges", "op": "equals", "value": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, {"at": "apply", "path": "/document/nodes", "op": "length", "value": 3}, {"at": "apply", "path": "/document/nodes/0", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/0/id", "op": "equals", "value": "s"}, {"at": "apply", "path": "/document/nodes/0/type", "op": "equals", "value": "start"}, {"at": "apply", "path": "/document/nodes/0/name", "op": "equals", "value": "Start"}, {"at": "apply", "path": "/document/nodes/0/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/0/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/1", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/1/id", "op": "equals", "value": "a"}, {"at": "apply", "path": "/document/nodes/1/type", "op": "equals", "value": "action"}, {"at": "apply", "path": "/document/nodes/1/name", "op": "equals", "value": "Call"}, {"at": "apply", "path": "/document/nodes/1/config", "op": "equals", "value": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"at": "apply", "path": "/document/nodes/1/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/2", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/2/id", "op": "equals", "value": "e"}, {"at": "apply", "path": "/document/nodes/2/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/2/name", "op": "equals", "value": "End"}, {"at": "apply", "path": "/document/nodes/2/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/2/position", "op": "present"}]}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.removenode-cascades-attached-edges",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#removeNode cascades attached edges"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "removeNode", "id": "a"}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "equals", "value": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": []}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "length", "value": 5}, {"at": "apply", "path": "/document/id", "op": "equals", "value": "orders"}, {"at": "apply", "path": "/document/name", "op": "equals", "value": "Orders"}, {"at": "apply", "path": "/document/version", "op": "equals", "value": 1}, {"at": "apply", "path": "/document/edges", "op": "equals", "value": []}, {"at": "apply", "path": "/document/nodes", "op": "length", "value": 2}, {"at": "apply", "path": "/document/nodes/0", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/0/id", "op": "equals", "value": "s"}, {"at": "apply", "path": "/document/nodes/0/type", "op": "equals", "value": "start"}, {"at": "apply", "path": "/document/nodes/0/name", "op": "equals", "value": "Start"}, {"at": "apply", "path": "/document/nodes/0/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/0/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/1", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/1/id", "op": "equals", "value": "e"}, {"at": "apply", "path": "/document/nodes/1/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/1/name", "op": "equals", "value": "End"}, {"at": "apply", "path": "/document/nodes/1/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/1/position", "op": "present"}]}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.ops-apply-in-order-and-updateedge-unset-removes-a-field",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#ops apply in order and updateEdge unset removes a field"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "updateEdge", "id": "ae", "patch": {"condition": "true", "label": "yes"}}, {"op": "updateEdge", "id": "ae", "unset": ["condition"], "patch": {}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "equals", "value": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false, "label": "yes"}]}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "length", "value": 5}, {"at": "apply", "path": "/document/id", "op": "equals", "value": "orders"}, {"at": "apply", "path": "/document/name", "op": "equals", "value": "Orders"}, {"at": "apply", "path": "/document/version", "op": "equals", "value": 1}, {"at": "apply", "path": "/document/edges", "op": "equals", "value": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false, "label": "yes"}]}, {"at": "apply", "path": "/document/nodes", "op": "length", "value": 3}, {"at": "apply", "path": "/document/nodes/0", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/0/id", "op": "equals", "value": "s"}, {"at": "apply", "path": "/document/nodes/0/type", "op": "equals", "value": "start"}, {"at": "apply", "path": "/document/nodes/0/name", "op": "equals", "value": "Start"}, {"at": "apply", "path": "/document/nodes/0/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/0/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/1", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/1/id", "op": "equals", "value": "a"}, {"at": "apply", "path": "/document/nodes/1/type", "op": "equals", "value": "action"}, {"at": "apply", "path": "/document/nodes/1/name", "op": "equals", "value": "Call"}, {"at": "apply", "path": "/document/nodes/1/config", "op": "equals", "value": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"at": "apply", "path": "/document/nodes/1/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/2", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/2/id", "op": "equals", "value": "e"}, {"at": "apply", "path": "/document/nodes/2/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/2/name", "op": "equals", "value": "End"}, {"at": "apply", "path": "/document/nodes/2/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/2/position", "op": "present"}]}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.metadata-patch",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#metadata patch"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "metadata", "patch": {"name": "Orders v2", "description": "Handles orders", "version": 2}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "equals", "value": {"id": "orders", "name": "Orders v2", "version": 2, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}], "description": "Handles orders"}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "length", "value": 6}, {"at": "apply", "path": "/document/id", "op": "equals", "value": "orders"}, {"at": "apply", "path": "/document/name", "op": "equals", "value": "Orders v2"}, {"at": "apply", "path": "/document/version", "op": "equals", "value": 2}, {"at": "apply", "path": "/document/edges", "op": "equals", "value": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, {"at": "apply", "path": "/document/description", "op": "equals", "value": "Handles orders"}, {"at": "apply", "path": "/document/nodes", "op": "length", "value": 3}, {"at": "apply", "path": "/document/nodes/0", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/0/id", "op": "equals", "value": "s"}, {"at": "apply", "path": "/document/nodes/0/type", "op": "equals", "value": "start"}, {"at": "apply", "path": "/document/nodes/0/name", "op": "equals", "value": "Start"}, {"at": "apply", "path": "/document/nodes/0/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/0/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/1", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/1/id", "op": "equals", "value": "a"}, {"at": "apply", "path": "/document/nodes/1/type", "op": "equals", "value": "action"}, {"at": "apply", "path": "/document/nodes/1/name", "op": "equals", "value": "Call"}, {"at": "apply", "path": "/document/nodes/1/config", "op": "equals", "value": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"at": "apply", "path": "/document/nodes/1/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/2", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/2/id", "op": "equals", "value": "e"}, {"at": "apply", "path": "/document/nodes/2/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/2/name", "op": "equals", "value": "End"}, {"at": "apply", "path": "/document/nodes/2/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/2/position", "op": "present"}]}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.later-ops-see-earlier-ops",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#later ops see earlier ops"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "addNode", "node": {"id": "x", "type": "end", "name": "Alt", "config": {}}}, {"op": "renameNode", "id": "x", "newId": "y"}, {"op": "addEdge", "edge": {"id": "sy", "source": "s", "target": "y", "priority": 1, "isDefault": false}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "absent"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "equals", "value": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}, {"id": "y", "type": "end", "name": "Alt", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}, {"id": "sy", "source": "s", "target": "y", "priority": 1, "isDefault": false}]}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-change-set-layout", "assertions": [{"at": "apply", "path": "/document", "op": "length", "value": 5}, {"at": "apply", "path": "/document/id", "op": "equals", "value": "orders"}, {"at": "apply", "path": "/document/name", "op": "equals", "value": "Orders"}, {"at": "apply", "path": "/document/version", "op": "equals", "value": 1}, {"at": "apply", "path": "/document/edges", "op": "equals", "value": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}, {"id": "sy", "source": "s", "target": "y", "priority": 1, "isDefault": false}]}, {"at": "apply", "path": "/document/nodes", "op": "length", "value": 4}, {"at": "apply", "path": "/document/nodes/0", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/0/id", "op": "equals", "value": "s"}, {"at": "apply", "path": "/document/nodes/0/type", "op": "equals", "value": "start"}, {"at": "apply", "path": "/document/nodes/0/name", "op": "equals", "value": "Start"}, {"at": "apply", "path": "/document/nodes/0/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/0/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/1", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/1/id", "op": "equals", "value": "a"}, {"at": "apply", "path": "/document/nodes/1/type", "op": "equals", "value": "action"}, {"at": "apply", "path": "/document/nodes/1/name", "op": "equals", "value": "Call"}, {"at": "apply", "path": "/document/nodes/1/config", "op": "equals", "value": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"at": "apply", "path": "/document/nodes/1/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/2", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/2/id", "op": "equals", "value": "e"}, {"at": "apply", "path": "/document/nodes/2/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/2/name", "op": "equals", "value": "End"}, {"at": "apply", "path": "/document/nodes/2/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/2/position", "op": "present"}, {"at": "apply", "path": "/document/nodes/3", "op": "length", "value": 5}, {"at": "apply", "path": "/document/nodes/3/id", "op": "equals", "value": "y"}, {"at": "apply", "path": "/document/nodes/3/type", "op": "equals", "value": "end"}, {"at": "apply", "path": "/document/nodes/3/name", "op": "equals", "value": "Alt"}, {"at": "apply", "path": "/document/nodes/3/config", "op": "equals", "value": {}}, {"at": "apply", "path": "/document/nodes/3/position", "op": "present"}]}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.updatenode-on-a-missing-node",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#updateNode on a missing node"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "updateNode", "id": "nope", "patch": {"name": "X"}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "target-missing"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.removeedge-on-a-missing-edge",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#removeEdge on a missing edge"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "removeEdge", "id": "nope"}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "target-missing"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.addnode-with-an-existing-id",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#addNode with an existing id"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "addNode", "node": {"id": "a", "type": "end", "name": "Dup", "config": {}}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "duplicate-id"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.renamenode-onto-an-existing-id",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#renameNode onto an existing id"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "renameNode", "id": "a", "newId": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "duplicate-id"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.addedge-to-a-missing-node-is-atomic",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#addEdge to a missing node is atomic"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "removeEdge", "id": "ae"}, {"op": "addEdge", "edge": {"id": "ag", "source": "a", "target": "ghost", "priority": 0, "isDefault": false}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "edge-endpoint-missing"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/1"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.updateedge-retargets-to-a-missing-node",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#updateEdge retargets to a missing node"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "updateEdge", "id": "ae", "patch": {"target": "ghost"}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "edge-endpoint-missing"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.unknown-op",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#unknown op"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "explode", "id": "a"}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.key-in-both-patch-and-unset",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#key in both patch and unset"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "updateNode", "id": "a", "patch": {"config": {"timeout": "PT1S"}}, "unset": ["timeout"]}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.addnode-with-an-unknown-node-type",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#addNode with an unknown node type"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "addNode", "node": {"id": "r", "type": "robot", "name": "R", "config": {}}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.updateedge-patch-may-not-change-id",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#updateEdge patch may not change id"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "updateEdge", "id": "ae", "patch": {"id": "zz"}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.updateedge-may-not-unset-a-required-field",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#updateEdge may not unset a required field"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "updateEdge", "id": "ae", "patch": {}, "unset": ["priority"]}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.metadata-patch-may-not-change-id",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#metadata patch may not change id"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282", "author": "agent:test", "summary": "t", "ops": [{"op": "metadata", "patch": {"id": "other"}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:be09f58ebebd511d5c059d519e7ed567da527513043b76db0221778780d36282"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.stale-base-revision",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#stale base revision"],
+            "program": [
+                {"id": "apply", "op": "applyChanges", "document": {"id": "orders", "name": "Orders", "version": 1, "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "a", "type": "action", "name": "Call", "config": {"actionType": "http", "inputs": {"url": "context.url", "method": "GET"}, "timeout": "PT5S"}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}, "changeSet": {"id": "cs", "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000", "author": "agent:test", "summary": "t", "ops": [{"op": "removeEdge", "id": "ae"}]}}
+            ],
+            "assertions": [
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "stale"}},
+                {"at": "apply", "path": "/error/field", "op": "absent"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.string-id-does-not-match-a-numeric-node-id",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#string id does not match a numeric node id"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "numeric", "name": "Numeric ids", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": 5, "type": "end", "name": "End", "config": {}}], "edges": []}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "numeric", "name": "Numeric ids", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": 5, "type": "end", "name": "End", "config": {}}], "edges": []}, "changeSet": {"id": "cs", "baseRevision": "sha256:dfb79770e4f9626d31c6c688c46b1fe8704dbb749258171e37983566a8a13f5a", "author": "agent:test", "summary": "t", "ops": [{"op": "removeNode", "id": "5"}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:dfb79770e4f9626d31c6c688c46b1fe8704dbb749258171e37983566a8a13f5a"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "target-missing"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.edge-endpoint-string-does-not-match-a-numeric-node-id",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/changesets.json#edge endpoint string does not match a numeric node id"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "numeric", "name": "Numeric ids", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": 5, "type": "end", "name": "End", "config": {}}], "edges": []}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "numeric", "name": "Numeric ids", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": 5, "type": "end", "name": "End", "config": {}}], "edges": []}, "changeSet": {"id": "cs", "baseRevision": "sha256:dfb79770e4f9626d31c6c688c46b1fe8704dbb749258171e37983566a8a13f5a", "author": "agent:test", "summary": "t", "ops": [{"op": "addEdge", "edge": {"id": "s5", "source": "s", "target": "5", "priority": 0, "isDefault": false}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:dfb79770e4f9626d31c6c688c46b1fe8704dbb749258171e37983566a8a13f5a"},
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "edge-endpoint-missing"}},
+                {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.missing-ops-is-malformed",
+            "description": "A change set without ops is rejected as malformed with no op index.",
+            "requires": ["document-tools-v1"],
+            "provenance": ["ui/src/changeset/applyChangeSet.test.ts#applyChangeSet > rejects a change set without ops as malformed with no opIndex"],
+            "program": [
+                {"id": "apply", "op": "applyChanges", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}, "changeSet": {"id": "x"}}
+            ],
+            "assertions": [
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "apply", "path": "/error/field", "op": "absent"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.non-object-is-malformed",
+            "description": "A non-object change set is malformed (never stale), with no op index.",
+            "requires": ["document-tools-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/changeset/ChangeSetConformanceTest.java#ChangeSetConformanceTest.nonObjectChangeSetIsMalformed", "ui/src/changeset/applyChangeSet.test.ts#applyChangeSetChecked > reports a non-object change set as malformed rather than stale"],
+            "program": [
+                {"id": "string", "op": "applyChanges", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}, "changeSet": "x"},
+                {"id": "array", "op": "applyChanges", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}, "changeSet": []},
+                {"id": "number", "op": "applyChanges", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}, "changeSet": 3}
+            ],
+            "assertions": [
+                {"at": "string", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "string", "path": "/error/field", "op": "absent"},
+                {"at": "array", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "array", "path": "/error/field", "op": "absent"},
+                {"at": "number", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "number", "path": "/error/field", "op": "absent"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.matching-base-revision-applies",
+            "requires": ["document-tools-v1"],
+            "provenance": ["ui/src/changeset/applyChangeSet.test.ts#applyChangeSetChecked > applies when the base revision matches and rejects as stale otherwise"],
+            "program": [
+                {"id": "base", "op": "revision", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}},
+                {"id": "apply", "op": "applyChanges", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}, "changeSet": {"id": "cs", "baseRevision": "sha256:979b0f6659cc68186a0c8ed82f4e0599f8390f50b0cae5f718988ea133689a3a", "author": "agent:test", "summary": "t", "ops": [{"op": "metadata", "patch": {"name": "Renamed"}}]}}
+            ],
+            "assertions": [
+                {"at": "base", "path": "/revision", "op": "equals", "value": "sha256:979b0f6659cc68186a0c8ed82f4e0599f8390f50b0cae5f718988ea133689a3a"},
+                {"at": "apply", "path": "/error", "op": "absent"},
+                {"at": "apply", "path": "/document/name", "op": "equals", "value": "Renamed"}
+            ]
+        },
+        {
+            "id": "document-tools.revision.layout-only-edits-keep-the-revision",
+            "description": "Moving, removing or reordering layout and keys leaves the content revision unchanged.",
+            "requires": ["document-tools-v1"],
+            "provenance": ["conformance/tck/v1 case document-tools.revision.key-order-and-positions-do-not-matter"],
+            "program": [
+                {"id": "moved", "op": "revision", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}, "position": {"x": 0, "y": 999}}, {"id": "e", "type": "end", "name": "End", "config": {}, "position": {"x": -5, "y": 999}}], "edges": [{"id": "se", "source": "s", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "unpositioned", "op": "revision", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "se", "source": "s", "target": "e", "priority": 0, "isDefault": false}]}},
+                {"id": "reordered", "op": "revision", "document": {"edges": [{"id": "se", "isDefault": false, "priority": 0, "source": "s", "target": "e"}], "id": "w", "name": "W", "nodes": [{"config": {}, "id": "s", "name": "Start", "position": {"x": 10, "y": 20}, "type": "start"}, {"config": {}, "id": "e", "name": "End", "position": {"x": 300, "y": 20}, "type": "end"}]}}
+            ],
+            "assertions": [
+                {"at": "moved", "path": "/revision", "op": "equals", "value": "sha256:e09ffb8ddf410850689c559223eab3d60b3ab7686e2f5f56f7133bce0f53f357"},
+                {"at": "unpositioned", "path": "/revision", "op": "equals", "value": "sha256:e09ffb8ddf410850689c559223eab3d60b3ab7686e2f5f56f7133bce0f53f357"},
+                {"at": "reordered", "path": "/revision", "op": "equals", "value": "sha256:e09ffb8ddf410850689c559223eab3d60b3ab7686e2f5f56f7133bce0f53f357"}
+            ]
+        }
+    ]
+}

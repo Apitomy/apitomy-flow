@@ -1,0 +1,209 @@
+from lib import *
+
+T = "WorkflowEngineHumanTaskTitleTest"
+B = "WorkflowEngineHumanTaskBodyTest"
+HI = "WorkflowEngineHistoryInputTest"
+RP = ["routing-pending-v1"]
+H = ["runtime-host-v1"]
+
+
+def task_wf(**config):
+    task = {"id": "task", "name": "Review Task", "type": "human-task", "config": config, "position": POS}
+    return wf([start(), task, end()], [edge("e1", "start", "task"), edge("e2", "task", "end")], "wf")
+
+
+TITLES = [  # slug, title config (None = absent), context, expected, provenance method
+    ("expression", "'Review ' += context.cveId", {"cveId": "CVE-2024-1234"}, "Review CVE-2024-1234",
+     "resolvesTitleExpressionAgainstContext"),
+    ("number-result", "context.count", {"count": 42}, "42", "convertsNonStringResultsToText"),
+    ("absent", None, {}, "Review Task", "fallsBackToNodeNameWhenAbsentOrBlank"),
+    ("blank", "  ", {}, "Review Task", "fallsBackToNodeNameWhenAbsentOrBlank"),
+    ("null-operand-failure", "'Review ' += context.missing", {}, "Review Task", "fallsBackToNodeNameWhenExpressionFailsOrIsNull"),
+    ("null-result", "context.missing", {}, "Review Task", "fallsBackToNodeNameWhenExpressionFailsOrIsNull"),
+    ("unparseable", "'unterminated", {}, "Review Task", "fallsBackToNodeNameWhenExpressionFailsOrIsNull"),
+]
+
+BODIES = [  # slug, description, body, context, expected body, provenance method
+    ("markdown-interpolation", "Do it", "## Review ${context.cveId}\n\nSeverity: **${context.severity}**",
+     {"cveId": "CVE-1", "severity": "high"}, "## Review CVE-1\n\nSeverity: **high**", "interpolatesEmbeddedExpressionsIntoMarkdown"),
+    ("literal", None, "# Plain *markdown*", {}, "# Plain *markdown*", "returnsLiteralBodyUnchanged"),
+    ("number-result", None, "Count: ${context.count}", {"count": 42}, "Count: 42", "convertsNonStringResultsToText"),
+    ("braces-and-quotes", None, "${'a}b'} ${context.v}", {"v": "x"}, "a}b x", "handlesBracesAndQuotesInsideExpressions"),
+    ("null-result-is-empty", "Do it", "A: ${context.missing}, B: ${context.v}", {"v": "ok"}, "A: , B: ok",
+     "replacesFailingOrNullExpressionsWithEmptyString"),
+    ("failure-is-empty", "Do it", "X ${'a' += context.missing} Y", {}, "X  Y", "replacesFailingOrNullExpressionsWithEmptyString"),
+    ("absent-falls-back-to-description", "Do it", None, {}, "Do it", "fallsBackToDescriptionWhenAbsentOrBlank"),
+    ("blank-falls-back-to-description", "Do it", "   ", {}, "Do it", "fallsBackToDescriptionWhenAbsentOrBlank"),
+    ("absent-without-description", None, None, {}, None, "fallsBackToDescriptionWhenAbsentOrBlank"),
+    ("unparseable-falls-back-to-description", "Do it", "Hello ${context.name", {"name": "x"}, "Do it",
+     "fallsBackToDescriptionWhenTemplateCannotBeParsed"),
+]
+
+
+def cases():
+    cs = []
+    for slug, title, context, expected, method in TITLES:
+        config = {"description": "Do it"}
+        if title is not None:
+            config["title"] = title
+        program = [cmd_start(task_wf(**config), context)]
+        cs.append(case(
+            f"history.title.{slug}",
+            RP, program, [status("start", "waiting"), eq("start", "/state/history/1/title", expected)],
+            description="The human-task title is resolved at entry and recorded on the visit; absent, blank, failing or null titles fall back to the node name.",
+            provenance=[src(T, method)]))
+        cs.append(case(
+            f"history.title.{slug}.info",
+            H, program + [cmd_info("info", "human-task")],
+            [eq("info", "/info/title", expected), eq("info", "/info/nodeName", "Review Task")],
+            provenance=[src(T, method)]))
+    for slug, description, body, context, expected, method in BODIES:
+        config = {}
+        if description is not None:
+            config["description"] = description
+        if body is not None:
+            config["body"] = body
+        program = [cmd_start(task_wf(**config), context)]
+        recorded = expected if body is not None and body.strip() else None
+        cs.append(case(
+            f"history.body.{slug}",
+            RP, program,
+            [status("start", "waiting"),
+             eq("start", "/state/history/1/body", recorded) if recorded is not None else absent("start", "/state/history/1/body")],
+            description="A configured body is rendered at entry and recorded on the visit; without a configured body nothing is recorded.",
+            provenance=[src(B, method)]))
+        cs.append(case(
+            f"history.body.{slug}.info",
+            H, program + [cmd_info("info", "human-task")],
+            [eq("info", "/info/body", expected), eq("info", "/info/description", description)],
+            provenance=[src(B, method)]))
+    scalars = {"flag": True, "dec": 1.5, "big": 10000000, "v": "x"}
+    body = "E \\${literal} ${context.v} | B ${context.flag} | D ${context.dec} | N ${context.big}"
+    cs.append(case(
+        "history.body.escaped-delimiter-and-scalar-rendering",
+        RP, [cmd_start(task_wf(description="d", body=body, title="context.flag"), scalars)],
+        [eq("start", "/state/history/1/body", "E ${literal} x | B true | D 1.5 | N 10000000"),
+         eq("start", "/state/history/1/title", "true")],
+        description="A backslash escapes the template delimiter; booleans and numbers render as their JSON text."))
+    containers = {"obj": {"a": 1, "b": "x"}, "arr": [1, "two", None], "nested": {"k": {"z": [1]}}}
+    program = [cmd_start(task_wf(description="d", body="O ${context.obj} | A ${context.arr} | M ${context.nested}",
+                                 title="context.arr"), containers)]
+    java = [eq("start", "/state/history/1/body", "O {a=1, b=x} | A [1, two, null] | M {k={z=[1]}}"),
+            eq("start", "/state/history/1/title", "[1, two, null]")]
+    compact = [eq("start", "/state/history/1/body", 'O {"a":1,"b":"x"} | A [1,"two",null] | M {"k":{"z":[1]}}'),
+               eq("start", "/state/history/1/title", '[1,"two",null]')]
+    cs.append(case(
+        "history.body.container-rendering",
+        RP, program, [status("start", "waiting")],
+        description="Objects and arrays embedded in a title/body render with Java String.valueOf text in Java and compact JSON in the browser and Python.",
+        variants=[variant(["java-runtime-v1"], "java-container-text-rendering", java),
+                  variant(["browser-simulation-v1", "python-runtime-v1"], "java-container-text-rendering", compact)]))
+    cs.append(case(
+        "history.body.container-rendering.info",
+        H, program + [cmd_info("info", "human-task")], [eq("info", "/info/nodeId", "task")],
+        variants=[variant(["java-runtime-v1"], "java-container-text-rendering",
+                          [eq("info", "/info/body", "O {a=1, b=x} | A [1, two, null] | M {k={z=[1]}}"),
+                           eq("info", "/info/title", "[1, two, null]")]),
+                  variant(["python-runtime-v1"], "java-container-text-rendering",
+                          [eq("info", "/info/body", 'O {"a":1,"b":"x"} | A [1,"two",null] | M {"k":{"z":[1]}}'),
+                           eq("info", "/info/title", '[1,"two",null]')])]))
+    # ---------------------------------------------------------------- capture on the correct visit
+    titled = wf([start(), {"id": "titled", "name": "Titled", "type": "human-task",
+                           "config": {"title": "'Review ' += context.id", "body": "Item ${context.id}", "description": "d"},
+                           "position": POS},
+                 {"id": "untitled", "name": "Untitled", "type": "human-task", "config": {"description": "d"}, "position": POS},
+                 end()],
+                [edge("e1", "start", "titled"), edge("e2", "titled", "untitled"), edge("e3", "untitled", "end")], "wf")
+    cs.append(case(
+        "history.title-and-body.captured-at-entry-per-node",
+        RP, [cmd_start(titled, {"id": "A-1"}), cmd_complete("second", None, output={"id": "B-2"})],
+        flat(visits("second", ["start", "titled", "untitled"]),
+             eq("second", "/state/history/1/title", "Review A-1"), eq("second", "/state/history/1/body", "Item A-1"),
+             eq("second", "/state/history/2/title", "Untitled"), absent("second", "/state/history/2/body"),
+             absent("second", "/state/history/0/title"), absent("second", "/state/history/0/body"),
+             eq("second", "/state/context", {"id": "B-2"})),
+        description="Title and body are captured at entry: later context changes do not rewrite an earlier visit.",
+        provenance=[src(T, "recordsComputedTitleOnTheHumanTaskHistoryEntryOnly"),
+                    src(B, "recordsResolvedBodyOnHistoryOnlyWhenABodyIsConfigured")]))
+    loop = wf([start(), {"id": "task", "name": "Task", "type": "human-task",
+                         "config": {"title": "'Pass ' += context.pass", "body": "Pass ${context.pass}"}, "position": POS},
+               end()],
+              [edge("e1", "start", "task"), edge("again", "task", "task", "context.pass < 3", 0),
+               edge("done", "task", "end", default=True)], "wf")
+    cs.append(case(
+        "history.title-and-body.loop-visits-capture-their-own-values",
+        RP, [cmd_start(loop, {"pass": 1}), cmd_complete("p2", "task", output={"pass": 2}),
+             cmd_complete("p3", "task", output={"pass": 3})],
+        flat(visits("p3", ["start", "task", "task", "end"]),
+             eq("p3", "/state/history/1/title", "Pass 1"), eq("p3", "/state/history/2/title", "Pass 2"),
+             eq("p3", "/state/history/1/body", "Pass 1"), eq("p3", "/state/history/2/body", "Pass 2"),
+             eq("p3", "/state/history/1/output", {"pass": 2}), eq("p3", "/state/history/2/output", {"pass": 3})),
+        description="Each loop visit records the title/body rendered from the context at that entry."))
+    loop_in = wf([start(), {"id": "task", "name": "Task", "type": "human-task",
+                            "config": {"title": "'Pass ' += context.pass", "body": "Pass ${context.pass}",
+                                       "inputs": {"p": "context.pass"}}, "position": POS},
+                  end()],
+                 [edge("e1", "start", "task"), edge("again", "task", "task", "context.pass < 3", 0),
+                  edge("done", "task", "end", default=True)], "wf")
+    cs.append(case(
+        "history.title-and-body.info-reflects-current-context-across-loop-visits",
+        RP + H, [cmd_start(loop_in, {"pass": 1}), cmd_info("i1", "human-task"),
+                 cmd_complete("p2", "task", output={"pass": 2}),
+                 cmd_complete("drift", "task", status="pending", output={"pass": 9}),
+                 cmd_info("i2", "human-task")],
+        flat(eq("i1", "/info/title", "Pass 1"), eq("i1", "/info/body", "Pass 1"), eq("i1", "/info/inputs", {"p": 1}),
+             visits("drift", ["start", "task", "task"]),
+             eq("drift", "/state/context", {"pass": 9}),
+             eq("drift", "/state/history/1/title", "Pass 1"), eq("drift", "/state/history/1/body", "Pass 1"),
+             eq("drift", "/state/history/1/input", {"p": 1}),
+             eq("drift", "/state/history/2/title", "Pass 2"), eq("drift", "/state/history/2/body", "Pass 2"),
+             eq("drift", "/state/history/2/input", {"p": 2}),
+             eq("i2", "/info/title", "Pass 9"), eq("i2", "/info/body", "Pass 9"), eq("i2", "/info/inputs", {"p": 9})),
+        description="Each loop visit keeps its entry-time title, body and inputs; info resolves against the current "
+                    "context after a pending completion changes it."))
+    # ---------------------------------------------------------------- recorded inputs
+    inputs_wf = wf([{"id": "start", "name": "Start", "type": "start", "config": {"inputs": [inp("id")]}, "position": POS},
+                    {"id": "action", "name": "Action", "type": "action",
+                     "config": {"actionType": "overwrite", "inputs": {"theId": "context.id", "limit": 5}}, "position": POS},
+                    {"id": "task", "name": "Task", "type": "human-task", "config": {"inputs": {"theId": "context.id"}},
+                     "position": POS}, end()],
+                   [edge("e1", "start", "action"), edge("e2", "action", "task"), edge("e3", "task", "end")], "wf")
+    cs.append(case(
+        "history.inputs.start-action-and-human-inputs-as-of-entry",
+        H, [cmd_start(inputs_wf, {"id": "original", "extra": 1}), cmd_complete("done", None, output={})],
+        flat(eq("done", "/state/context", {"id": "changed", "extra": 1}),
+             eq("done", "/state/history/0/input", {"id": "original"}),
+             eq("done", "/state/history/1/input", {"theId": "original", "limit": 5}),
+             eq("done", "/state/history/2/input", {"theId": "changed"}), absent("done", "/state/history/3/input"),
+             eq("start", "/executorCalls/0/inputs", {"theId": "original", "limit": 5})),
+        description="START records declared values only; ACTION and HUMAN_TASK visits record inputs resolved at their own entry.",
+        host={"executors": {"overwrite": script(result("completed", {"id": "changed"}))}},
+        provenance=[src(HI, "recordsStartAndActionInputsAsOfEntry")]))
+    bad = wf([start(), {"id": "task", "name": "Task", "type": "human-task",
+                        "config": {"inputs": {"bad": "this is not valid !!!"}}, "position": POS}, end()],
+             [edge("e1", "start", "task"), edge("e2", "task", "end")], "wf")
+    cs.append(case(
+        "history.inputs.unresolvable-inputs-record-nothing",
+        H, [cmd_start(bad, {})],
+        [absent("start", "/state/history/1/input"), absent("start", "/state/history/0/input"),
+         eq("start", "/state/history/1/nodeId", "task")],
+        provenance=[src(HI, "unresolvableInputsRecordNothing")]))
+    cs.append(case(
+        "history.inputs.preserved-through-wire-round-trip",
+        ["runtime-host-v1", "runtime-wire-v1"],
+        [cmd_start(inputs_wf, {"id": "original", "extra": 1}), {"id": "persist", "op": "roundTrip"},
+         cmd_complete("done", None, output={})],
+        flat(eq("persist", "/state/history/1/input", {"theId": "original", "limit": 5}),
+             eq("persist", "/state/history/2/input", {"theId": "changed"}),
+             eq("done", "/state/history/0/input", {"id": "original"}), eq("done", "/state/history/2/input", {"theId": "changed"}),
+             eq("done", "/state/history/2/title", "Task")),
+        host={"executors": {"overwrite": script(result("completed", {"id": "changed"}))}},
+        provenance=[src(HI, "recordsStartAndActionInputsAsOfEntry")]))
+    cs.append(case(
+        "history.title-and-body.preserved-through-wire-round-trip",
+        ["routing-pending-v1"],
+        [cmd_start(titled, {"id": "A-1"}), {"id": "persist", "op": "roundTrip"},
+         cmd_complete("second", None, output={"id": "B-2"})],
+        [eq("persist", "/state/history/1/title", "Review A-1"), eq("persist", "/state/history/1/body", "Item A-1"),
+         eq("second", "/state/history/1/title", "Review A-1"), eq("second", "/state/history/1/body", "Item A-1")]))
+    return cs

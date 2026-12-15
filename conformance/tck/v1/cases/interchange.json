@@ -1,0 +1,4368 @@
+{
+    "schemaVersion": 1,
+    "description": "Runtime wire interchange cases: each program is exported by one runtime adapter and the interchange continuation runs on the importing adapter (flow-tck interchange).",
+    "cases": [
+        {
+            "id": "interchange.routing.receive-event-mapping",
+            "description": "Parked receive-event resumed on the destination maps event fields into context.",
+            "requires": [
+                "routing-pending-v1",
+                "parallel-v1",
+                "runtime-host-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "conformance/tck/v1 case parallel.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals (split after 'persist1')"
+            ],
+            "program": [
+                {
+                    "id": "start",
+                    "op": "start",
+                    "workflow": {
+                        "id": "shared",
+                        "name": "Shared",
+                        "version": 1,
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {
+                                    "inputs": []
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "event",
+                                "name": "Event",
+                                "type": "receive-event",
+                                "config": {
+                                    "eventType": "test",
+                                    "outputs": [
+                                        {
+                                            "contextKey": "total",
+                                            "expression": "event.amount + context.offset"
+                                        },
+                                        {
+                                            "contextKey": "optional",
+                                            "expression": "null"
+                                        },
+                                        {
+                                            "contextKey": "old",
+                                            "expression": "context.total"
+                                        }
+                                    ]
+                                },
+                                "position": {
+                                    "x": 100,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "fork",
+                                "name": "Fork",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "pending",
+                                    "inputs": {
+                                        "number": 42,
+                                        "boolean": false,
+                                        "object": {
+                                            "nested": null
+                                        },
+                                        "array": [
+                                            1,
+                                            null
+                                        ],
+                                        "expression": "context.total"
+                                    },
+                                    "outputs": [],
+                                    "hostExtension": {
+                                        "keep": true
+                                    }
+                                },
+                                "position": {
+                                    "x": 200,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "left",
+                                "name": "Left",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "Left",
+                                    "outputs": [
+                                        {
+                                            "name": "answer",
+                                            "contextKey": "leftAnswer",
+                                            "type": "boolean"
+                                        }
+                                    ]
+                                },
+                                "position": {
+                                    "x": 300,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "right",
+                                "name": "Right",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "Right",
+                                    "outputs": [
+                                        {
+                                            "name": "answer",
+                                            "contextKey": "rightAnswer",
+                                            "type": "number"
+                                        }
+                                    ]
+                                },
+                                "position": {
+                                    "x": 300,
+                                    "y": 100
+                                }
+                            },
+                            {
+                                "id": "join",
+                                "name": "Join",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "pending",
+                                    "outputs": []
+                                },
+                                "position": {
+                                    "x": 400,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 500,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "begin",
+                                "source": "start",
+                                "target": "event",
+                                "priority": 0
+                            },
+                            {
+                                "id": "mapped",
+                                "source": "event",
+                                "target": "fork",
+                                "priority": 0
+                            },
+                            {
+                                "id": "fork-left",
+                                "source": "fork",
+                                "target": "left",
+                                "priority": 0
+                            },
+                            {
+                                "id": "fork-right",
+                                "source": "fork",
+                                "target": "right",
+                                "priority": 1
+                            },
+                            {
+                                "id": "left-join",
+                                "source": "left",
+                                "target": "join",
+                                "priority": 0
+                            },
+                            {
+                                "id": "right-join",
+                                "source": "right",
+                                "target": "join",
+                                "priority": 0
+                            },
+                            {
+                                "id": "done",
+                                "source": "join",
+                                "target": "end",
+                                "priority": 0
+                            }
+                        ]
+                    },
+                    "context": {
+                        "offset": 2,
+                        "total": 10
+                    },
+                    "parkActions": true
+                },
+                {
+                    "id": "persist0",
+                    "op": "roundTrip"
+                },
+                {
+                    "id": "persist1",
+                    "op": "roundTrip"
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "persist0",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/activeBranches",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "branchId": "root",
+                            "nodeId": "event"
+                        }
+                    ]
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/joinArrivals",
+                    "op": "equals",
+                    "value": {}
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/context",
+                    "op": "equals",
+                    "value": {
+                        "offset": 2,
+                        "total": 10
+                    }
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/history",
+                    "op": "length",
+                    "value": 2
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/history/0/nodeId",
+                    "op": "equals",
+                    "value": "start"
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/history/1/nodeId",
+                    "op": "equals",
+                    "value": "event"
+                }
+            ],
+            "interchange": {
+                "host": {
+                    "executors": {
+                        "pending": {
+                            "responses": [
+                                {
+                                    "kind": "result",
+                                    "status": "pending"
+                                }
+                            ],
+                            "repeatLast": true
+                        }
+                    }
+                },
+                "program": [
+                    {
+                        "id": "resume1",
+                        "op": "complete",
+                        "nodeId": "event",
+                        "result": {
+                            "status": "completed",
+                            "output": {
+                                "amount": 40
+                            }
+                        }
+                    },
+                    {
+                        "id": "persist2",
+                        "op": "roundTrip"
+                    },
+                    {
+                        "id": "resume2",
+                        "op": "complete",
+                        "nodeId": "fork",
+                        "result": {
+                            "status": "completed",
+                            "output": {}
+                        }
+                    },
+                    {
+                        "id": "persist3",
+                        "op": "roundTrip"
+                    },
+                    {
+                        "id": "resume3",
+                        "op": "complete",
+                        "nodeId": "right",
+                        "result": {
+                            "status": "completed",
+                            "output": {
+                                "answer": 7
+                            }
+                        }
+                    },
+                    {
+                        "id": "persist4",
+                        "op": "roundTrip"
+                    },
+                    {
+                        "id": "resume4",
+                        "op": "complete",
+                        "nodeId": "left",
+                        "result": {
+                            "status": "completed",
+                            "output": {
+                                "answer": false
+                            }
+                        }
+                    },
+                    {
+                        "id": "persist5",
+                        "op": "roundTrip"
+                    },
+                    {
+                        "id": "resume5",
+                        "op": "complete",
+                        "nodeId": "join",
+                        "result": {
+                            "status": "completed",
+                            "output": {}
+                        }
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "resume1",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "waiting"
+                    },
+                    {
+                        "at": "resume1",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "branchId": "root",
+                                "nodeId": "fork"
+                            }
+                        ]
+                    },
+                    {
+                        "at": "resume1",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "resume1",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "offset": 2,
+                            "total": 42,
+                            "optional": null,
+                            "old": 10
+                        }
+                    },
+                    {
+                        "at": "resume1",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 3
+                    },
+                    {
+                        "at": "resume1",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "resume1",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "event"
+                    },
+                    {
+                        "at": "resume1",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "fork"
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "waiting"
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "branchId": "root.0",
+                                "nodeId": "left"
+                            },
+                            {
+                                "branchId": "root.1",
+                                "nodeId": "right"
+                            }
+                        ]
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "offset": 2,
+                            "total": 42,
+                            "optional": null,
+                            "old": 10
+                        }
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 5
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "event"
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "fork"
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "left"
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "right"
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "waiting"
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "branchId": "root.0",
+                                "nodeId": "left"
+                            }
+                        ]
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {
+                            "join": [
+                                "right-join"
+                            ]
+                        }
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "offset": 2,
+                            "total": 42,
+                            "optional": null,
+                            "old": 10,
+                            "rightAnswer": 7
+                        }
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 5
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "event"
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "fork"
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "left"
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "right"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "waiting"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "branchId": "join#join",
+                                "nodeId": "join"
+                            }
+                        ]
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "offset": 2,
+                            "total": 42,
+                            "optional": null,
+                            "old": 10,
+                            "rightAnswer": 7,
+                            "leftAnswer": false
+                        }
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 6
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "event"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "fork"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "left"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "right"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/5/nodeId",
+                        "op": "equals",
+                        "value": "join"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "completed"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": []
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "offset": 2,
+                            "total": 42,
+                            "optional": null,
+                            "old": 10,
+                            "rightAnswer": 7,
+                            "leftAnswer": false
+                        }
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 7
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "event"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "fork"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "left"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "right"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/5/nodeId",
+                        "op": "equals",
+                        "value": "join"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/6/nodeId",
+                        "op": "equals",
+                        "value": "end"
+                    },
+                    {
+                        "at": "resume1",
+                        "path": "/executorCalls/0",
+                        "op": "containsFields",
+                        "value": {
+                            "actionType": "pending",
+                            "nodeId": "fork",
+                            "response": "result"
+                        }
+                    },
+                    {
+                        "at": "resume1",
+                        "path": "/executorCalls/0/inputs",
+                        "op": "equals",
+                        "value": {
+                            "number": 42,
+                            "boolean": false,
+                            "object": {
+                                "nested": null
+                            },
+                            "array": [
+                                1,
+                                null
+                            ],
+                            "expression": 42
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "interchange.routing.linear-pending-action",
+            "description": "A parked pending action exported after event delivery completes on the destination.",
+            "requires": [
+                "routing-pending-v1",
+                "parallel-v1",
+                "runtime-host-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "conformance/tck/v1 case parallel.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals (split after 'resume1')"
+            ],
+            "program": [
+                {
+                    "id": "start",
+                    "op": "start",
+                    "workflow": {
+                        "id": "shared",
+                        "name": "Shared",
+                        "version": 1,
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {
+                                    "inputs": []
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "event",
+                                "name": "Event",
+                                "type": "receive-event",
+                                "config": {
+                                    "eventType": "test",
+                                    "outputs": [
+                                        {
+                                            "contextKey": "total",
+                                            "expression": "event.amount + context.offset"
+                                        },
+                                        {
+                                            "contextKey": "optional",
+                                            "expression": "null"
+                                        },
+                                        {
+                                            "contextKey": "old",
+                                            "expression": "context.total"
+                                        }
+                                    ]
+                                },
+                                "position": {
+                                    "x": 100,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "fork",
+                                "name": "Fork",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "pending",
+                                    "inputs": {
+                                        "number": 42,
+                                        "boolean": false,
+                                        "object": {
+                                            "nested": null
+                                        },
+                                        "array": [
+                                            1,
+                                            null
+                                        ],
+                                        "expression": "context.total"
+                                    },
+                                    "outputs": [],
+                                    "hostExtension": {
+                                        "keep": true
+                                    }
+                                },
+                                "position": {
+                                    "x": 200,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "left",
+                                "name": "Left",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "Left",
+                                    "outputs": [
+                                        {
+                                            "name": "answer",
+                                            "contextKey": "leftAnswer",
+                                            "type": "boolean"
+                                        }
+                                    ]
+                                },
+                                "position": {
+                                    "x": 300,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "right",
+                                "name": "Right",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "Right",
+                                    "outputs": [
+                                        {
+                                            "name": "answer",
+                                            "contextKey": "rightAnswer",
+                                            "type": "number"
+                                        }
+                                    ]
+                                },
+                                "position": {
+                                    "x": 300,
+                                    "y": 100
+                                }
+                            },
+                            {
+                                "id": "join",
+                                "name": "Join",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "pending",
+                                    "outputs": []
+                                },
+                                "position": {
+                                    "x": 400,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 500,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "begin",
+                                "source": "start",
+                                "target": "event",
+                                "priority": 0
+                            },
+                            {
+                                "id": "mapped",
+                                "source": "event",
+                                "target": "fork",
+                                "priority": 0
+                            },
+                            {
+                                "id": "fork-left",
+                                "source": "fork",
+                                "target": "left",
+                                "priority": 0
+                            },
+                            {
+                                "id": "fork-right",
+                                "source": "fork",
+                                "target": "right",
+                                "priority": 1
+                            },
+                            {
+                                "id": "left-join",
+                                "source": "left",
+                                "target": "join",
+                                "priority": 0
+                            },
+                            {
+                                "id": "right-join",
+                                "source": "right",
+                                "target": "join",
+                                "priority": 0
+                            },
+                            {
+                                "id": "done",
+                                "source": "join",
+                                "target": "end",
+                                "priority": 0
+                            }
+                        ]
+                    },
+                    "context": {
+                        "offset": 2,
+                        "total": 10
+                    },
+                    "parkActions": true
+                },
+                {
+                    "id": "persist0",
+                    "op": "roundTrip"
+                },
+                {
+                    "id": "persist1",
+                    "op": "roundTrip"
+                },
+                {
+                    "id": "resume1",
+                    "op": "complete",
+                    "nodeId": "event",
+                    "result": {
+                        "status": "completed",
+                        "output": {
+                            "amount": 40
+                        }
+                    }
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "persist0",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/activeBranches",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "branchId": "root",
+                            "nodeId": "event"
+                        }
+                    ]
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/joinArrivals",
+                    "op": "equals",
+                    "value": {}
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/context",
+                    "op": "equals",
+                    "value": {
+                        "offset": 2,
+                        "total": 10
+                    }
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/history",
+                    "op": "length",
+                    "value": 2
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/history/0/nodeId",
+                    "op": "equals",
+                    "value": "start"
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/history/1/nodeId",
+                    "op": "equals",
+                    "value": "event"
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/activeBranches",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "branchId": "root",
+                            "nodeId": "fork"
+                        }
+                    ]
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/joinArrivals",
+                    "op": "equals",
+                    "value": {}
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/context",
+                    "op": "equals",
+                    "value": {
+                        "offset": 2,
+                        "total": 42,
+                        "optional": null,
+                        "old": 10
+                    }
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/history",
+                    "op": "length",
+                    "value": 3
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/history/0/nodeId",
+                    "op": "equals",
+                    "value": "start"
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/history/1/nodeId",
+                    "op": "equals",
+                    "value": "event"
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/history/2/nodeId",
+                    "op": "equals",
+                    "value": "fork"
+                },
+                {
+                    "at": "resume1",
+                    "path": "/executorCalls/0",
+                    "op": "containsFields",
+                    "value": {
+                        "actionType": "pending",
+                        "nodeId": "fork",
+                        "response": "result"
+                    }
+                },
+                {
+                    "at": "resume1",
+                    "path": "/executorCalls/0/inputs",
+                    "op": "equals",
+                    "value": {
+                        "number": 42,
+                        "boolean": false,
+                        "object": {
+                            "nested": null
+                        },
+                        "array": [
+                            1,
+                            null
+                        ],
+                        "expression": 42
+                    }
+                }
+            ],
+            "interchange": {
+                "host": {
+                    "executors": {
+                        "pending": {
+                            "responses": [
+                                {
+                                    "kind": "result",
+                                    "status": "pending"
+                                }
+                            ],
+                            "repeatLast": true
+                        }
+                    }
+                },
+                "program": [
+                    {
+                        "id": "persist2",
+                        "op": "roundTrip"
+                    },
+                    {
+                        "id": "resume2",
+                        "op": "complete",
+                        "nodeId": "fork",
+                        "result": {
+                            "status": "completed",
+                            "output": {}
+                        }
+                    },
+                    {
+                        "id": "persist3",
+                        "op": "roundTrip"
+                    },
+                    {
+                        "id": "resume3",
+                        "op": "complete",
+                        "nodeId": "right",
+                        "result": {
+                            "status": "completed",
+                            "output": {
+                                "answer": 7
+                            }
+                        }
+                    },
+                    {
+                        "id": "persist4",
+                        "op": "roundTrip"
+                    },
+                    {
+                        "id": "resume4",
+                        "op": "complete",
+                        "nodeId": "left",
+                        "result": {
+                            "status": "completed",
+                            "output": {
+                                "answer": false
+                            }
+                        }
+                    },
+                    {
+                        "id": "persist5",
+                        "op": "roundTrip"
+                    },
+                    {
+                        "id": "resume5",
+                        "op": "complete",
+                        "nodeId": "join",
+                        "result": {
+                            "status": "completed",
+                            "output": {}
+                        }
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "resume2",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "waiting"
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "branchId": "root.0",
+                                "nodeId": "left"
+                            },
+                            {
+                                "branchId": "root.1",
+                                "nodeId": "right"
+                            }
+                        ]
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "offset": 2,
+                            "total": 42,
+                            "optional": null,
+                            "old": 10
+                        }
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 5
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "event"
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "fork"
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "left"
+                    },
+                    {
+                        "at": "resume2",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "right"
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "waiting"
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "branchId": "root.0",
+                                "nodeId": "left"
+                            }
+                        ]
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {
+                            "join": [
+                                "right-join"
+                            ]
+                        }
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "offset": 2,
+                            "total": 42,
+                            "optional": null,
+                            "old": 10,
+                            "rightAnswer": 7
+                        }
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 5
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "event"
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "fork"
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "left"
+                    },
+                    {
+                        "at": "resume3",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "right"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "waiting"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "branchId": "join#join",
+                                "nodeId": "join"
+                            }
+                        ]
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "offset": 2,
+                            "total": 42,
+                            "optional": null,
+                            "old": 10,
+                            "rightAnswer": 7,
+                            "leftAnswer": false
+                        }
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 6
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "event"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "fork"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "left"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "right"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/5/nodeId",
+                        "op": "equals",
+                        "value": "join"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "completed"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": []
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "offset": 2,
+                            "total": 42,
+                            "optional": null,
+                            "old": 10,
+                            "rightAnswer": 7,
+                            "leftAnswer": false
+                        }
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 7
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "event"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "fork"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "left"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "right"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/5/nodeId",
+                        "op": "equals",
+                        "value": "join"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/6/nodeId",
+                        "op": "equals",
+                        "value": "end"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "interchange.routing.one-of-two-parallel-arrivals",
+            "description": "One recorded join arrival survives the wire; the second arrival releases the join.",
+            "requires": [
+                "routing-pending-v1",
+                "parallel-v1",
+                "runtime-host-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "conformance/tck/v1 case parallel.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals (split after 'resume3')"
+            ],
+            "program": [
+                {
+                    "id": "start",
+                    "op": "start",
+                    "workflow": {
+                        "id": "shared",
+                        "name": "Shared",
+                        "version": 1,
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {
+                                    "inputs": []
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "event",
+                                "name": "Event",
+                                "type": "receive-event",
+                                "config": {
+                                    "eventType": "test",
+                                    "outputs": [
+                                        {
+                                            "contextKey": "total",
+                                            "expression": "event.amount + context.offset"
+                                        },
+                                        {
+                                            "contextKey": "optional",
+                                            "expression": "null"
+                                        },
+                                        {
+                                            "contextKey": "old",
+                                            "expression": "context.total"
+                                        }
+                                    ]
+                                },
+                                "position": {
+                                    "x": 100,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "fork",
+                                "name": "Fork",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "pending",
+                                    "inputs": {
+                                        "number": 42,
+                                        "boolean": false,
+                                        "object": {
+                                            "nested": null
+                                        },
+                                        "array": [
+                                            1,
+                                            null
+                                        ],
+                                        "expression": "context.total"
+                                    },
+                                    "outputs": [],
+                                    "hostExtension": {
+                                        "keep": true
+                                    }
+                                },
+                                "position": {
+                                    "x": 200,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "left",
+                                "name": "Left",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "Left",
+                                    "outputs": [
+                                        {
+                                            "name": "answer",
+                                            "contextKey": "leftAnswer",
+                                            "type": "boolean"
+                                        }
+                                    ]
+                                },
+                                "position": {
+                                    "x": 300,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "right",
+                                "name": "Right",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "Right",
+                                    "outputs": [
+                                        {
+                                            "name": "answer",
+                                            "contextKey": "rightAnswer",
+                                            "type": "number"
+                                        }
+                                    ]
+                                },
+                                "position": {
+                                    "x": 300,
+                                    "y": 100
+                                }
+                            },
+                            {
+                                "id": "join",
+                                "name": "Join",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "pending",
+                                    "outputs": []
+                                },
+                                "position": {
+                                    "x": 400,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 500,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "begin",
+                                "source": "start",
+                                "target": "event",
+                                "priority": 0
+                            },
+                            {
+                                "id": "mapped",
+                                "source": "event",
+                                "target": "fork",
+                                "priority": 0
+                            },
+                            {
+                                "id": "fork-left",
+                                "source": "fork",
+                                "target": "left",
+                                "priority": 0
+                            },
+                            {
+                                "id": "fork-right",
+                                "source": "fork",
+                                "target": "right",
+                                "priority": 1
+                            },
+                            {
+                                "id": "left-join",
+                                "source": "left",
+                                "target": "join",
+                                "priority": 0
+                            },
+                            {
+                                "id": "right-join",
+                                "source": "right",
+                                "target": "join",
+                                "priority": 0
+                            },
+                            {
+                                "id": "done",
+                                "source": "join",
+                                "target": "end",
+                                "priority": 0
+                            }
+                        ]
+                    },
+                    "context": {
+                        "offset": 2,
+                        "total": 10
+                    },
+                    "parkActions": true
+                },
+                {
+                    "id": "persist0",
+                    "op": "roundTrip"
+                },
+                {
+                    "id": "persist1",
+                    "op": "roundTrip"
+                },
+                {
+                    "id": "resume1",
+                    "op": "complete",
+                    "nodeId": "event",
+                    "result": {
+                        "status": "completed",
+                        "output": {
+                            "amount": 40
+                        }
+                    }
+                },
+                {
+                    "id": "persist2",
+                    "op": "roundTrip"
+                },
+                {
+                    "id": "resume2",
+                    "op": "complete",
+                    "nodeId": "fork",
+                    "result": {
+                        "status": "completed",
+                        "output": {}
+                    }
+                },
+                {
+                    "id": "persist3",
+                    "op": "roundTrip"
+                },
+                {
+                    "id": "resume3",
+                    "op": "complete",
+                    "nodeId": "right",
+                    "result": {
+                        "status": "completed",
+                        "output": {
+                            "answer": 7
+                        }
+                    }
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "persist0",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/activeBranches",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "branchId": "root",
+                            "nodeId": "event"
+                        }
+                    ]
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/joinArrivals",
+                    "op": "equals",
+                    "value": {}
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/context",
+                    "op": "equals",
+                    "value": {
+                        "offset": 2,
+                        "total": 10
+                    }
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/history",
+                    "op": "length",
+                    "value": 2
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/history/0/nodeId",
+                    "op": "equals",
+                    "value": "start"
+                },
+                {
+                    "at": "persist0",
+                    "path": "/state/history/1/nodeId",
+                    "op": "equals",
+                    "value": "event"
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/activeBranches",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "branchId": "root",
+                            "nodeId": "fork"
+                        }
+                    ]
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/joinArrivals",
+                    "op": "equals",
+                    "value": {}
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/context",
+                    "op": "equals",
+                    "value": {
+                        "offset": 2,
+                        "total": 42,
+                        "optional": null,
+                        "old": 10
+                    }
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/history",
+                    "op": "length",
+                    "value": 3
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/history/0/nodeId",
+                    "op": "equals",
+                    "value": "start"
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/history/1/nodeId",
+                    "op": "equals",
+                    "value": "event"
+                },
+                {
+                    "at": "resume1",
+                    "path": "/state/history/2/nodeId",
+                    "op": "equals",
+                    "value": "fork"
+                },
+                {
+                    "at": "resume2",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "resume2",
+                    "path": "/state/activeBranches",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "branchId": "root.0",
+                            "nodeId": "left"
+                        },
+                        {
+                            "branchId": "root.1",
+                            "nodeId": "right"
+                        }
+                    ]
+                },
+                {
+                    "at": "resume2",
+                    "path": "/state/joinArrivals",
+                    "op": "equals",
+                    "value": {}
+                },
+                {
+                    "at": "resume2",
+                    "path": "/state/context",
+                    "op": "equals",
+                    "value": {
+                        "offset": 2,
+                        "total": 42,
+                        "optional": null,
+                        "old": 10
+                    }
+                },
+                {
+                    "at": "resume2",
+                    "path": "/state/history",
+                    "op": "length",
+                    "value": 5
+                },
+                {
+                    "at": "resume2",
+                    "path": "/state/history/0/nodeId",
+                    "op": "equals",
+                    "value": "start"
+                },
+                {
+                    "at": "resume2",
+                    "path": "/state/history/1/nodeId",
+                    "op": "equals",
+                    "value": "event"
+                },
+                {
+                    "at": "resume2",
+                    "path": "/state/history/2/nodeId",
+                    "op": "equals",
+                    "value": "fork"
+                },
+                {
+                    "at": "resume2",
+                    "path": "/state/history/3/nodeId",
+                    "op": "equals",
+                    "value": "left"
+                },
+                {
+                    "at": "resume2",
+                    "path": "/state/history/4/nodeId",
+                    "op": "equals",
+                    "value": "right"
+                },
+                {
+                    "at": "resume3",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "resume3",
+                    "path": "/state/activeBranches",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "branchId": "root.0",
+                            "nodeId": "left"
+                        }
+                    ]
+                },
+                {
+                    "at": "resume3",
+                    "path": "/state/joinArrivals",
+                    "op": "equals",
+                    "value": {
+                        "join": [
+                            "right-join"
+                        ]
+                    }
+                },
+                {
+                    "at": "resume3",
+                    "path": "/state/context",
+                    "op": "equals",
+                    "value": {
+                        "offset": 2,
+                        "total": 42,
+                        "optional": null,
+                        "old": 10,
+                        "rightAnswer": 7
+                    }
+                },
+                {
+                    "at": "resume3",
+                    "path": "/state/history",
+                    "op": "length",
+                    "value": 5
+                },
+                {
+                    "at": "resume3",
+                    "path": "/state/history/0/nodeId",
+                    "op": "equals",
+                    "value": "start"
+                },
+                {
+                    "at": "resume3",
+                    "path": "/state/history/1/nodeId",
+                    "op": "equals",
+                    "value": "event"
+                },
+                {
+                    "at": "resume3",
+                    "path": "/state/history/2/nodeId",
+                    "op": "equals",
+                    "value": "fork"
+                },
+                {
+                    "at": "resume3",
+                    "path": "/state/history/3/nodeId",
+                    "op": "equals",
+                    "value": "left"
+                },
+                {
+                    "at": "resume3",
+                    "path": "/state/history/4/nodeId",
+                    "op": "equals",
+                    "value": "right"
+                },
+                {
+                    "at": "resume1",
+                    "path": "/executorCalls/0",
+                    "op": "containsFields",
+                    "value": {
+                        "actionType": "pending",
+                        "nodeId": "fork",
+                        "response": "result"
+                    }
+                },
+                {
+                    "at": "resume1",
+                    "path": "/executorCalls/0/inputs",
+                    "op": "equals",
+                    "value": {
+                        "number": 42,
+                        "boolean": false,
+                        "object": {
+                            "nested": null
+                        },
+                        "array": [
+                            1,
+                            null
+                        ],
+                        "expression": 42
+                    }
+                }
+            ],
+            "interchange": {
+                "host": {
+                    "executors": {
+                        "pending": {
+                            "responses": [
+                                {
+                                    "kind": "result",
+                                    "status": "pending"
+                                }
+                            ],
+                            "repeatLast": true
+                        }
+                    }
+                },
+                "program": [
+                    {
+                        "id": "persist4",
+                        "op": "roundTrip"
+                    },
+                    {
+                        "id": "resume4",
+                        "op": "complete",
+                        "nodeId": "left",
+                        "result": {
+                            "status": "completed",
+                            "output": {
+                                "answer": false
+                            }
+                        }
+                    },
+                    {
+                        "id": "persist5",
+                        "op": "roundTrip"
+                    },
+                    {
+                        "id": "resume5",
+                        "op": "complete",
+                        "nodeId": "join",
+                        "result": {
+                            "status": "completed",
+                            "output": {}
+                        }
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "resume4",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "waiting"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "branchId": "join#join",
+                                "nodeId": "join"
+                            }
+                        ]
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "offset": 2,
+                            "total": 42,
+                            "optional": null,
+                            "old": 10,
+                            "rightAnswer": 7,
+                            "leftAnswer": false
+                        }
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 6
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "event"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "fork"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "left"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "right"
+                    },
+                    {
+                        "at": "resume4",
+                        "path": "/state/history/5/nodeId",
+                        "op": "equals",
+                        "value": "join"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "completed"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": []
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "offset": 2,
+                            "total": 42,
+                            "optional": null,
+                            "old": 10,
+                            "rightAnswer": 7,
+                            "leftAnswer": false
+                        }
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 7
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "event"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "fork"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "left"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "right"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/5/nodeId",
+                        "op": "equals",
+                        "value": "join"
+                    },
+                    {
+                        "at": "resume5",
+                        "path": "/state/history/6/nodeId",
+                        "op": "equals",
+                        "value": "end"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "interchange.parallel.nested-join-arrivals",
+            "description": "Inner and outer join arrivals and nested branch IDs survive the wire.",
+            "requires": [
+                "routing-pending-v1",
+                "parallel-v1",
+                "runtime-host-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "conformance/tck/v1 case parallel.topology.nested-balanced-regions.chosen-first (split after 'complete2')"
+            ],
+            "program": [
+                {
+                    "id": "start",
+                    "op": "start",
+                    "workflow": {
+                        "id": "topology",
+                        "name": "Topology",
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "start",
+                                "type": "start",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "a",
+                                "name": "a",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "record"
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "b",
+                                "name": "b",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "record"
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "x",
+                                "name": "x",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "record"
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "y",
+                                "name": "y",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "record"
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "inner",
+                                "name": "inner",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "record"
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "end",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "e0",
+                                "source": "start",
+                                "target": "a",
+                                "priority": 0,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "e1",
+                                "source": "start",
+                                "target": "b",
+                                "priority": 1,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "e2",
+                                "source": "a",
+                                "target": "x",
+                                "priority": 2,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "e3",
+                                "source": "a",
+                                "target": "y",
+                                "priority": 3,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "e4",
+                                "source": "x",
+                                "target": "inner",
+                                "priority": 4,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "e5",
+                                "source": "y",
+                                "target": "inner",
+                                "priority": 5,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "e6",
+                                "source": "inner",
+                                "target": "end",
+                                "priority": 6,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "e7",
+                                "source": "b",
+                                "target": "end",
+                                "priority": 7,
+                                "isDefault": false
+                            }
+                        ]
+                    },
+                    "context": {
+                        "choose": true
+                    },
+                    "parkActions": true
+                },
+                {
+                    "id": "complete0",
+                    "op": "complete",
+                    "nodeId": "a",
+                    "result": {
+                        "status": "completed",
+                        "output": {}
+                    }
+                },
+                {
+                    "id": "complete1",
+                    "op": "complete",
+                    "nodeId": "b",
+                    "result": {
+                        "status": "completed",
+                        "output": {}
+                    }
+                },
+                {
+                    "id": "complete2",
+                    "op": "complete",
+                    "nodeId": "x",
+                    "result": {
+                        "status": "completed",
+                        "output": {}
+                    }
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "complete2",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "complete2",
+                    "path": "/state/activeBranches",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "branchId": "root.0.1",
+                            "nodeId": "y"
+                        }
+                    ]
+                },
+                {
+                    "at": "complete2",
+                    "path": "/state/joinArrivals",
+                    "op": "equals",
+                    "value": {
+                        "inner": [
+                            "e4"
+                        ],
+                        "end": [
+                            "e7"
+                        ]
+                    }
+                }
+            ],
+            "interchange": {
+                "host": {
+                    "executors": {
+                        "record": {
+                            "responses": [
+                                {
+                                    "kind": "result",
+                                    "status": "pending"
+                                }
+                            ],
+                            "repeatLast": true
+                        }
+                    }
+                },
+                "program": [
+                    {
+                        "id": "complete3",
+                        "op": "complete",
+                        "nodeId": "y",
+                        "result": {
+                            "status": "completed",
+                            "output": {}
+                        }
+                    },
+                    {
+                        "id": "complete4",
+                        "op": "complete",
+                        "nodeId": "inner",
+                        "result": {
+                            "status": "completed",
+                            "output": {}
+                        }
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "complete4",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "completed"
+                    },
+                    {
+                        "at": "complete4",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": []
+                    },
+                    {
+                        "at": "complete4",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "complete4",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 7
+                    },
+                    {
+                        "at": "complete4",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "complete4",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "a"
+                    },
+                    {
+                        "at": "complete4",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "b"
+                    },
+                    {
+                        "at": "complete4",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "x"
+                    },
+                    {
+                        "at": "complete4",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "y"
+                    },
+                    {
+                        "at": "complete4",
+                        "path": "/state/history/5/nodeId",
+                        "op": "equals",
+                        "value": "inner"
+                    },
+                    {
+                        "at": "complete4",
+                        "path": "/state/history/6/nodeId",
+                        "op": "equals",
+                        "value": "end"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "interchange.actions.partial-pending-output",
+            "description": "Partial output merged while PENDING survives the wire; the destination completes the action.",
+            "requires": [
+                "runtime-host-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "conformance/tck/v1 case actions.pending.parks-and-merges-partial-output (split after 'start')"
+            ],
+            "host": {
+                "executors": {
+                    "agent-call": {
+                        "responses": [
+                            {
+                                "kind": "result",
+                                "status": "pending",
+                                "output": {
+                                    "correlationId": "req-42"
+                                }
+                            }
+                        ]
+                    }
+                }
+            },
+            "program": [
+                {
+                    "id": "start",
+                    "op": "start",
+                    "workflow": {
+                        "id": "wf-1",
+                        "name": "W",
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "action",
+                                "name": "action",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "agent-call"
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "e1",
+                                "source": "start",
+                                "target": "action",
+                                "priority": 0
+                            },
+                            {
+                                "id": "e2",
+                                "source": "action",
+                                "target": "end",
+                                "priority": 0
+                            }
+                        ]
+                    },
+                    "context": {}
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "start",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "start",
+                    "path": "/state/currentNodeId",
+                    "op": "equals",
+                    "value": "action"
+                },
+                {
+                    "at": "start",
+                    "path": "/state/activeBranches",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "branchId": "root",
+                            "nodeId": "action"
+                        }
+                    ]
+                },
+                {
+                    "at": "start",
+                    "path": "/state/context",
+                    "op": "equals",
+                    "value": {
+                        "correlationId": "req-42"
+                    }
+                },
+                {
+                    "at": "start",
+                    "path": "/state/history",
+                    "op": "length",
+                    "value": 2
+                },
+                {
+                    "at": "start",
+                    "path": "/state/history/0/nodeId",
+                    "op": "equals",
+                    "value": "start"
+                },
+                {
+                    "at": "start",
+                    "path": "/state/history/1/nodeId",
+                    "op": "equals",
+                    "value": "action"
+                },
+                {
+                    "at": "start",
+                    "path": "/state/history/1/completed",
+                    "op": "equals",
+                    "value": false
+                },
+                {
+                    "at": "start",
+                    "path": "/state/history/1/output",
+                    "op": "equals",
+                    "value": null
+                },
+                {
+                    "at": "start",
+                    "path": "/executorCalls",
+                    "op": "length",
+                    "value": 1
+                }
+            ],
+            "interchange": {
+                "program": [
+                    {
+                        "id": "finish",
+                        "op": "complete",
+                        "nodeId": "action",
+                        "result": {
+                            "status": "completed",
+                            "output": {
+                                "status": "ok"
+                            }
+                        }
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "finish",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "completed"
+                    },
+                    {
+                        "at": "finish",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "correlationId": "req-42",
+                            "status": "ok"
+                        }
+                    },
+                    {
+                        "at": "finish",
+                        "path": "/state/history/1/output",
+                        "op": "equals",
+                        "value": {
+                            "status": "ok"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "interchange.events.timeout-path",
+            "description": "A parked receive-event with a timeout edge times out on the destination.",
+            "requires": [
+                "runtime-events-v1",
+                "runtime-host-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "conformance/tck/v1 case events.timeout.timeout-follows-timeout-edge (split after 'start')"
+            ],
+            "host": {
+                "listeners": [
+                    {
+                        "name": "audit"
+                    }
+                ]
+            },
+            "program": [
+                {
+                    "id": "start",
+                    "op": "start",
+                    "workflow": {
+                        "id": "w",
+                        "name": "W",
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "recv",
+                                "name": "recv",
+                                "type": "receive-event",
+                                "config": {
+                                    "eventType": "payment",
+                                    "timeout": "PT1H"
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "done",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "expired",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "e1",
+                                "source": "start",
+                                "target": "recv",
+                                "priority": 0
+                            },
+                            {
+                                "id": "e2",
+                                "source": "recv",
+                                "target": "done",
+                                "priority": 0
+                            },
+                            {
+                                "id": "t1",
+                                "source": "recv",
+                                "target": "expired",
+                                "priority": 0,
+                                "isTimeout": true
+                            }
+                        ]
+                    },
+                    "context": {}
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "start",
+                    "path": "/callbacks",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "listener": "audit",
+                            "callback": "workflowStarted",
+                            "status": "running"
+                        },
+                        {
+                            "listener": "audit",
+                            "callback": "nodeEntered",
+                            "status": "running",
+                            "nodeId": "start"
+                        },
+                        {
+                            "listener": "audit",
+                            "callback": "edgeFollowed",
+                            "status": "running",
+                            "edgeId": "e1"
+                        },
+                        {
+                            "listener": "audit",
+                            "callback": "nodeEntered",
+                            "status": "running",
+                            "nodeId": "recv"
+                        }
+                    ]
+                }
+            ],
+            "interchange": {
+                "host": {
+                    "listeners": [
+                        {
+                            "name": "audit"
+                        }
+                    ]
+                },
+                "program": [
+                    {
+                        "id": "timeout",
+                        "op": "timeout",
+                        "nodeId": "recv"
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "timeout",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "completed"
+                    },
+                    {
+                        "at": "timeout",
+                        "path": "/state/currentNodeId",
+                        "op": "equals",
+                        "value": "expired"
+                    },
+                    {
+                        "at": "timeout",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "timeout",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 3
+                    },
+                    {
+                        "at": "timeout",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "timeout",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "recv"
+                    },
+                    {
+                        "at": "timeout",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "expired"
+                    },
+                    {
+                        "at": "timeout",
+                        "path": "/state/history/1/completed",
+                        "op": "equals",
+                        "value": true
+                    },
+                    {
+                        "at": "timeout",
+                        "path": "/state/history/2/edgeId",
+                        "op": "equals",
+                        "value": "t1"
+                    },
+                    {
+                        "at": "timeout",
+                        "path": "/state/history/1/output",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "timeout",
+                        "path": "/callbacks",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "listener": "audit",
+                                "callback": "nodeCompleted",
+                                "status": "running",
+                                "nodeId": "recv",
+                                "resultStatus": "completed",
+                                "output": {}
+                            },
+                            {
+                                "listener": "audit",
+                                "callback": "edgeFollowed",
+                                "status": "running",
+                                "edgeId": "t1"
+                            },
+                            {
+                                "listener": "audit",
+                                "callback": "nodeEntered",
+                                "status": "running",
+                                "nodeId": "expired"
+                            },
+                            {
+                                "listener": "audit",
+                                "callback": "workflowCompleted",
+                                "status": "completed"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "interchange.history.human-task-input",
+            "description": "Recorded action and human-task inputs survive the wire and the destination's completion.",
+            "requires": [
+                "runtime-host-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "conformance/tck/v1 case history.inputs.preserved-through-wire-round-trip (split after 'persist')"
+            ],
+            "host": {
+                "executors": {
+                    "overwrite": {
+                        "responses": [
+                            {
+                                "kind": "result",
+                                "status": "completed",
+                                "output": {
+                                    "id": "changed"
+                                }
+                            }
+                        ]
+                    }
+                }
+            },
+            "program": [
+                {
+                    "id": "start",
+                    "op": "start",
+                    "workflow": {
+                        "id": "wf",
+                        "name": "W",
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {
+                                    "inputs": [
+                                        {
+                                            "name": "id",
+                                            "type": "string",
+                                            "required": true
+                                        }
+                                    ]
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "action",
+                                "name": "Action",
+                                "type": "action",
+                                "config": {
+                                    "actionType": "overwrite",
+                                    "inputs": {
+                                        "theId": "context.id",
+                                        "limit": 5
+                                    }
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "task",
+                                "name": "Task",
+                                "type": "human-task",
+                                "config": {
+                                    "inputs": {
+                                        "theId": "context.id"
+                                    }
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "e1",
+                                "source": "start",
+                                "target": "action",
+                                "priority": 0
+                            },
+                            {
+                                "id": "e2",
+                                "source": "action",
+                                "target": "task",
+                                "priority": 0
+                            },
+                            {
+                                "id": "e3",
+                                "source": "task",
+                                "target": "end",
+                                "priority": 0
+                            }
+                        ]
+                    },
+                    "context": {
+                        "id": "original",
+                        "extra": 1
+                    }
+                },
+                {
+                    "id": "persist",
+                    "op": "roundTrip"
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "persist",
+                    "path": "/state/history/1/input",
+                    "op": "equals",
+                    "value": {
+                        "theId": "original",
+                        "limit": 5
+                    }
+                },
+                {
+                    "at": "persist",
+                    "path": "/state/history/2/input",
+                    "op": "equals",
+                    "value": {
+                        "theId": "changed"
+                    }
+                }
+            ],
+            "interchange": {
+                "program": [
+                    {
+                        "id": "done",
+                        "op": "complete",
+                        "result": {
+                            "status": "completed",
+                            "output": {}
+                        }
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "done",
+                        "path": "/state/history/0/input",
+                        "op": "equals",
+                        "value": {
+                            "id": "original"
+                        }
+                    },
+                    {
+                        "at": "done",
+                        "path": "/state/history/2/input",
+                        "op": "equals",
+                        "value": {
+                            "theId": "changed"
+                        }
+                    },
+                    {
+                        "at": "done",
+                        "path": "/state/history/2/title",
+                        "op": "equals",
+                        "value": "Task"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "interchange.history.human-task-title-and-body",
+            "description": "Human-task titles and bodies recorded at entry survive the wire.",
+            "requires": [
+                "routing-pending-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "conformance/tck/v1 case history.title-and-body.preserved-through-wire-round-trip (split after 'persist')"
+            ],
+            "program": [
+                {
+                    "id": "start",
+                    "op": "start",
+                    "workflow": {
+                        "id": "wf",
+                        "name": "W",
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "titled",
+                                "name": "Titled",
+                                "type": "human-task",
+                                "config": {
+                                    "title": "'Review ' += context.id",
+                                    "body": "Item ${context.id}",
+                                    "description": "d"
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "untitled",
+                                "name": "Untitled",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "d"
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "e1",
+                                "source": "start",
+                                "target": "titled",
+                                "priority": 0
+                            },
+                            {
+                                "id": "e2",
+                                "source": "titled",
+                                "target": "untitled",
+                                "priority": 0
+                            },
+                            {
+                                "id": "e3",
+                                "source": "untitled",
+                                "target": "end",
+                                "priority": 0
+                            }
+                        ]
+                    },
+                    "context": {
+                        "id": "A-1"
+                    }
+                },
+                {
+                    "id": "persist",
+                    "op": "roundTrip"
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "persist",
+                    "path": "/state/history/1/title",
+                    "op": "equals",
+                    "value": "Review A-1"
+                },
+                {
+                    "at": "persist",
+                    "path": "/state/history/1/body",
+                    "op": "equals",
+                    "value": "Item A-1"
+                }
+            ],
+            "interchange": {
+                "program": [
+                    {
+                        "id": "second",
+                        "op": "complete",
+                        "result": {
+                            "status": "completed",
+                            "output": {
+                                "id": "B-2"
+                            }
+                        }
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "second",
+                        "path": "/state/history/1/title",
+                        "op": "equals",
+                        "value": "Review A-1"
+                    },
+                    {
+                        "at": "second",
+                        "path": "/state/history/1/body",
+                        "op": "equals",
+                        "value": "Item A-1"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "interchange.history.loop-visit-history",
+            "description": "Per-visit loop history recorded before export is kept; the destination records the next visit.",
+            "requires": [
+                "routing-pending-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "conformance/tck/v1 case history.title-and-body.loop-visits-capture-their-own-values (split after 'p2')"
+            ],
+            "program": [
+                {
+                    "id": "start",
+                    "op": "start",
+                    "workflow": {
+                        "id": "wf",
+                        "name": "W",
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "task",
+                                "name": "Task",
+                                "type": "human-task",
+                                "config": {
+                                    "title": "'Pass ' += context.pass",
+                                    "body": "Pass ${context.pass}"
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "e1",
+                                "source": "start",
+                                "target": "task",
+                                "priority": 0
+                            },
+                            {
+                                "id": "again",
+                                "source": "task",
+                                "target": "task",
+                                "priority": 0,
+                                "condition": "context.pass < 3"
+                            },
+                            {
+                                "id": "done",
+                                "source": "task",
+                                "target": "end",
+                                "priority": 2147483647,
+                                "isDefault": true
+                            }
+                        ]
+                    },
+                    "context": {
+                        "pass": 1
+                    }
+                },
+                {
+                    "id": "p2",
+                    "op": "complete",
+                    "result": {
+                        "status": "completed",
+                        "output": {
+                            "pass": 2
+                        }
+                    },
+                    "nodeId": "task"
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "p2",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "p2",
+                    "path": "/state/history/1/title",
+                    "op": "equals",
+                    "value": "Pass 1"
+                },
+                {
+                    "at": "p2",
+                    "path": "/state/history/2/title",
+                    "op": "equals",
+                    "value": "Pass 2"
+                }
+            ],
+            "interchange": {
+                "program": [
+                    {
+                        "id": "p3",
+                        "op": "complete",
+                        "result": {
+                            "status": "completed",
+                            "output": {
+                                "pass": 3
+                            }
+                        },
+                        "nodeId": "task"
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "p3",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 4
+                    },
+                    {
+                        "at": "p3",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "p3",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "task"
+                    },
+                    {
+                        "at": "p3",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "task"
+                    },
+                    {
+                        "at": "p3",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "end"
+                    },
+                    {
+                        "at": "p3",
+                        "path": "/state/history/1/title",
+                        "op": "equals",
+                        "value": "Pass 1"
+                    },
+                    {
+                        "at": "p3",
+                        "path": "/state/history/2/title",
+                        "op": "equals",
+                        "value": "Pass 2"
+                    },
+                    {
+                        "at": "p3",
+                        "path": "/state/history/1/body",
+                        "op": "equals",
+                        "value": "Pass 1"
+                    },
+                    {
+                        "at": "p3",
+                        "path": "/state/history/2/body",
+                        "op": "equals",
+                        "value": "Pass 2"
+                    },
+                    {
+                        "at": "p3",
+                        "path": "/state/history/1/output",
+                        "op": "equals",
+                        "value": {
+                            "pass": 2
+                        }
+                    },
+                    {
+                        "at": "p3",
+                        "path": "/state/history/2/output",
+                        "op": "equals",
+                        "value": {
+                            "pass": 3
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "interchange.recovery.retry-after-deserialization",
+            "description": "The destination's fresh error handler recovers a mapping error on an imported instance.",
+            "requires": [
+                "runtime-host-v1",
+                "runtime-recovery-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "conformance/tck/v1 case recovery.retry.mapping-error-pending-awaits-another-delivery (split after 'start')"
+            ],
+            "program": [
+                {
+                    "id": "start",
+                    "op": "start",
+                    "workflow": {
+                        "id": "w",
+                        "name": "W",
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "event",
+                                "name": "event",
+                                "type": "receive-event",
+                                "config": {
+                                    "eventType": "approved",
+                                    "match": [],
+                                    "outputs": [
+                                        {
+                                            "contextKey": "mapped",
+                                            "expression": "event.amount + 1"
+                                        }
+                                    ]
+                                },
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "sibling",
+                                "name": "sibling",
+                                "type": "human-task",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "start-event",
+                                "source": "start",
+                                "target": "event",
+                                "priority": 0
+                            },
+                            {
+                                "id": "start-sibling",
+                                "source": "start",
+                                "target": "sibling",
+                                "priority": 0
+                            },
+                            {
+                                "id": "event-end",
+                                "source": "event",
+                                "target": "end",
+                                "priority": 0
+                            },
+                            {
+                                "id": "sibling-end",
+                                "source": "sibling",
+                                "target": "end",
+                                "priority": 0
+                            }
+                        ]
+                    },
+                    "context": {
+                        "existing": true
+                    }
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "start",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "start",
+                    "path": "/state/activeBranches",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "branchId": "root.0",
+                            "nodeId": "event"
+                        },
+                        {
+                            "branchId": "root.1",
+                            "nodeId": "sibling"
+                        }
+                    ]
+                }
+            ],
+            "interchange": {
+                "host": {
+                    "recovery": {
+                        "responses": [
+                            {
+                                "kind": "resolution",
+                                "action": "retry"
+                            }
+                        ]
+                    }
+                },
+                "program": [
+                    {
+                        "id": "retried",
+                        "op": "complete",
+                        "result": {
+                            "status": "pending",
+                            "output": {
+                                "amount": "not-a-number"
+                            }
+                        },
+                        "nodeId": "event"
+                    },
+                    {
+                        "id": "delivered",
+                        "op": "complete",
+                        "result": {
+                            "status": "completed",
+                            "output": {
+                                "amount": 2
+                            }
+                        },
+                        "nodeId": "event"
+                    },
+                    {
+                        "id": "sibling",
+                        "op": "complete",
+                        "result": {
+                            "status": "completed"
+                        },
+                        "nodeId": "sibling"
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "retried",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "waiting"
+                    },
+                    {
+                        "at": "retried",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "existing": true
+                        }
+                    },
+                    {
+                        "at": "retried",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 3
+                    },
+                    {
+                        "at": "retried",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "retried",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "event"
+                    },
+                    {
+                        "at": "retried",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "sibling"
+                    },
+                    {
+                        "at": "retried",
+                        "path": "/state/history/1/completed",
+                        "op": "equals",
+                        "value": false
+                    },
+                    {
+                        "at": "retried",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "branchId": "root.0",
+                                "nodeId": "event"
+                            },
+                            {
+                                "branchId": "root.1",
+                                "nodeId": "sibling"
+                            }
+                        ]
+                    },
+                    {
+                        "at": "retried",
+                        "path": "/recoveryCalls",
+                        "op": "length",
+                        "value": 1
+                    },
+                    {
+                        "at": "retried",
+                        "path": "/recoveryCalls/0",
+                        "op": "containsFields",
+                        "value": {
+                            "phase": "output-mapping",
+                            "response": "retry"
+                        }
+                    },
+                    {
+                        "at": "delivered",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "waiting"
+                    },
+                    {
+                        "at": "delivered",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "existing": true,
+                            "mapped": 3
+                        }
+                    },
+                    {
+                        "at": "delivered",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "sibling"
+                    },
+                    {
+                        "at": "delivered",
+                        "path": "/state/history/2/completed",
+                        "op": "equals",
+                        "value": false
+                    },
+                    {
+                        "at": "delivered",
+                        "path": "/recoveryCalls",
+                        "op": "equals",
+                        "value": []
+                    },
+                    {
+                        "at": "sibling",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "completed"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "interchange.lifecycle.cancel-imported",
+            "description": "Cancelling an imported waiting instance notifies the destination's listener.",
+            "requires": [
+                "runtime-host-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "conformance/tck/v1 case lifecycle.cancel.waiting-instance-notifies-listener (split after 'start')"
+            ],
+            "host": {
+                "listeners": [
+                    {
+                        "name": "audit"
+                    }
+                ]
+            },
+            "program": [
+                {
+                    "id": "start",
+                    "op": "start",
+                    "workflow": {
+                        "id": "wf-2",
+                        "name": "W",
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "task",
+                                "name": "task",
+                                "type": "human-task",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "e1",
+                                "source": "start",
+                                "target": "task",
+                                "priority": 0
+                            },
+                            {
+                                "id": "e2",
+                                "source": "task",
+                                "target": "end",
+                                "priority": 0
+                            }
+                        ]
+                    },
+                    "context": {}
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "start",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                }
+            ],
+            "interchange": {
+                "host": {
+                    "listeners": [
+                        {
+                            "name": "audit"
+                        }
+                    ]
+                },
+                "program": [
+                    {
+                        "id": "cancel",
+                        "op": "cancel"
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "cancel",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "cancelled"
+                    },
+                    {
+                        "at": "cancel",
+                        "path": "/state/failureReason",
+                        "op": "equals",
+                        "value": null
+                    },
+                    {
+                        "at": "cancel",
+                        "path": "/callbacks",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "listener": "audit",
+                                "callback": "workflowCancelled",
+                                "status": "cancelled"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "interchange.lifecycle.terminal-cancel-no-op",
+            "description": "Cancelling an imported completed instance is a no-op without callbacks.",
+            "requires": [
+                "runtime-host-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "conformance/tck/v1 case lifecycle.cancel.terminal-instance-is-a-no-op (split after 'complete')"
+            ],
+            "host": {
+                "listeners": [
+                    {
+                        "name": "audit"
+                    }
+                ]
+            },
+            "program": [
+                {
+                    "id": "start",
+                    "op": "start",
+                    "workflow": {
+                        "id": "wf-2",
+                        "name": "W",
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "task",
+                                "name": "task",
+                                "type": "human-task",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "e1",
+                                "source": "start",
+                                "target": "task",
+                                "priority": 0
+                            },
+                            {
+                                "id": "e2",
+                                "source": "task",
+                                "target": "end",
+                                "priority": 0
+                            }
+                        ]
+                    },
+                    "context": {}
+                },
+                {
+                    "id": "complete",
+                    "op": "complete",
+                    "result": {
+                        "status": "completed"
+                    }
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "complete",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "completed"
+                }
+            ],
+            "interchange": {
+                "host": {
+                    "listeners": [
+                        {
+                            "name": "audit"
+                        }
+                    ]
+                },
+                "program": [
+                    {
+                        "id": "cancel",
+                        "op": "cancel"
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "cancel",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "completed"
+                    },
+                    {
+                        "at": "cancel",
+                        "path": "/state/currentNodeId",
+                        "op": "equals",
+                        "value": "end"
+                    },
+                    {
+                        "at": "cancel",
+                        "path": "/state/history",
+                        "op": "length",
+                        "value": 3
+                    },
+                    {
+                        "at": "cancel",
+                        "path": "/state/history/0/nodeId",
+                        "op": "equals",
+                        "value": "start"
+                    },
+                    {
+                        "at": "cancel",
+                        "path": "/state/history/1/nodeId",
+                        "op": "equals",
+                        "value": "task"
+                    },
+                    {
+                        "at": "cancel",
+                        "path": "/state/history/2/nodeId",
+                        "op": "equals",
+                        "value": "end"
+                    },
+                    {
+                        "at": "cancel",
+                        "path": "/callbacks",
+                        "op": "equals",
+                        "value": []
+                    }
+                ]
+            }
+        },
+        {
+            "id": "interchange.wire.nanosecond-timestamps-are-preserved",
+            "description": "A fixed wire with 9-digit fractional instants (one with a trailing zero) is imported by the source runtime, which records one join arrival; the destination imports that export, completes the join and the workflow. Every seeded instant must survive both hops exactly.",
+            "requires": [
+                "routing-pending-v1",
+                "parallel-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "engine-java/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.instanceWireFormatIsStableAcrossJacksonVersions"
+            ],
+            "program": [
+                {
+                    "id": "a",
+                    "op": "complete",
+                    "nodeId": "a",
+                    "result": {
+                        "status": "completed",
+                        "output": {
+                            "fromA": 1
+                        }
+                    }
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "a",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "a",
+                    "path": "/state/joinArrivals",
+                    "op": "equals",
+                    "value": {
+                        "j": [
+                            "aj"
+                        ]
+                    }
+                },
+                {
+                    "at": "a",
+                    "path": "/state/activeBranches",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "branchId": "root.1",
+                            "nodeId": "b"
+                        }
+                    ]
+                },
+                {
+                    "at": "a",
+                    "path": "/state/context",
+                    "op": "equals",
+                    "value": {
+                        "n": 1,
+                        "fromA": 1
+                    }
+                }
+            ],
+            "interchange": {
+                "seed": {
+                    "workflow": {
+                        "id": "nanos",
+                        "name": "Nanos",
+                        "version": 1,
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "a",
+                                "name": "A",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "A"
+                                },
+                                "position": {
+                                    "x": 1,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "b",
+                                "name": "B",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "B"
+                                },
+                                "position": {
+                                    "x": 1,
+                                    "y": 1
+                                }
+                            },
+                            {
+                                "id": "j",
+                                "name": "J",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "J"
+                                },
+                                "position": {
+                                    "x": 2,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 3,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "sa",
+                                "source": "start",
+                                "target": "a",
+                                "priority": 0,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "sb",
+                                "source": "start",
+                                "target": "b",
+                                "priority": 1,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "aj",
+                                "source": "a",
+                                "target": "j",
+                                "priority": 0,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "bj",
+                                "source": "b",
+                                "target": "j",
+                                "priority": 0,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "je",
+                                "source": "j",
+                                "target": "end",
+                                "priority": 0,
+                                "isDefault": false
+                            }
+                        ]
+                    },
+                    "instance": {
+                        "id": "seeded-nanos",
+                        "workflowId": "nanos",
+                        "currentNodeId": null,
+                        "status": "waiting",
+                        "context": {
+                            "n": 1
+                        },
+                        "history": [
+                            {
+                                "nodeId": "start",
+                                "nodeName": "Start",
+                                "edgeId": null,
+                                "edgeCondition": null,
+                                "enteredOn": "2026-03-04T05:06:07.123456789Z",
+                                "completedOn": "2026-03-04T05:06:07.123456789Z",
+                                "output": {},
+                                "branchId": "root"
+                            },
+                            {
+                                "nodeId": "a",
+                                "nodeName": "A",
+                                "edgeId": "sa",
+                                "edgeCondition": null,
+                                "enteredOn": "2026-03-04T05:06:07.223456789Z",
+                                "completedOn": null,
+                                "output": null,
+                                "branchId": "root.0",
+                                "title": "A"
+                            },
+                            {
+                                "nodeId": "b",
+                                "nodeName": "B",
+                                "edgeId": "sb",
+                                "edgeCondition": null,
+                                "enteredOn": "2026-03-04T05:06:07.323456780Z",
+                                "completedOn": null,
+                                "output": null,
+                                "branchId": "root.1",
+                                "title": "B"
+                            }
+                        ],
+                        "activeBranches": [
+                            {
+                                "branchId": "root.0",
+                                "nodeId": "a"
+                            },
+                            {
+                                "branchId": "root.1",
+                                "nodeId": "b"
+                            }
+                        ],
+                        "joinArrivals": {},
+                        "failureReason": null,
+                        "createdOn": "2026-03-04T05:06:07.123456789Z",
+                        "updatedOn": "2026-03-04T05:06:07.423456789Z"
+                    }
+                },
+                "program": [
+                    {
+                        "id": "b",
+                        "op": "complete",
+                        "nodeId": "b",
+                        "result": {
+                            "status": "completed",
+                            "output": {
+                                "fromB": 2
+                            }
+                        }
+                    },
+                    {
+                        "id": "j",
+                        "op": "complete",
+                        "nodeId": "j",
+                        "result": {
+                            "status": "completed",
+                            "output": {}
+                        }
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "b",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "branchId": "j#join",
+                                "nodeId": "j"
+                            }
+                        ]
+                    },
+                    {
+                        "at": "b",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "completed"
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "n": 1,
+                            "fromA": 1,
+                            "fromB": 2
+                        }
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/history/0/branchId",
+                        "op": "equals",
+                        "value": "root"
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/history/1/branchId",
+                        "op": "equals",
+                        "value": "root.0"
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/history/2/branchId",
+                        "op": "equals",
+                        "value": "root.1"
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "j"
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "end"
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,1325 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://apitomy.io/flow/tck/v1/protocol.schema.json",
+    "title": "Apitomy Flow TCK adapter protocol v1",
+    "description": "JSON Lines adapter protocol. Each stdin line is one request; each stdout line is exactly one response. Expected values are never sent to adapters.",
+    "oneOf": [
+        {
+            "$ref": "#/$defs/request"
+        },
+        {
+            "$ref": "#/$defs/response"
+        }
+    ],
+    "$defs": {
+        "requestId": {
+            "type": "string",
+            "minLength": 1
+        },
+        "request": {
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/describeRequest"
+                },
+                {
+                    "$ref": "#/$defs/executeRequest"
+                },
+                {
+                    "$ref": "#/$defs/exportRequest"
+                },
+                {
+                    "$ref": "#/$defs/importRequest"
+                }
+            ]
+        },
+        "describeRequest": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "protocolVersion",
+                "requestId",
+                "operation"
+            ],
+            "properties": {
+                "protocolVersion": {
+                    "const": 1
+                },
+                "requestId": {
+                    "$ref": "#/$defs/requestId"
+                },
+                "operation": {
+                    "const": "describe"
+                }
+            }
+        },
+        "executeRequest": {
+            "description": "Execute a complete case program. Only inputs and host scripts are sent; assertions, variants and migration metadata are stripped.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "protocolVersion",
+                "requestId",
+                "operation",
+                "caseId",
+                "program",
+                "host"
+            ],
+            "properties": {
+                "protocolVersion": {
+                    "const": 1
+                },
+                "requestId": {
+                    "$ref": "#/$defs/requestId"
+                },
+                "operation": {
+                    "const": "execute"
+                },
+                "caseId": {
+                    "$ref": "case.schema.json#/$defs/caseId"
+                },
+                "program": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "case.schema.json#/$defs/command"
+                    }
+                },
+                "host": {
+                    "$ref": "case.schema.json#/$defs/host"
+                }
+            }
+        },
+        "exportRequest": {
+            "description": "Execute a program prefix and return the unnormalized runtime instance wire document.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "protocolVersion",
+                "requestId",
+                "operation",
+                "caseId",
+                "program",
+                "host"
+            ],
+            "properties": {
+                "protocolVersion": {
+                    "const": 1
+                },
+                "requestId": {
+                    "$ref": "#/$defs/requestId"
+                },
+                "operation": {
+                    "const": "export"
+                },
+                "caseId": {
+                    "$ref": "case.schema.json#/$defs/caseId"
+                },
+                "program": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "case.schema.json#/$defs/command"
+                    }
+                },
+                "host": {
+                    "$ref": "case.schema.json#/$defs/host"
+                }
+            }
+        },
+        "importRequest": {
+            "description": "Deserialize supplied runtime wire and execute a program suffix with fresh host scripts.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "protocolVersion",
+                "requestId",
+                "operation",
+                "caseId",
+                "program",
+                "host",
+                "workflow",
+                "instance"
+            ],
+            "properties": {
+                "protocolVersion": {
+                    "const": 1
+                },
+                "requestId": {
+                    "$ref": "#/$defs/requestId"
+                },
+                "operation": {
+                    "const": "import"
+                },
+                "caseId": {
+                    "$ref": "case.schema.json#/$defs/caseId"
+                },
+                "program": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "case.schema.json#/$defs/command"
+                    }
+                },
+                "host": {
+                    "$ref": "case.schema.json#/$defs/host"
+                },
+                "workflow": {
+                    "type": "object"
+                },
+                "instance": {
+                    "type": "object"
+                }
+            }
+        },
+        "response": {
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/describeResponse"
+                },
+                {
+                    "$ref": "#/$defs/observationResponse"
+                },
+                {
+                    "$ref": "#/$defs/exportResponse"
+                },
+                {
+                    "$ref": "#/$defs/protocolErrorResponse"
+                }
+            ]
+        },
+        "describeResponse": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "protocolVersion",
+                "requestId",
+                "implementation",
+                "revision",
+                "profile",
+                "capabilities"
+            ],
+            "properties": {
+                "protocolVersion": {
+                    "const": 1
+                },
+                "requestId": {
+                    "$ref": "#/$defs/requestId"
+                },
+                "implementation": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "revision": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "profile": {
+                    "$ref": "case.schema.json#/$defs/profileId"
+                },
+                "capabilities": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "$ref": "case.schema.json#/$defs/capabilityId"
+                    }
+                }
+            }
+        },
+        "observation": {
+            "description": "Per-command observation. Payload fields are command-specific JSON.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "commandId"
+            ],
+            "properties": {
+                "commandId": {
+                    "$ref": "case.schema.json#/$defs/commandId"
+                },
+                "classification": {
+                    "enum": [
+                        "supported",
+                        "invalid",
+                        "unsupported"
+                    ]
+                },
+                "value": {
+                    "$ref": "#/$defs/typedValue"
+                },
+                "condition": {
+                    "type": "boolean"
+                },
+                "segments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/templateSegment"
+                    }
+                },
+                "text": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "problems": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/validationProblem"
+                    }
+                },
+                "document": true,
+                "topology": {
+                    "$ref": "#/$defs/topology"
+                },
+                "state": {
+                    "$ref": "#/$defs/checkpoint"
+                },
+                "matched": {
+                    "type": "boolean"
+                },
+                "key": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "info": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "$ref": "#/$defs/nodeInfo"
+                        }
+                    ]
+                },
+                "revision": {
+                    "type": "string"
+                },
+                "error": {
+                    "$ref": "#/$defs/normalizedError"
+                },
+                "executorCalls": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/executorCall"
+                    }
+                },
+                "recoveryCalls": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/recoveryCall"
+                    }
+                },
+                "callbacks": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/callback"
+                    }
+                }
+            }
+        },
+        "normalizedError": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "category"
+            ],
+            "properties": {
+                "category": {
+                    "enum": [
+                        "definition",
+                        "validation",
+                        "invalid-argument",
+                        "invalid-call",
+                        "expression",
+                        "template-syntax",
+                        "change-set",
+                        "workflow-error",
+                        "scripted",
+                        "harness"
+                    ]
+                },
+                "phase": {
+                    "enum": [
+                        "input-resolution",
+                        "executor-lookup",
+                        "execution",
+                        "result-validation",
+                        "output-validation",
+                        "output-mapping",
+                        "edge-condition",
+                        "edge-selection",
+                        "error-handler"
+                    ]
+                },
+                "code": {
+                    "type": "string"
+                },
+                "nodeId": {
+                    "type": "string"
+                },
+                "edgeId": {
+                    "type": "string"
+                },
+                "expression": {
+                    "type": "string"
+                },
+                "field": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                }
+            },
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "category": {
+                                "const": "workflow-error"
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "phase"
+                        ]
+                    },
+                    "else": {
+                        "not": {
+                            "required": [
+                                "phase"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "harnessError": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "kind",
+                "message"
+            ],
+            "properties": {
+                "kind": {
+                    "enum": [
+                        "scriptExhausted",
+                        "unusedResponses",
+                        "invalidScript",
+                        "unsupportedCommand",
+                        "unrepresentableValue",
+                        "adapterFailure"
+                    ]
+                },
+                "message": {
+                    "type": "string"
+                },
+                "commandId": {
+                    "type": "string"
+                }
+            }
+        },
+        "observationResponse": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "protocolVersion",
+                "requestId",
+                "observations"
+            ],
+            "properties": {
+                "protocolVersion": {
+                    "const": 1
+                },
+                "requestId": {
+                    "$ref": "#/$defs/requestId"
+                },
+                "observations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/observation"
+                    }
+                },
+                "harnessErrors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/harnessError"
+                    }
+                }
+            },
+            "description": "Successful execute response: one observation per program command, keyed by commandId."
+        },
+        "exportResponse": {
+            "description": "Successful export/import response: observations plus the unnormalized runtime workflow and instance wire after the program (for import, the continued instance).",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "protocolVersion",
+                "requestId",
+                "observations",
+                "workflow",
+                "instance"
+            ],
+            "properties": {
+                "protocolVersion": {
+                    "const": 1
+                },
+                "requestId": {
+                    "$ref": "#/$defs/requestId"
+                },
+                "observations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/observation"
+                    }
+                },
+                "harnessErrors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/harnessError"
+                    }
+                },
+                "workflow": {
+                    "type": "object"
+                },
+                "instance": {
+                    "type": "object"
+                }
+            }
+        },
+        "protocolErrorResponse": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "protocolVersion",
+                "requestId",
+                "protocolError"
+            ],
+            "properties": {
+                "protocolVersion": {
+                    "const": 1
+                },
+                "requestId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "protocolError": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "code",
+                        "message"
+                    ],
+                    "properties": {
+                        "code": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "message": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "typedValue": {
+            "description": "Expression result. JSON values are tagged json; NaN/Infinity/-Infinity are tagged nonFinite. Values with no JSON form are a harness error (unrepresentableValue), never a value.",
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "kind",
+                        "value"
+                    ],
+                    "properties": {
+                        "kind": {
+                            "const": "json"
+                        },
+                        "value": true
+                    }
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "kind",
+                        "value"
+                    ],
+                    "properties": {
+                        "kind": {
+                            "const": "nonFinite"
+                        },
+                        "value": {
+                            "enum": [
+                                "NaN",
+                                "Infinity",
+                                "-Infinity"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "templateSegment": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "kind",
+                "text"
+            ],
+            "properties": {
+                "kind": {
+                    "enum": [
+                        "literal",
+                        "expression"
+                    ]
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "validationProblem": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "code",
+                "severity",
+                "nodeId",
+                "edgeId",
+                "field"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "severity": {
+                    "enum": [
+                        "error",
+                        "warning"
+                    ]
+                },
+                "nodeId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "edgeId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "field": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            }
+        },
+        "topology": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "forks",
+                "joins",
+                "joinArrivals",
+                "problems"
+            ],
+            "properties": {
+                "forks": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "nodeId",
+                            "joinNodeId"
+                        ],
+                        "properties": {
+                            "nodeId": {
+                                "type": "string"
+                            },
+                            "joinNodeId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "joins": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "joinArrivals": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "problems": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "code",
+                            "nodeId"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string"
+                            },
+                            "nodeId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "checkpoint": {
+            "description": "Behavioral instance checkpoint (design 5.5). instanceId/workflowId are optional; all other fields are required. Timestamps are reduced to history[].completed.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "status",
+                "currentNodeId",
+                "context",
+                "activeBranches",
+                "joinArrivals",
+                "failureReason",
+                "history"
+            ],
+            "properties": {
+                "instanceId": {
+                    "type": "string"
+                },
+                "workflowId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "enum": [
+                        "running",
+                        "waiting",
+                        "completed",
+                        "failed",
+                        "cancelled"
+                    ]
+                },
+                "currentNodeId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "context": {
+                    "type": "object"
+                },
+                "activeBranches": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "branchId",
+                            "nodeId"
+                        ],
+                        "properties": {
+                            "branchId": {
+                                "type": "string"
+                            },
+                            "nodeId": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "joinArrivals": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "failureReason": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "history": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/historyVisit"
+                    }
+                }
+            }
+        },
+        "historyVisit": {
+            "description": "input, title and body are present only when the engine recorded them.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "nodeId",
+                "branchId",
+                "edgeId",
+                "completed",
+                "output"
+            ],
+            "properties": {
+                "nodeId": {
+                    "type": "string"
+                },
+                "branchId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "edgeId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "completed": {
+                    "type": "boolean"
+                },
+                "output": {
+                    "type": [
+                        "object",
+                        "null"
+                    ]
+                },
+                "input": {
+                    "type": "object"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "body": {
+                    "type": "string"
+                }
+            }
+        },
+        "executorCall": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "actionType",
+                "nodeId",
+                "inputs",
+                "response"
+            ],
+            "properties": {
+                "actionType": {
+                    "type": "string"
+                },
+                "nodeId": {
+                    "type": "string"
+                },
+                "inputs": {
+                    "type": "object",
+                    "description": "Resolved inputs actually delivered to the executor."
+                },
+                "response": {
+                    "enum": [
+                        "result",
+                        "throw",
+                        "nullResult",
+                        "nullStatus",
+                        "nonStringOutputKey",
+                        "exhausted",
+                        "invalid"
+                    ]
+                }
+            }
+        },
+        "recoveryCall": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "phase",
+                "nodeId",
+                "edgeId",
+                "expression",
+                "field",
+                "handlerNodeId",
+                "resultStatus",
+                "hasCause",
+                "suppressedCount",
+                "response"
+            ],
+            "properties": {
+                "phase": {
+                    "enum": [
+                        "input-resolution",
+                        "executor-lookup",
+                        "execution",
+                        "result-validation",
+                        "output-validation",
+                        "output-mapping",
+                        "edge-condition",
+                        "edge-selection",
+                        "error-handler"
+                    ]
+                },
+                "nodeId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "edgeId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "expression": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "field": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "handlerNodeId": {
+                    "type": "string"
+                },
+                "resultStatus": {
+                    "enum": [
+                        "completed",
+                        "failed",
+                        "pending",
+                        null
+                    ]
+                },
+                "hasCause": {
+                    "type": "boolean"
+                },
+                "causeCategory": {
+                    "description": "Present iff hasCause: scripted (a scripted throw), harness (script fault), engine (any other cause).",
+                    "enum": [
+                        "scripted",
+                        "harness",
+                        "engine"
+                    ]
+                },
+                "causeMessage": {
+                    "description": "Present only for scripted causes.",
+                    "type": "string"
+                },
+                "suppressedCount": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "response": {
+                    "enum": [
+                        "fail",
+                        "retry",
+                        "transition",
+                        "throw",
+                        "nullResolution",
+                        "nullAction",
+                        "unexpectedTarget",
+                        "missingTarget",
+                        "startTarget",
+                        "exhausted",
+                        "invalid"
+                    ]
+                }
+            }
+        },
+        "callback": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "listener",
+                "callback",
+                "status"
+            ],
+            "properties": {
+                "listener": {
+                    "type": "string"
+                },
+                "callback": {
+                    "enum": [
+                        "workflowStarted",
+                        "nodeEntered",
+                        "nodeCompleted",
+                        "edgeFollowed",
+                        "workflowCompleted",
+                        "workflowFailed",
+                        "workflowCancelled"
+                    ]
+                },
+                "status": {
+                    "enum": [
+                        "running",
+                        "waiting",
+                        "completed",
+                        "failed",
+                        "cancelled",
+                        null
+                    ]
+                },
+                "nodeId": {
+                    "type": "string"
+                },
+                "edgeId": {
+                    "type": "string"
+                },
+                "resultStatus": {
+                    "enum": [
+                        "completed",
+                        "failed",
+                        "pending",
+                        null
+                    ]
+                },
+                "output": {
+                    "type": [
+                        "object",
+                        "null"
+                    ]
+                },
+                "error": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/normalizedError"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "threw": {
+                    "const": true
+                }
+            }
+        },
+        "outputDefinition": {
+            "description": "Effective output metadata (defaults applied) exposed by action and human-task info.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "name",
+                "type",
+                "required",
+                "label",
+                "description",
+                "widget",
+                "defaultValue",
+                "options",
+                "contextKey"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "required": {
+                    "type": "boolean"
+                },
+                "label": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "widget": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "defaultValue": true,
+                "options": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "label",
+                                    "value"
+                                ],
+                                "properties": {
+                                    "label": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "value": true
+                                }
+                            }
+                        }
+                    ]
+                },
+                "contextKey": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            }
+        },
+        "nodeInfo": {
+            "description": "Info returned for an eligible parked node. Lookback modes are lowercase-hyphenated; durations use the canonical ISO-8601 seconds-based form.",
+            "oneOf": [
+                {
+                    "title": "actionInfo",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "nodeId",
+                        "nodeName",
+                        "actionType",
+                        "resolvedInputs",
+                        "expectedOutputs"
+                    ],
+                    "properties": {
+                        "nodeId": {
+                            "type": "string"
+                        },
+                        "nodeName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "actionType": {
+                            "type": "string"
+                        },
+                        "resolvedInputs": {
+                            "type": "object"
+                        },
+                        "expectedOutputs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/outputDefinition"
+                            }
+                        }
+                    }
+                },
+                {
+                    "title": "humanTaskInfo",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "nodeId",
+                        "nodeName",
+                        "description",
+                        "inputs",
+                        "outputs",
+                        "title",
+                        "body"
+                    ],
+                    "properties": {
+                        "nodeId": {
+                            "type": "string"
+                        },
+                        "nodeName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "description": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "inputs": {
+                            "type": "object"
+                        },
+                        "outputs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/outputDefinition"
+                            }
+                        },
+                        "title": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "body": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "title": "receiveEventInfo",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "nodeId",
+                        "nodeName",
+                        "eventType",
+                        "matchExpressions",
+                        "outputMappings",
+                        "lookback",
+                        "subscriptionKey",
+                        "timeout"
+                    ],
+                    "properties": {
+                        "nodeId": {
+                            "type": "string"
+                        },
+                        "nodeName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "eventType": {
+                            "type": "string"
+                        },
+                        "matchExpressions": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "outputMappings": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "contextKey",
+                                    "expression"
+                                ],
+                                "properties": {
+                                    "contextKey": {
+                                        "type": "string"
+                                    },
+                                    "expression": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        },
+                        "lookback": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                                "mode",
+                                "duration"
+                            ],
+                            "properties": {
+                                "mode": {
+                                    "enum": [
+                                        "run-start",
+                                        "none",
+                                        "duration"
+                                    ]
+                                },
+                                "duration": {
+                                    "description": "ISO-8601 duration in java.time.Duration canonical form (PTnHnMnS; days are expressed as hours), or null.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            }
+                        },
+                        "subscriptionKey": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "timeout": {
+                            "description": "ISO-8601 duration in java.time.Duration canonical form (PTnHnMnS; days are expressed as hours), or null.",
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "title": "waitInfo",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "nodeId",
+                        "nodeName",
+                        "duration"
+                    ],
+                    "properties": {
+                        "nodeId": {
+                            "type": "string"
+                        },
+                        "nodeName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "duration": {
+                            "description": "ISO-8601 duration in java.time.Duration canonical form (PTnHnMnS; days are expressed as hours), or null.",
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

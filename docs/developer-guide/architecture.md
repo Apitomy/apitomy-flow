@@ -11,8 +11,11 @@ This page describes the combined branch implementation; see
 - **Explicit wiring:** executors, listeners, and error handler are constructor dependencies.
 - **Owned JSON snapshots:** nested maps/lists are read-only; Jackson trees are copied on ingress/read.
   Opaque Java objects remain host-owned immutable references. No-op calls may return the input instance.
-- **Two expression environments:** Java uses Jakarta EL; browser simulation uses a verified subset.
-  [Conformance limits](../user-guide/visual-editor.md#simulation-and-condition-testing) are explicit.
+- **Two expression dialects:** Java uses Jakarta EL; the Python engine and browser simulation use a verified
+  subset. [Conformance limits](../user-guide/visual-editor.md#simulation-and-condition-testing) are explicit.
+- **Three implementations, one contract:** Java, the [Python engine](../user-guide/python-engine.md), and
+  the browser simulator are checked against one shared corpus by the
+  [conformance TCK](conformance-tck.md); every profile-specific difference is a reviewed deviation.
 
 ## Engine internals
 
@@ -65,6 +68,15 @@ a manually maintained rule total: codes may appear in several phases and severit
 Java binds `context` for routing/input resolution and both `context` and `event` for event correlation and
 output mappings. Blank conditions are unconditional; a conditional edge selects only boolean `true`.
 The browser classifies expressions as supported, malformed subset syntax, or unsupported dialect.
+
+## Python engine
+
+`engine-python/src/apitomy_flow` mirrors the Java engine's public operations with snake_case names
+(`start_workflow`, `complete_node`, `matches_event`, ...). It uses the same call-local branch queue, edge
+priority rules, budgets, recovery phases, and instance wire format. Nested JSON is held in owned read-only
+snapshots, and `Instant`/`Duration` keep nanosecond precision. Expressions use a parser and evaluator for the
+browser EL subset with explicit JavaScript-compatible coercion; no Python `eval` or host attribute access is
+used. Document tools are an optional subpackage behind the `document-tools` extra.
 
 ## UI internals
 

@@ -1,0 +1,22 @@
+{
+    "adapters": [
+        {
+            "id": "java",
+            "profile": "java-runtime-v1",
+            "command": ["engine-java/tck-adapter.sh"],
+            "cwd": "."
+        },
+        {
+            "id": "python",
+            "profile": "python-runtime-v1",
+            "command": ["uv", "run", "--project", ".", "python", "-m", "tck_adapter"],
+            "cwd": "engine-python"
+        },
+        {
+            "id": "browser",
+            "profile": "browser-simulation-v1",
+            "command": ["node", ".tck-dist/adapter.mjs"],
+            "cwd": "ui"
+        }
+    ]
+}

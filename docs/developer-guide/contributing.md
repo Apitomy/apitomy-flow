@@ -17,7 +17,7 @@ See [CONTRIBUTING.md](https://github.com/Apitomy/apitomy-flow/blob/main/CONTRIBU
 ./build.sh
 
 # Engine tests
-cd engine && mvn test
+cd engine-java && mvn test
 
 # UI lint + tests
 cd ui && npm run lint && npm test

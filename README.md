@@ -22,12 +22,16 @@ assert that pending changes are available in a published artifact. Consult the
 
 ## Architecture
 
-Two independent components, side by side:
+Three components, side by side:
 
 | Component | Path | Technology | Purpose |
 |-----------|------|-----------|---------|
-| **Engine** | `engine/` | Java 21 / Maven | Stateless workflow execution library |
+| **Engine** | `engine-java/` | Java 21 / Maven | Stateless workflow execution library |
+| **Python Engine** | `engine-python/` | Python 3.12+ / uv | [Embeddable Python engine](docs/user-guide/python-engine.md) using the EL subset |
 | **Visual Editor** | `ui/` | React 19 / TypeScript / Vite | Editor and viewer components |
+
+The Java engine, Python engine and browser simulator are held to one shared behavioral contract, the
+[conformance TCK](docs/developer-guide/conformance-tck.md) in `conformance/tck/v1/`.
 
 The engine is a pure Java library with no framework dependencies (no Quarkus, CDI, JPA).
 All dependencies (node executors, event listeners, error handler) are passed via constructor.
@@ -53,6 +57,7 @@ for UI chrome.
 - Java 21+
 - Maven 3.9+
 - Node.js 22+
+- [uv](https://docs.astral.sh/uv/) (Python 3.12+ for the Python engine and TCK tooling)
 
 ## Build
 
@@ -60,16 +65,22 @@ for UI chrome.
 ./build.sh
 ```
 
-This builds both the engine (Maven) and the UI (npm + Vite).
+This builds the Java engine (Maven), the UI (npm + Vite) and the Python engine (uv), then runs the
+conformance TCK across all three implementations.
 
 To build components individually:
 
 ```bash
 # Engine only
-cd engine && mvn clean install
+cd engine-java && mvn clean install
 
 # UI only
 cd ui && npm install && npm run lint && npm test && npm run build
+
+# Python engine only (from the repository root)
+uv sync --project engine-python --locked --extra document-tools
+uv run --project engine-python pytest engine-python/tests
+uv build --project engine-python
 ```
 
 ## Development
@@ -125,12 +136,15 @@ The sketch assumes the named parked nodes exist in your definition. See
 ## Project Structure
 
 ```
-engine/                  Java workflow engine library
+engine-java/              Java workflow engine library
   src/main/java/io/apitomy/flow/
     model/               Workflow, WorkflowNode, WorkflowEdge, WorkflowInstance, HumanTaskInfo, ReceiveEventInfo
     engine/              WorkflowEngine, ConditionEvaluator, JsonNodeELResolver
     spi/                 NodeExecutor, WorkflowEventListener, WorkflowErrorHandler
     validation/          WorkflowShape preflight and WorkflowValidator
+engine-python/            Python engine (apitomy-flow), test-only TCK adapter, examples
+conformance/tck/v1/      Shared TCK corpus: cases, schemas, profiles, deviations, migration map
+tools/tck/               Independent TCK runner (flow_tck)
 ui/                      React visual editor components
   src/
     components/          Editor, instance/diff viewers, custom nodes/edges, panels
