@@ -468,6 +468,38 @@
                 {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "edge-endpoint-missing"}},
                 {"at": "apply", "path": "/error/field", "op": "equals", "value": "ops/0"}
             ]
+        },
+        {
+            "id": "document-tools.change-set.missing-ops-is-malformed",
+            "description": "A change set without ops is rejected as malformed with no op index.",
+            "requires": ["document-tools-v1"],
+            "provenance": ["ui/src/changeset/applyChangeSet.test.ts#applyChangeSet > rejects a change set without ops as malformed with no opIndex"],
+            "program": [
+                {"id": "apply", "op": "applyChanges", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}, "changeSet": {"id": "x"}}
+            ],
+            "assertions": [
+                {"at": "apply", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "apply", "path": "/error/field", "op": "absent"}
+            ]
+        },
+        {
+            "id": "document-tools.change-set.non-object-is-malformed",
+            "description": "A non-object change set is malformed (never stale), with no op index.",
+            "requires": ["document-tools-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/changeset/ChangeSetConformanceTest.java#ChangeSetConformanceTest.nonObjectChangeSetIsMalformed", "ui/src/changeset/applyChangeSet.test.ts#applyChangeSetChecked > reports a non-object change set as malformed rather than stale"],
+            "program": [
+                {"id": "string", "op": "applyChanges", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}, "changeSet": "x"},
+                {"id": "array", "op": "applyChanges", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}, "changeSet": []},
+                {"id": "number", "op": "applyChanges", "document": {"id": "w", "name": "W", "nodes": [{"id": "s", "type": "start", "name": "S", "config": {}}], "edges": []}, "changeSet": 3}
+            ],
+            "assertions": [
+                {"at": "string", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "string", "path": "/error/field", "op": "absent"},
+                {"at": "array", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "array", "path": "/error/field", "op": "absent"},
+                {"at": "number", "path": "/error", "op": "containsFields", "value": {"category": "change-set", "code": "malformed"}},
+                {"at": "number", "path": "/error/field", "op": "absent"}
+            ]
         }
     ]
 }

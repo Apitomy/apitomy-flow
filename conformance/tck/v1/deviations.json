@@ -77,14 +77,17 @@
         {
             "id": "browser-unknown-top-level-fields",
             "kind": "intentional",
-            "profiles": ["browser-simulation-v1"],
-            "summary": "Browser imports preserve arbitrary unknown top-level workflow fields; the Java model does not support them.",
-            "rationale": "Inherited browser import behavior documented in the existing conformance README; nested config extensions are preserved by all implementations.",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "Browser imports preserve arbitrary unknown workflow, node, edge and position fields; the Java and Python models drop them on a definition round trip.",
+            "rationale": "Inherited browser import behavior documented in the existing conformance README; nested config extensions are preserved by all implementations (shared base assertions). Java and Python are listed because the contrasting case carries the runtime outcome in a runtime variant.",
             "sources": [
                 "conformance/README.md:73-76",
                 "ui/src/utils/workflowBoundary.test.ts:123 ('normalizes optional defaults, lays out missing positions, and preserves extensions through editing')"
             ],
-            "caseIds": []
+            "caseIds": [
+                "definition.boundary.extensions-and-edge-defaults",
+                "definition.boundary.explicit-positions-are-preserved"
+            ]
         },
         {
             "id": "browser-history-and-diagnostics",
@@ -311,6 +314,80 @@
                 "ui/src/validation/validateWorkflow.ts:645-648 (return after first cycle)"
             ],
             "caseIds": ["validation.rules.independent-automated-cycles"]
+        },
+        {
+            "id": "browser-display-only-inputs",
+            "kind": "intentional",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "A HUMAN_TASK/ACTION input expression that cannot be resolved fails the runtime instance (INPUT_RESOLUTION); the browser records no inputs and parks the node normally.",
+            "rationale": "The simulator resolves inputs only to display them (it executes no action and has no recovery handler). Both omit the entry's recorded input; only the runtime fails the node.",
+            "sources": [
+                "ui/src/simulation/simulate.test.ts:89 ('records no inputs when an expression cannot be resolved')",
+                "engine/src/test/java/io/apitomy/flow/engine/WorkflowEngineHistoryInputTest.java (failed resolution)",
+                "engine/src/main/java/io/apitomy/flow/spi/WorkflowError.java (INPUT_RESOLUTION phase)"
+            ],
+            "caseIds": ["routing.simulate.unresolvable-inputs-are-not-recorded"]
+        },
+        {
+            "id": "invalid-definition-start",
+            "kind": "intentional",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "Starting a definition with validation errors (no start node) throws a validation error in Java/Python, while the browser returns a failed SimState; neither enters any node.",
+            "rationale": "Same mechanism as invalid-topology-start for non-topology definition errors: runtimes validate in startWorkflow, the simulator reports failure as state.",
+            "sources": [
+                "ui/src/simulation/simulate.test.ts:134 ('fails immediately when there is no start node')",
+                "engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java:79-81 (startWorkflow validates)"
+            ],
+            "caseIds": ["routing.simulate.missing-start-node"]
+        },
+        {
+            "id": "raw-json-boundary-decoding",
+            "kind": "intentional",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "Malformed raw workflow JSON is handled by each implementation's own wire boundary. Java decodes with Jackson before validating: type-incompatible values (non-object root, object-valued strings, array config, unknown node kind, string position) are definition errors, scalars coerce (priority \"1\", isDefault \"false\", numeric node id) and absent collections or coordinates default. The browser shape-checks every field of untrusted imports and reports shape problems (INVALID_NODES/EDGES, INVALID_NODE_NAME/CONFIG, INVALID_EDGE_*, INVALID_NODE_POSITION). Python shape-checks roots, nodes, configs and positions like the browser, defaults absent collections like Java, and rejects other scalar type mismatches in its codec as definition errors.",
+            "rationale": "Well-formed definitions and every config-level shape problem agree in all three (shared base cases). The Java wire model is Jackson's (WorkflowBoundaryTest exercises the model API, not JSON); the browser validates untrusted files. Python's narrower preflight is recorded here per case, not exempted wholesale; aligning it with the browser is a follow-up.",
+            "sources": [
+                "engine/src/test/java/io/apitomy/flow/tck/TckSession.java (parse: MAPPER.treeToValue)",
+                "ui/src/validation/workflowShape.ts (raw shape preflight)",
+                "python/src/apitomy_flow/validation/__init__.py:66-76 (validate_document preflight then codec)",
+                "ui/src/utils/workflowBoundary.test.ts:35-46,92-134"
+            ],
+            "caseIds": [
+                "validation.boundary.non-object-node-entry",
+                "validation.boundary.malformed-root-number",
+                "validation.boundary.malformed-root-boolean",
+                "validation.boundary.malformed-root-string",
+                "validation.boundary.malformed-root-array",
+                "validation.boundary.malformed-root-empty-object",
+                "validation.boundary.malformed-root-object-nodes",
+                "validation.boundary.malformed-root-null-edges",
+                "validation.boundary.malformed-unknown-kind",
+                "validation.boundary.malformed-numeric-id",
+                "validation.boundary.malformed-object-name",
+                "validation.boundary.malformed-array-config",
+                "validation.boundary.malformed-object-condition",
+                "validation.boundary.malformed-string-priority",
+                "validation.boundary.malformed-string-default",
+                "validation.boundary.malformed-object-label",
+                "validation.boundary.malformed-partial-position",
+                "validation.boundary.malformed-string-position",
+                "validation.boundary.malformed-string-is-timeout"
+            ]
+        },
+        {
+            "id": "java-float-scalar-text",
+            "kind": "intentional",
+            "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
+            "summary": "Float-valued scalars converted to text (human-task titles, correlation keys) use Java String.valueOf in Java (7.0, 1.0E20) and integral JSON-style text in Python and the browser (7, 100000000000000000000). Integer-valued JSON numbers without a fraction and strings render identically.",
+            "rationale": "Java keeps the binary64 Double the JSON decoder produced and formats it with Double.toString; Python and the browser normalize integral floats like JavaScript Number text. Correlation keys compare as text, so a float-valued key computed by one engine does not equal the other's: mixed-engine hosts must not rely on float-valued correlation keys (README).",
+            "sources": [
+                "engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java:377 (title String.valueOf)",
+                "engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java:546 (correlation key String.valueOf)",
+                "python/src/apitomy_flow/events.py:31-43 (event_key via key_text)",
+                "ui/src/simulation/textTemplate.ts:99 (String(value))",
+                "Adapter characterization 2026-12-14: history.title.float-valued-text, events.key.float-valued-keys"
+            ],
+            "caseIds": ["history.title.float-valued-text", "events.key.float-valued-keys"]
         }
     ]
 }

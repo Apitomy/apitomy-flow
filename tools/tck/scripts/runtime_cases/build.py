@@ -11,7 +11,7 @@ case provenance. Run from the repository root:
 
 Legacy-generated cases in the same files are preserved; edit the builder, not the JSON, for these cases.
 """
-import json, sys
+import json, os, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from flow_tck.legacy import dump_case_file, dump_json
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[4] / "conformance" / "tck" / "v1"
 import importlib
 
 FILES = {  # path: (category, description, modules)
-    "cases/lifecycle.json": ("lifecycle", None, ["g_lifecycle", "g_loan"]),
+    "cases/lifecycle.json": ("lifecycle", None, ["g_lifecycle", "g_loan", "g_simulate", "g_misc"]),
     "cases/actions.json": ("actions", "Action execution, results, retries, context keys and host extension failures (Java-backed scripted-host scenarios).", ["g_actions"]),
     "cases/recovery.json": ("recovery", "Recovery handler decisions, structured WorkflowError phases and shared recovery budgets (Java-backed scripted-host scenarios).", ["g_recovery"]),
     "cases/events.json": ("events", "Receive-event matching, correlation keys, lookback, output mappings and timeouts (Java-backed scenarios).", ["g_events"]),
@@ -28,7 +28,9 @@ FILES = {  # path: (category, description, modules)
     "cases/history.json": ("history", "History inputs, human-task titles and bodies captured per visit (Java-backed scenarios).", ["g_history"]),
     "cases/parallel.json": ("parallel", None, ["g_parallel"]),
     "cases/expressions.json": ("expressions", None, ["g_expressions", "g_conditions"]),
-    "cases/validation.json": ("validation", None, ["g_validation"]),
+    "cases/validation.json": ("validation", None, ["g_validation", "g_boundary"]),
+    "cases/document-tools.json": ("document-tools", None, ["g_documents"]),
+    "cases/topology.json": ("topology", None, ["g_regions"]),
     "cases/templates.json": ("templates", "Text template parsing, classification and rendering (hand-authored, characterized against Java and browser).", ["g_templates"]),
 }
 
@@ -45,6 +47,8 @@ def main(only=None):
             authored += mod.cases()
         if not authored:
             continue
+        drafts = [c["id"] for c in authored if c["assertions"] == [{"at": "validate", "path": "/problems", "op": "present"}]]
+        assert not drafts or os.environ.get("CHARACTERIZE") == "1", f"unpinned characterization drafts: {drafts}"
         p = ROOT / path
         existing = json.loads(p.read_text())["cases"] if p.exists() else []
         desc = description or json.loads(p.read_text())["description"]

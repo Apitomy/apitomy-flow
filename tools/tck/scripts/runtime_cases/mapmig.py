@@ -59,10 +59,12 @@ NATIVE = {
 
 from mapmanual import MANUAL_MIXED, MANUAL_NATIVE, MANUAL_SHARED
 
+ADAPTER_REASON = ("Native TCK adapter harness test: verifies the Java adapter protocol loop, request isolation and "
+                  "scripted-host plumbing, not engine semantics.")
 MIXED.update(MANUAL_MIXED)
 NATIVE.update(MANUAL_NATIVE)
 
-MODULES = ["g_lifecycle", "g_loan", "g_actions", "g_recovery", "g_events", "g_info", "g_history", "g_parallel", "g_expressions", "g_templates", "g_validation", "g_conditions"]
+MODULES = ["g_lifecycle", "g_loan", "g_actions", "g_recovery", "g_events", "g_info", "g_history", "g_parallel", "g_expressions", "g_templates", "g_validation", "g_conditions", "g_simulate", "g_boundary", "g_misc", "g_documents", "g_regions"]
 
 
 def main():
@@ -79,6 +81,14 @@ def main():
         for caseId in caseIds:
             if caseId not in covered.setdefault(source, []):
                 covered[source].append(caseId)
+    # Insert records for native tests added since the last inventory (drafted like task 01), keeping order.
+    from flow_tck.inventory import draft_migration_records, inventory_sources
+    repo = ROOT.parents[2]
+    known = {r["sourceId"] for r in data["records"]}
+    for record in draft_migration_records([src for src in inventory_sources(repo) if src.sourceId not in known], repo):
+        if "/flow/tck/" in record["sourceFile"]:
+            record.update(disposition="native", reason=ADAPTER_REASON)
+        data["records"].append(record)
     before = sum(r["disposition"] == "pending" for r in data["records"])
     seen = set()
     for r in data["records"]:

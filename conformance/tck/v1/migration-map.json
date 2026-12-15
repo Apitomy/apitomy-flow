@@ -80,16 +80,21 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Native ownership/aliasing guarantee (deep copies, detached Jackson trees, structural sharing or object identity) with no JSON-observable form (migration matrix section 3, JsonOwnershipTest)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/changeset/ChangeSetConformanceTest.java#ChangeSetConformanceTest.nonObjectChangeSetIsMalformed",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/changeset/ChangeSetConformanceTest.java",
             "sourceSymbol": "ChangeSetConformanceTest.nonObjectChangeSetIsMalformed",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "document-tools.change-set.non-object-is-malformed"
+            ],
+            "caseIds": [
+                "document-tools.change-set.non-object-is-malformed"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/changeset/ContentRevisionTest.java#ContentRevisionTest.matchesSharedVector",
@@ -124,16 +129,22 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java typed-record versus JsonNode overload equivalence (matrix section 3: Jackson typed-record overload)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/changeset/ContentRevisionTest.java#ContentRevisionTest.stripLayoutDoesNotMutateInput",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/changeset/ContentRevisionTest.java",
             "sourceSymbol": "ContentRevisionTest.stripLayoutDoesNotMutateInput",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "document-tools.revision.key-order-and-positions-do-not-matter"
+            ],
+            "caseIds": [
+                "document-tools.revision.key-order-and-positions-do-not-matter"
+            ],
+            "disposition": "native",
+            "reason": "Input non-mutation is a native ownership guarantee; layout exclusion from the revision is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ArchitectureBenchmarkTest.java#ArchitectureBenchmarkTest.graphAndLongHistory",
@@ -1032,7 +1043,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Analysis cache identity and concurrent publication (matrix section 3: weak identity caches)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/GraphReuseTest.java#GraphReuseTest.reusesAnalysisOnlyForTheSameImmutableDefinition",
@@ -1041,16 +1053,21 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Analysis cache reuse by object identity (matrix section 3: weak identity caches); revised-definition results are covered by the topology cases."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/GraphReuseTest.java#GraphReuseTest.adjacencyPreservesPriorityTiesAndIncomingDefinitionOrderWithoutRebuilding",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/GraphReuseTest.java",
             "sourceSymbol": "GraphReuseTest.adjacencyPreservesPriorityTiesAndIncomingDefinitionOrderWithoutRebuilding",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "parallel.routing.priority-ties-keep-declaration-order"
+            ],
+            "caseIds": [
+                "parallel.routing.priority-ties-keep-declaration-order"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java#LoanApprovalEndToEndTest.loanApproved",
@@ -1148,45 +1165,65 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java",
             "sourceSymbol": "ParallelRegionsTest.classifiesForkAndJoin",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "topology.regions.diamond-fork-and-join"
+            ],
+            "caseIds": [
+                "topology.regions.diamond-fork-and-join"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.joinIncomingEdgesAreAllIncoming",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java",
             "sourceSymbol": "ParallelRegionsTest.joinIncomingEdgesAreAllIncoming",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "topology.regions.diamond-fork-and-join"
+            ],
+            "caseIds": [
+                "topology.regions.diamond-fork-and-join"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.exclusiveChoiceIsNotAFork",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java",
             "sourceSymbol": "ParallelRegionsTest.exclusiveChoiceIsNotAFork",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "topology.regions.exclusive-choice-with-actions-is-not-a-fork"
+            ],
+            "caseIds": [
+                "topology.regions.exclusive-choice-with-actions-is-not-a-fork"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.mixedForkEdgesReported",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java",
             "sourceSymbol": "ParallelRegionsTest.mixedForkEdgesReported",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "topology.regions.mixed-fork-edges-with-actions"
+            ],
+            "caseIds": [
+                "topology.regions.mixed-fork-edges-with-actions"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.forkWithoutJoinReported",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java",
             "sourceSymbol": "ParallelRegionsTest.forkWithoutJoinReported",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "topology.regions.branches-to-separate-ends"
+            ],
+            "caseIds": [
+                "topology.regions.branches-to-separate-ends"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.problemsListIsUnmodifiable",
@@ -1195,7 +1232,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java model/builder/constructor API mechanics, not engine behavior (migration matrix section 3)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.incomingEdgeIdsSetIsUnmodifiable",
@@ -1204,7 +1242,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java model/builder/constructor API mechanics, not engine behavior (migration matrix section 3)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/engine/ParallelTopologyTest.java#ParallelTopologyTest.analyzerAndValidatorAgree",
@@ -1251,9 +1290,83 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/engine/ParallelTopologyTest.java",
             "sourceSymbol": "ParallelTopologyTest.rejectsBeforeSideEffectsOrCompletesBalancedRegions",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "parallel.topology.exclusive-arrivals-at-join.rejected-chosen",
+                "parallel.topology.exclusive-arrivals-at-join.rejected-default",
+                "parallel.topology.exclusive-parallel-edges-directly-into-join.rejected-chosen",
+                "parallel.topology.exclusive-parallel-edges-directly-into-join.rejected-default",
+                "parallel.topology.outside-arrival-at-join.rejected-chosen",
+                "parallel.topology.outside-arrival-at-join.rejected-default",
+                "parallel.topology.outside-arrival-into-branch-interior.rejected-chosen",
+                "parallel.topology.outside-arrival-into-branch-interior.rejected-default",
+                "parallel.topology.unjoined-fork-reentry.rejected-chosen",
+                "parallel.topology.unjoined-fork-reentry.rejected-default",
+                "parallel.topology.nested-forks-sharing-a-join.rejected-chosen",
+                "parallel.topology.nested-forks-sharing-a-join.rejected-default",
+                "parallel.topology.exclusive-paths-merge-before-join.chosen-first",
+                "parallel.topology.exclusive-paths-merge-before-join.chosen-last",
+                "parallel.topology.exclusive-paths-merge-before-join.default-first",
+                "parallel.topology.exclusive-paths-merge-before-join.default-last",
+                "parallel.topology.direct-fork-to-join-branch.chosen-first",
+                "parallel.topology.direct-fork-to-join-branch.chosen-last",
+                "parallel.topology.direct-fork-to-join-branch.default-first",
+                "parallel.topology.direct-fork-to-join-branch.default-last",
+                "parallel.topology.nested-balanced-regions.chosen-first",
+                "parallel.topology.nested-balanced-regions.chosen-last",
+                "parallel.topology.nested-balanced-regions.default-first",
+                "parallel.topology.nested-balanced-regions.default-last",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.chosen-first",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.chosen-last",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.default-first",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.default-last",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.chosen-first",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.chosen-last",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.default-first",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.default-last",
+                "parallel.topology.join-also-forks-into-next-balanced-region.chosen-first",
+                "parallel.topology.join-also-forks-into-next-balanced-region.chosen-last",
+                "parallel.topology.join-also-forks-into-next-balanced-region.default-first",
+                "parallel.topology.join-also-forks-into-next-balanced-region.default-last"
+            ],
+            "caseIds": [
+                "parallel.topology.exclusive-arrivals-at-join.rejected-chosen",
+                "parallel.topology.exclusive-arrivals-at-join.rejected-default",
+                "parallel.topology.exclusive-parallel-edges-directly-into-join.rejected-chosen",
+                "parallel.topology.exclusive-parallel-edges-directly-into-join.rejected-default",
+                "parallel.topology.outside-arrival-at-join.rejected-chosen",
+                "parallel.topology.outside-arrival-at-join.rejected-default",
+                "parallel.topology.outside-arrival-into-branch-interior.rejected-chosen",
+                "parallel.topology.outside-arrival-into-branch-interior.rejected-default",
+                "parallel.topology.unjoined-fork-reentry.rejected-chosen",
+                "parallel.topology.unjoined-fork-reentry.rejected-default",
+                "parallel.topology.nested-forks-sharing-a-join.rejected-chosen",
+                "parallel.topology.nested-forks-sharing-a-join.rejected-default",
+                "parallel.topology.exclusive-paths-merge-before-join.chosen-first",
+                "parallel.topology.exclusive-paths-merge-before-join.chosen-last",
+                "parallel.topology.exclusive-paths-merge-before-join.default-first",
+                "parallel.topology.exclusive-paths-merge-before-join.default-last",
+                "parallel.topology.direct-fork-to-join-branch.chosen-first",
+                "parallel.topology.direct-fork-to-join-branch.chosen-last",
+                "parallel.topology.direct-fork-to-join-branch.default-first",
+                "parallel.topology.direct-fork-to-join-branch.default-last",
+                "parallel.topology.nested-balanced-regions.chosen-first",
+                "parallel.topology.nested-balanced-regions.chosen-last",
+                "parallel.topology.nested-balanced-regions.default-first",
+                "parallel.topology.nested-balanced-regions.default-last",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.chosen-first",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.chosen-last",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.default-first",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.default-last",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.chosen-first",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.chosen-last",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.default-first",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.default-last",
+                "parallel.topology.join-also-forks-into-next-balanced-region.chosen-first",
+                "parallel.topology.join-also-forks-into-next-balanced-region.chosen-last",
+                "parallel.topology.join-also-forks-into-next-balanced-region.default-first",
+                "parallel.topology.join-also-forks-into-next-balanced-region.default-last"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "conformance/parallel-topology.json",
                 "selection": "all",
@@ -1498,12 +1611,14 @@
             "category": "test",
             "behaviorIds": [
                 "events.timeout.invalid-duration-pt0s",
+                "events.timeout.invalid-duration-p0d",
                 "events.timeout.invalid-duration-negative-pt1m",
                 "events.timeout.invalid-duration-p1m",
                 "events.timeout.invalid-duration-soon"
             ],
             "caseIds": [
                 "events.timeout.invalid-duration-pt0s",
+                "events.timeout.invalid-duration-p0d",
                 "events.timeout.invalid-duration-negative-pt1m",
                 "events.timeout.invalid-duration-p1m",
                 "events.timeout.invalid-duration-soon"
@@ -3940,36 +4055,64 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java",
             "sourceSymbol": "EventLookbackTest.nullDefaultsToRunStart",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.info.output-mappings-and-default-run-start-lookback"
+            ],
+            "caseIds": [
+                "events.info.output-mappings-and-default-run-start-lookback"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.parsesKeywords",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java",
             "sourceSymbol": "EventLookbackTest.parsesKeywords",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.info.lookback-none",
+                "events.info.output-mappings-and-default-run-start-lookback"
+            ],
+            "caseIds": [
+                "events.info.lookback-none",
+                "events.info.output-mappings-and-default-run-start-lookback"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.parsesPositiveDuration",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java",
             "sourceSymbol": "EventLookbackTest.parsesPositiveDuration",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.info.lookback-pt10m"
+            ],
+            "caseIds": [
+                "events.info.lookback-pt10m"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java",
             "sourceSymbol": "EventLookbackTest.rejectsInvalidValues",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "validation.rules.invalid-lookback-forever",
+                "validation.rules.invalid-lookback-pt0s",
+                "validation.rules.invalid-lookback-p1m",
+                "validation.rules.invalid-lookback-empty",
+                "validation.rules.invalid-lookback-uppercase-keyword",
+                "validation.rules.invalid-lookback-unit-suffix"
+            ],
+            "caseIds": [
+                "validation.rules.invalid-lookback-forever",
+                "validation.rules.invalid-lookback-pt0s",
+                "validation.rules.invalid-lookback-p1m",
+                "validation.rules.invalid-lookback-empty",
+                "validation.rules.invalid-lookback-uppercase-keyword",
+                "validation.rules.invalid-lookback-unit-suffix"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "@ValueSource(strings = {\"\", \"RUN-START\", \"forever\", \"PT0S\", \"-PT1M\", \"P1M\", \"10m\"})",
@@ -3991,7 +4134,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java model/builder/constructor API mechanics, not engine behavior (migration matrix section 3)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/JsonOwnershipTest.java#JsonOwnershipTest.constructorsOwnNestedMapsListsAndNulls",
@@ -4000,7 +4144,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Native ownership/aliasing guarantee (deep copies, detached Jackson trees, structural sharing or object identity) with no JSON-observable form (migration matrix section 3, JsonOwnershipTest)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/JsonOwnershipTest.java#JsonOwnershipTest.directConstructionOwnsDefinitionAndInstanceCollections",
@@ -4009,7 +4154,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Native ownership/aliasing guarantee (deep copies, detached Jackson trees, structural sharing or object identity) with no JSON-observable form (migration matrix section 3, JsonOwnershipTest)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/JsonOwnershipTest.java#JsonOwnershipTest.jacksonTreesAreDetachedOnInputAndEveryAccessorPath",
@@ -4018,7 +4164,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Native ownership/aliasing guarantee (deep copies, detached Jackson trees, structural sharing or object identity) with no JSON-observable form (migration matrix section 3, JsonOwnershipTest)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/JsonOwnershipTest.java#JsonOwnershipTest.jacksonRoundTripsKeepFieldShapesNullsAndOwnedCollections",
@@ -4027,7 +4174,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Native ownership/aliasing guarantee (deep copies, detached Jackson trees, structural sharing or object identity) with no JSON-observable form (migration matrix section 3, JsonOwnershipTest)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/JsonOwnershipTest.java#JsonOwnershipTest.opaqueExtensionObjectsRemainHostOwnedWithoutConversion",
@@ -4036,7 +4184,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Native ownership/aliasing guarantee (deep copies, detached Jackson trees, structural sharing or object identity) with no JSON-observable form (migration matrix section 3, JsonOwnershipTest)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/JsonOwnershipTest.java#JsonOwnershipTest.binaryAndPojoTreeValuesDoNotLeakMutableJsonPayloads",
@@ -4045,7 +4194,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Native ownership/aliasing guarantee (deep copies, detached Jackson trees, structural sharing or object identity) with no JSON-observable form (migration matrix section 3, JsonOwnershipTest)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/JsonOwnershipTest.java#JsonOwnershipTest.keyIterationDoesNotCopyTreeValuesOrAllowSnapshotMutation",
@@ -4054,7 +4204,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Native ownership/aliasing guarantee (deep copies, detached Jackson trees, structural sharing or object identity) with no JSON-observable form (migration matrix section 3, JsonOwnershipTest)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/JsonOwnershipTest.java#JsonOwnershipTest.representativeLargePayloadIsSharedAcrossUnchangedAndMergingTransitions",
@@ -4063,7 +4214,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Native ownership/aliasing guarantee (deep copies, detached Jackson trees, structural sharing or object identity) with no JSON-observable form (migration matrix section 3, JsonOwnershipTest)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/NodeConfigTest.java#NodeConfigTest.sharedInvalidConfigsAreRejectedBeforeTypedSemanticAccess",
@@ -4098,18 +4250,28 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/NodeConfigTest.java",
             "sourceSymbol": "NodeConfigTest.sharedExampleKeepsEveryConfigAndOptionalPosition",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "definition.config.all-built-in-configs"
+            ],
+            "caseIds": [
+                "definition.config.all-built-in-configs"
+            ],
+            "disposition": "native",
+            "reason": "Typed NodeConfig views (typedConfig, effectiveContextKey accessors) are Java API mechanics; validity and verbatim config preservation are shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/NodeConfigTest.java#NodeConfigTest.adaptersPreserveWireNullsExtensionsAndDefaults",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/NodeConfigTest.java",
             "sourceSymbol": "NodeConfigTest.adaptersPreserveWireNullsExtensionsAndDefaults",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "definition.config.all-built-in-configs"
+            ],
+            "caseIds": [
+                "definition.config.all-built-in-configs"
+            ],
+            "disposition": "native",
+            "reason": "Typed record equality and unmodifiable views are Java mechanics; wire null/extension preservation is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/NodeConfigTest.java#NodeConfigTest.perKindViewsExposeSupportedFieldsWithoutCoercion",
@@ -4118,34 +4280,47 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java model/builder/constructor API mechanics, not engine behavior (migration matrix section 3)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/OutputDefinitionTest.java#OutputDefinitionTest.effectiveContextKeyDefaultsToNameWhenContextKeyOmitted",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/OutputDefinitionTest.java",
             "sourceSymbol": "OutputDefinitionTest.effectiveContextKeyDefaultsToNameWhenContextKeyOmitted",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.output.omitted-context-key-uses-the-name"
+            ],
+            "caseIds": [
+                "routing.output.omitted-context-key-uses-the-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/OutputDefinitionTest.java#OutputDefinitionTest.effectiveContextKeyUsesOverrideWhenPresent",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/OutputDefinitionTest.java",
             "sourceSymbol": "OutputDefinitionTest.effectiveContextKeyUsesOverrideWhenPresent",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.action-output-context-key-override"
+            ],
+            "caseIds": [
+                "routing.simulate.action-output-context-key-override"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/OutputDefinitionTest.java#OutputDefinitionTest.effectiveContextKeyTreatsBlankOverrideAsAbsent",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/OutputDefinitionTest.java",
             "sourceSymbol": "OutputDefinitionTest.effectiveContextKeyTreatsBlankOverrideAsAbsent",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.output.blank-context-key-uses-the-name"
+            ],
+            "caseIds": [
+                "routing.output.blank-context-key-uses-the-name"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/OutputDefinitionTest.java#OutputDefinitionTest.fullMetadataConstructorDefaultsContextKeyToNull",
@@ -4154,7 +4329,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java model/builder/constructor API mechanics, not engine behavior (migration matrix section 3)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/ReceiveEventInfoTest.java#ReceiveEventInfoTest.legacyFourArgConstructorDefaultsOutputMappingsToEmptyList",
@@ -4163,7 +4339,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java model/builder/constructor API mechanics, not engine behavior (migration matrix section 3)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/ReceiveEventInfoTest.java#ReceiveEventInfoTest.fiveArgConstructorAndNullLookbackDefaultToRunStart",
@@ -4172,7 +4349,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java model/builder/constructor API mechanics, not engine behavior (migration matrix section 3)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowInstanceModelTest.java#WorkflowInstanceModelTest.builderTracksActiveBranchesAndJoinArrivals",
@@ -4181,7 +4359,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java model/builder/constructor API mechanics, not engine behavior (migration matrix section 3)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowInstanceModelTest.java#WorkflowInstanceModelTest.removeActiveBranchRemovesById",
@@ -4190,7 +4369,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java model/builder/constructor API mechanics, not engine behavior (migration matrix section 3)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowInstanceModelTest.java#WorkflowInstanceModelTest.toBuilderDeepCopiesBranchState",
@@ -4199,7 +4379,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java model/builder/constructor API mechanics, not engine behavior (migration matrix section 3)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowInstanceModelTest.java#WorkflowInstanceModelTest.legacyHistoryEntryConstructorDefaultsBranchIdToNull",
@@ -4208,16 +4389,21 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java model/builder/constructor API mechanics, not engine behavior (migration matrix section 3)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowInstanceModelTest.java#WorkflowInstanceModelTest.serializesActiveBranchesToJson",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/WorkflowInstanceModelTest.java",
             "sourceSymbol": "WorkflowInstanceModelTest.serializesActiveBranchesToJson",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"
+            ],
+            "caseIds": [
+                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowInstanceModelTest.java#WorkflowInstanceModelTest.deserializesLegacyJsonWithoutActiveBranches",
@@ -4226,43 +4412,60 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Legacy wire instances without activeBranches/joinArrivals import with empty collections (Java/Python). The import command only accepts wire produced by an export, so a hand-written legacy instance needs a new interchange fixture form; retained natively until then."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.workflowRoundTrips",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java",
             "sourceSymbol": "WorkflowSerializationTest.workflowRoundTrips",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "definition.config.all-built-in-configs"
+            ],
+            "caseIds": [
+                "definition.config.all-built-in-configs"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.nodeTypesSerializeAsKebabCase",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java",
             "sourceSymbol": "WorkflowSerializationTest.nodeTypesSerializeAsKebabCase",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "definition.config.all-built-in-configs"
+            ],
+            "caseIds": [
+                "definition.config.all-built-in-configs"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.workflowInstanceRoundTrips",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java",
             "sourceSymbol": "WorkflowSerializationTest.workflowInstanceRoundTrips",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"
+            ],
+            "caseIds": [
+                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.instanceStatusSerializesAsLowerCase",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java",
             "sourceSymbol": "WorkflowSerializationTest.instanceStatusSerializesAsLowerCase",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"
+            ],
+            "caseIds": [
+                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.workflowHelperMethods",
@@ -4271,43 +4474,63 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Java model/builder/constructor API mechanics, not engine behavior (migration matrix section 3)."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.nullConfigDefaultsToEmptyMap",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java",
             "sourceSymbol": "WorkflowSerializationTest.nullConfigDefaultsToEmptyMap",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "definition.boundary.null-config-round-trips-as-empty"
+            ],
+            "caseIds": [
+                "definition.boundary.null-config-round-trips-as-empty"
+            ],
+            "disposition": "native",
+            "reason": "The Java accessor never returning null is native; null config behaving as empty is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.nullConfigRoundTrips",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java",
             "sourceSymbol": "WorkflowSerializationTest.nullConfigRoundTrips",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "definition.boundary.null-config-round-trips-as-empty"
+            ],
+            "caseIds": [
+                "definition.boundary.null-config-round-trips-as-empty"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.edgeWithoutPrimitiveFlagsDeserializesWithJackson3Defaults",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java",
             "sourceSymbol": "WorkflowSerializationTest.edgeWithoutPrimitiveFlagsDeserializesWithJackson3Defaults",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "definition.boundary.extensions-and-edge-defaults"
+            ],
+            "caseIds": [
+                "definition.boundary.extensions-and-edge-defaults"
+            ],
+            "disposition": "native",
+            "reason": "Position/OutputDefinition record defaults are Jackson model details; omitted edge flags defaulting is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.instanceWireFormatIsStableAcrossJacksonVersions",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java",
             "sourceSymbol": "WorkflowSerializationTest.instanceWireFormatIsStableAcrossJacksonVersions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "interchange.wire.nanosecond-timestamps-are-preserved"
+            ],
+            "caseIds": [
+                "interchange.wire.nanosecond-timestamps-are-preserved"
+            ],
+            "disposition": "native",
+            "reason": "Jackson-version pinning and record equality are Java mechanics; exact instant text through the wire is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNonStringDeclarationMappingAndOptionKeysBeforeAdaptation",
@@ -4316,7 +4539,7 @@
             "category": "dynamic-family",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending",
+            "disposition": "native",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "generated in test source",
@@ -4336,34 +4559,81 @@
                     "RECEIVE_EVENT declaration key=42",
                     "RECEIVE_EVENT declaration key=null"
                 ]
-            }
+            },
+            "reason": "Non-string map keys (42, null) have no JSON form: JSON object keys are always strings."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNullWorkflowAndGraphEntriesWithoutIncidentalExceptions",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java",
             "sourceSymbol": "WorkflowBoundaryTest.rejectsNullWorkflowAndGraphEntriesWithoutIncidentalExceptions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.boundary.null-workflow",
+                "validation.boundary.null-node-entry",
+                "validation.boundary.null-edge-entry"
+            ],
+            "caseIds": [
+                "validation.boundary.null-workflow",
+                "validation.boundary.null-node-entry",
+                "validation.boundary.null-edge-entry"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMissingNodeKindsAndIdsBeforeTraversal",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java",
             "sourceSymbol": "WorkflowBoundaryTest.rejectsMissingNodeKindsAndIdsBeforeTraversal",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.boundary.null-node-type",
+                "validation.boundary.null-node-id"
+            ],
+            "caseIds": [
+                "validation.boundary.null-node-type",
+                "validation.boundary.null-node-id"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java",
             "sourceSymbol": "WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives",
             "category": "dynamic-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "validation.boundary.nested-action-inputs-list",
+                "validation.boundary.nested-action-outputs-map",
+                "validation.boundary.nested-action-null-output",
+                "validation.boundary.nested-action-numeric-output-name",
+                "validation.boundary.nested-start-inputs-map",
+                "validation.boundary.nested-start-null-input",
+                "validation.boundary.nested-start-string-required",
+                "validation.boundary.nested-human-task-object-description",
+                "validation.boundary.nested-human-task-numeric-title",
+                "validation.boundary.nested-human-task-numeric-body",
+                "validation.boundary.nested-human-task-options-map",
+                "validation.boundary.nested-human-task-null-option",
+                "validation.boundary.nested-receive-event-match-map",
+                "validation.boundary.nested-receive-event-null-match-entry",
+                "validation.boundary.nested-wait-numeric-duration"
+            ],
+            "caseIds": [
+                "validation.boundary.nested-action-inputs-list",
+                "validation.boundary.nested-action-outputs-map",
+                "validation.boundary.nested-action-null-output",
+                "validation.boundary.nested-action-numeric-output-name",
+                "validation.boundary.nested-start-inputs-map",
+                "validation.boundary.nested-start-null-input",
+                "validation.boundary.nested-start-string-required",
+                "validation.boundary.nested-human-task-object-description",
+                "validation.boundary.nested-human-task-numeric-title",
+                "validation.boundary.nested-human-task-numeric-body",
+                "validation.boundary.nested-human-task-options-map",
+                "validation.boundary.nested-human-task-null-option",
+                "validation.boundary.nested-receive-event-match-map",
+                "validation.boundary.nested-receive-event-null-match-entry",
+                "validation.boundary.nested-wait-numeric-duration"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "generated in test source",
@@ -4391,36 +4661,56 @@
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java",
             "sourceSymbol": "WorkflowBoundaryTest.rejectsJsonNullEntriesAfterDeserialization",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.boundary.null-node-and-edge-entries"
+            ],
+            "caseIds": [
+                "validation.boundary.null-node-and-edge-entries"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsRawCollectionElementsWithoutClassCastExceptions",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java",
             "sourceSymbol": "WorkflowBoundaryTest.rejectsRawCollectionElementsWithoutClassCastExceptions",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.boundary.non-object-node-entry",
+                "validation.boundary.empty-object-edge-entry"
+            ],
+            "caseIds": [
+                "validation.boundary.non-object-node-entry",
+                "validation.boundary.empty-object-edge-entry"
+            ],
+            "disposition": "native",
+            "reason": "The Java model accepts raw-typed collections holding non-node objects; that typing hazard has no JSON form. The JSON analogues (a string node entry, an empty edge object) are characterized per profile. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNonFinitePositionAndBlankEndpoints",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java",
             "sourceSymbol": "WorkflowBoundaryTest.rejectsNonFinitePositionAndBlankEndpoints",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.boundary.blank-edge-source"
+            ],
+            "caseIds": [
+                "validation.boundary.blank-edge-source"
+            ],
+            "disposition": "native",
+            "reason": "NaN coordinates have no JSON form and stay native; the blank-endpoint row is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.acceptsLiteralInputsAndAbsentLayoutWithHostConfig",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java",
             "sourceSymbol": "WorkflowBoundaryTest.acceptsLiteralInputsAndAbsentLayoutWithHostConfig",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.boundary.literal-inputs-and-host-config"
+            ],
+            "caseIds": [
+                "validation.boundary.literal-inputs-and-host-config"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noStartNode",
@@ -5624,7 +5914,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Native ownership/aliasing guarantee (deep copies, detached Jackson trees, structural sharing or object identity) with no JSON-observable form (migration matrix section 3, JsonOwnershipTest)."
         },
         {
             "sourceId": "ui/src/changeset/applyChangeSet.test.ts#applyChangeSet > places added nodes next to positioned neighbours",
@@ -5633,43 +5924,63 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser layout placement of added nodes (matrix section 4: layout heuristics)."
         },
         {
             "sourceId": "ui/src/changeset/applyChangeSet.test.ts#applyChangeSet > rejects a change set without ops as malformed with no opIndex",
             "sourceFile": "ui/src/changeset/applyChangeSet.test.ts",
             "sourceSymbol": "applyChangeSet > rejects a change set without ops as malformed with no opIndex",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "document-tools.change-set.missing-ops-is-malformed"
+            ],
+            "caseIds": [
+                "document-tools.change-set.missing-ops-is-malformed"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/changeset/applyChangeSet.test.ts#applyChangeSet > reports a human-readable reason",
             "sourceFile": "ui/src/changeset/applyChangeSet.test.ts",
             "sourceSymbol": "applyChangeSet > reports a human-readable reason",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "document-tools.change-set.removeedge-on-a-missing-edge"
+            ],
+            "caseIds": [
+                "document-tools.change-set.removeedge-on-a-missing-edge"
+            ],
+            "disposition": "native",
+            "reason": "Reason text is presentation; the rejection code and op index are shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "ui/src/changeset/applyChangeSet.test.ts#applyChangeSetChecked > applies when the base revision matches and rejects as stale otherwise",
             "sourceFile": "ui/src/changeset/applyChangeSet.test.ts",
             "sourceSymbol": "applyChangeSetChecked > applies when the base revision matches and rejects as stale otherwise",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "document-tools.change-set.stale-base-revision",
+                "document-tools.change-set.metadata-patch"
+            ],
+            "caseIds": [
+                "document-tools.change-set.stale-base-revision",
+                "document-tools.change-set.metadata-patch"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/changeset/applyChangeSet.test.ts#applyChangeSetChecked > reports a non-object change set as malformed rather than stale",
             "sourceFile": "ui/src/changeset/applyChangeSet.test.ts",
             "sourceSymbol": "applyChangeSetChecked > reports a non-object change set as malformed rather than stale",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "document-tools.change-set.non-object-is-malformed"
+            ],
+            "caseIds": [
+                "document-tools.change-set.non-object-is-malformed"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/changeset/changeStatus.test.ts#changeStatus > maps diff results onto added/modified/removed/unchanged, treating moves as unchanged",
@@ -5802,9 +6113,14 @@
             "sourceFile": "ui/src/changeset/contentRevision.test.ts",
             "sourceSymbol": "canonicalJson > sorts keys, drops undefined properties and keeps array order",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "document-tools.revision.key-order-and-positions-do-not-matter"
+            ],
+            "caseIds": [
+                "document-tools.revision.key-order-and-positions-do-not-matter"
+            ],
+            "disposition": "native",
+            "reason": "Dropping JavaScript undefined properties has no JSON form; key ordering is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "ui/src/changeset/contentRevision.test.ts#canonicalJson > rejects non-finite numbers",
@@ -5813,16 +6129,22 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "NaN has no JSON form."
         },
         {
             "sourceId": "ui/src/changeset/contentRevision.test.ts#stripLayout > removes node positions without mutating the input",
             "sourceFile": "ui/src/changeset/contentRevision.test.ts",
             "sourceSymbol": "stripLayout > removes node positions without mutating the input",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "document-tools.revision.key-order-and-positions-do-not-matter"
+            ],
+            "caseIds": [
+                "document-tools.revision.key-order-and-positions-do-not-matter"
+            ],
+            "disposition": "native",
+            "reason": "Input non-mutation is a native ownership guarantee; layout exclusion from the revision is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "ui/src/changeset/proposalOverlay.test.ts#buildProposalOverlay > marks modified and removed elements and adds non-interactive ghosts",
@@ -5921,7 +6243,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Validation-delta presentation for the UI (matrix section 4)."
         },
         {
             "sourceId": "ui/src/changeset/validationDelta.test.ts#validationDelta edge cases > treats a severity change as one problem fixed and one introduced",
@@ -5930,7 +6253,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Validation-delta presentation for the UI (matrix section 4)."
         },
         {
             "sourceId": "ui/src/changeset/validationDelta.test.ts#validationDelta edge cases > distinguishes edge targets and handles empty lists",
@@ -5939,7 +6263,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Validation-delta presentation for the UI (matrix section 4)."
         },
         {
             "sourceId": "ui/src/components/WorkflowDiffViewer.test.tsx#WorkflowDiffViewer position fallback > renders matching definitions with $label positions",
@@ -8667,9 +8992,117 @@
             "sourceFile": "ui/src/simulation/conformance.test.ts",
             "sourceSymbol": "shared expression conformance > ${fixture.name}: condition and event mapping validation",
             "category": "dynamic-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "expression.common.integer",
+                "expression.common.null-literal",
+                "expression.common.numeric-string-addition",
+                "expression.common.null-arithmetic",
+                "expression.common.numeric-comparison",
+                "expression.common.string-is-not-a-condition",
+                "expression.common.array-and-property-access",
+                "expression.common.missing-property",
+                "expression.dialect.unicode-latin-member",
+                "expression.dialect.unicode-han-member",
+                "expression.dialect.unicode-member-in-lazy-ternary-arm",
+                "expression.dialect.parenthesized-unicode-event-member",
+                "expression.common.unicode-bracket-key",
+                "expression.common.unicode-event-bracket-key",
+                "expression.common.empty-collection",
+                "expression.common.event-scope",
+                "expression.common.logical-short-circuit",
+                "expression.common.exponent",
+                "expression.common.negative-exponent",
+                "expression.common.ternary",
+                "expression.common.ternary-is-lazy",
+                "expression.common.nested-ternary",
+                "expression.common.nested-true-arm",
+                "expression.common.ternary-precedence",
+                "expression.common.ternary-index",
+                "expression.common.parenthesized-ternary",
+                "expression.common.string-boolean-coercion",
+                "expression.common.engine-syntax-inside-string-is-literal",
+                "expression.dialect.empty-engine-list",
+                "expression.common.missing-exponent",
+                "expression.common.missing-signed-exponent",
+                "expression.common.missing-negative-exponent",
+                "expression.common.missing-operand",
+                "expression.common.missing-ternary-alternative",
+                "expression.common.missing-ternary-colon",
+                "expression.common.malformed-lazy-branch-is-still-invalid",
+                "expression.common.unclosed-bracket",
+                "expression.common.unclosed-quote",
+                "expression.dialect.method-invocation",
+                "expression.dialect.static-invocation",
+                "expression.dialect.collection-literal",
+                "expression.dialect.map-literal",
+                "expression.dialect.lambda",
+                "expression.dialect.assignment-and-sequence",
+                "expression.common.string-concatenation",
+                "expression.common.concatenation-with-context",
+                "expression.common.concatenation-chain",
+                "expression.common.concatenation-with-null-fails",
+                "expression.common.concatenation-with-number-and-boolean",
+                "expression.common.concatenation-binds-looser-than-addition",
+                "expression.common.concatenation-binds-tighter-than-equality",
+                "expression.common.concatenation-in-ternary-arm",
+                "expression.common.missing-concatenation-operand"
+            ],
+            "caseIds": [
+                "expression.common.integer",
+                "expression.common.null-literal",
+                "expression.common.numeric-string-addition",
+                "expression.common.null-arithmetic",
+                "expression.common.numeric-comparison",
+                "expression.common.string-is-not-a-condition",
+                "expression.common.array-and-property-access",
+                "expression.common.missing-property",
+                "expression.dialect.unicode-latin-member",
+                "expression.dialect.unicode-han-member",
+                "expression.dialect.unicode-member-in-lazy-ternary-arm",
+                "expression.dialect.parenthesized-unicode-event-member",
+                "expression.common.unicode-bracket-key",
+                "expression.common.unicode-event-bracket-key",
+                "expression.common.empty-collection",
+                "expression.common.event-scope",
+                "expression.common.logical-short-circuit",
+                "expression.common.exponent",
+                "expression.common.negative-exponent",
+                "expression.common.ternary",
+                "expression.common.ternary-is-lazy",
+                "expression.common.nested-ternary",
+                "expression.common.nested-true-arm",
+                "expression.common.ternary-precedence",
+                "expression.common.ternary-index",
+                "expression.common.parenthesized-ternary",
+                "expression.common.string-boolean-coercion",
+                "expression.common.engine-syntax-inside-string-is-literal",
+                "expression.dialect.empty-engine-list",
+                "expression.common.missing-exponent",
+                "expression.common.missing-signed-exponent",
+                "expression.common.missing-negative-exponent",
+                "expression.common.missing-operand",
+                "expression.common.missing-ternary-alternative",
+                "expression.common.missing-ternary-colon",
+                "expression.common.malformed-lazy-branch-is-still-invalid",
+                "expression.common.unclosed-bracket",
+                "expression.common.unclosed-quote",
+                "expression.dialect.method-invocation",
+                "expression.dialect.static-invocation",
+                "expression.dialect.collection-literal",
+                "expression.dialect.map-literal",
+                "expression.dialect.lambda",
+                "expression.dialect.assignment-and-sequence",
+                "expression.common.string-concatenation",
+                "expression.common.concatenation-with-context",
+                "expression.common.concatenation-chain",
+                "expression.common.concatenation-with-null-fails",
+                "expression.common.concatenation-with-number-and-boolean",
+                "expression.common.concatenation-binds-looser-than-addition",
+                "expression.common.concatenation-binds-tighter-than-equality",
+                "expression.common.concatenation-in-ternary-arm",
+                "expression.common.missing-concatenation-operand"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "conformance/expressions.json",
                 "selection": "nonBlankExpression",
@@ -8735,9 +9168,19 @@
             "sourceFile": "ui/src/simulation/conformance.test.ts",
             "sourceSymbol": "shared routing and serialization conformance > <expr:fixture.name>",
             "category": "dynamic-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals",
+                "serialization.routing.priority-strict-boolean-lazy-ternary-default-fallback",
+                "parallel.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals",
+                "lifecycle.routing.priority-strict-boolean-lazy-ternary-default-fallback"
+            ],
+            "caseIds": [
+                "serialization.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals",
+                "serialization.routing.priority-strict-boolean-lazy-ternary-default-fallback",
+                "parallel.routing.event-mappings-literal-inputs-and-persisted-fork-arrivals",
+                "lifecycle.routing.priority-strict-boolean-lazy-ternary-default-fallback"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "conformance/routing.json",
                 "selection": "all",
@@ -8752,9 +9195,27 @@
             "sourceFile": "ui/src/simulation/conformance.test.ts",
             "sourceSymbol": "shared advancement budgets > ${fixture.name}: ${stepping ? 'step' : 'run'}",
             "category": "dynamic-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "budget.fork.initial-exact-fork-parks-all-100-children.simulation-run",
+                "budget.fork.initial-exact-fork-parks-all-100-children.simulation-step",
+                "budget.fork.initial-excess-fork-retains-only-first-100-children.simulation-run",
+                "budget.fork.initial-excess-fork-retains-only-first-100-children.simulation-step",
+                "budget.fork.partial-budget-exact-fork-parks-remaining-97-children.simulation-run",
+                "budget.fork.partial-budget-exact-fork-parks-remaining-97-children.simulation-step",
+                "budget.fork.partial-budget-excess-fork-retains-only-first-97-children.simulation-run",
+                "budget.fork.partial-budget-excess-fork-retains-only-first-97-children.simulation-step"
+            ],
+            "caseIds": [
+                "budget.fork.initial-exact-fork-parks-all-100-children.simulation-run",
+                "budget.fork.initial-exact-fork-parks-all-100-children.simulation-step",
+                "budget.fork.initial-excess-fork-retains-only-first-100-children.simulation-run",
+                "budget.fork.initial-excess-fork-retains-only-first-100-children.simulation-step",
+                "budget.fork.partial-budget-exact-fork-parks-remaining-97-children.simulation-run",
+                "budget.fork.partial-budget-exact-fork-parks-remaining-97-children.simulation-step",
+                "budget.fork.partial-budget-excess-fork-retains-only-first-97-children.simulation-run",
+                "budget.fork.partial-budget-excess-fork-retains-only-first-97-children.simulation-step"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "conformance/fork-budgets.json",
                 "selection": "all x {step, run}",
@@ -8771,9 +9232,23 @@
             "sourceFile": "ui/src/simulation/conformance.test.ts",
             "sourceSymbol": "shared advancement budgets > ${fixture.name}: ${stepping ? 'step' : 'run'}",
             "category": "dynamic-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "budget.resume.repeated-resumes-receive-fresh-budgets.simulation-run",
+                "budget.resume.repeated-resumes-receive-fresh-budgets.simulation-step",
+                "budget.resume.exact-budget-is-allowed.simulation-run",
+                "budget.resume.exact-budget-is-allowed.simulation-step",
+                "budget.resume.one-excess-transition-fails.simulation-run",
+                "budget.resume.one-excess-transition-fails.simulation-step"
+            ],
+            "caseIds": [
+                "budget.resume.repeated-resumes-receive-fresh-budgets.simulation-run",
+                "budget.resume.repeated-resumes-receive-fresh-budgets.simulation-step",
+                "budget.resume.exact-budget-is-allowed.simulation-run",
+                "budget.resume.exact-budget-is-allowed.simulation-step",
+                "budget.resume.one-excess-transition-fails.simulation-run",
+                "budget.resume.one-excess-transition-fails.simulation-step"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "conformance/budgets.json",
                 "selection": "all x {step, run}",
@@ -9197,18 +9672,26 @@
             "sourceFile": "ui/src/simulation/parallelRegions.test.ts",
             "sourceSymbol": "analyzeParallelRegions > classifies a fork and its matching join",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "topology.regions.wait-fork-and-join"
+            ],
+            "caseIds": [
+                "topology.regions.wait-fork-and-join"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/parallelRegions.test.ts#analyzeParallelRegions > reports every incoming edge of the join",
             "sourceFile": "ui/src/simulation/parallelRegions.test.ts",
             "sourceSymbol": "analyzeParallelRegions > reports every incoming edge of the join",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "topology.regions.wait-fork-and-join"
+            ],
+            "caseIds": [
+                "topology.regions.wait-fork-and-join"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/parallelRegions.test.ts#analyzeParallelRegions > returns a fresh incoming-edge set each call (no shared mutable state)",
@@ -9217,52 +9700,73 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Fresh Set instance per call is a JavaScript object-identity mechanic (matrix section 4: WeakMap/object identity)."
         },
         {
             "sourceId": "ui/src/simulation/parallelRegions.test.ts#analyzeParallelRegions > does not treat an exclusive choice as a fork",
             "sourceFile": "ui/src/simulation/parallelRegions.test.ts",
             "sourceSymbol": "analyzeParallelRegions > does not treat an exclusive choice as a fork",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "topology.regions.exclusive-choice-to-ends-is-not-a-fork"
+            ],
+            "caseIds": [
+                "topology.regions.exclusive-choice-to-ends-is-not-a-fork"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/parallelRegions.test.ts#analyzeParallelRegions > reports MIXED_FORK_EDGES when unconditional and conditional edges are mixed",
             "sourceFile": "ui/src/simulation/parallelRegions.test.ts",
             "sourceSymbol": "analyzeParallelRegions > reports MIXED_FORK_EDGES when unconditional and conditional edges are mixed",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "topology.regions.mixed-fork-edges-to-ends"
+            ],
+            "caseIds": [
+                "topology.regions.mixed-fork-edges-to-ends"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/parallelRegions.test.ts#analyzeParallelRegions > reports FORK_WITHOUT_JOIN when branches never re-converge",
             "sourceFile": "ui/src/simulation/parallelRegions.test.ts",
             "sourceSymbol": "analyzeParallelRegions > reports FORK_WITHOUT_JOIN when branches never re-converge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "topology.regions.branches-to-separate-ends"
+            ],
+            "caseIds": [
+                "topology.regions.branches-to-separate-ends"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/parallelRegions.test.ts#analyzeParallelRegions > reports PARALLEL_BRANCH_REACHES_END when a branch reaches END without re-converging",
             "sourceFile": "ui/src/simulation/parallelRegions.test.ts",
             "sourceSymbol": "analyzeParallelRegions > reports PARALLEL_BRANCH_REACHES_END when a branch reaches END without re-converging",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "topology.regions.branch-reaches-end-before-join"
+            ],
+            "caseIds": [
+                "topology.regions.branch-reaches-end-before-join"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/parallelRegions.test.ts#analyzeParallelRegions > finds correct join when fork edges are declared in reverse priority order",
             "sourceFile": "ui/src/simulation/parallelRegions.test.ts",
             "sourceSymbol": "analyzeParallelRegions > finds correct join when fork edges are declared in reverse priority order",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "topology.regions.reverse-priority-fork-finds-its-join"
+            ],
+            "caseIds": [
+                "topology.regions.reverse-priority-fork-finds-its-join"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/parallelTopology.test.ts#shared parallel topology fixtures > ${fixture.name}: analyzer and validator agree",
@@ -9309,9 +9813,83 @@
             "sourceFile": "ui/src/simulation/parallelTopology.test.ts",
             "sourceSymbol": "shared parallel topology fixtures > ${fixture.name}: rejects before entry or completes balanced regions",
             "category": "dynamic-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "parallel.topology.exclusive-arrivals-at-join.rejected-chosen",
+                "parallel.topology.exclusive-arrivals-at-join.rejected-default",
+                "parallel.topology.exclusive-parallel-edges-directly-into-join.rejected-chosen",
+                "parallel.topology.exclusive-parallel-edges-directly-into-join.rejected-default",
+                "parallel.topology.outside-arrival-at-join.rejected-chosen",
+                "parallel.topology.outside-arrival-at-join.rejected-default",
+                "parallel.topology.outside-arrival-into-branch-interior.rejected-chosen",
+                "parallel.topology.outside-arrival-into-branch-interior.rejected-default",
+                "parallel.topology.unjoined-fork-reentry.rejected-chosen",
+                "parallel.topology.unjoined-fork-reentry.rejected-default",
+                "parallel.topology.nested-forks-sharing-a-join.rejected-chosen",
+                "parallel.topology.nested-forks-sharing-a-join.rejected-default",
+                "parallel.topology.exclusive-paths-merge-before-join.chosen-first",
+                "parallel.topology.exclusive-paths-merge-before-join.chosen-last",
+                "parallel.topology.exclusive-paths-merge-before-join.default-first",
+                "parallel.topology.exclusive-paths-merge-before-join.default-last",
+                "parallel.topology.direct-fork-to-join-branch.chosen-first",
+                "parallel.topology.direct-fork-to-join-branch.chosen-last",
+                "parallel.topology.direct-fork-to-join-branch.default-first",
+                "parallel.topology.direct-fork-to-join-branch.default-last",
+                "parallel.topology.nested-balanced-regions.chosen-first",
+                "parallel.topology.nested-balanced-regions.chosen-last",
+                "parallel.topology.nested-balanced-regions.default-first",
+                "parallel.topology.nested-balanced-regions.default-last",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.chosen-first",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.chosen-last",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.default-first",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.default-last",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.chosen-first",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.chosen-last",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.default-first",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.default-last",
+                "parallel.topology.join-also-forks-into-next-balanced-region.chosen-first",
+                "parallel.topology.join-also-forks-into-next-balanced-region.chosen-last",
+                "parallel.topology.join-also-forks-into-next-balanced-region.default-first",
+                "parallel.topology.join-also-forks-into-next-balanced-region.default-last"
+            ],
+            "caseIds": [
+                "parallel.topology.exclusive-arrivals-at-join.rejected-chosen",
+                "parallel.topology.exclusive-arrivals-at-join.rejected-default",
+                "parallel.topology.exclusive-parallel-edges-directly-into-join.rejected-chosen",
+                "parallel.topology.exclusive-parallel-edges-directly-into-join.rejected-default",
+                "parallel.topology.outside-arrival-at-join.rejected-chosen",
+                "parallel.topology.outside-arrival-at-join.rejected-default",
+                "parallel.topology.outside-arrival-into-branch-interior.rejected-chosen",
+                "parallel.topology.outside-arrival-into-branch-interior.rejected-default",
+                "parallel.topology.unjoined-fork-reentry.rejected-chosen",
+                "parallel.topology.unjoined-fork-reentry.rejected-default",
+                "parallel.topology.nested-forks-sharing-a-join.rejected-chosen",
+                "parallel.topology.nested-forks-sharing-a-join.rejected-default",
+                "parallel.topology.exclusive-paths-merge-before-join.chosen-first",
+                "parallel.topology.exclusive-paths-merge-before-join.chosen-last",
+                "parallel.topology.exclusive-paths-merge-before-join.default-first",
+                "parallel.topology.exclusive-paths-merge-before-join.default-last",
+                "parallel.topology.direct-fork-to-join-branch.chosen-first",
+                "parallel.topology.direct-fork-to-join-branch.chosen-last",
+                "parallel.topology.direct-fork-to-join-branch.default-first",
+                "parallel.topology.direct-fork-to-join-branch.default-last",
+                "parallel.topology.nested-balanced-regions.chosen-first",
+                "parallel.topology.nested-balanced-regions.chosen-last",
+                "parallel.topology.nested-balanced-regions.default-first",
+                "parallel.topology.nested-balanced-regions.default-last",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.chosen-first",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.chosen-last",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.default-first",
+                "parallel.topology.repeated-nested-balanced-regions-with-asymmetric-branches.default-last",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.chosen-first",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.chosen-last",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.default-first",
+                "parallel.topology.inner-region-repeats-while-outer-sibling-waits.default-last",
+                "parallel.topology.join-also-forks-into-next-balanced-region.chosen-first",
+                "parallel.topology.join-also-forks-into-next-balanced-region.chosen-last",
+                "parallel.topology.join-also-forks-into-next-balanced-region.default-first",
+                "parallel.topology.join-also-forks-into-next-balanced-region.default-last"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "conformance/parallel-topology.json",
                 "selection": "all",
@@ -9336,36 +9914,52 @@
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "recorded inputs > records start, action and human-task inputs as of entry, not the final context",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.inputs-are-recorded-at-entry"
+            ],
+            "caseIds": [
+                "routing.simulate.inputs-are-recorded-at-entry"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#recorded inputs > records the computed title on human-task entries only, falling back to the node name",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "recorded inputs > records the computed title on human-task entries only, falling back to the node name",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.titles-are-recorded-on-human-task-entries"
+            ],
+            "caseIds": [
+                "routing.simulate.titles-are-recorded-on-human-task-entries"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#recorded inputs > records the rendered body only on human-task entries that configure one",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "recorded inputs > records the rendered body only on human-task entries that configure one",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.bodies-are-recorded-only-when-configured"
+            ],
+            "caseIds": [
+                "routing.simulate.bodies-are-recorded-only-when-configured"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#recorded inputs > records no inputs when an expression cannot be resolved",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "recorded inputs > records no inputs when an expression cannot be resolved",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.unresolvable-inputs-are-not-recorded"
+            ],
+            "caseIds": [
+                "routing.simulate.unresolvable-inputs-are-not-recorded"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#startSimulation > positions at the start node, ready to route",
@@ -9374,151 +9968,216 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Step-mode SimState before the first step (running at START, visitedNodeIds); runtimes advance on start, so this simulator state has no runtime counterpart."
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#startSimulation > applies start input defaults for inputs missing from the supplied context",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "startSimulation > applies start input defaults for inputs missing from the supplied context",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "lifecycle.start.optional-input-default-is-not-applied"
+            ],
+            "caseIds": [
+                "lifecycle.start.optional-input-default-is-not-applied"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#startSimulation > does not override an explicitly supplied null value with a default",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "startSimulation > does not override an explicitly supplied null value with a default",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.explicit-null-input-is-not-replaced-by-a-default"
+            ],
+            "caseIds": [
+                "routing.simulate.explicit-null-input-is-not-replaced-by-a-default"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#startSimulation > fails immediately when there is no start node",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "startSimulation > fails immediately when there is no start node",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.missing-start-node"
+            ],
+            "caseIds": [
+                "routing.simulate.missing-start-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#edge selection — parity with WorkflowEngine.selectEdge > chooses the lowest-priority matching conditional edge",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "edge selection — parity with WorkflowEngine.selectEdge > chooses the lowest-priority matching conditional edge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.lowest-priority-matching-edge-wins"
+            ],
+            "caseIds": [
+                "routing.simulate.lowest-priority-matching-edge-wins"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#edge selection — parity with WorkflowEngine.selectEdge > falls back to the default edge when no condition matches",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "edge selection — parity with WorkflowEngine.selectEdge > falls back to the default edge when no condition matches",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.default-edge-when-no-condition-matches"
+            ],
+            "caseIds": [
+                "routing.simulate.default-edge-when-no-condition-matches"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#edge selection — parity with WorkflowEngine.selectEdge > fails when no edge matches and there is no default",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "edge selection — parity with WorkflowEngine.selectEdge > fails when no edge matches and there is no default",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.no-matching-edge-fails"
+            ],
+            "caseIds": [
+                "routing.simulate.no-matching-edge-fails"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#edge selection — parity with WorkflowEngine.selectEdge > surfaces a condition evaluation error tied to the offending edge",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "edge selection — parity with WorkflowEngine.selectEdge > surfaces a condition evaluation error tied to the offending edge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.condition-error-fails-before-the-default"
+            ],
+            "caseIds": [
+                "routing.simulate.condition-error-fails-before-the-default"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > blocks at an action node and merges its mock output into context",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > blocks at an action node and merges its mock output into context",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.action-parks-and-merges-output"
+            ],
+            "caseIds": [
+                "routing.simulate.action-parks-and-merges-output"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > merges an action node's mock output under its declared contextKey override",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > merges an action node's mock output under its declared contextKey override",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.action-output-context-key-override"
+            ],
+            "caseIds": [
+                "routing.simulate.action-output-context-key-override"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > does not shadow two same-typed action nodes when each aliases its output",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > does not shadow two same-typed action nodes when each aliases its output",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.aliased-outputs-do-not-shadow"
+            ],
+            "caseIds": [
+                "routing.simulate.aliased-outputs-do-not-shadow"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > writes nothing to context for a receive-event node with no output mappings declared",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > writes nothing to context for a receive-event node with no output mappings declared",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.receive-event-without-mappings-writes-nothing"
+            ],
+            "caseIds": [
+                "routing.simulate.receive-event-without-mappings-writes-nothing"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > stores the whole event under `event` with an event -> event mapping",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > stores the whole event under `event` with an event -> event mapping",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.event-to-event-mapping-stores-the-whole-event"
+            ],
+            "caseIds": [
+                "routing.simulate.event-to-event-mapping-stores-the-whole-event"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > evaluates a receive-event node's output mappings against the event, replacing the flat merge",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > evaluates a receive-event node's output mappings against the event, replacing the flat merge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.mappings-replace-the-flat-merge"
+            ],
+            "caseIds": [
+                "routing.simulate.mappings-replace-the-flat-merge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > lets a receive-event output mapping expression reference existing context",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > lets a receive-event output mapping expression reference existing context",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.mapping-may-reference-context"
+            ],
+            "caseIds": [
+                "routing.simulate.mapping-may-reference-context"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > stores a mapping expression that resolves to null without throwing",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > stores a mapping expression that resolves to null without throwing",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.mapping-to-null-is-stored"
+            ],
+            "caseIds": [
+                "routing.simulate.mapping-to-null-is-stored"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > fails the simulation when a mapping expression throws instead of resuming successfully",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > fails the simulation when a mapping expression throws instead of resuming successfully",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.throwing-mapping-fails-the-node"
+            ],
+            "caseIds": [
+                "routing.simulate.throwing-mapping-fails-the-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > skips a mapping entry with a non-string contextKey or expression instead of coercing it",
@@ -9527,133 +10186,192 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Simulator robustness when executing an invalid definition; Java/Python reject the same definition before start (shared: events.validation.non-string-mapping-expression-prevents-start)."
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > stores a mapping to the \"__proto__\" context key as an own property",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > stores a mapping to the \"__proto__\" context key as an own property",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.proto-context-key-is-an-own-property"
+            ],
+            "caseIds": [
+                "routing.simulate.proto-context-key-is-an-own-property"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > blocks at a human-task node",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > blocks at a human-task node",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.human-task-parks"
+            ],
+            "caseIds": [
+                "routing.simulate.human-task-parks"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > blocks at a receive-event node",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > blocks at a receive-event node",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.receive-event-parks"
+            ],
+            "caseIds": [
+                "routing.simulate.receive-event-parks"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > routes through a wait node without blocking",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > routes through a wait node without blocking",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "introspection.wait.runtime-parks-at-wait-node"
+            ],
+            "caseIds": [
+                "introspection.wait.runtime-parks-at-wait-node"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#node lifecycle > guards against infinite loops with MAX_TRANSITIONS",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "node lifecycle > guards against infinite loops with MAX_TRANSITIONS",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "budget.resume.one-excess-transition-fails.simulation-run",
+                "budget.resume.one-excess-transition-fails.simulation-step"
+            ],
+            "caseIds": [
+                "budget.resume.one-excess-transition-fails.simulation-run",
+                "budget.resume.one-excess-transition-fails.simulation-step"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#end-to-end with the cveTriage sample > takes the \"affected\" branch to Mitigated",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "end-to-end with the cveTriage sample > takes the \"affected\" branch to Mitigated",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.cve-triage-affected"
+            ],
+            "caseIds": [
+                "routing.simulate.cve-triage-affected"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#end-to-end with the cveTriage sample > takes the default \"not affected\" branch to Not Affected",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "end-to-end with the cveTriage sample > takes the default \"not affected\" branch to Not Affected",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.cve-triage-not-affected"
+            ],
+            "caseIds": [
+                "routing.simulate.cve-triage-not-affected"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#active-branch model — linear parity > runs a linear flow on the root branch with attributed history",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "active-branch model — linear parity > runs a linear flow on the root branch with attributed history",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.linear-flow-runs-on-the-root-branch"
+            ],
+            "caseIds": [
+                "routing.simulate.linear-flow-runs-on-the-root-branch"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#fork / AND-join > fans out into both branches and parks each on its action",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "fork / AND-join > fans out into both branches and parks each on its action",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.fork-parks-each-branch-and-joins-once"
+            ],
+            "caseIds": [
+                "routing.simulate.fork-parks-each-branch-and-joins-once"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#fork / AND-join > waits for all branches, then fires the join once and completes",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "fork / AND-join > waits for all branches, then fires the join once and completes",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.fork-parks-each-branch-and-joins-once"
+            ],
+            "caseIds": [
+                "routing.simulate.fork-parks-each-branch-and-joins-once"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#fork / AND-join > attributes branch history to distinct child branch ids",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "fork / AND-join > attributes branch history to distinct child branch ids",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.fork-parks-each-branch-and-joins-once"
+            ],
+            "caseIds": [
+                "routing.simulate.fork-parks-each-branch-and-joins-once"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#fork / AND-join > fails the whole simulation when one branch cannot route",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "fork / AND-join > fails the whole simulation when one branch cannot route",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.branch-without-a-route-fails-the-instance"
+            ],
+            "caseIds": [
+                "routing.simulate.branch-without-a-route-fails-the-instance"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#fork / AND-join > handles a nested fork/join and completes once",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "fork / AND-join > handles a nested fork/join and completes once",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.nested-fork-join-completes-once"
+            ],
+            "caseIds": [
+                "routing.simulate.nested-fork-join-completes-once"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/simulate.test.ts#fork / AND-join > assigns child branch ids in priority order, not array order",
             "sourceFile": "ui/src/simulation/simulate.test.ts",
             "sourceSymbol": "fork / AND-join > assigns child branch ids in priority order, not array order",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "routing.simulate.child-branch-ids-follow-priority-order"
+            ],
+            "caseIds": [
+                "routing.simulate.child-branch-ids-follow-priority-order"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/textTemplate.test.ts#parseTextTemplate > splits literal text and expressions, honoring quotes, nested braces and \\${ escapes",
@@ -9742,45 +10460,106 @@
             "sourceFile": "ui/src/simulation/textTemplate.test.ts",
             "sourceSymbol": "taskBody > interpolates the body against the context",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.body.markdown-interpolation"
+            ],
+            "caseIds": [
+                "history.body.markdown-interpolation"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/textTemplate.test.ts#taskBody > renders failing expressions empty",
             "sourceFile": "ui/src/simulation/textTemplate.test.ts",
             "sourceSymbol": "taskBody > renders failing expressions empty",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.body.failure-is-empty",
+                "history.body.null-result-is-empty"
+            ],
+            "caseIds": [
+                "history.body.failure-is-empty",
+                "history.body.null-result-is-empty"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/simulation/textTemplate.test.ts#taskBody > falls back to the description when absent, blank or unparseable",
             "sourceFile": "ui/src/simulation/textTemplate.test.ts",
             "sourceSymbol": "taskBody > falls back to the description when absent, blank or unparseable",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "history.body.absent-falls-back-to-description",
+                "history.body.blank-falls-back-to-description",
+                "history.body.unparseable-falls-back-to-description"
+            ],
+            "caseIds": [
+                "history.body.absent-falls-back-to-description",
+                "history.body.blank-falls-back-to-description",
+                "history.body.unparseable-falls-back-to-description"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/types/schema.contract.test.ts#version 1 shared wire contract > accepts every built-in config and preserves nested extensions and explicit nulls through editing",
             "sourceFile": "ui/src/types/schema.contract.test.ts",
             "sourceSymbol": "version 1 shared wire contract > accepts every built-in config and preserves nested extensions and explicit nulls through editing",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "definition.config.all-built-in-configs"
+            ],
+            "caseIds": [
+                "definition.config.all-built-in-configs"
+            ],
+            "disposition": "native",
+            "reason": "Ajv JSON Schema validation and canvas editing conversion are browser mechanics; validity and config preservation through a definition round trip are shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "ui/src/types/schema.contract.test.ts#version 1 shared wire contract > rejects structurally invalid $type config",
             "sourceFile": "ui/src/types/schema.contract.test.ts",
             "sourceSymbol": "version 1 shared wire contract > rejects structurally invalid $type config",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "validation.config.01-action-invalid-inputs-type",
+                "validation.config.02-start-invalid-inputs-type",
+                "validation.config.03-wait-invalid-wait-duration",
+                "validation.config.04-receive-event-invalid-match-type",
+                "validation.config.05-receive-event-invalid-lookback",
+                "validation.config.06-human-task-invalid-output-definition",
+                "validation.config.07-human-task-invalid-task-title",
+                "validation.config.08-human-task-invalid-task-body",
+                "validation.config.09-start-invalid-input-definition",
+                "validation.config.10-start-invalid-input-definition",
+                "validation.config.11-start-invalid-input-definition",
+                "validation.config.12-start-malformed-output-option",
+                "validation.config.13-start-malformed-output-option",
+                "validation.config.14-action-invalid-output-definition",
+                "validation.config.15-action-invalid-output-definition",
+                "validation.config.16-action-invalid-output-definition",
+                "validation.config.17-action-malformed-output-option",
+                "validation.config.18-action-malformed-output-option"
+            ],
+            "caseIds": [
+                "validation.config.01-action-invalid-inputs-type",
+                "validation.config.02-start-invalid-inputs-type",
+                "validation.config.03-wait-invalid-wait-duration",
+                "validation.config.04-receive-event-invalid-match-type",
+                "validation.config.05-receive-event-invalid-lookback",
+                "validation.config.06-human-task-invalid-output-definition",
+                "validation.config.07-human-task-invalid-task-title",
+                "validation.config.08-human-task-invalid-task-body",
+                "validation.config.09-start-invalid-input-definition",
+                "validation.config.10-start-invalid-input-definition",
+                "validation.config.11-start-invalid-input-definition",
+                "validation.config.12-start-malformed-output-option",
+                "validation.config.13-start-malformed-output-option",
+                "validation.config.14-action-invalid-output-definition",
+                "validation.config.15-action-invalid-output-definition",
+                "validation.config.16-action-invalid-output-definition",
+                "validation.config.17-action-malformed-output-option",
+                "validation.config.18-action-malformed-output-option"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "conformance/config-invalid-v1.json",
                 "selection": "all",
@@ -9813,7 +10592,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Structural JSON Schema (workflow-v1.schema.json) validation with Ajv; the matrix keeps the wire schema separate from semantic validation."
         },
         {
             "sourceId": "ui/src/types/workflow.contract.test.ts#public typed workflow contract > accepts positionless nodes and recursive JSON host extensions",
@@ -9822,7 +10602,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "TypeScript type-level contract (compile-time checks), not runtime behavior."
         },
         {
             "sourceId": "ui/src/utils/actionAppearance.test.ts#actionAppearanceFor > returns icon and color for a styled match",
@@ -9991,7 +10772,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Editor form-state helper (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/correlationKey.test.ts#withCorrelationKeyField > updates one field and preserves the other",
@@ -10000,7 +10782,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Editor form-state helper (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/correlationKey.test.ts#withCorrelationKeyField > removes the key when both fields become empty",
@@ -10009,7 +10792,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Editor form-state helper (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/exportImage.test.ts#imageViewport > leaves a visible margin around the graph",
@@ -10038,7 +10822,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser editor or presentation helper (migration matrix section 4); not shared engine semantics."
         },
         {
             "sourceId": "ui/src/utils/humanTaskSummary.test.ts#humanTaskSummary > falls back to the node name for history recorded without a title",
@@ -10047,7 +10832,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser editor or presentation helper (migration matrix section 4); not shared engine semantics."
         },
         {
             "sourceId": "ui/src/utils/humanTaskSummary.test.ts#humanTaskSummary > omits the title when the node was not visited, and a blank description",
@@ -10056,7 +10842,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser editor or presentation helper (migration matrix section 4); not shared engine semantics."
         },
         {
             "sourceId": "ui/src/utils/humanTaskSummary.test.ts#humanTaskSummary > returns null for other node types",
@@ -10065,7 +10852,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser editor or presentation helper (migration matrix section 4); not shared engine semantics."
         },
         {
             "sourceId": "ui/src/utils/humanTaskSummary.test.ts#humanTaskSummary > includes the body recorded on the visit as raw text",
@@ -10074,7 +10862,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser editor or presentation helper (migration matrix section 4); not shared engine semantics."
         },
         {
             "sourceId": "ui/src/utils/humanTaskSummary.test.ts#humanTaskSummary > omits the body when the visit recorded none or the node was not visited",
@@ -10083,7 +10872,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser editor or presentation helper (migration matrix section 4); not shared engine semantics."
         },
         {
             "sourceId": "ui/src/utils/lookback.test.ts#lookback helpers > classifies values into modes",
@@ -10092,7 +10882,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "UI lookback choices/labels (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/lookback.test.ts#lookback helpers > applies modes to config",
@@ -10101,7 +10892,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "UI lookback choices/labels (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/lookback.test.ts#lookback helpers > describes the default",
@@ -10110,7 +10902,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "UI lookback choices/labels (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/mapInputDraft.test.ts#map input draft protocol > resets on an identical import without adding history, but retains drafts on node rename",
@@ -10635,7 +11428,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "UI input-row display summaries (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/nodeInputs.test.ts#nodeInputRows > lists declared start inputs without values when not visited",
@@ -10644,7 +11438,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "UI input-row display summaries (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/nodeInputs.test.ts#nodeInputRows > lists recorded inputs for other nodes, including null values",
@@ -10653,7 +11448,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "UI input-row display summaries (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/nodeInputs.test.ts#nodeInputRows > returns no rows when nothing was recorded",
@@ -10662,7 +11458,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "UI input-row display summaries (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/nodeStatus.test.ts#getNodeStatusBadge > reflects the instance status when the node is the current visit",
@@ -11189,9 +11986,19 @@
             "sourceFile": "ui/src/utils/workflowBoundary.test.ts",
             "sourceSymbol": "workflow JSON boundary > lays out the legitimate ID %s safely",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "validation.boundary.legitimate-id-constructor",
+                "validation.boundary.legitimate-id-tostring",
+                "validation.boundary.legitimate-id-proto",
+                "validation.boundary.legitimate-id-layout-0"
+            ],
+            "caseIds": [
+                "validation.boundary.legitimate-id-constructor",
+                "validation.boundary.legitimate-id-tostring",
+                "validation.boundary.legitimate-id-proto",
+                "validation.boundary.legitimate-id-layout-0"
+            ],
+            "disposition": "native",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "['constructor', 'toString', '__proto__', 'layout-0']",
@@ -11201,16 +12008,35 @@
                     "__proto__",
                     "layout-0"
                 ]
-            }
+            },
+            "reason": "Generated layout positions are browser import presentation; validating the legitimate IDs is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > reports malformed roots as structured errors: %j",
             "sourceFile": "ui/src/utils/workflowBoundary.test.ts",
             "sourceSymbol": "workflow JSON boundary > reports malformed roots as structured errors: %j",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "validation.boundary.malformed-root-null",
+                "validation.boundary.malformed-root-number",
+                "validation.boundary.malformed-root-boolean",
+                "validation.boundary.malformed-root-string",
+                "validation.boundary.malformed-root-array",
+                "validation.boundary.malformed-root-empty-object",
+                "validation.boundary.malformed-root-object-nodes",
+                "validation.boundary.malformed-root-null-edges"
+            ],
+            "caseIds": [
+                "validation.boundary.malformed-root-null",
+                "validation.boundary.malformed-root-number",
+                "validation.boundary.malformed-root-boolean",
+                "validation.boundary.malformed-root-string",
+                "validation.boundary.malformed-root-array",
+                "validation.boundary.malformed-root-empty-object",
+                "validation.boundary.malformed-root-object-nodes",
+                "validation.boundary.malformed-root-null-edges"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "[null, 3, true, 'workflow', [], {}, { id: 'x', name: 'X', nodes: {}, edges: [] },\n        { id: 'x', name: 'X', nodes: [], edges: null }]",
@@ -11233,7 +12059,7 @@
             "category": "parameterized-family",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending",
+            "disposition": "native",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "[NaN, Infinity, -Infinity]",
@@ -11242,25 +12068,37 @@
                     "Infinity",
                     "-Infinity"
                 ]
-            }
+            },
+            "reason": "NaN/Infinity coordinates have no JSON form."
         },
         {
             "sourceId": "ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > preserves explicit positions and does not mutate input during validation",
             "sourceFile": "ui/src/utils/workflowBoundary.test.ts",
             "sourceSymbol": "workflow JSON boundary > preserves explicit positions and does not mutate input during validation",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "definition.boundary.explicit-positions-are-preserved"
+            ],
+            "caseIds": [
+                "definition.boundary.explicit-positions-are-preserved"
+            ],
+            "disposition": "native",
+            "reason": "Input non-mutation is a native ownership guarantee; position preservation is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > preserves JSON literal inputs on %s nodes",
             "sourceFile": "ui/src/utils/workflowBoundary.test.ts",
             "sourceSymbol": "workflow JSON boundary > preserves JSON literal inputs on %s nodes",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "definition.boundary.literal-inputs-on-action",
+                "definition.boundary.literal-inputs-on-human-task"
+            ],
+            "caseIds": [
+                "definition.boundary.literal-inputs-on-action",
+                "definition.boundary.literal-inputs-on-human-task"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "['action', 'human-task']",
@@ -11275,9 +12113,69 @@
             "sourceFile": "ui/src/utils/workflowBoundary.test.ts",
             "sourceSymbol": "workflow JSON boundary > rejects %s before semantic analysis or rendering",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "validation.boundary.malformed-unknown-kind",
+                "validation.boundary.malformed-null-node",
+                "validation.boundary.malformed-null-edge",
+                "validation.boundary.malformed-missing-endpoints",
+                "validation.boundary.malformed-blank-target",
+                "validation.boundary.malformed-numeric-id",
+                "validation.boundary.malformed-object-name",
+                "validation.boundary.malformed-array-config",
+                "validation.boundary.malformed-array-inputs",
+                "validation.boundary.malformed-object-outputs",
+                "validation.boundary.malformed-null-output",
+                "validation.boundary.malformed-object-output-name",
+                "validation.boundary.malformed-string-required",
+                "validation.boundary.malformed-object-start-inputs",
+                "validation.boundary.malformed-null-start-input",
+                "validation.boundary.malformed-object-match",
+                "validation.boundary.malformed-null-match-entry",
+                "validation.boundary.malformed-numeric-duration",
+                "validation.boundary.malformed-object-description",
+                "validation.boundary.malformed-null-option",
+                "validation.boundary.malformed-object-option-label",
+                "validation.boundary.malformed-object-options",
+                "validation.boundary.malformed-object-condition",
+                "validation.boundary.malformed-string-priority",
+                "validation.boundary.malformed-string-default",
+                "validation.boundary.malformed-object-label",
+                "validation.boundary.malformed-string-is-timeout",
+                "validation.boundary.malformed-partial-position",
+                "validation.boundary.malformed-string-position"
+            ],
+            "caseIds": [
+                "validation.boundary.malformed-unknown-kind",
+                "validation.boundary.malformed-null-node",
+                "validation.boundary.malformed-null-edge",
+                "validation.boundary.malformed-missing-endpoints",
+                "validation.boundary.malformed-blank-target",
+                "validation.boundary.malformed-numeric-id",
+                "validation.boundary.malformed-object-name",
+                "validation.boundary.malformed-array-config",
+                "validation.boundary.malformed-array-inputs",
+                "validation.boundary.malformed-object-outputs",
+                "validation.boundary.malformed-null-output",
+                "validation.boundary.malformed-object-output-name",
+                "validation.boundary.malformed-string-required",
+                "validation.boundary.malformed-object-start-inputs",
+                "validation.boundary.malformed-null-start-input",
+                "validation.boundary.malformed-object-match",
+                "validation.boundary.malformed-null-match-entry",
+                "validation.boundary.malformed-numeric-duration",
+                "validation.boundary.malformed-object-description",
+                "validation.boundary.malformed-null-option",
+                "validation.boundary.malformed-object-option-label",
+                "validation.boundary.malformed-object-options",
+                "validation.boundary.malformed-object-condition",
+                "validation.boundary.malformed-string-priority",
+                "validation.boundary.malformed-string-default",
+                "validation.boundary.malformed-object-label",
+                "validation.boundary.malformed-string-is-timeout",
+                "validation.boundary.malformed-partial-position",
+                "validation.boundary.malformed-string-position"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "malformed = [\n        ['unknown kind', raw => Object.assign(raw.nodes[1], { type: 'unknown' }), 'INVALID_NODE_TYPE'],\n        ['null node', raw => Object.assign(raw.nodes, { 1: null }), 'INVALID_NODE'],\n        ['null edge', raw => Object.assign(raw.edges, { 0: null }), 'INVALID_EDGE'],\n        ['missing endpoints', raw => raw.edges.push({ id: 'bad' } as never), 'MISSING_EDGE_SOURCE'],\n        ['blank target', raw => raw.edges[0].target = ' ', 'MISSING_EDGE_TARGET'],\n        ['numeric id', raw => Object.assign(raw.nodes[1], { id: 42 }), 'MISSING_NODE_ID'],\n        ['object name', raw => Object.assign(raw.nodes[1], { name: {} }), 'INVALID_NODE_NAME'],\n        ['array config', raw => Object.assign(raw.nodes[1], { config: [] }), 'INVALID_NODE_CONFIG'],\n        ['array inputs', raw => raw.nodes[1].config.inputs = [], 'INVALID_INPUTS_TYPE'],\n        ['object outputs', raw => Object.assign(raw.nodes[1].config, { outputs: {} }), 'INVALID_OUTPUTS_TYPE'],\n        ['null output', raw => Object.assign(raw.nodes[1].config, { outputs: [null] }), 'INVALID_OUTPUT_DEFINITION'],\n        ['object output name', raw => Object.assign(raw.nodes[1].config, { outputs: [{ name: {} }] }), 'INVALID_OUTPUT_DEFINITION'],\n        ['string required', raw => Object.assign(raw.nodes[0].config, { inputs: [{ name: 'x', required: 'false' }] }), 'INVALID_INPUT_DEFINITION'],\n        ['object start inputs', raw => Object.assign(raw.nodes[0].config, { inputs: {} }), 'INVALID_INPUTS_TYPE'],\n        ['null start input', raw => Object.assign(raw.nodes[0].config, { inputs: [null] }), 'INVALID_INPUT_DEFINITION'],\n        ['object match', raw => Object.assign(raw.nodes[1], { type: 'receive-event', config: { match: {} } }), 'INVALID_MATCH_TYPE'],\n        ['null match entry', raw => Object.assign(raw.nodes[1], { type: 'receive-event', config: { match: [null] } }), 'INVALID_MATCH_TYPE'],\n        ['numeric duration', raw => Object.assign(raw.nodes[1], { type: 'wait', config: { duration: 3 } }), 'INVALID_WAIT_DURATION'],\n        ['object description', raw => Object.assign(raw.nodes[1], { type: 'human-task', config: { description: {} } }), 'INVALID_TASK_DESCRIPTION'],\n        ['null option', raw => Object.assign(raw.nodes[1], { type: 'human-task', config: { outputs: [{ name: 'x', options: [null] }] } }), 'MALFORMED_OUTPUT_OPTION'],\n        ['object option label', raw => Object.assign(raw.nodes[1], { type: 'human-task', config: { outputs: [{ name: 'x', options: [{ label: {}, value: 'x' }] }] } }), 'MALFORMED_OUTPUT_OPTION'],\n        ['object options', raw => Object.assign(raw.nodes[1], { type: 'human-task', config: { outputs: [{ name: 'x', options: {} }] } }), 'INVALID_OUTPUT_DEFINITION'],\n        ['object condition', raw => Object.assign(raw.edges[0], { condition: {} }), 'INVALID_EDGE_CONDITION'],\n        ['string priority', raw => Object.assign(raw.edges[0], { priority: '1' }), 'INVALID_EDGE_PRIORITY'],\n        ['string default', raw => Object.assign(raw.edges[0], { isDefault: 'false' }), 'INVALID_EDGE_DEFAULT'],\n        ['object label', raw => Object.assign(raw.edges[0], { label: {} }), 'INVALID_EDGE_LABEL'],\n        ['partial position', raw => Object.assign(raw.nodes[1], { position: { x: 1 } }), 'INVALID_NODE_POSITION'],\n        ['string position', raw => Object.assign(raw.nodes[1], { position: 'origin' }), 'INVALID_NODE_POSITION'],\n    ]",
@@ -11318,9 +12216,14 @@
             "sourceFile": "ui/src/utils/workflowBoundary.test.ts",
             "sourceSymbol": "workflow JSON boundary > normalizes optional defaults, lays out missing positions, and preserves extensions through editing",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "definition.boundary.extensions-and-edge-defaults"
+            ],
+            "caseIds": [
+                "definition.boundary.extensions-and-edge-defaults"
+            ],
+            "disposition": "native",
+            "reason": "Canvas editing round trips and layout are browser presentation; edge defaults and extension preservation are shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "ui/src/utils/workflowIo.layout.test.ts#import layout failure boundary > reports %s layout failure as a structured problem",
@@ -11329,7 +12232,7 @@
             "category": "parameterized-family",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending",
+            "disposition": "native",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "['exception', 'nonfinite'] as const",
@@ -11337,7 +12240,8 @@
                     "exception",
                     "nonfinite"
                 ]
-            }
+            },
+            "reason": "Browser import layout failure handling (matrix section 4: layout generation)."
         },
         {
             "sourceId": "ui/src/utils/workflowIo.test.ts#serializeWorkflow > pretty-prints and round-trips through parseWorkflow",
@@ -11346,7 +12250,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser file import/export presentation (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/workflowIo.test.ts#parseWorkflow > returns a structured import error when %s throws",
@@ -11355,7 +12260,7 @@
             "category": "parameterized-family",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending",
+            "disposition": "native",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "['normalization', 'validation'] as const",
@@ -11363,16 +12268,22 @@
                     "normalization",
                     "validation"
                 ]
-            }
+            },
+            "reason": "Browser file import/export presentation (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/workflowIo.test.ts#parseWorkflow > accepts a valid workflow with no error-severity problems",
             "sourceFile": "ui/src/utils/workflowIo.test.ts",
             "sourceSymbol": "parseWorkflow > accepts a valid workflow with no error-severity problems",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.valid-workflow-has-no-errors"
+            ],
+            "caseIds": [
+                "validation.rules.valid-workflow-has-no-errors"
+            ],
+            "disposition": "native",
+            "reason": "The parseWorkflow result shape is browser import UX; the validity outcome is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "ui/src/utils/workflowIo.test.ts#parseWorkflow > rejects malformed JSON with a fatal error",
@@ -11381,25 +12292,38 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser file import/export presentation (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/workflowIo.test.ts#parseWorkflow > rejects a non-object top level",
             "sourceFile": "ui/src/utils/workflowIo.test.ts",
             "sourceSymbol": "parseWorkflow > rejects a non-object top level",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.boundary.malformed-root-array",
+                "validation.boundary.malformed-root-string"
+            ],
+            "caseIds": [
+                "validation.boundary.malformed-root-array",
+                "validation.boundary.malformed-root-string"
+            ],
+            "disposition": "native",
+            "reason": "The parseWorkflow fatal-error result shape is browser import UX; non-object roots are shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "ui/src/utils/workflowIo.test.ts#parseWorkflow > rejects a definition missing required structural fields",
             "sourceFile": "ui/src/utils/workflowIo.test.ts",
             "sourceSymbol": "parseWorkflow > rejects a definition missing required structural fields",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.boundary.malformed-root-empty-object"
+            ],
+            "caseIds": [
+                "validation.boundary.malformed-root-empty-object"
+            ],
+            "disposition": "native",
+            "reason": "The parseWorkflow result shape is browser import UX; the structural problems are shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "ui/src/utils/workflowIo.test.ts#parseWorkflow > withholds the workflow when validation reports errors, surfacing the problems",
@@ -11408,7 +12332,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser file import/export presentation (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/workflowIo.test.ts#parseWorkflow > rejects malformed-but-shaped input with a fatal error instead of throwing",
@@ -11417,16 +12342,22 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser file import/export presentation (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/workflowIo.test.ts#parseWorkflow > normalizes missing config and reports the missing action type",
             "sourceFile": "ui/src/utils/workflowIo.test.ts",
             "sourceSymbol": "parseWorkflow > normalizes missing config and reports the missing action type",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "validation.rules.null-config-is-treated-as-empty"
+            ],
+            "caseIds": [
+                "validation.rules.null-config-is-treated-as-empty"
+            ],
+            "disposition": "native",
+            "reason": "Import normalization output is browser UX; null config validating as empty is shared. The JSON-observable part is shared through the listed cases."
         },
         {
             "sourceId": "ui/src/utils/workflowIo.test.ts#workflowFileName > slugifies the workflow id",
@@ -11435,7 +12366,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser file import/export presentation (matrix section 4)."
         },
         {
             "sourceId": "ui/src/utils/workflowIo.test.ts#workflowFileName > falls back to a default when id and name are empty",
@@ -11444,7 +12376,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Browser file import/export presentation (matrix section 4)."
         },
         {
             "sourceId": "ui/src/validation/hostValidation.test.ts#createDebouncedValidator > applies a synchronous validator result after the delay",
@@ -11521,18 +12454,34 @@
             "sourceFile": "ui/src/validation/receiveEventTimeout.test.ts",
             "sourceSymbol": "receive-event timeout validation > accepts a positive timeout with exactly one timeout edge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.valid-configuration-has-no-timeout-problems"
+            ],
+            "caseIds": [
+                "events.timeout.valid-configuration-has-no-timeout-problems"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/receiveEventTimeout.test.ts#receive-event timeout validation > rejects invalid or non-positive timeout %s",
             "sourceFile": "ui/src/validation/receiveEventTimeout.test.ts",
             "sourceSymbol": "receive-event timeout validation > rejects invalid or non-positive timeout %s",
             "category": "parameterized-family",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending",
+            "behaviorIds": [
+                "events.timeout.invalid-duration-pt0s",
+                "events.timeout.invalid-duration-p0d",
+                "events.timeout.invalid-duration-negative-pt1m",
+                "events.timeout.invalid-duration-p1m",
+                "events.timeout.invalid-duration-soon"
+            ],
+            "caseIds": [
+                "events.timeout.invalid-duration-pt0s",
+                "events.timeout.invalid-duration-p0d",
+                "events.timeout.invalid-duration-negative-pt1m",
+                "events.timeout.invalid-duration-p1m",
+                "events.timeout.invalid-duration-soon"
+            ],
+            "disposition": "shared",
             "family": {
                 "fixtureSource": "inline",
                 "selection": "['PT0S', 'P0D', '-PT1M', 'P1M', 'soon']",
@@ -11550,45 +12499,71 @@
             "sourceFile": "ui/src/validation/receiveEventTimeout.test.ts",
             "sourceSymbol": "receive-event timeout validation > requires exactly one timeout edge and a normal edge",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.validation-missing-timeout-edge",
+                "events.timeout.validation-multiple-timeout-edges",
+                "events.timeout.validation-missing-event-edge"
+            ],
+            "caseIds": [
+                "events.timeout.validation-missing-timeout-edge",
+                "events.timeout.validation-multiple-timeout-edges",
+                "events.timeout.validation-missing-event-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/receiveEventTimeout.test.ts#receive-event timeout validation > rejects timeout edges from nodes without a timeout",
             "sourceFile": "ui/src/validation/receiveEventTimeout.test.ts",
             "sourceSymbol": "receive-event timeout validation > rejects timeout edges from nodes without a timeout",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.validation-timeout-edge-from-start"
+            ],
+            "caseIds": [
+                "events.timeout.validation-timeout-edge-from-start"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/receiveEventTimeout.test.ts#receive-event timeout validation > shape-checks timeout and isTimeout types",
             "sourceFile": "ui/src/validation/receiveEventTimeout.test.ts",
             "sourceSymbol": "receive-event timeout validation > shape-checks timeout and isTimeout types",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.non-string-timeout-is-a-shape-error",
+                "validation.boundary.malformed-string-is-timeout"
+            ],
+            "caseIds": [
+                "events.timeout.non-string-timeout-is-a-shape-error",
+                "validation.boundary.malformed-string-is-timeout"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/receiveEventTimeout.test.ts#receive-event timeout routing > is not a fork",
             "sourceFile": "ui/src/validation/receiveEventTimeout.test.ts",
             "sourceSymbol": "receive-event timeout routing > is not a fork",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.receive-event-with-timeout-is-not-a-fork"
+            ],
+            "caseIds": [
+                "events.timeout.receive-event-with-timeout-is-not-a-fork"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/receiveEventTimeout.test.ts#receive-event timeout routing > simulation follows the normal edge on event delivery",
             "sourceFile": "ui/src/validation/receiveEventTimeout.test.ts",
             "sourceSymbol": "receive-event timeout routing > simulation follows the normal edge on event delivery",
             "category": "test",
-            "behaviorIds": [],
-            "caseIds": [],
-            "disposition": "pending"
+            "behaviorIds": [
+                "events.timeout.event-delivery-follows-normal-edge"
+            ],
+            "caseIds": [
+                "events.timeout.event-delivery-follows-normal-edge"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "ui/src/validation/receiveEventTimeout.test.ts#receive-event timeout editing > round-trips isTimeout through the canvas via the timeout handle",
@@ -11597,7 +12572,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Canvas editing and diff behavior (matrix section 4)."
         },
         {
             "sourceId": "ui/src/validation/receiveEventTimeout.test.ts#receive-event timeout editing > connecting from the timeout handle creates a timeout edge",
@@ -11606,7 +12582,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Canvas editing and diff behavior (matrix section 4)."
         },
         {
             "sourceId": "ui/src/validation/receiveEventTimeout.test.ts#receive-event timeout editing > diff reports isTimeout changes",
@@ -11615,7 +12592,8 @@
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],
-            "disposition": "pending"
+            "disposition": "native",
+            "reason": "Canvas editing and diff behavior (matrix section 4)."
         },
         {
             "sourceId": "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > NO_START_NODE when no start",
@@ -13137,6 +14115,16 @@
             "sourceId": "engine/src/test/java/io/apitomy/flow/tck/ScriptedHostTest.java#ScriptedHostTest.validationProblemsCarryExplicitNullField",
             "sourceFile": "engine/src/test/java/io/apitomy/flow/tck/ScriptedHostTest.java",
             "sourceSymbol": "ScriptedHostTest.validationProblemsCarryExplicitNullField",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native TCK adapter harness test: verifies the Java adapter protocol loop, request isolation and scripted-host plumbing, not engine semantics."
+        },
+        {
+            "sourceId": "engine/src/test/java/io/apitomy/flow/tck/TckAdapterTest.java#TckAdapterTest.nullWorkflowIsValidatedAndRejectedAsADefinitionElsewhere",
+            "sourceFile": "engine/src/test/java/io/apitomy/flow/tck/TckAdapterTest.java",
+            "sourceSymbol": "TckAdapterTest.nullWorkflowIsValidatedAndRejectedAsADefinitionElsewhere",
             "category": "test",
             "behaviorIds": [],
             "caseIds": [],

@@ -465,7 +465,7 @@ def timeout_cases():
         ["validation-v1"], [{"id": "validate", "op": "validate", "workflow": timeout_wf()}],
         [eq("validate", "/problems", [START_WARNING])],
         provenance=[src(TO, "validWorkflowHasNoTimeoutProblems")]))
-    for bad in ["PT0S", "-PT1M", "P1M", "soon"]:
+    for bad in ["PT0S", "P0D", "-PT1M", "P1M", "soon"]:
         cs.append(case(
             f"events.timeout.invalid-duration-{bad.lower().replace('-', 'negative-')}",
             ["validation-v1"], [{"id": "validate", "op": "validate", "workflow": timeout_wf(bad)}],

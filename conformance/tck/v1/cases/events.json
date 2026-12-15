@@ -798,6 +798,17 @@
             ]
         },
         {
+            "id": "events.timeout.invalid-duration-p0d",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "P0D"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_RECEIVE_EVENT_TIMEOUT", "severity": "error", "nodeId": "recv", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
             "id": "events.timeout.invalid-duration-negative-pt1m",
             "requires": ["validation-v1"],
             "provenance": ["engine/src/test/java/io/apitomy/flow/engine/ReceiveEventTimeoutTest.java#ReceiveEventTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected"],

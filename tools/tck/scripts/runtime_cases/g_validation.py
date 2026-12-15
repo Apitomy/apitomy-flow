@@ -231,8 +231,13 @@ def definitions():
         [J + "blankEventTypeValue", U + "invalid event type value > INVALID_EVENT_TYPE_VALUE when eventType is blank"])
     for bad in ["forever", "PT0S", "P0D", "-PT5M", "P1M", "PT"]:
         add(f"invalid-lookback-{bad.lower().replace('-', 'minus-')}", through(recv(eventType="t", lookback=bad)),
-            [U + "semantic rules > INVALID_LOOKBACK for %s"] + ([J + "invalidLookbackIsError"]
-                                                               if bad in ("forever", "PT0S", "-PT5M", "P1M") else []))
+            [U + "semantic rules > INVALID_LOOKBACK for %s"]
+            + ([J + "invalidLookbackIsError"] if bad in ("forever", "PT0S", "-PT5M", "P1M") else [])
+            + (["engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"]
+               if bad in ("forever", "PT0S", "P1M") else []))
+    for slug, bad in [("empty", ""), ("uppercase-keyword", "RUN-START"), ("unit-suffix", "10m")]:
+        add(f"invalid-lookback-{slug}", through(recv(eventType="t", lookback=bad)),
+            ["engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"])
     add("invalid-lookback-number", through(recv(eventType="t", lookback=10)), [J + "nonStringLookbackIsError"])
     for ok in ["run-start", "none", "PT10M", "P1DT2H", "PT0.5S"]:
         add(f"valid-lookback-{ok.lower().replace('.', '-')}", through(recv(eventType="t", lookback=ok)),
@@ -423,7 +428,12 @@ def definitions():
 
 
 def pin(problems, unordered):
-    """The whole problem list, or per position when some positions have an unspecified cross-source order."""
+    """The whole problem list, or per position when some positions have an unspecified cross-source order.
+
+    ``None`` means the document is rejected as a definition error before semantic validation.
+    """
+    if problems is None:
+        return [has("validate", "/error", {"category": "definition"}), absent("validate", "/problems")]
     if not unordered:
         return [eq("validate", "/problems", problems)]
     out = [length("validate", "/problems", len(problems))]
@@ -440,13 +450,14 @@ def cases():
     out = []
     for slug, workflow, sources, description in definitions():
         program = [{"id": "validate", "op": "validate", "workflow": workflow}]
-        groups = EXPECT[slug]
+        groups = EXPECT.get(slug, [(None, None, None, "characterize")])
         assertions = []
         variants = []
         for group in groups:
             profiles, deviationId, problems = group[:3]
             unordered = group[3] if len(group) > 3 else set()
-            pinned = pin(problems, unordered)
+            pinned = ([present("validate", "/problems")] if unordered == "characterize"
+                      else pin(problems, unordered))
             if profiles is None:
                 assertions = pinned
             else:

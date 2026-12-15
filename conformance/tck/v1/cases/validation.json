@@ -1024,7 +1024,7 @@
         {
             "id": "validation.rules.invalid-lookback-forever",
             "requires": ["validation-v1"],
-            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError", "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "forever"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1035,7 +1035,7 @@
         {
             "id": "validation.rules.invalid-lookback-pt0s",
             "requires": ["validation-v1"],
-            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError", "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "PT0S"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1068,7 +1068,7 @@
         {
             "id": "validation.rules.invalid-lookback-p1m",
             "requires": ["validation-v1"],
-            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError"],
+            "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s", "engine/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidLookbackIsError", "engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "P1M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
@@ -1082,6 +1082,39 @@
             "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > INVALID_LOOKBACK for %s"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "PT"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-lookback-empty",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": ""}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-lookback-uppercase-keyword",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "RUN-START"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.invalid-lookback-unit-suffix",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/model/EventLookbackTest.java#EventLookbackTest.rejectsInvalidValues"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "t", "lookback": "10m"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "r", "priority": 0, "isDefault": false}, {"id": "e2", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
             "assertions": [
                 {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_LOOKBACK", "severity": "error", "nodeId": "r", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
@@ -1767,6 +1800,844 @@
             ],
             "assertions": [
                 {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGE_TARGET", "severity": "error", "nodeId": null, "edgeId": "fb", "field": null}, {"code": "MISSING_ACTION_INPUTS", "severity": "warning", "nodeId": "a", "edgeId": null, "field": null}, {"code": "DUPLICATE_EDGE_PRIORITY", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.null-workflow",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNullWorkflowAndGraphEntriesWithoutIncidentalExceptions"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": null}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_WORKFLOW", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.null-node-entry",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNullWorkflowAndGraphEntriesWithoutIncidentalExceptions"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [null], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_NODE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.null-edge-entry",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNullWorkflowAndGraphEntriesWithoutIncidentalExceptions"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [null]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.null-node-and-edge-entries",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsJsonNullEntriesAfterDeserialization"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [null], "edges": [null]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_NODE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "INVALID_EDGE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.non-object-node-entry",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsRawCollectionElementsWithoutClassCastExceptions"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": ["bad"], "edges": []}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_NODE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.empty-object-edge-entry",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsRawCollectionElementsWithoutClassCastExceptions"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [], "edges": [{}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_EDGE_ID", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "MISSING_EDGE_SOURCE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "MISSING_EDGE_TARGET", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.null-node-type",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMissingNodeKindsAndIdsBeforeTraversal"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": null, "config": {}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_NODE_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.null-node-id",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMissingNodeKindsAndIdsBeforeTraversal"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": null, "name": "A", "type": "start", "config": {}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_NODE_ID", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.blank-edge-source",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsNonFinitePositionAndBlankEndpoints"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "bad", "source": " ", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_EDGE_SOURCE", "severity": "error", "nodeId": null, "edgeId": "bad", "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.literal-inputs-and-host-config",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.acceptsLiteralInputsAndAbsentLayoutWithHostConfig"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": {"actionType": "noop", "inputs": {"count": 3, "enabled": false, "data": {"x": [1]}}, "outputs": [], "host": {"custom": true}}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "s", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-action-inputs-list",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": {"actionType": "noop", "inputs": []}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_INPUTS_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-action-outputs-map",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": {"actionType": "noop", "outputs": {}}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_OUTPUTS_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-action-null-output",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": {"outputs": [null]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-action-numeric-output-name",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "action", "config": {"outputs": [{"name": 3}]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-start-inputs-map",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "start", "config": {"inputs": {}}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_INPUTS_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-start-null-input",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "start", "config": {"inputs": [null]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-start-string-required",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "start", "config": {"inputs": [{"name": "x", "required": "false"}]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-human-task-object-description",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "human-task", "config": {"description": {}}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TASK_DESCRIPTION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-human-task-numeric-title",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "human-task", "config": {"title": 42}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TASK_TITLE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-human-task-numeric-body",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "human-task", "config": {"body": 42}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TASK_BODY", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-human-task-options-map",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "human-task", "config": {"outputs": [{"name": "x", "options": {}}]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-human-task-null-option",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "human-task", "config": {"outputs": [{"name": "x", "options": [null]}]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-receive-event-match-map",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "receive-event", "config": {"match": {}}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_MATCH_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-receive-event-null-match-entry",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "receive-event", "config": {"match": [null]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_MATCH_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-wait-numeric-duration",
+            "requires": ["validation-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest.rejectsMalformedNestedCollectionsAndPrimitives"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "wait", "config": {"duration": 3}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_WAIT_DURATION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-root-null",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > reports malformed roots as structured errors: %j"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": null}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_WORKFLOW", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-root-number",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > reports malformed roots as structured errors: %j"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": 3}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_WORKFLOW", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-root-boolean",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > reports malformed roots as structured errors: %j"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_WORKFLOW", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-root-string",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > reports malformed roots as structured errors: %j"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": "workflow"}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_WORKFLOW", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-root-array",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > reports malformed roots as structured errors: %j"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": []}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_WORKFLOW", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-root-empty-object",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > reports malformed roots as structured errors: %j"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_WORKFLOW_ID", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "MISSING_WORKFLOW_NAME", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "EMPTY_WORKFLOW", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_WORKFLOW_ID", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "MISSING_WORKFLOW_NAME", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "INVALID_NODES", "severity": "error", "nodeId": null, "edgeId": null, "field": null}, {"code": "INVALID_EDGES", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-root-object-nodes",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > reports malformed roots as structured errors: %j"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "x", "name": "X", "nodes": {}, "edges": []}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["python-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_WORKFLOW", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_NODES", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-root-null-edges",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > reports malformed roots as structured errors: %j"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "x", "name": "X", "nodes": [], "edges": null}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "EMPTY_WORKFLOW", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGES", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-unknown-kind",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "unknown", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_NODE_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-null-node",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, null, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_NODE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-null-edge",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [null, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-missing-endpoints",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}, {"id": "bad"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_EDGE_SOURCE", "severity": "error", "nodeId": null, "edgeId": "bad", "field": null}, {"code": "MISSING_EDGE_TARGET", "severity": "error", "nodeId": null, "edgeId": "bad", "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-blank-target",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": " "}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_EDGE_TARGET", "severity": "error", "nodeId": null, "edgeId": "sa", "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-numeric-id",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": 42, "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGE_TARGET", "severity": "error", "nodeId": null, "edgeId": "sa", "field": null}, {"code": "INVALID_EDGE_SOURCE", "severity": "error", "nodeId": null, "edgeId": "ae", "field": null}, {"code": "DISCONNECTED_NODE", "severity": "error", "nodeId": "42", "edgeId": null, "field": null}, {"code": "UNREACHABLE_NODE", "severity": "warning", "nodeId": "42", "edgeId": null, "field": null}]}]},
+                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_NODE_ID", "severity": "error", "nodeId": null, "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-object-name",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": {}, "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_NODE_NAME", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-array-config",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": []}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_NODE_CONFIG", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-array-inputs",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": [], "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_INPUTS_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-object-outputs",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": {}}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_OUTPUTS_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-null-output",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": [null]}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-object-output-name",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": [{"name": {}}]}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-string-required",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": [{"name": "x", "required": "false"}]}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "s", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-object-start-inputs",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": {}}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_INPUTS_TYPE", "severity": "error", "nodeId": "s", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-null-start-input",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": [null]}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_INPUT_DEFINITION", "severity": "error", "nodeId": "s", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-object-match",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "receive-event", "name": "Action", "config": {"match": {}}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_MATCH_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-null-match-entry",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "receive-event", "name": "Action", "config": {"match": [null]}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_MATCH_TYPE", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-numeric-duration",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "wait", "name": "Action", "config": {"duration": 3}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_WAIT_DURATION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-object-description",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "human-task", "name": "Action", "config": {"description": {}}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TASK_DESCRIPTION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-null-option",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "human-task", "name": "Action", "config": {"outputs": [{"name": "x", "options": [null]}]}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-object-option-label",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "human-task", "name": "Action", "config": {"outputs": [{"name": "x", "options": [{"label": {}, "value": "x"}]}]}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MALFORMED_OUTPUT_OPTION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-object-options",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "human-task", "name": "Action", "config": {"outputs": [{"name": "x", "options": {}}]}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_OUTPUT_DEFINITION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-object-condition",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "condition": {}}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGE_CONDITION", "severity": "error", "nodeId": null, "edgeId": "sa", "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-string-priority",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": "1"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["python-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGE_PRIORITY", "severity": "error", "nodeId": null, "edgeId": "sa", "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-string-default",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "isDefault": "false"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["python-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGE_DEFAULT", "severity": "error", "nodeId": null, "edgeId": "sa", "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-object-label",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "label": {}}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGE_LABEL", "severity": "error", "nodeId": null, "edgeId": "sa", "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-string-is-timeout",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "isTimeout": "yes"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_EDGE_TIMEOUT", "severity": "error", "nodeId": null, "edgeId": "sa", "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-partial-position",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}, "position": {"x": 1}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": []}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_NODE_POSITION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.malformed-string-position",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > rejects %s before semantic analysis or rendering"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}, "position": "origin"}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/error", "op": "containsFields", "value": {"category": "definition"}}, {"at": "validate", "path": "/problems", "op": "absent"}]},
+                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "raw-json-boundary-decoding", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_NODE_POSITION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.legitimate-id-constructor",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > lays out the legitimate ID %s safely"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "constructor", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "constructor"}, {"id": "ae", "source": "constructor", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "validation.boundary.legitimate-id-tostring",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > lays out the legitimate ID %s safely"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "toString", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "toString"}, {"id": "ae", "source": "toString", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "validation.boundary.legitimate-id-proto",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > lays out the legitimate ID %s safely"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "__proto__", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "__proto__"}, {"id": "ae", "source": "__proto__", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "validation.boundary.legitimate-id-layout-0",
+            "requires": ["validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > lays out the legitimate ID %s safely"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "layout-0", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "layout-0"}, {"id": "ae", "source": "layout-0", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "definition.boundary.literal-inputs-on-action",
+            "description": "JSON literal inputs are valid and preserved verbatim; they are not empty expressions.",
+            "requires": ["definition-v1", "validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > preserves JSON literal inputs on %s nodes"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "description": "Do it", "outputs": [], "inputs": {"count": 3, "zero": 0, "enabled": false, "data": {"nested": [true, null, 1]}, "list": [1, 2]}}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}},
+                {"id": "revalidate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "description": "Do it", "outputs": [], "inputs": {"count": 3, "zero": 0, "enabled": false, "data": {"nested": [true, null, 1]}, "list": [1, 2]}}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "description": "Do it", "outputs": [], "inputs": {"count": 3, "zero": 0, "enabled": false, "data": {"nested": [true, null, 1]}, "list": [1, 2]}}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "noElementMatching", "value": {"severity": "error"}},
+                {"at": "revalidate", "path": "/problems", "op": "noElementMatching", "value": {"code": "EMPTY_ACTION_INPUT_EXPRESSION"}},
+                {"at": "import", "path": "/document/nodes/1/config/inputs", "op": "equals", "value": {"count": 3, "zero": 0, "enabled": false, "data": {"nested": [true, null, 1]}, "list": [1, 2]}}
+            ]
+        },
+        {
+            "id": "definition.boundary.literal-inputs-on-human-task",
+            "description": "JSON literal inputs are valid and preserved verbatim; they are not empty expressions.",
+            "requires": ["definition-v1", "validation-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > preserves JSON literal inputs on %s nodes"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "human-task", "name": "Action", "config": {"actionType": "noop", "description": "Do it", "outputs": [], "inputs": {"count": 3, "zero": 0, "enabled": false, "data": {"nested": [true, null, 1]}, "list": [1, 2]}}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}},
+                {"id": "revalidate", "op": "validate", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "human-task", "name": "Action", "config": {"actionType": "noop", "description": "Do it", "outputs": [], "inputs": {"count": 3, "zero": 0, "enabled": false, "data": {"nested": [true, null, 1]}, "list": [1, 2]}}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}},
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}}, {"id": "a", "type": "human-task", "name": "Action", "config": {"actionType": "noop", "description": "Do it", "outputs": [], "inputs": {"count": 3, "zero": 0, "enabled": false, "data": {"nested": [true, null, 1]}, "list": [1, 2]}}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "noElementMatching", "value": {"severity": "error"}},
+                {"at": "revalidate", "path": "/problems", "op": "noElementMatching", "value": {"code": "EMPTY_TASK_INPUT_EXPRESSION"}},
+                {"at": "import", "path": "/document/nodes/1/config/inputs", "op": "equals", "value": {"count": 3, "zero": 0, "enabled": false, "data": {"nested": [true, null, 1]}, "list": [1, 2]}}
+            ]
+        },
+        {
+            "id": "definition.boundary.explicit-positions-are-preserved",
+            "description": "Supplied positions survive a definition round trip; host fields inside a position are preserved only by the browser.",
+            "requires": ["definition-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > preserves explicit positions and does not mutate input during validation"],
+            "program": [
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}, "position": {"x": 10, "y": 0, "host": true}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": []}, "position": {"x": 10, "y": 100, "host": true}}, {"id": "e", "type": "end", "name": "End", "config": {}, "position": {"x": 10, "y": 200, "host": true}}], "edges": [{"id": "sa", "source": "s", "target": "a"}, {"id": "ae", "source": "a", "target": "e"}]}}
+            ],
+            "assertions": [
+                {"at": "import", "path": "/document/nodes/0/position/x", "op": "equals", "value": 10},
+                {"at": "import", "path": "/document/nodes/0/position/y", "op": "equals", "value": 0},
+                {"at": "import", "path": "/document/nodes/1/position/x", "op": "equals", "value": 10},
+                {"at": "import", "path": "/document/nodes/1/position/y", "op": "equals", "value": 100},
+                {"at": "import", "path": "/document/nodes/2/position/x", "op": "equals", "value": 10},
+                {"at": "import", "path": "/document/nodes/2/position/y", "op": "equals", "value": 200}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-unknown-top-level-fields", "assertions": [{"at": "import", "path": "/document/nodes/0/position/host", "op": "absent"}, {"at": "import", "path": "/document/nodes/1/position/host", "op": "absent"}, {"at": "import", "path": "/document/nodes/2/position/host", "op": "absent"}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-unknown-top-level-fields", "assertions": [{"at": "import", "path": "/document/nodes/0/position/host", "op": "equals", "value": true}, {"at": "import", "path": "/document/nodes/1/position/host", "op": "equals", "value": true}, {"at": "import", "path": "/document/nodes/2/position/host", "op": "equals", "value": true}]}
+            ]
+        },
+        {
+            "id": "definition.boundary.extensions-and-edge-defaults",
+            "description": "Nested config extensions survive a round trip and omitted edge flags default; top-level, node and edge extension fields are preserved only by the browser.",
+            "requires": ["definition-v1"],
+            "provenance": ["ui/src/utils/workflowBoundary.test.ts#workflow JSON boundary > normalizes optional defaults, lays out missing positions, and preserves extensions through editing"],
+            "program": [
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "test", "name": "Test", "nodes": [{"id": "s", "type": "start", "name": "Start", "config": {"inputs": []}, "hostNode": {"key": 1}}, {"id": "a", "type": "action", "name": "Action", "config": {"actionType": "noop", "inputs": {}, "outputs": [], "hostConfig": {"items": [null, 1]}}}, {"id": "e", "type": "end", "name": "End", "config": {}}], "edges": [{"id": "sa", "source": "s", "target": "a", "hostEdge": ["custom"]}, {"id": "ae", "source": "a", "target": "e"}], "host": {"theme": "dark"}}}
+            ],
+            "assertions": [
+                {"at": "import", "path": "/document/nodes/1/config/hostConfig", "op": "equals", "value": {"items": [null, 1]}},
+                {"at": "import", "path": "/document/edges/0/priority", "op": "equals", "value": 0},
+                {"at": "import", "path": "/document/edges/0/isDefault", "op": "equals", "value": false}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-unknown-top-level-fields", "assertions": [{"at": "import", "path": "/document/host", "op": "absent"}, {"at": "import", "path": "/document/nodes/0/hostNode", "op": "absent"}, {"at": "import", "path": "/document/edges/0/hostEdge", "op": "absent"}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-unknown-top-level-fields", "assertions": [{"at": "import", "path": "/document/host", "op": "equals", "value": {"theme": "dark"}}, {"at": "import", "path": "/document/nodes/0/hostNode", "op": "equals", "value": {"key": 1}}, {"at": "import", "path": "/document/edges/0/hostEdge", "op": "equals", "value": ["custom"]}]}
             ]
         }
     ]

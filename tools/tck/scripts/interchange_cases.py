@@ -118,6 +118,70 @@ cases.append(split("lifecycle.cancel.terminal-instance-is-a-no-op", "interchange
                    continuationHost={"listeners": [{"name": "audit"}]},
                    extraPrefix=[eq("complete", "/state/status", "completed")]))
 
+# A fixed wire seed (not an export): both runtimes import the same 9-digit-fraction instants, continue a
+# partially joined fork, and must keep every recorded instant exactly through both hops (task 19).
+SEED_WORKFLOW = {
+    "id": "nanos", "name": "Nanos", "version": 1,
+    "nodes": [
+        {"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}},
+        {"id": "a", "name": "A", "type": "human-task", "config": {"description": "A"}, "position": {"x": 1, "y": 0}},
+        {"id": "b", "name": "B", "type": "human-task", "config": {"description": "B"}, "position": {"x": 1, "y": 1}},
+        {"id": "j", "name": "J", "type": "human-task", "config": {"description": "J"}, "position": {"x": 2, "y": 0}},
+        {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 3, "y": 0}}],
+    "edges": [
+        {"id": "sa", "source": "start", "target": "a", "priority": 0, "isDefault": False},
+        {"id": "sb", "source": "start", "target": "b", "priority": 1, "isDefault": False},
+        {"id": "aj", "source": "a", "target": "j", "priority": 0, "isDefault": False},
+        {"id": "bj", "source": "b", "target": "j", "priority": 0, "isDefault": False},
+        {"id": "je", "source": "j", "target": "end", "priority": 0, "isDefault": False}]}
+
+
+def visit(nodeId, name, branchId, edgeId, entered, completed=None, output=None, title=None):
+    entry = {"nodeId": nodeId, "nodeName": name, "edgeId": edgeId, "edgeCondition": None, "enteredOn": entered,
+             "completedOn": completed, "output": output, "branchId": branchId}
+    if title is not None:
+        entry["title"] = title
+    return entry
+
+
+SEED_INSTANCE = {
+    "id": "seeded-nanos", "workflowId": "nanos", "currentNodeId": None, "status": "waiting", "context": {"n": 1},
+    "history": [
+        visit("start", "Start", "root", None, "2026-03-04T05:06:07.123456789Z", "2026-03-04T05:06:07.123456789Z", {}),
+        visit("a", "A", "root.0", "sa", "2026-03-04T05:06:07.223456789Z", title="A"),
+        visit("b", "B", "root.1", "sb", "2026-03-04T05:06:07.323456780Z", title="B")],
+    "activeBranches": [{"branchId": "root.0", "nodeId": "a"}, {"branchId": "root.1", "nodeId": "b"}],
+    "joinArrivals": {}, "failureReason": None,
+    "createdOn": "2026-03-04T05:06:07.123456789Z", "updatedOn": "2026-03-04T05:06:07.423456789Z"}
+
+
+def done(cid, nodeId, output):
+    return {"id": cid, "op": "complete", "nodeId": nodeId, "result": {"status": "completed", "output": output}}
+
+
+cases.append({
+    "id": "interchange.wire.nanosecond-timestamps-are-preserved",
+    "description": "A fixed wire with 9-digit fractional instants (one with a trailing zero) is imported by the "
+                   "source runtime, which records one join arrival; the destination imports that export, completes "
+                   "the join and the workflow. Every seeded instant must survive both hops exactly.",
+    "requires": ["routing-pending-v1", "parallel-v1", "runtime-wire-v1"],
+    "provenance": ["engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#"
+                   "WorkflowSerializationTest.instanceWireFormatIsStableAcrossJacksonVersions"],
+    "program": [done("a", "a", {"fromA": 1})],
+    "assertions": [eq("a", "/state/status", "waiting"), eq("a", "/state/joinArrivals", {"j": ["aj"]}),
+                   eq("a", "/state/activeBranches", [{"branchId": "root.1", "nodeId": "b"}]),
+                   eq("a", "/state/context", {"n": 1, "fromA": 1})],
+    "interchange": {
+        "seed": {"workflow": SEED_WORKFLOW, "instance": SEED_INSTANCE},
+        "program": [done("b", "b", {"fromB": 2}), done("j", "j", {})],
+        "assertions": [eq("b", "/state/activeBranches", [{"branchId": "j#join", "nodeId": "j"}]),
+                       eq("b", "/state/joinArrivals", {}),
+                       eq("j", "/state/status", "completed"),
+                       eq("j", "/state/context", {"n": 1, "fromA": 1, "fromB": 2}),
+                       eq("j", "/state/history/0/branchId", "root"), eq("j", "/state/history/1/branchId", "root.0"),
+                       eq("j", "/state/history/2/branchId", "root.1"), eq("j", "/state/history/3/nodeId", "j"),
+                       eq("j", "/state/history/4/nodeId", "end")]}})
+
 out = {"schemaVersion": 1,
        "description": "Runtime wire interchange cases: each program is exported by one runtime adapter and the "
                       "interchange continuation runs on the importing adapter (flow-tck interchange).",

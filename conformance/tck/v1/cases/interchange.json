@@ -4052,6 +4052,317 @@
                     }
                 ]
             }
+        },
+        {
+            "id": "interchange.wire.nanosecond-timestamps-are-preserved",
+            "description": "A fixed wire with 9-digit fractional instants (one with a trailing zero) is imported by the source runtime, which records one join arrival; the destination imports that export, completes the join and the workflow. Every seeded instant must survive both hops exactly.",
+            "requires": [
+                "routing-pending-v1",
+                "parallel-v1",
+                "runtime-wire-v1"
+            ],
+            "provenance": [
+                "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.instanceWireFormatIsStableAcrossJacksonVersions"
+            ],
+            "program": [
+                {
+                    "id": "a",
+                    "op": "complete",
+                    "nodeId": "a",
+                    "result": {
+                        "status": "completed",
+                        "output": {
+                            "fromA": 1
+                        }
+                    }
+                }
+            ],
+            "assertions": [
+                {
+                    "at": "a",
+                    "path": "/state/status",
+                    "op": "equals",
+                    "value": "waiting"
+                },
+                {
+                    "at": "a",
+                    "path": "/state/joinArrivals",
+                    "op": "equals",
+                    "value": {
+                        "j": [
+                            "aj"
+                        ]
+                    }
+                },
+                {
+                    "at": "a",
+                    "path": "/state/activeBranches",
+                    "op": "equals",
+                    "value": [
+                        {
+                            "branchId": "root.1",
+                            "nodeId": "b"
+                        }
+                    ]
+                },
+                {
+                    "at": "a",
+                    "path": "/state/context",
+                    "op": "equals",
+                    "value": {
+                        "n": 1,
+                        "fromA": 1
+                    }
+                }
+            ],
+            "interchange": {
+                "seed": {
+                    "workflow": {
+                        "id": "nanos",
+                        "name": "Nanos",
+                        "version": 1,
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "name": "Start",
+                                "type": "start",
+                                "config": {},
+                                "position": {
+                                    "x": 0,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "a",
+                                "name": "A",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "A"
+                                },
+                                "position": {
+                                    "x": 1,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "b",
+                                "name": "B",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "B"
+                                },
+                                "position": {
+                                    "x": 1,
+                                    "y": 1
+                                }
+                            },
+                            {
+                                "id": "j",
+                                "name": "J",
+                                "type": "human-task",
+                                "config": {
+                                    "description": "J"
+                                },
+                                "position": {
+                                    "x": 2,
+                                    "y": 0
+                                }
+                            },
+                            {
+                                "id": "end",
+                                "name": "End",
+                                "type": "end",
+                                "config": {},
+                                "position": {
+                                    "x": 3,
+                                    "y": 0
+                                }
+                            }
+                        ],
+                        "edges": [
+                            {
+                                "id": "sa",
+                                "source": "start",
+                                "target": "a",
+                                "priority": 0,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "sb",
+                                "source": "start",
+                                "target": "b",
+                                "priority": 1,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "aj",
+                                "source": "a",
+                                "target": "j",
+                                "priority": 0,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "bj",
+                                "source": "b",
+                                "target": "j",
+                                "priority": 0,
+                                "isDefault": false
+                            },
+                            {
+                                "id": "je",
+                                "source": "j",
+                                "target": "end",
+                                "priority": 0,
+                                "isDefault": false
+                            }
+                        ]
+                    },
+                    "instance": {
+                        "id": "seeded-nanos",
+                        "workflowId": "nanos",
+                        "currentNodeId": null,
+                        "status": "waiting",
+                        "context": {
+                            "n": 1
+                        },
+                        "history": [
+                            {
+                                "nodeId": "start",
+                                "nodeName": "Start",
+                                "edgeId": null,
+                                "edgeCondition": null,
+                                "enteredOn": "2026-03-04T05:06:07.123456789Z",
+                                "completedOn": "2026-03-04T05:06:07.123456789Z",
+                                "output": {},
+                                "branchId": "root"
+                            },
+                            {
+                                "nodeId": "a",
+                                "nodeName": "A",
+                                "edgeId": "sa",
+                                "edgeCondition": null,
+                                "enteredOn": "2026-03-04T05:06:07.223456789Z",
+                                "completedOn": null,
+                                "output": null,
+                                "branchId": "root.0",
+                                "title": "A"
+                            },
+                            {
+                                "nodeId": "b",
+                                "nodeName": "B",
+                                "edgeId": "sb",
+                                "edgeCondition": null,
+                                "enteredOn": "2026-03-04T05:06:07.323456780Z",
+                                "completedOn": null,
+                                "output": null,
+                                "branchId": "root.1",
+                                "title": "B"
+                            }
+                        ],
+                        "activeBranches": [
+                            {
+                                "branchId": "root.0",
+                                "nodeId": "a"
+                            },
+                            {
+                                "branchId": "root.1",
+                                "nodeId": "b"
+                            }
+                        ],
+                        "joinArrivals": {},
+                        "failureReason": null,
+                        "createdOn": "2026-03-04T05:06:07.123456789Z",
+                        "updatedOn": "2026-03-04T05:06:07.423456789Z"
+                    }
+                },
+                "program": [
+                    {
+                        "id": "b",
+                        "op": "complete",
+                        "nodeId": "b",
+                        "result": {
+                            "status": "completed",
+                            "output": {
+                                "fromB": 2
+                            }
+                        }
+                    },
+                    {
+                        "id": "j",
+                        "op": "complete",
+                        "nodeId": "j",
+                        "result": {
+                            "status": "completed",
+                            "output": {}
+                        }
+                    }
+                ],
+                "assertions": [
+                    {
+                        "at": "b",
+                        "path": "/state/activeBranches",
+                        "op": "equals",
+                        "value": [
+                            {
+                                "branchId": "j#join",
+                                "nodeId": "j"
+                            }
+                        ]
+                    },
+                    {
+                        "at": "b",
+                        "path": "/state/joinArrivals",
+                        "op": "equals",
+                        "value": {}
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/status",
+                        "op": "equals",
+                        "value": "completed"
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/context",
+                        "op": "equals",
+                        "value": {
+                            "n": 1,
+                            "fromA": 1,
+                            "fromB": 2
+                        }
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/history/0/branchId",
+                        "op": "equals",
+                        "value": "root"
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/history/1/branchId",
+                        "op": "equals",
+                        "value": "root.0"
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/history/2/branchId",
+                        "op": "equals",
+                        "value": "root.1"
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/history/3/nodeId",
+                        "op": "equals",
+                        "value": "j"
+                    },
+                    {
+                        "at": "j",
+                        "path": "/state/history/4/nodeId",
+                        "op": "equals",
+                        "value": "end"
+                    }
+                ]
+            }
         }
     ]
 }

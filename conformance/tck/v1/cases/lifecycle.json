@@ -450,6 +450,583 @@
                 {"at": "start", "path": "/callbacks/4/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "output-validation", "nodeId": "credit-check"}},
                 {"at": "start", "path": "/executorCalls/0/inputs", "op": "equals", "value": {"Loan Amount": 1000, "Annual Income": 50000}}
             ]
+        },
+        {
+            "id": "routing.simulate.inputs-are-recorded-at-entry",
+            "description": "START records declared inputs only; ACTION/HUMAN record resolved inputs as of entry.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#recorded inputs > records start, action and human-task inputs as of entry, not the final context"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "id", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "act", "name": "act", "type": "action", "config": {"actionType": "x", "inputs": {"theId": "context.id", "limit": 5}}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"inputs": {"theId": "context.id"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "act", "priority": 0, "isDefault": false}, {"id": "e2", "source": "act", "target": "task", "priority": 0, "isDefault": false}, {"id": "e3", "source": "task", "target": "end", "priority": 0, "isDefault": false}]}, "context": {"id": "original", "extra": 1}, "parkActions": true},
+                {"id": "act", "op": "complete", "result": {"status": "completed", "output": {"id": "changed"}}, "nodeId": "act"},
+                {"id": "task", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "task", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "task", "path": "/state/history", "op": "length", "value": 4},
+                {"at": "task", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "task", "path": "/state/history/1/nodeId", "op": "equals", "value": "act"},
+                {"at": "task", "path": "/state/history/2/nodeId", "op": "equals", "value": "task"},
+                {"at": "task", "path": "/state/history/3/nodeId", "op": "equals", "value": "end"},
+                {"at": "task", "path": "/state/history/0/input", "op": "equals", "value": {"id": "original"}},
+                {"at": "task", "path": "/state/history/1/input", "op": "equals", "value": {"theId": "original", "limit": 5}},
+                {"at": "task", "path": "/state/history/2/input", "op": "equals", "value": {"theId": "changed"}},
+                {"at": "task", "path": "/state/history/3/input", "op": "absent"}
+            ]
+        },
+        {
+            "id": "routing.simulate.titles-are-recorded-on-human-task-entries",
+            "description": "A title that fails to evaluate falls back to the node name; only human tasks record titles.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#recorded inputs > records the computed title on human-task entries only, falling back to the node name"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "titled", "name": "titled", "type": "human-task", "config": {"title": "'Review ' += context.id"}, "position": {"x": 0, "y": 0}}, {"id": "broken", "name": "broken", "type": "human-task", "config": {"title": "'Review ' += context.missing"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "titled", "priority": 0, "isDefault": false}, {"id": "e2", "source": "titled", "target": "broken", "priority": 0, "isDefault": false}, {"id": "e3", "source": "broken", "target": "end", "priority": 0, "isDefault": false}]}, "context": {"id": "A-1"}, "parkActions": true},
+                {"id": "titled", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "titled"},
+                {"id": "broken", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "broken"}
+            ],
+            "assertions": [
+                {"at": "broken", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "broken", "path": "/state/history", "op": "length", "value": 4},
+                {"at": "broken", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "broken", "path": "/state/history/1/nodeId", "op": "equals", "value": "titled"},
+                {"at": "broken", "path": "/state/history/2/nodeId", "op": "equals", "value": "broken"},
+                {"at": "broken", "path": "/state/history/3/nodeId", "op": "equals", "value": "end"},
+                {"at": "broken", "path": "/state/history/1/title", "op": "equals", "value": "Review A-1"},
+                {"at": "broken", "path": "/state/history/2/title", "op": "equals", "value": "broken"},
+                {"at": "broken", "path": "/state/history/0/title", "op": "absent"},
+                {"at": "broken", "path": "/state/history/3/title", "op": "absent"}
+            ]
+        },
+        {
+            "id": "routing.simulate.bodies-are-recorded-only-when-configured",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#recorded inputs > records the rendered body only on human-task entries that configure one"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "withBody", "name": "withBody", "type": "human-task", "config": {"body": "Item ${context.id}", "description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "withoutBody", "name": "withoutBody", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "withBody", "priority": 0, "isDefault": false}, {"id": "e2", "source": "withBody", "target": "withoutBody", "priority": 0, "isDefault": false}, {"id": "e3", "source": "withoutBody", "target": "end", "priority": 0, "isDefault": false}]}, "context": {"id": "A-1"}, "parkActions": true},
+                {"id": "first", "op": "complete", "result": {"status": "completed", "output": {"id": "B-2"}}, "nodeId": "withBody"},
+                {"id": "second", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "withoutBody"}
+            ],
+            "assertions": [
+                {"at": "second", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "second", "path": "/state/history/1/body", "op": "equals", "value": "Item A-1"},
+                {"at": "second", "path": "/state/history/2/body", "op": "absent"},
+                {"at": "second", "path": "/state/history/0/body", "op": "absent"}
+            ]
+        },
+        {
+            "id": "routing.simulate.unresolvable-inputs-are-not-recorded",
+            "description": "An input expression that cannot be resolved records no inputs on the entry.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#recorded inputs > records no inputs when an expression cannot be resolved"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"inputs": {"bad": "this is not valid !!!"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0, "isDefault": false}, {"id": "e2", "source": "task", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "start", "path": "/state/history/0/input", "op": "absent"},
+                {"at": "start", "path": "/state/history/1/input", "op": "absent"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "task"}]}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "browser-display-only-inputs", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "browser-display-only-inputs", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"}]}
+            ]
+        },
+        {
+            "id": "routing.simulate.missing-start-node",
+            "description": "A definition without a start node never enters a node.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#startSimulation > fails immediately when there is no start node"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": []}, "context": {}, "parkActions": true}
+            ],
+            "assertions": [],
+            "variants": [
+                {"profiles": ["java-runtime-v1", "python-runtime-v1"], "deviationId": "invalid-definition-start", "assertions": [{"at": "start", "path": "/error", "op": "containsFields", "value": {"category": "validation"}}, {"at": "start", "path": "/state", "op": "absent"}, {"at": "start", "path": "/problems", "op": "containsElement", "value": {"code": "NO_START_NODE", "severity": "error", "nodeId": null, "edgeId": null, "field": null}}]},
+                {"profiles": ["browser-simulation-v1"], "deviationId": "invalid-definition-start", "assertions": [{"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}, {"at": "start", "path": "/state/history", "op": "equals", "value": []}, {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": []}]}
+            ]
+        },
+        {
+            "id": "routing.simulate.explicit-null-input-is-not-replaced-by-a-default",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#startSimulation > does not override an explicitly supplied null value with a default"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {"inputs": [{"name": "region", "defaultValue": "us-east"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "end", "priority": 0, "isDefault": false}]}, "context": {"region": null}, "parkActions": true}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/context", "op": "equals", "value": {"region": null}}
+            ]
+        },
+        {
+            "id": "routing.simulate.lowest-priority-matching-edge-wins",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#edge selection — parity with WorkflowEngine.selectEdge > chooses the lowest-priority matching conditional edge"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "high", "source": "start", "target": "a", "priority": 2, "isDefault": false, "condition": "context.x == 1"}, {"id": "low", "source": "start", "target": "b", "priority": 1, "isDefault": false, "condition": "context.x == 1"}]}, "context": {"x": 1}, "parkActions": true}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "b"},
+                {"at": "start", "path": "/state/history/1/edgeId", "op": "equals", "value": "low"}
+            ]
+        },
+        {
+            "id": "routing.simulate.default-edge-when-no-condition-matches",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#edge selection — parity with WorkflowEngine.selectEdge > falls back to the default edge when no condition matches"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "cond", "source": "start", "target": "a", "priority": 1, "isDefault": false, "condition": "context.x == 99"}, {"id": "def", "source": "start", "target": "b", "priority": 2, "isDefault": true}]}, "context": {"x": 1}, "parkActions": true}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/history/1/nodeId", "op": "equals", "value": "b"},
+                {"at": "start", "path": "/state/history/1/edgeId", "op": "equals", "value": "def"}
+            ]
+        },
+        {
+            "id": "routing.simulate.no-matching-edge-fails",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#edge selection — parity with WorkflowEngine.selectEdge > fails when no edge matches and there is no default"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "cond", "source": "start", "target": "a", "priority": 0, "isDefault": false, "condition": "context.x == 99"}]}, "context": {"x": 1}, "parkActions": true}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 1},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "start"}]}
+            ]
+        },
+        {
+            "id": "routing.simulate.condition-error-fails-before-the-default",
+            "description": "A condition that cannot be evaluated fails routing; the default edge is not taken.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#edge selection — parity with WorkflowEngine.selectEdge > surfaces a condition evaluation error tied to the offending edge"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "bad", "source": "start", "target": "a", "priority": 1, "isDefault": false, "condition": "this is !!! not valid"}, {"id": "def", "source": "start", "target": "b", "priority": 2, "isDefault": true}]}, "context": {}, "parkActions": true}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 1},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"}
+            ]
+        },
+        {
+            "id": "routing.simulate.action-parks-and-merges-output",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > blocks at an action node and merges its mock output into context"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "act", "name": "act", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "act", "priority": 0, "isDefault": false}, {"id": "e2", "source": "act", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "resume", "op": "complete", "result": {"status": "completed", "output": {"severity": "high"}}, "nodeId": "act"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "act"}]},
+                {"at": "resume", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "resume", "path": "/state/context", "op": "equals", "value": {"severity": "high"}},
+                {"at": "resume", "path": "/state/currentNodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "routing.simulate.action-output-context-key-override",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > merges an action node's mock output under its declared contextKey override"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "act", "name": "act", "type": "action", "config": {"actionType": "x", "outputs": [{"name": "result", "type": "string", "required": true, "contextKey": "orderResult"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "act", "priority": 0, "isDefault": false}, {"id": "e2", "source": "act", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "resume", "op": "complete", "result": {"status": "completed", "output": {"result": "42"}}, "nodeId": "act"}
+            ],
+            "assertions": [
+                {"at": "resume", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "resume", "path": "/state/context", "op": "equals", "value": {"orderResult": "42"}}
+            ]
+        },
+        {
+            "id": "routing.simulate.aliased-outputs-do-not-shadow",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > does not shadow two same-typed action nodes when each aliases its output"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "first", "name": "first", "type": "action", "config": {"actionType": "x", "outputs": [{"name": "result", "type": "string", "required": true, "contextKey": "firstResult"}]}, "position": {"x": 0, "y": 0}}, {"id": "second", "name": "second", "type": "action", "config": {"actionType": "x", "outputs": [{"name": "result", "type": "string", "required": true, "contextKey": "secondResult"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "first", "priority": 0, "isDefault": false}, {"id": "e2", "source": "first", "target": "second", "priority": 0, "isDefault": false}, {"id": "e3", "source": "second", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "first", "op": "complete", "result": {"status": "completed", "output": {"result": "A"}}, "nodeId": "first"},
+                {"id": "second", "op": "complete", "result": {"status": "completed", "output": {"result": "B"}}, "nodeId": "second"}
+            ],
+            "assertions": [
+                {"at": "second", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "second", "path": "/state/context", "op": "equals", "value": {"firstResult": "A", "secondResult": "B"}}
+            ]
+        },
+        {
+            "id": "routing.simulate.receive-event-without-mappings-writes-nothing",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > writes nothing to context for a receive-event node with no output mappings declared"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "order.created"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0, "isDefault": false}, {"id": "e2", "source": "recv", "target": "end", "priority": 0, "isDefault": false}]}, "context": {"existing": "keep"}, "parkActions": true},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"orderId": "ord-42", "storeId": "s1"}}, "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "recv"}]},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {"existing": "keep"}}
+            ]
+        },
+        {
+            "id": "routing.simulate.event-to-event-mapping-stores-the-whole-event",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > stores the whole event under `event` with an event -> event mapping"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "event", "expression": "event"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0, "isDefault": false}, {"id": "e2", "source": "recv", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"orderId": "ord-42"}}, "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "recv"}]},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {"event": {"orderId": "ord-42"}}}
+            ]
+        },
+        {
+            "id": "routing.simulate.mappings-replace-the-flat-merge",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > evaluates a receive-event node's output mappings against the event, replacing the flat merge"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "orderId", "expression": "event.payload.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0, "isDefault": false}, {"id": "e2", "source": "recv", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"payload": {"id": "ord-42"}, "storeId": "s1"}}, "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "recv"}]},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {"orderId": "ord-42"}}
+            ]
+        },
+        {
+            "id": "routing.simulate.mapping-may-reference-context",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > lets a receive-event output mapping expression reference existing context"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "region", "expression": "context.defaultRegion"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0, "isDefault": false}, {"id": "e2", "source": "recv", "target": "end", "priority": 0, "isDefault": false}]}, "context": {"defaultRegion": "us-east"}, "parkActions": true},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"orderId": "ord-42"}}, "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "recv"}]},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {"defaultRegion": "us-east", "region": "us-east"}}
+            ]
+        },
+        {
+            "id": "routing.simulate.mapping-to-null-is-stored",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > stores a mapping expression that resolves to null without throwing"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "orderId", "expression": "event.id"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0, "isDefault": false}, {"id": "e2", "source": "recv", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"other": "x"}}, "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "recv"}]},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {"orderId": null}}
+            ]
+        },
+        {
+            "id": "routing.simulate.throwing-mapping-fails-the-node",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > fails the simulation when a mapping expression throws instead of resuming successfully"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "total", "expression": "event.amount + 1"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0, "isDefault": false}, {"id": "e2", "source": "recv", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"amount": "not-a-number"}}, "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "recv"}]},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {}}
+            ]
+        },
+        {
+            "id": "routing.simulate.proto-context-key-is-an-own-property",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > stores a mapping to the \"__proto__\" context key as an own property"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "order.created", "outputs": [{"contextKey": "__proto__", "expression": "event.payload"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0, "isDefault": false}, {"id": "e2", "source": "recv", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "deliver", "op": "complete", "result": {"status": "completed", "output": {"payload": {"id": 42}}}, "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "recv"}]},
+                {"at": "deliver", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "deliver", "path": "/state/context", "op": "equals", "value": {"__proto__": {"id": 42}}}
+            ]
+        },
+        {
+            "id": "routing.simulate.human-task-parks",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > blocks at a human-task node"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0, "isDefault": false}, {"id": "e2", "source": "task", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "task"}]}
+            ]
+        },
+        {
+            "id": "routing.simulate.receive-event-parks",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > blocks at a receive-event node"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "pr.merged"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0, "isDefault": false}, {"id": "e2", "source": "recv", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "recv"}]}
+            ]
+        },
+        {
+            "id": "routing.simulate.cve-triage-affected",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#end-to-end with the cveTriage sample > takes the \"affected\" branch to Mitigated"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "cve-triage", "name": "CVE Triage", "description": "Analyze and triage CVE vulnerabilities", "version": 1, "nodes": [{"id": "start", "type": "start", "name": "Start", "config": {"inputs": [{"name": "cveId", "type": "string", "required": true}]}, "position": {"x": 50, "y": 200}}, {"id": "analyze", "type": "action", "name": "Analyze CVE", "config": {"actionType": "analyze-cve", "inputs": {"CVE ID": "context.cveId"}, "outputs": [{"name": "severity", "type": "string", "required": true}, {"name": "affectedVersions", "type": "string", "required": false}]}, "position": {"x": 250, "y": 200}}, {"id": "triage", "type": "human-task", "name": "Triage Decision", "config": {"title": "'Triage ' += context.cveId += ' (' += context.severity += ' severity)'", "description": "Review the CVE analysis and determine if this vulnerability affects our systems.", "inputs": {"CVE ID": "context.cveId", "Severity": "context.severity", "Affected Versions": "context.affectedVersions"}, "outputs": [{"name": "affected", "type": "boolean", "required": true}, {"name": "triageNotes", "type": "string", "required": false}]}, "position": {"x": 500, "y": 200}}, {"id": "mitigate", "type": "action", "name": "Plan Mitigation", "config": {"actionType": "plan-mitigation", "inputs": {"CVE ID": "context.cveId", "Severity": "context.severity", "Triage Notes": "context.triageNotes"}, "outputs": [{"name": "mitigationPlan", "type": "string", "required": true}]}, "position": {"x": 750, "y": 100}}, {"id": "close", "type": "action", "name": "Close Tracker", "config": {"actionType": "close-tracker", "inputs": {"CVE ID": "context.cveId", "Triage Notes": "context.triageNotes"}, "outputs": [{"name": "closedAt", "type": "string", "required": true}]}, "position": {"x": 750, "y": 300}}, {"id": "end-mitigated", "type": "end", "name": "Mitigated", "config": {"outcome": "mitigated"}, "position": {"x": 1000, "y": 100}}, {"id": "end-not-affected", "type": "end", "name": "Not Affected", "config": {"outcome": "not-affected"}, "position": {"x": 1000, "y": 300}}], "edges": [{"id": "e1", "source": "start", "target": "analyze", "priority": 0, "isDefault": false}, {"id": "e2", "source": "analyze", "target": "triage", "priority": 0, "isDefault": false}, {"id": "e3", "source": "triage", "target": "mitigate", "condition": "context.affected == true", "priority": 1, "isDefault": false, "label": "Affected"}, {"id": "e4", "source": "triage", "target": "close", "priority": 2, "isDefault": true, "label": "Not Affected"}, {"id": "e5", "source": "mitigate", "target": "end-mitigated", "priority": 0, "isDefault": false}, {"id": "e6", "source": "close", "target": "end-not-affected", "priority": 0, "isDefault": false}]}, "context": {"cveId": "CVE-1"}, "parkActions": true},
+                {"id": "analyze", "op": "complete", "result": {"status": "completed", "output": {"severity": "high", "affectedVersions": "1.0.0"}}, "nodeId": "analyze"},
+                {"id": "triage", "op": "complete", "result": {"status": "completed", "output": {"affected": true, "triageNotes": "confirmed"}}, "nodeId": "triage"},
+                {"id": "mitigate", "op": "complete", "result": {"status": "completed", "output": {"mitigationPlan": "upgrade"}}, "nodeId": "mitigate"}
+            ],
+            "assertions": [
+                {"at": "mitigate", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "mitigate", "path": "/state/currentNodeId", "op": "equals", "value": "end-mitigated"},
+                {"at": "mitigate", "path": "/state/history", "op": "length", "value": 5},
+                {"at": "mitigate", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "mitigate", "path": "/state/history/1/nodeId", "op": "equals", "value": "analyze"},
+                {"at": "mitigate", "path": "/state/history/2/nodeId", "op": "equals", "value": "triage"},
+                {"at": "mitigate", "path": "/state/history/3/nodeId", "op": "equals", "value": "mitigate"},
+                {"at": "mitigate", "path": "/state/history/4/nodeId", "op": "equals", "value": "end-mitigated"},
+                {"at": "mitigate", "path": "/state/history/3/edgeId", "op": "equals", "value": "e3"},
+                {"at": "triage", "path": "/state/history/2/title", "op": "equals", "value": "Triage CVE-1 (high severity)"}
+            ]
+        },
+        {
+            "id": "routing.simulate.cve-triage-not-affected",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#end-to-end with the cveTriage sample > takes the default \"not affected\" branch to Not Affected"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "cve-triage", "name": "CVE Triage", "description": "Analyze and triage CVE vulnerabilities", "version": 1, "nodes": [{"id": "start", "type": "start", "name": "Start", "config": {"inputs": [{"name": "cveId", "type": "string", "required": true}]}, "position": {"x": 50, "y": 200}}, {"id": "analyze", "type": "action", "name": "Analyze CVE", "config": {"actionType": "analyze-cve", "inputs": {"CVE ID": "context.cveId"}, "outputs": [{"name": "severity", "type": "string", "required": true}, {"name": "affectedVersions", "type": "string", "required": false}]}, "position": {"x": 250, "y": 200}}, {"id": "triage", "type": "human-task", "name": "Triage Decision", "config": {"title": "'Triage ' += context.cveId += ' (' += context.severity += ' severity)'", "description": "Review the CVE analysis and determine if this vulnerability affects our systems.", "inputs": {"CVE ID": "context.cveId", "Severity": "context.severity", "Affected Versions": "context.affectedVersions"}, "outputs": [{"name": "affected", "type": "boolean", "required": true}, {"name": "triageNotes", "type": "string", "required": false}]}, "position": {"x": 500, "y": 200}}, {"id": "mitigate", "type": "action", "name": "Plan Mitigation", "config": {"actionType": "plan-mitigation", "inputs": {"CVE ID": "context.cveId", "Severity": "context.severity", "Triage Notes": "context.triageNotes"}, "outputs": [{"name": "mitigationPlan", "type": "string", "required": true}]}, "position": {"x": 750, "y": 100}}, {"id": "close", "type": "action", "name": "Close Tracker", "config": {"actionType": "close-tracker", "inputs": {"CVE ID": "context.cveId", "Triage Notes": "context.triageNotes"}, "outputs": [{"name": "closedAt", "type": "string", "required": true}]}, "position": {"x": 750, "y": 300}}, {"id": "end-mitigated", "type": "end", "name": "Mitigated", "config": {"outcome": "mitigated"}, "position": {"x": 1000, "y": 100}}, {"id": "end-not-affected", "type": "end", "name": "Not Affected", "config": {"outcome": "not-affected"}, "position": {"x": 1000, "y": 300}}], "edges": [{"id": "e1", "source": "start", "target": "analyze", "priority": 0, "isDefault": false}, {"id": "e2", "source": "analyze", "target": "triage", "priority": 0, "isDefault": false}, {"id": "e3", "source": "triage", "target": "mitigate", "condition": "context.affected == true", "priority": 1, "isDefault": false, "label": "Affected"}, {"id": "e4", "source": "triage", "target": "close", "priority": 2, "isDefault": true, "label": "Not Affected"}, {"id": "e5", "source": "mitigate", "target": "end-mitigated", "priority": 0, "isDefault": false}, {"id": "e6", "source": "close", "target": "end-not-affected", "priority": 0, "isDefault": false}]}, "context": {"cveId": "CVE-1"}, "parkActions": true},
+                {"id": "analyze", "op": "complete", "result": {"status": "completed", "output": {"severity": "low"}}, "nodeId": "analyze"},
+                {"id": "triage", "op": "complete", "result": {"status": "completed", "output": {"affected": false}}, "nodeId": "triage"},
+                {"id": "close", "op": "complete", "result": {"status": "completed", "output": {"closedAt": "2026-01-01"}}, "nodeId": "close"}
+            ],
+            "assertions": [
+                {"at": "close", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "close", "path": "/state/currentNodeId", "op": "equals", "value": "end-not-affected"},
+                {"at": "close", "path": "/state/history", "op": "length", "value": 5},
+                {"at": "close", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "close", "path": "/state/history/1/nodeId", "op": "equals", "value": "analyze"},
+                {"at": "close", "path": "/state/history/2/nodeId", "op": "equals", "value": "triage"},
+                {"at": "close", "path": "/state/history/3/nodeId", "op": "equals", "value": "close"},
+                {"at": "close", "path": "/state/history/4/nodeId", "op": "equals", "value": "end-not-affected"},
+                {"at": "close", "path": "/state/history/3/edgeId", "op": "equals", "value": "e4"}
+            ]
+        },
+        {
+            "id": "routing.simulate.linear-flow-runs-on-the-root-branch",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#active-branch model — linear parity > runs a linear flow on the root branch with attributed history"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "act", "name": "act", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "act", "priority": 0, "isDefault": false}, {"id": "e2", "source": "act", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "resume", "op": "complete", "result": {"status": "completed", "output": {"done": true}}, "nodeId": "act"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "act"}]},
+                {"at": "resume", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "resume", "path": "/state/history/0/branchId", "op": "equals", "value": "root"},
+                {"at": "resume", "path": "/state/history/1/branchId", "op": "equals", "value": "root"},
+                {"at": "resume", "path": "/state/history/2/branchId", "op": "equals", "value": "root"},
+                {"at": "resume", "path": "/state/history", "op": "length", "value": 3}
+            ]
+        },
+        {
+            "id": "routing.simulate.fork-parks-each-branch-and-joins-once",
+            "description": "Both branches park on their actions; the join fires once, after the last arrival.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#fork / AND-join > fans out into both branches and parks each on its action", "ui/src/simulation/simulate.test.ts#fork / AND-join > waits for all branches, then fires the join once and completes", "ui/src/simulation/simulate.test.ts#fork / AND-join > attributes branch history to distinct child branch ids"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "y"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "join"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "fa", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "fb", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "aj", "source": "a", "target": "j", "priority": 0, "isDefault": false}, {"id": "bj", "source": "b", "target": "j", "priority": 0, "isDefault": false}, {"id": "je", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "a", "op": "complete", "result": {"status": "completed", "output": {"fromA": 1}}, "nodeId": "a"},
+                {"id": "b", "op": "complete", "result": {"status": "completed", "output": {"fromB": 2}}, "nodeId": "b"},
+                {"id": "join", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "j"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "a"}, {"branchId": "root.1", "nodeId": "b"}]},
+                {"at": "start", "path": "/state/history/1/branchId", "op": "equals", "value": "root.0"},
+                {"at": "start", "path": "/state/history/2/branchId", "op": "equals", "value": "root.1"},
+                {"at": "a", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "a", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.1", "nodeId": "b"}]},
+                {"at": "a", "path": "/state/history", "op": "noElementMatching", "value": {"nodeId": "j"}},
+                {"at": "b", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "b", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "j#join", "nodeId": "j"}]},
+                {"at": "join", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "join", "path": "/state/context", "op": "equals", "value": {"fromA": 1, "fromB": 2}},
+                {"at": "join", "path": "/state/history", "op": "length", "value": 5},
+                {"at": "join", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "join", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "join", "path": "/state/history/2/nodeId", "op": "equals", "value": "b"},
+                {"at": "join", "path": "/state/history/3/nodeId", "op": "equals", "value": "j"},
+                {"at": "join", "path": "/state/history/4/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "routing.simulate.branch-without-a-route-fails-the-instance",
+            "description": "The failing branch fails the instance; the failure state retains both branch cursors.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#fork / AND-join > fails the whole simulation when one branch cannot route"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "y"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "join"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "fa", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "fb", "source": "start", "target": "b", "priority": 1, "isDefault": false}, {"id": "aj", "source": "a", "target": "j", "priority": 0, "isDefault": false}, {"id": "bj", "source": "b", "target": "j", "priority": 0, "isDefault": false, "condition": "context.never == true"}, {"id": "je", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "b", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "b"}
+            ],
+            "assertions": [
+                {"at": "b", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "b", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "a"}, {"branchId": "root.1", "nodeId": "b"}]}
+            ]
+        },
+        {
+            "id": "routing.simulate.nested-fork-join-completes-once",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#fork / AND-join > handles a nested fork/join and completes once"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "a"}, "position": {"x": 0, "y": 0}}, {"id": "g", "name": "g", "type": "action", "config": {"actionType": "g"}, "position": {"x": 0, "y": 0}}, {"id": "c", "name": "c", "type": "action", "config": {"actionType": "c"}, "position": {"x": 0, "y": 0}}, {"id": "d", "name": "d", "type": "action", "config": {"actionType": "d"}, "position": {"x": 0, "y": 0}}, {"id": "ij", "name": "ij", "type": "action", "config": {"actionType": "ij"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "j"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "fa", "source": "start", "target": "a", "priority": 0, "isDefault": false}, {"id": "fg", "source": "start", "target": "g", "priority": 1, "isDefault": false}, {"id": "gc", "source": "g", "target": "c", "priority": 0, "isDefault": false}, {"id": "gd", "source": "g", "target": "d", "priority": 1, "isDefault": false}, {"id": "cij", "source": "c", "target": "ij", "priority": 0, "isDefault": false}, {"id": "dij", "source": "d", "target": "ij", "priority": 0, "isDefault": false}, {"id": "ijj", "source": "ij", "target": "j", "priority": 0, "isDefault": false}, {"id": "aj", "source": "a", "target": "j", "priority": 0, "isDefault": false}, {"id": "je", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "g", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "g"},
+                {"id": "c", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "c"},
+                {"id": "d", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "d"},
+                {"id": "ij", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "ij"},
+                {"id": "a", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "a"},
+                {"id": "j", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "j"}
+            ],
+            "assertions": [
+                {"at": "j", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "j", "path": "/state/history", "op": "length", "value": 8},
+                {"at": "j", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "j", "path": "/state/history/1/nodeId", "op": "equals", "value": "a"},
+                {"at": "j", "path": "/state/history/2/nodeId", "op": "equals", "value": "g"},
+                {"at": "j", "path": "/state/history/3/nodeId", "op": "equals", "value": "c"},
+                {"at": "j", "path": "/state/history/4/nodeId", "op": "equals", "value": "d"},
+                {"at": "j", "path": "/state/history/5/nodeId", "op": "equals", "value": "ij"},
+                {"at": "j", "path": "/state/history/6/nodeId", "op": "equals", "value": "j"},
+                {"at": "j", "path": "/state/history/7/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "routing.simulate.child-branch-ids-follow-priority-order",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["ui/src/simulation/simulate.test.ts#fork / AND-join > assigns child branch ids in priority order, not array order"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "action", "config": {"actionType": "a"}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "action", "config": {"actionType": "b"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "j"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "fb", "source": "start", "target": "b", "priority": 2, "isDefault": false}, {"id": "fa", "source": "start", "target": "a", "priority": 1, "isDefault": false}, {"id": "aj", "source": "a", "target": "j", "priority": 0, "isDefault": false}, {"id": "bj", "source": "b", "target": "j", "priority": 0, "isDefault": false}, {"id": "je", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "a"}, {"branchId": "root.1", "nodeId": "b"}]}
+            ]
+        },
+        {
+            "id": "routing.output.omitted-context-key-uses-the-name",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/model/OutputDefinitionTest.java#OutputDefinitionTest.effectiveContextKeyDefaultsToNameWhenContextKeyOmitted"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "act", "name": "act", "type": "action", "config": {"actionType": "x", "outputs": [{"name": "result", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "act", "priority": 0, "isDefault": false}, {"id": "e2", "source": "act", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "resume", "op": "complete", "result": {"status": "completed", "output": {"result": "42"}}, "nodeId": "act"}
+            ],
+            "assertions": [
+                {"at": "resume", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "resume", "path": "/state/context", "op": "equals", "value": {"result": "42"}}
+            ]
+        },
+        {
+            "id": "routing.output.blank-context-key-uses-the-name",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/model/OutputDefinitionTest.java#OutputDefinitionTest.effectiveContextKeyTreatsBlankOverrideAsAbsent"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "act", "name": "act", "type": "action", "config": {"actionType": "x", "outputs": [{"name": "result", "type": "string", "required": true, "contextKey": "  "}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "act", "priority": 0, "isDefault": false}, {"id": "e2", "source": "act", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "resume", "op": "complete", "result": {"status": "completed", "output": {"result": "42"}}, "nodeId": "act"}
+            ],
+            "assertions": [
+                {"at": "resume", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "resume", "path": "/state/context", "op": "equals", "value": {"result": "42"}}
+            ]
+        },
+        {
+            "id": "parallel.routing.priority-ties-keep-declaration-order",
+            "description": "Fork children are ordered by priority, ties by declaration order; join arrivals are recorded in arrival order.",
+            "requires": ["routing-pending-v1", "parallel-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/engine/GraphReuseTest.java#GraphReuseTest.adjacencyPreservesPriorityTiesAndIncomingDefinitionOrderWithoutRebuilding"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "first", "name": "first", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "tie", "name": "tie", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "late", "name": "late", "type": "action", "config": {"actionType": "x"}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "action", "config": {"actionType": "j"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "late", "source": "start", "target": "late", "priority": 1, "isDefault": false}, {"id": "first", "source": "start", "target": "first", "priority": 0, "isDefault": false}, {"id": "tie", "source": "start", "target": "tie", "priority": 0, "isDefault": false}, {"id": "fj", "source": "first", "target": "j", "priority": 0, "isDefault": false}, {"id": "tj", "source": "tie", "target": "j", "priority": 0, "isDefault": false}, {"id": "lj", "source": "late", "target": "j", "priority": 0, "isDefault": false}, {"id": "je", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}, "context": {}, "parkActions": true},
+                {"id": "late", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "late"},
+                {"id": "tie", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "tie"},
+                {"id": "first", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "first"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "first"}, {"branchId": "root.1", "nodeId": "tie"}, {"branchId": "root.2", "nodeId": "late"}]},
+                {"at": "first", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "tie", "path": "/state/joinArrivals", "op": "equals", "value": {"j": ["lj", "tj"]}},
+                {"at": "first", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "j#join", "nodeId": "j"}]}
+            ]
+        },
+        {
+            "id": "definition.boundary.null-config-round-trips-as-empty",
+            "requires": ["definition-v1"],
+            "provenance": ["engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.nullConfigRoundTrips", "engine/src/test/java/io/apitomy/flow/model/WorkflowSerializationTest.java#WorkflowSerializationTest.nullConfigDefaultsToEmptyMap"],
+            "program": [
+                {"id": "import", "op": "definitionRoundTrip", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "S", "type": "start", "config": null, "position": {"x": 0, "y": 0}}, {"id": "e", "name": "E", "type": "end", "config": null, "position": {"x": 0, "y": 0}}], "edges": [{"id": "se", "source": "s", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "import", "path": "/document/nodes/0/config", "op": "equals", "value": {}},
+                {"at": "import", "path": "/document/nodes/1/config", "op": "equals", "value": {}}
+            ]
+        },
+        {
+            "id": "history.title.float-valued-text",
+            "description": "Float-valued titles render with each runtime's scalar text: Java String.valueOf keeps the binary64 form (7.0, 1.0E20); Python and the browser use the shortest integral JSON-style text (7, 100000000000000000000).",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java:377 (title String.valueOf)"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Task", "type": "human-task", "config": {"description": "d", "title": "context.n"}, "position": {"x": 0, "y": 0}}, {"id": "big", "name": "Big", "type": "human-task", "config": {"description": "d", "title": "context.big"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0, "isDefault": false}, {"id": "e2", "source": "task", "target": "big", "priority": 0, "isDefault": false}, {"id": "e3", "source": "big", "target": "end", "priority": 0, "isDefault": false}]}, "context": {"n": 7.0, "big": 1e+20}},
+                {"id": "next", "op": "complete", "result": {"status": "completed", "output": {}}, "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "next", "path": "/state/status", "op": "equals", "value": "waiting"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "java-float-scalar-text", "assertions": [{"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "7.0"}, {"at": "next", "path": "/state/history/2/title", "op": "equals", "value": "1.0E20"}]},
+                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "java-float-scalar-text", "assertions": [{"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "7"}, {"at": "next", "path": "/state/history/2/title", "op": "equals", "value": "100000000000000000000"}]}
+            ]
+        },
+        {
+            "id": "events.key.float-valued-keys",
+            "description": "Float-valued correlation keys are rendered as text by each runtime's scalar formatting, so the same JSON number yields different keys in Java and Python; mixed-engine hosts must not rely on float-valued correlation keys.",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java:546 (correlation key String.valueOf)"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order", "match": [], "correlationKey": {"subscriptionKey": "context.n", "eventKey": "event.data.n"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0, "isDefault": false}, {"id": "e2", "source": "wait", "target": "end", "priority": 0, "isDefault": false}]}, "context": {"n": 7.0}},
+                {"id": "info", "op": "info", "kind": "receive-event"},
+                {"id": "small", "op": "eventKey", "nodeId": "wait", "event": {"type": "order", "data": {"n": 7.0}}},
+                {"id": "large", "op": "eventKey", "nodeId": "wait", "event": {"type": "order", "data": {"n": 1e+20}}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "java-float-scalar-text", "assertions": [{"at": "info", "path": "/info/subscriptionKey", "op": "equals", "value": "7.0"}, {"at": "small", "path": "/key", "op": "equals", "value": "7.0"}, {"at": "large", "path": "/key", "op": "equals", "value": "1.0E20"}]},
+                {"profiles": ["python-runtime-v1"], "deviationId": "java-float-scalar-text", "assertions": [{"at": "info", "path": "/info/subscriptionKey", "op": "equals", "value": "7"}, {"at": "small", "path": "/key", "op": "equals", "value": "7"}, {"at": "large", "path": "/key", "op": "equals", "value": "100000000000000000000"}]}
+            ]
         }
     ]
 }
