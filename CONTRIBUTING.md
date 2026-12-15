@@ -38,7 +38,16 @@ cd ui && npm install && npm run lint && npm test && npm run build
 
 # UI dev server
 cd ui && npm run dev
+
+# Python engine (from the repository root)
+uv sync --project python --locked --extra document-tools
+uv run --project python pytest python/tests
+uv run --project python mypy python/src python/tck_adapter python/examples
+uv run --project python ruff check python
 ```
+
+Publishing credentials are never needed to build or test. See
+[Conformance TCK](docs/developer-guide/conformance-tck.md) for preparing the adapters.
 
 ## Coding Standards
 
@@ -54,6 +63,13 @@ cd ui && npm run dev
 - Named exports, `function` declarations (not arrow-const)
 - Plain CSS with PatternFly CSS variables
 - Run `npm run lint` and `npm test` before committing
+
+### Python engine
+
+- Python 3.12+, managed with `uv`; commit `uv.lock` changes. The runtime core has no third-party dependencies.
+- Public APIs have docstrings and explicit type annotations; methods use snake_case, local variables
+  camelCase.
+- Run `ruff check`, `mypy` and `pytest` (commands above) before committing.
 
 ### Engine behavior and the shared conformance kit (TCK)
 

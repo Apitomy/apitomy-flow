@@ -5,6 +5,7 @@
 - Java 21+
 - Maven 3.9+
 - Node.js 22+
+- [uv](https://docs.astral.sh/uv/) (provisions Python 3.12+ for the Python engine and TCK tooling)
 
 ## Full Build
 
@@ -12,10 +13,12 @@
 ./build.sh
 ```
 
-This builds both the engine and the UI in sequence:
+This builds and checks every component in sequence:
 
 1. **Engine**: `mvn clean install` — compiles, runs tests, installs to local Maven repo
 2. **UI**: `npm install`, `npm run lint`, `npm run build` — installs deps, lints, builds the library
+3. **Python**: locked `uv sync`, ruff, mypy, pytest, and `uv build` (wheel and sdist)
+4. **TCK**: corpus validation, strict inventory, adapter preparation, and a strict run of all three adapters
 
 The script does not run Vitest or Playwright. Run those explicitly as shown below.
 
@@ -40,6 +43,25 @@ npm test           # Vitest pure-logic and shared conformance suites
 npx tsc --noEmit    # Application/test source typecheck
 npm run build      # TypeScript type checking + Vite library build
 ```
+
+## Python Engine Only
+
+From the repository root:
+
+```bash
+uv sync --project python --locked --extra document-tools
+uv run --project python pytest python/tests
+uv run --project python mypy python/src python/tck_adapter python/examples
+uv run --project python ruff check python
+uv build --project python      # wheel and sdist in python/dist/
+```
+
+`python/tests/test_installed_package.py` builds the wheel and sdist, installs each core-only into a clean
+virtual environment outside the checkout, and runs a resume smoke test plus `python/examples/`.
+
+## Conformance TCK
+
+See [Conformance TCK](conformance-tck.md) for adapter preparation, `flow_tck` commands, and reports.
 
 ### UI Dev Server
 
@@ -74,6 +96,14 @@ apitomy-flow/
     eslint.config.js
     src/                       Source code
     src/validation/*.test.ts   Vitest tests
+  python/                      Python engine (apitomy-flow)
+    pyproject.toml, uv.lock
+    src/apitomy_flow/          Source code
+    tck_adapter/               Test-only TCK adapter (not packaged)
+    tests/                     pytest tests
+    examples/                  Executable examples verified in CI
+  conformance/tck/v1/          Shared TCK corpus, schemas, profiles, deviations
+  tools/tck/                   Independent TCK runner (flow_tck)
   docs/                        MkDocs documentation
   .github/workflows/           CI/CD pipelines
 ```

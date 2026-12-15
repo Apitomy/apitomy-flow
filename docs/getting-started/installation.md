@@ -24,6 +24,19 @@ branch, not a guarantee that pending changes are in the latest release. See
 The engine is a pure Java library. It works in any Java application — Quarkus, Spring, standalone,
 or otherwise.
 
+## Engine (Python)
+
+The Python engine runs the same workflow definitions and instance JSON with the browser-compatible EL subset:
+
+```bash
+pip install apitomy-flow                    # runtime core, no third-party dependencies
+pip install "apitomy-flow[document-tools]"  # optional RFC 8785 revisions and change sets
+```
+
+Requires Python 3.12+. The distribution is not yet published to PyPI; until it is, build it with
+`uv build --project python` and install the wheel from `python/dist/`. See
+[Python Engine](../user-guide/python-engine.md).
+
 ## Visual Editor (React)
 
 Install the UI component library:
@@ -59,5 +72,6 @@ cd apitomy-flow
 ./build.sh
 ```
 
-This builds both the engine (`engine/`) and the UI (`ui/`). See
+This builds the Java engine (`engine/`), the UI (`ui/`) and the Python engine (`python/`), then runs the
+conformance TCK. See
 [Building](../developer-guide/building.md) for details.
