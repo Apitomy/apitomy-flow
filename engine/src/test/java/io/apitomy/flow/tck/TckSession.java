@@ -146,6 +146,11 @@ final class TckSession {
     }
 
     private void validate(JsonNode command, ObjectNode observation) {
+        if (command.path("workflow").isNull()) {
+            // WorkflowValidator.validate(null) is the public contract for a null definition (INVALID_WORKFLOW).
+            observation.set("problems", Observations.problems(new WorkflowValidator().validate(null)));
+            return;
+        }
         Workflow parsed = parse(command.path("workflow"), observation);
         if (parsed != null) {
             observation.set("problems", Observations.problems(new WorkflowValidator().validate(parsed)));
@@ -317,7 +322,11 @@ final class TckSession {
 
     private Workflow parse(JsonNode json, ObjectNode observation) {
         try {
-            return MAPPER.treeToValue(json, Workflow.class);
+            Workflow parsed = MAPPER.treeToValue(json, Workflow.class);
+            if (parsed == null) {
+                throw new IllegalArgumentException("workflow must be a JSON object");
+            }
+            return parsed;
         } catch (Exception error) {
             observation.set("error", MAPPER.createObjectNode().put("category", "definition")
                 .put("message", String.valueOf(error.getMessage())));

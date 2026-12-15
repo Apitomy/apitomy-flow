@@ -98,7 +98,10 @@ class Session:
         elif op == "template":
             self._template(command, observation)
         elif op == "validate":
-            observation["problems"] = problems(validate_document(command["workflow"]))
+            try:
+                observation["problems"] = problems(validate_document(command["workflow"]))
+            except ValueError as error:  # documented codec boundary failure after an empty shape preflight
+                observation["error"] = {"category": "definition", "message": str(error)}
         elif op == "definitionRoundTrip":
             parsed = self._parse(command["workflow"], observation)
             if parsed is not None:

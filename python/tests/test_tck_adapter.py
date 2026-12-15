@@ -163,3 +163,13 @@ def test_export_preserves_nanosecond_instants() -> None:
     response = Session(clock=lambda: clock).run(_request("n", program, operation="export"))
     assert response["instance"]["createdOn"] == "2025-12-06T05:46:40.123456789Z"
     assert response["instance"]["createdOn"] == str(clock)
+
+
+def test_validate_reports_codec_boundary_failure_as_definition_error() -> None:
+    workflow = json.loads(json.dumps(LINEAR))
+    workflow["edges"][0]["priority"] = "1"
+    [response] = _adapter(_request("v", [{"id": "validate", "op": "validate", "workflow": workflow}]))
+    observation = response["observations"][0]
+    assert "harnessErrors" not in response
+    assert observation["error"]["category"] == "definition"
+    assert "problems" not in observation

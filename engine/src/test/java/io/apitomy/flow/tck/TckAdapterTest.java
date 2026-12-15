@@ -149,6 +149,19 @@ class TckAdapterTest {
     }
 
     @Test
+    void nullWorkflowIsValidatedAndRejectedAsADefinitionElsewhere() throws Exception {
+        List<JsonNode> responses = serve("""
+            {"protocolVersion":1,"requestId":"n","operation":"execute","caseId":"validation.null","host":{},
+             "program":[{"id":"validate","op":"validate","workflow":null},
+                        {"id":"import","op":"definitionRoundTrip","workflow":null}]}
+            """.replace("\n", " "));
+        JsonNode observations = responses.get(0).path("observations");
+        assertEquals("INVALID_WORKFLOW", observations.get(0).path("problems").get(0).path("code").asString());
+        assertEquals("definition", observations.get(1).path("error").path("category").asString());
+        assertFalse(observations.get(1).has("document"));
+    }
+
+    @Test
     void malformedAndUnknownRequestsProduceProtocolErrors() throws Exception {
         List<JsonNode> responses = serve("{not json",
             "{\"protocolVersion\":1,\"requestId\":\"u\",\"operation\":\"dance\"}",
