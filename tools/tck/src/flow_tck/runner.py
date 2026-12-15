@@ -16,7 +16,7 @@ from typing import Any
 from flow_tck.assertions import MISSING, Assertion, AssertionMismatch, assert_observation
 from flow_tck.corpus import REQUIRED_STATUS, Corpus
 from flow_tck.process import DEFAULT_TIMEOUT, MAX_RESPONSE_BYTES, AdapterError, AdapterProcess
-from flow_tck.protocol import ProtocolValidator, ProtocolViolation, describe_request, execute_request
+from flow_tck.protocol import ProtocolValidator, ProtocolViolation, case_request, describe_request
 
 PASSED: str = "passed"
 FAILED: str = "failed"
@@ -277,7 +277,7 @@ def _run_adapter(corpus: Corpus, config: AdapterConfig, cases: list[dict[str, An
                 continue
             try:
                 session.ensure_started(corpus, report)
-                response = session.request(execute_request(case))
+                response = session.request(case_request(case))
             except (AdapterError, ProtocolViolation) as error:
                 result.reason = str(error)
                 continue

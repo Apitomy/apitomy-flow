@@ -45,6 +45,19 @@ def execute_request(case: dict[str, Any]) -> dict[str, Any]:
             "caseId": case["id"], "program": case["program"], "host": case.get("host", {})}
 
 
+def case_request(case: dict[str, Any], operation: str = "execute", requestId: str | None = None) -> dict[str, Any]:
+    """Return the request that runs ``case``'s own program.
+
+    A case whose interchange declares a fixed ``seed`` wire has no start: its program runs as an ``import``
+    continuation of the seed. Otherwise the program is sent with ``operation`` (``execute`` or ``export``).
+    """
+    request = dict(execute_request(case), operation=operation, requestId=requestId or case["id"])
+    seed = case.get("interchange", {}).get("seed")
+    if seed is not None:
+        request.update(operation="import", workflow=seed["workflow"], instance=seed["instance"])
+    return request
+
+
 class ProtocolValidator:
     """Validates protocol messages against ``protocol.schema.json`` definitions."""
 

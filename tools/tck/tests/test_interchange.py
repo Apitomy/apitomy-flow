@@ -126,3 +126,58 @@ def test_cli_runs_one_direction_and_writes_a_report(root: Path, tmp_path: Path) 
     assert written["from"] == "python" and written["to"] == "java" and written["passed"] is True
     assert written["results"][0]["status"] == "passed"
     assert main(["interchange", "--from", "python", "--to", "nope", *arguments]) == 2
+
+
+SEED_INSTANCE: dict[str, Any] = {
+    "id": "seed-1", "workflowId": "w", "currentNodeId": "act", "status": "waiting", "context": {"n": 1},
+    "history": [
+        {"nodeId": "start", "branchId": "root", "edgeId": None, "enteredOn": "2026-01-01T00:00:00.123456789Z",
+         "completedOn": "2026-01-01T00:00:00.123456789Z", "output": {}},
+        {"nodeId": "act", "branchId": "root", "edgeId": "e1", "enteredOn": "2026-01-01T00:00:00.223456789Z",
+         "completedOn": None, "output": None}],
+    "activeBranches": [{"branchId": "root", "nodeId": "act"}], "joinArrivals": {}, "failureReason": None,
+    "createdOn": "2026-01-01T00:00:00.123456789Z", "updatedOn": "2026-01-01T00:00:00.323456789Z",
+}
+SEEDED_CASE: dict[str, Any] = {
+    "id": "interchange.fake.seeded",
+    "requires": ["routing-pending-v1", "runtime-wire-v1"],
+    "program": [{"id": "finish", "op": "complete", "result": {"status": "completed"}}],
+    "assertions": [{"at": "finish", "path": "/state/status", "op": "equals", "value": "completed"}],
+    "interchange": {
+        "seed": {"workflow": WORKFLOW, "instance": SEED_INSTANCE},
+        "program": [{"id": "again", "op": "complete", "result": {"status": "completed"}}],
+        "assertions": [{"at": "again", "path": "/state/status", "op": "equals", "value": "completed"}],
+    },
+}
+
+
+@pytest.fixture(scope="module")
+def seededRoot(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return withCases(tmp_path_factory.mktemp("seeded"), [STARTER_CASE, SEEDED_CASE])
+
+
+def test_seeded_case_imports_the_fixed_wire_on_both_sides(seededRoot: Path, tmp_path: Path) -> None:
+    record = tmp_path / "received.json"
+    report = _run(seededRoot, "correct", "correct", record)
+    [result] = report.results
+    assert result.status == "passed", result.reason
+    assert result.exportedInstance is not None
+    assert result.exportedInstance["history"][0]["enteredOn"] == "2026-01-01T00:00:00.123456789Z"
+    assert json.loads(record.read_text(encoding="utf-8")) == result.exportedInstance
+
+
+@pytest.mark.parametrize(("sourceMode", "targetMode"), [("lose-nanos", "correct"), ("correct", "lose-nanos")])
+def test_seeded_case_fails_when_either_side_loses_seed_precision(seededRoot: Path, sourceMode: str,
+                                                                 targetMode: str) -> None:
+    [result] = _run(seededRoot, sourceMode, targetMode).results
+    assert result.status == "failed"
+    assert "/history/0/enteredOn" in result.reason
+
+
+def test_seeded_case_runs_as_an_import_in_a_plain_run(seededRoot: Path, tmp_path: Path) -> None:
+    from flow_tck.runner import run_cases
+    record = tmp_path / "received.json"
+    config = _adapter("correct", "java", record=record)
+    report = run_cases(load_corpus(seededRoot), [config], "interchange.fake.seeded", timeout=10.0)
+    assert [result.status for result in report.adapters[0].results] == ["passed"]
+    assert json.loads(record.read_text(encoding="utf-8")) == SEED_INSTANCE

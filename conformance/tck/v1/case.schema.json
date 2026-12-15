@@ -70,6 +70,11 @@
             "additionalProperties": false,
             "required": ["program", "assertions"],
             "properties": {
+                "seed": {
+                    "description": "Fixed runtime wire imported instead of executing a start: the case program then runs as an import continuation on every runtime (including the interchange source), and existing instants of the seed must survive every hop exactly.",
+                    "type": "object", "additionalProperties": false, "required": ["workflow", "instance"],
+                    "properties": {"workflow": {"type": "object"}, "instance": {"type": "object"}}
+                },
                 "host": {"$ref": "#/$defs/host"},
                 "program": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/command"}},
                 "assertions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/assertion"}}

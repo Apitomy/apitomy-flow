@@ -5,7 +5,9 @@ request to the source adapter, checks the intermediate assertions, then passes t
 ``instance`` objects unchanged to the destination adapter's ``import`` together with the continuation program
 and fresh host scripts. The continuation assertions and the wire preservation rules (identity, existing
 instants, branch IDs and recorded visit fields kept exactly; new instants present and valid) decide the
-result. Only profiles that require ``runtime-wire-v1`` can take part; browser ``SimState`` is never runtime wire.
+result. A case whose interchange declares a fixed ``seed`` wire imports that seed on the source (its program is
+an import continuation) and the seed's recorded instants must survive both hops exactly. Only profiles that
+require ``runtime-wire-v1`` can take part; browser ``SimState`` is never runtime wire.
 """
 
 import fnmatch
@@ -17,7 +19,7 @@ from typing import Any
 
 from flow_tck.corpus import REQUIRED_STATUS, Corpus
 from flow_tck.process import DEFAULT_TIMEOUT, MAX_RESPONSE_BYTES, AdapterError
-from flow_tck.protocol import PROTOCOL_VERSION, ProtocolValidator, ProtocolViolation, execute_request
+from flow_tck.protocol import PROTOCOL_VERSION, ProtocolValidator, ProtocolViolation, case_request
 from flow_tck.runner import (
     ERROR,
     FAILED,
@@ -144,7 +146,8 @@ def _run_case(case: dict[str, Any], sessions: tuple[AdapterSession, AdapterSessi
               reports: tuple[AdapterReport, AdapterReport], corpus: Corpus) -> InterchangeResult:
     source, target = sessions
     result = InterchangeResult(case["id"], ERROR)
-    exportRequest = dict(execute_request(case), operation="export", requestId=f"{case['id']}#export")
+    exportRequest = case_request(case, "export", f"{case['id']}#export")
+    seed = case["interchange"].get("seed")
     try:
         _start(source, corpus, reports[0], "export")
         exported = _request(source, exportRequest, "export")
@@ -176,6 +179,10 @@ def _run_case(case: dict[str, Any], sessions: tuple[AdapterSession, AdapterSessi
     if not _merge(result, partial, "import"):
         return result
     result.wireProblems = wire_problems(exported["instance"], resumed["instance"])
+    if seed is not None:  # the fixed wire's instants must survive the source hop and the destination hop
+        seeded = seed["instance"]
+        result.wireProblems += [f"source {problem}" for problem in wire_problems(seeded, exported["instance"])]
+        result.wireProblems += [f"seed {problem}" for problem in wire_problems(seeded, resumed["instance"])]
     result.status = FAILED if result.failures or result.wireProblems else PASSED
     if result.status == FAILED:
         result.reason = "; ".join([failure["message"] for failure in result.failures] + result.wireProblems)
