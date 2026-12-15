@@ -3,9 +3,13 @@
 Each artifact is installed (core only, without the ``document-tools`` extra) into its own virtual environment
 created outside the repository checkout and exercised from a working directory outside the checkout, so neither
 the source tree, the TCK adapter, nor the optional ``rfc8785`` dependency can mask packaging errors.
+
+When ``APITOMY_FLOW_DIST_DIR`` names a directory of already-built artifacts (as the publish workflow does), those
+exact files are verified instead of a fresh build, so the uploaded artifacts are the tested artifacts.
 """
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -60,12 +64,22 @@ def _run(command: list[str], cwd: Path) -> str:
 
 @pytest.fixture(scope="module")
 def workspace() -> Iterator[Path]:
-    """A temporary directory outside the checkout holding freshly built artifacts."""
+    """A temporary directory outside the checkout holding the artifacts under test.
+
+    Artifacts come from ``APITOMY_FLOW_DIST_DIR`` when set (copied verbatim), otherwise from a fresh build.
+    """
     root = Path(tempfile.mkdtemp(prefix="apitomy-flow-dist-")).resolve()
     assert not root.is_relative_to(REPOSITORY)
-    uv = shutil.which("uv")
-    assert uv is not None, "uv is required to build and install the distribution"
-    _run([uv, "build", "--project", str(PROJECT), "--out-dir", str(root / "dist")], REPOSITORY)
+    prebuilt = os.environ.get("APITOMY_FLOW_DIST_DIR")
+    if prebuilt:
+        source = Path(prebuilt).resolve()
+        (root / "dist").mkdir()
+        for artifact in [*source.glob("apitomy_flow-*.whl"), *source.glob("apitomy_flow-*.tar.gz")]:
+            shutil.copy2(artifact, root / "dist" / artifact.name)
+    else:
+        uv = shutil.which("uv")
+        assert uv is not None, "uv is required to build and install the distribution"
+        _run([uv, "build", "--project", str(PROJECT), "--out-dir", str(root / "dist")], REPOSITORY)
     yield root
     shutil.rmtree(root, ignore_errors=True)
 
