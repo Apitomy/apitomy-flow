@@ -59,7 +59,7 @@
             Jackson comes from the imported Quarkus BOM so hosts on Quarkus resolve a single Jackson.
             Do not declare a Jackson version directly; Renovate bumps quarkus.version.
         -->
-        <quarkus.version>4.0.1</quarkus.version>
+        <quarkus.version>4.0.2</quarkus.version>
         <jakarta.el-api.version>6.0.1</jakarta.el-api.version>
         <expressly.version>6.0.0</expressly.version>
         <slf4j.version>2.0.20</slf4j.version>
