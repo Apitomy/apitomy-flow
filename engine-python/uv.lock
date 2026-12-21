@@ -8,7 +8,7 @@ resolution-markers = [
 
 [[package]]
 name = "apitomy-flow"
-version = "4.0.1"
+version = "4.0.2.dev0"
 source = { editable = "." }
 
 [package.optional-dependencies]

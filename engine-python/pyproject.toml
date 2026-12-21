@@ -1,6 +1,6 @@
 [project]
 name = "apitomy-flow"
-version = "4.0.1"
+version = "4.0.2.dev0"
 description = "Embeddable Python engine for Apitomy Flow workflow definitions."
 readme = "README.md"
 requires-python = ">=3.12"
