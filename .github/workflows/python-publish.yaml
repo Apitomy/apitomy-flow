@@ -1,40 +1,160 @@
-# Python distribution DRY RUN. Builds and verifies the apitomy-flow wheel and sdist and uploads them as a
-# workflow artifact; it never publishes. Publishing to PyPI stays disabled until the maintainer has
-# confirmed ownership of the "apitomy-flow" project name, configured PyPI trusted publishing (OIDC) for
-# this repository, and decided the release version mapping and tag policy. Enabling publication is a
-# separate, reviewed change (add `id-token: write` and a publish step); no secrets are used here.
-name: Python Publish (Dry Run)
+# Publishes the Python engine (engine-python) to PyPI as "apitomy-flow" through trusted publishing (OIDC).
+# The trusted publisher on PyPI names this file and the "pypi" environment ("testpypi" on TestPyPI), so
+# renaming either breaks publishing. This must stay a top-level workflow: PyPI does not support trusted
+# publishing from reusable workflows, so release.yaml cannot call it.
+name: Python Publish Workflow
 on:
-  workflow_dispatch: {}
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'testpypi: publish a dev build of the selected branch. pypi: (re)publish a release tag'
+        required: true
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+      release-version:
+        description: 'Release version to publish (e.g., 4.1.0); required for pypi, ignored for testpypi'
+        required: false
 
 permissions:
   contents: read
 
 jobs:
-  python-dist:
-    name: Build + Verify Python Distribution
+  build:
+    name: Build + Verify
     runs-on: ubuntu-latest
-    if: github.repository_owner == 'Apitomy'
+    if: github.repository_owner == 'Apitomy' && !github.event.release.prerelease
     timeout-minutes: 15
+    outputs:
+      target: ${{ steps.source.outputs.target }}
+      version: ${{ steps.version.outputs.version }}
     steps:
+      - name: Resolve target and source
+        id: source
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          TARGET: ${{ inputs.target }}
+          RELEASE_VERSION: ${{ inputs.release-version }}
+        run: |
+          if [[ "$EVENT_NAME" == "release" ]]; then
+            TARGET=pypi
+            RELEASE_VERSION="${RELEASE_TAG#v}"
+          fi
+          if [[ "$TARGET" == "pypi" ]]; then
+            if [[ -z "$RELEASE_VERSION" ]]; then
+              echo "::error::release-version is required when publishing to pypi"
+              exit 1
+            fi
+            REF="refs/tags/v$RELEASE_VERSION"
+          else
+            RELEASE_VERSION=""
+            REF="$GITHUB_SHA"
+          fi
+          {
+            echo "target=$TARGET"
+            echo "release-version=$RELEASE_VERSION"
+            echo "ref=$REF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.source.outputs.ref }}
+          persist-credentials: false
+
       - name: Set up uv and Python 3.12
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
+          enable-cache: false
+
+      # PyPI: the tagged source must already carry the release version (set by release.yaml).
+      # TestPyPI: files can never be replaced, so every run gets its own X.Y.Z.dev<run number>.
+      - name: Resolve package version
+        id: version
+        env:
+          TARGET: ${{ steps.source.outputs.target }}
+          RELEASE_VERSION: ${{ steps.source.outputs.release-version }}
+        run: |
+          VERSION=$(uv version --project engine-python --short)
+          if [[ "$TARGET" == "pypi" ]]; then
+            # Normalizes the tag's spelling, e.g. 4.1.0-RC1 to 4.1.0rc1.
+            EXPECTED=$(uv version --project engine-python --dry-run --short "$RELEASE_VERSION")
+            if [[ "$VERSION" != "$EXPECTED" ]]; then
+              echo "::error::engine-python is version $VERSION, but the release is $EXPECTED"
+              exit 1
+            fi
+          else
+            VERSION="${VERSION%.dev*}.dev${GITHUB_RUN_NUMBER}"
+            uv version --project engine-python --no-sync "$VERSION"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Sync locked dependencies
         run: uv sync --project engine-python --locked --extra document-tools
+
       - name: Build wheel and sdist
         run: uv build --project engine-python --out-dir dist
-      # Verifies the exact files built above; the same files are uploaded below.
+
+      # Verifies the exact files built above; the same files are published below.
       - name: Verify installed wheel and sdist
         run: uv run --project engine-python pytest engine-python/tests/test_installed_package.py
         env:
           APITOMY_FLOW_DIST_DIR: ${{ github.workspace }}/dist
+
       - name: Upload distribution artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apitomy-flow-python-dist
-          path: dist/
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
           if-no-files-found: error
+
+  # The only job that can mint a PyPI credential; it runs nothing except the download and the upload.
+  publish:
+    name: Publish to ${{ needs.build.outputs.target }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ needs.build.outputs.target }}
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apitomy-flow-python-dist
+          path: dist
+
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: ${{ needs.build.outputs.target == 'pypi' && 'https://upload.pypi.org/legacy/' || 'https://test.pypi.org/legacy/' }}
+          # A manual retry may follow a partial upload; a release must never find its version taken.
+          skip-existing: ${{ github.event_name == 'workflow_dispatch' }}
+
+  # Slack: success to the general channel, failure to the important one. Rehearsals are not reported.
+  notify:
+    name: Notify
+    needs: [build, publish]
+    if: >-
+      ${{ !cancelled() && github.repository_owner == 'Apitomy' && !github.event.release.prerelease
+      && inputs.target != 'testpypi' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Notify
+        uses: Apicurio/apicurio-github-actions/notify-slack@bd19cbe33797325a571cd7ffd58f639b62e128a2 # v2.4.0
+        with:
+          level: ${{ needs.publish.result == 'success' && 'general' || 'important' }}
+          text: "${{ needs.publish.result == 'success' && format(':package: {0}: {1} published {2}', github.repository, github.workflow, needs.build.outputs.version) || format(':x: {0}: {1} failed for {2}', github.repository, github.workflow, github.event.release.tag_name || inputs.release-version) }}"
+          link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          mention: ${{ needs.publish.result != 'success' && github.actor || '' }}
+          machine-users: apitomy-ci
+          user-map: ${{ secrets.SLACK_USER_MAP }}
+          important-webhook: ${{ secrets.SLACK_IMPORTANT_NOTIFICATION_WEBHOOK }}
+          general-webhook: ${{ secrets.SLACK_GENERAL_NOTIFICATION_WEBHOOK }}

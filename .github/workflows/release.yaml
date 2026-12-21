@@ -49,6 +49,12 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
 
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: false
+
       - name: Configure Git
         run: |
           git config user.name "apitomy-ci"
@@ -79,6 +85,10 @@ jobs:
         run: npm version ${{ steps.versions.outputs.release-version }} --no-git-tag-version
         working-directory: ui
 
+      # Updates pyproject.toml and uv.lock together; a stale lock would break `uv sync --locked`.
+      - name: Set release version (Python engine)
+        run: uv version --project engine-python --no-sync "${{ steps.versions.outputs.release-version }}"
+
 
       - name: Build engine
         run: ./mvnw -B clean install
@@ -91,6 +101,13 @@ jobs:
           npm test
           npm run build
         working-directory: ui
+
+      - name: Build Python engine
+        run: |
+          uv sync --project engine-python --locked --extra document-tools
+          uv run --project engine-python ruff check engine-python
+          uv run --project engine-python mypy engine-python/src engine-python/tck_adapter engine-python/examples
+          uv run --project engine-python pytest engine-python/tests
 
 
       - name: Commit release version
@@ -153,6 +170,12 @@ jobs:
         with:
           node-version: 26.15.1
 
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: false
+
       - name: Configure Git
         run: |
           git config user.name "apitomy-ci"
@@ -167,6 +190,12 @@ jobs:
       - name: Set next SNAPSHOT version (UI)
         run: npm version ${{ needs.release.outputs.snapshot-version }} --no-git-tag-version
         working-directory: ui
+
+      # Python has no -SNAPSHOT versions; X.Y.Z-SNAPSHOT corresponds to X.Y.Z.dev0.
+      - name: Set next development version (Python engine)
+        run: |
+          SNAPSHOT_VERSION="${{ needs.release.outputs.snapshot-version }}"
+          uv version --project engine-python --no-sync "${SNAPSHOT_VERSION%-SNAPSHOT}.dev0"
 
 
       - name: Commit and push next development version

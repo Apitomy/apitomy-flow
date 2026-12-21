@@ -59,6 +59,11 @@ uv build --project engine-python      # wheel and sdist in engine-python/dist/
 `engine-python/tests/test_installed_package.py` builds the wheel and sdist, installs each core-only into a clean
 virtual environment outside the checkout, and runs a resume smoke test plus `engine-python/examples/`.
 
+The Python version always matches the Java engine: `X.Y.Z-SNAPSHOT` in `engine-java/pom.xml` is `X.Y.Z.dev0` in
+`engine-python/pyproject.toml`. To change it by hand, run `uv version --project engine-python X.Y.Z.dev0`, which
+also updates `uv.lock`. The release workflow sets both, and `python-publish.yaml` publishes the package when the
+GitHub release is created. Run that workflow manually with target `testpypi` to rehearse a publish.
+
 ## Conformance TCK
 
 See [Conformance TCK](conformance-tck.md) for adapter preparation, `flow_tck` commands, and reports.

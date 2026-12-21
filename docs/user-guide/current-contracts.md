@@ -43,7 +43,7 @@ The [Python engine](python-engine.md) (`apitomy-flow`, Python 3.12+) implements 
 with the browser-compatible EL subset, not full Jakarta EL. Runtime behavior of all three implementations is
 pinned by the shared [conformance TCK](../developer-guide/conformance-tck.md); profile-specific differences
 are listed in `conformance/tck/v1/deviations.json`. The Python distribution is built and verified in CI but
-not published: package-name ownership, trusted publishing, version mapping, and tag policy are pending.
+not yet published. It will share the version number and release tag of the Java and npm artifacts.
 
 ## Migration checks
 
