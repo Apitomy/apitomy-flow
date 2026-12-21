@@ -130,4 +130,5 @@ def test_sdist_contains_the_sources_needed_to_rebuild(workspace: Path) -> None:
     with tarfile.open(sdist) as archive:
         names = {name.split("/", 1)[1] for name in archive.getnames() if "/" in name}
     assert {"pyproject.toml", "README.md", "LICENSE", "src/apitomy_flow/py.typed"} <= names
-    assert not any(name.startswith(("tck_adapter/", ".tck/")) for name in names)
+    # The tests need the conformance corpus, which lives outside the distribution.
+    assert not any(name.startswith(("tck_adapter/", ".tck/", "tests/")) for name in names)
