@@ -40,7 +40,8 @@ Python uses snake_case for methods and attributes, and attributes instead of rec
 | `ErrorResolution.transitionTo(nodeId)` | `ErrorResolution.transition_to(nodeId)` |
 | `IllegalStateException` | `WorkflowStateError` |
 | `WorkflowValidationException` | `WorkflowValidationError` |
-| `ConditionEvaluationException` | `ExpressionError` (import it from `apitomy_flow.expressions`) |
+| `ConditionEvaluationException` | `ExpressionError` |
+| `ConditionEvaluator.evaluate`, `resolve`, `isValid` | `evaluate_condition`, `resolve_expression`, `validate_expression` (see [Expressions outside a workflow](#expressions-outside-a-workflow)) |
 | `new WorkflowValidator().validate(workflow)` | `validate_workflow(workflow)`, or `validate_document(data)` for raw JSON |
 | Jackson binding of `Workflow` and `WorkflowInstance` | `workflow_from_dict` / `load_workflow`, `load_instance` / `dump_instance` |
 | `node.typedConfig()` | `node.typed_config()` (views in `apitomy_flow.config`) |
@@ -184,6 +185,35 @@ template containers as compact JSON (Java uses map/list text). It differs where 
 the browser does not execute actions, fire timers, apply recovery, or persist runtime instances, and it
 applies start-input defaults where Python follows Java. Every difference is listed with evidence in
 `conformance/tck/v1/deviations.json`.
+
+## Expressions outside a workflow
+
+A host can use the workflow expression language for its own purposes, such as filtering which events start a
+workflow, previewing which stored events a filter matches, or checking an expression when a user saves it.
+These functions run the engine's own evaluator, so the text behaves as it does inside a workflow:
+
+```python
+--8<-- "engine-python/examples/expressions.py:usage"
+```
+
+- `evaluate_condition(expression, *, context=None, event=None)` returns `True` only for a boolean `true`
+  result; `1` and `'true'` are not coerced. **A blank or `None` expression is `True`**, like an edge without a
+  condition, so an empty filter matches everything.
+- `resolve_expression(expression, *, context=None, event=None)` returns the value, or `None` for a blank or
+  `None` expression. Objects and arrays are new `dict` and `list` values that you can change freely. Opaque host
+  objects are returned by reference, and division by zero gives a non-finite float.
+- `validate_expression(expression)` parses without evaluating and returns a tuple of `ExpressionProblem`
+  (`code`, `category`, `expression`, `message`), empty when the expression is usable or blank.
+
+| `code` | `category` | Meaning |
+|---|---|---|
+| `INVALID_EXPRESSION` | `syntax` | Malformed text. The workflow validator reports it under a code naming the location, such as `INVALID_CONDITION`. |
+| `UNSUPPORTED_EXPRESSION_DIALECT` | `unsupported` | Syntax outside the subset, as described above. Evaluating it in Python always fails. |
+
+Evaluation raises `ExpressionError`, whose `category` is `syntax`, `unsupported` or `evaluation`. An omitted
+`context` is empty, so its keys resolve to `null`; an omitted `event` is `null`, so `event.type` raises. Parsing
+cannot find failures that depend on the data, or a root name other than `context` and `event`; those raise
+category `evaluation`. The functions never modify `context` or `event`.
 
 ## Java and Python instance interchange
 
