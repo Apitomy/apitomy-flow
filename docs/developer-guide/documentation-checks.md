@@ -16,11 +16,29 @@ before each completion. `ParallelTopologyTest` covers conditional choices inside
 
 ```sh
 cd engine-java
-mvn -Dtest=AsyncActionNodeTest,ConformanceTest,ParallelTopologyTest,WorkflowEngineStructuredErrorTest,JsonOwnershipTest,NodeConfigTest test
+./mvnw -Dtest=AsyncActionNodeTest,ConformanceTest,ParallelTopologyTest,WorkflowEngineStructuredErrorTest,JsonOwnershipTest,NodeConfigTest test
 ```
 
 For a full start-to-finish application-style example, read
 `engine-java/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java`.
+
+## Python examples
+
+Every runnable Python code sample in these guides (all but a few signature outlines in
+[Node Executors](../user-guide/node-executors.md)) is included from a file in `engine-python/examples/`, using
+`--8<-- "engine-python/examples/<file>.py:<section>"` with matching `# --8<-- [start:<section>]` and
+`# --8<-- [end:<section>]` markers in the file. Each file runs on its own and asserts the results its
+snippets describe. `engine-python/tests/test_docs_examples.py` runs every example and fails if a page names a
+section that does not exist (MkDocs only checks that the file exists). `test_distribution_metadata.py` runs
+the example in `engine-python/README.md`, which is the package's PyPI page.
+
+```sh
+uv run --project engine-python pytest engine-python/tests/test_docs_examples.py engine-python/tests/test_distribution_metadata.py
+uv run --project engine-python mypy engine-python/examples
+```
+
+To add a sample, add a marked section to the relevant example file (or a new file) and include it in a
+`=== "Python"` content tab next to the Java sample.
 
 ## Shared JSON and TypeScript examples
 
@@ -65,10 +83,10 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Linux CI installs browser OS dependencies with `npx playwright install --with-deps chromium`. To use a
-compatible local Chrome, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Ports 4173 and 4174 must be available.
-The command builds/packs the library, installs and builds the consumer, checks declarations and browser
-types, then runs Chromium tests. Trace/screenshot/HTML reports go to ignored test output directories.
+Linux CI installs browser OS dependencies with `npx playwright install --with-deps --only-shell chromium`. To
+use a compatible local Chrome, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Ports 4173 and 4174 must be
+available. The command builds/packs the library, installs and builds the consumer, checks declarations and
+browser types, then runs Chromium tests. Trace/screenshot/HTML reports go to ignored test output directories.
 
 Rendered tests cover focus-owned undo/delete, drag transactions, drafts, async SPI results/imports, live
 loop/parallel history, positionless diff/viewer updates, and consumer CSS. They fail on browser exceptions
@@ -83,6 +101,9 @@ The repository's `serve-docs.sh` uses MkDocs and Material; install them in your 
 python3 -m pip install mkdocs mkdocs-material
 mkdocs build --strict
 ```
+
+Or, without installing anything, with uv:
+`uvx --from mkdocs --with mkdocs-material --with pymdown-extensions mkdocs build --strict`.
 
 `mkdocs.yml` includes the current contracts, typed configuration, diff, errors, indexed architecture, and
 this page in navigation. Strict link checks cover published guide targets and anchors; archived design

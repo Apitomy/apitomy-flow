@@ -8,13 +8,13 @@ echo ""
 
 echo "--- Engine (Java) ---"
 cd "$SCRIPT_DIR/engine-java"
-mvn clean install -q
+./mvnw -B -q clean install
 echo "Engine build complete."
 echo ""
 
 echo "--- UI (React) ---"
 cd "$SCRIPT_DIR/ui"
-npm install --silent
+npm ci --silent
 npm run lint
 npm run build
 echo "UI build complete."

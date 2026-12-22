@@ -7,6 +7,11 @@ stores definitions and instances, schedules timers, stores events, and performs 
 The Python engine implements the browser-compatible **EL subset**, not Jakarta EL. Definitions that rely on
 full Jakarta EL must run on the Java engine. See [Expression dialect](#expression-dialect) below.
 
+The other guides show Python next to Java: [Quick Start](../getting-started/quick-start.md),
+[Engine Usage](engine-usage.md), [Node Executors](node-executors.md),
+[Event Correlation](event-correlation.md), [Error Handling](error-handling.md) and
+[Validation](validation.md). This page covers what is specific to Python.
+
 ## Installation
 
 The runtime core requires Python 3.12 or newer and has no third-party dependencies:
@@ -16,9 +21,35 @@ pip install apitomy-flow                    # runtime core
 pip install "apitomy-flow[document-tools]"  # adds RFC 8785 content revisions and change sets
 ```
 
-The distribution is not yet published to PyPI (see [current contracts](current-contracts.md)); build it from
-source with `uv build --project engine-python` and install the wheel from `engine-python/dist/`. The import package is
-`apitomy_flow`; the package ships `py.typed` type information.
+The distribution is published to [PyPI](https://pypi.org/project/apitomy-flow/) from 4.0.1 on, with the same
+version number as the Java and npm artifacts. Pick the release that matches the engines you exchange instances
+with. The import package is `apitomy_flow`; the package ships `py.typed` type information.
+
+## Java and Python names
+
+Python uses snake_case for methods and attributes, and attributes instead of record accessor methods
+(`instance.active_branches`, not `instance.activeBranches()`). `null` is `None`. Other differences:
+
+| Java | Python |
+|---|---|
+| `NodeExecutorProvider.fromList(a, b)` | `ExecutorProvider.from_list([a, b])`, or subclass `ExecutorProvider` |
+| `matchesEvent(workflow, instance, nodeId, event)` | `matches_event(workflow, instance, event, node_id=...)` |
+| `getHumanTaskInfo(workflow, instance, nodeId)` and the other info overloads | `get_human_task_info(workflow, instance, node_id=None)` |
+| `ActionInfo.inputs()`, `expectedOutputs()` | `ActionInfo.resolved_inputs`, `expected_outputs` |
+| `WorkflowErrorHandler.handleError(...)`, plus legacy `handleNodeError` / `handleNoMatchingEdge` | `WorkflowErrorHandler.handle_error(...)` only |
+| `ErrorResolution.transitionTo(nodeId)` | `ErrorResolution.transition_to(nodeId)` |
+| `IllegalStateException` | `WorkflowStateError` |
+| `WorkflowValidationException` | `WorkflowValidationError` |
+| `ConditionEvaluationException` | `ExpressionError` (import it from `apitomy_flow.expressions`) |
+| `new WorkflowValidator().validate(workflow)` | `validate_workflow(workflow)`, or `validate_document(data)` for raw JSON |
+| Jackson binding of `Workflow` and `WorkflowInstance` | `workflow_from_dict` / `load_workflow`, `load_instance` / `dump_instance` |
+| `node.typedConfig()` | `node.typed_config()` (views in `apitomy_flow.config`) |
+| `ContentRevision.of`, `ChangeSets.apply` / `applyChecked` | `document_tools.content_revision`, `apply_changeset` / `apply_changeset_checked` |
+| `java.time.Instant`, `java.time.Duration` | `apitomy_flow.Instant`, `apitomy_flow.Duration` (nanosecond precision) |
+
+A few data fields keep their wire spelling in Python: `ValidationProblem.nodeId` / `edgeId`,
+`WorkflowError.nodeId` / `edgeId`, `ErrorResolution.targetNodeId` and `ChangeSetError.opIndex`; the
+parameter of `ErrorResolution.transition_to` is also named `nodeId`.
 
 ## Complete example
 
@@ -105,7 +136,7 @@ Runtime failures are structured `WorkflowError` values with a `WorkflowErrorPhas
 `executor-lookup`, `execution`, `result-validation`, `output-validation`, `output-mapping`,
 `edge-condition`, `edge-selection`, `error-handler`) and the offending node, edge, or expression. A
 `WorkflowErrorHandler.handle_error(instance, node, result, error)` returns an `ErrorResolution`:
-`ErrorResolution.fail()`, `ErrorResolution.retry()` or `ErrorResolution.transition_to(node_id)`. Without a
+`ErrorResolution.fail()`, `ErrorResolution.retry()` or `ErrorResolution.transition_to(nodeId)`. Without a
 handler every error fails the instance. The same budgets as Java apply: 100 driver units per advancement and
 ten local executor retries after the first attempt. Routing RETRY re-evaluates edges without re-running the
 completed action. An exception raised by the error handler fails the instance once.
@@ -125,21 +156,28 @@ Conditions, inputs, titles and correlation keys use the EL subset shared with th
 - Operators by increasing precedence: `?:`, `||`/`or`, `&&`/`and`, `==`/`eq` `!=`/`ne`, `<` `>` `<=` `>=`
   (`lt` `gt` `le` `ge`), string concatenation `+=`, `+` `-`, `*` `/` `div` `%` `mod`, unary `-` `!` `not`
   `empty`.
-- `+=` concatenates the text of both operands, for example `'Approve ' += context.amount`. `+` is numeric
-  addition (numeric strings are coerced), never concatenation.
+- `+=` concatenates the text of both operands, for example `'Approve ' += context.amount`. It raises an
+  `ExpressionError` when an operand is `null` (including a missing context key) or an object or array, so a
+  task title built with `+=` falls back to the node name when a value is missing. `+` is numeric addition
+  (numeric strings are coerced), never concatenation.
 
 **Unsupported syntax** is classified separately from malformed syntax: lambdas (`->`), collection and map
-literals, assignment, `;` sequences, method calls, and non-ASCII identifiers. Validation reports a warning
-and evaluation raises an `ExpressionError` with category `unsupported`. `unsupported` does not certify that
+literals, assignment, `;` sequences, method calls, and non-ASCII identifiers. Evaluation raises an
+`ExpressionError` with category `unsupported`. Validation reports the `UNSUPPORTED_EXPRESSION_DIALECT` warning
+for edge conditions, task titles and bodies, correlation keys and event output mappings. It does not check
+action inputs, human-task inputs or receive-event `match` expressions, so unsupported or malformed text there
+is found only at runtime. `unsupported` does not certify that
 the text is valid Jakarta EL. Each call site keeps its existing failure policy: routing and input failures
 enter recovery, event matching returns `False`, and presentation text falls back.
 
 **Numeric boundary.** Evaluation follows the browser's JavaScript semantics, not Python's: booleans are not
-numbers, arithmetic is binary64, `%` takes the sign of the dividend, and division by zero produces a
-non-finite value. Persisted context must contain finite JSON numbers. Integers beyond 2^53 and opaque host
-objects are outside the cross-engine guarantee. Float-valued numbers render as `7` and
-`100000000000000000000` where Java renders `7.0` and `1.0E20`; do not rely on float-valued correlation keys
-when mixing engines.
+numbers (comparing one with a number, as in `context.flag == 1`, raises an `ExpressionError` rather than
+returning `false`), arithmetic is binary64, `%` takes the sign of the dividend, and division by zero produces
+a non-finite value. Persisted context must contain finite JSON numbers. The engine does not check this when
+values enter; `dump_instance` raises `TypeError` for a non-finite number, so keep division by zero out of
+output mappings and executor results. Integers beyond 2^53 and opaque host objects are outside the
+cross-engine guarantee. Float-valued numbers render as `7` and `100000000000000000000` where Java renders
+`7.0` and `1.0E20`; do not rely on float-valued correlation keys when mixing engines.
 
 **Differences from the browser simulator.** Python shares the browser's expression semantics and renders
 template containers as compact JSON (Java uses map/list text). It differs where the browser is a simulator:

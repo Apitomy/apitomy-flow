@@ -272,7 +272,8 @@ Generated tests (parameterized rows, dynamic factories, loop-generated or templa
 `family` record naming their fixture source and fixture IDs; nothing claims that generated rows were
 enumerated from a regular expression. `pending` is allowed during migration and forbidden at acceptance.
 
-Regenerate inventory drafts and validate with:
+Validate the inventory with the command below (`flow_tck inventory --strict` checks it against the
+corpus; `tools/tck/scripts/runtime_cases/mapmig.py` refreshes the runtime migration records):
 
 ```bash
 uv run --project tools/tck pytest tools/tck/tests

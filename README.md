@@ -6,15 +6,15 @@ Lightweight visual workflow engine for orchestrating long-running project lifecy
 Designed as a standalone library that integrates into Apitomy products (starting with
 [Axiom](https://github.com/Apitomy/apitomy-axiom)).
 
-These documents describe the source on this branch, including the combined C1–C14 work. They do not
-assert that pending changes are available in a published artifact. Consult the
-[current-contract guide](docs/user-guide/current-contracts.md) and
-[GitHub issues](https://github.com/Apitomy/apitomy-flow/issues) for compatibility and delivery status.
+Each release publishes the Java engine to Maven Central, the Python engine to PyPI and the UI components to
+npm, all under one version number (prereleases go to Maven Central only). These documents describe the source
+on `main`; check the [releases](https://github.com/Apitomy/apitomy-flow/releases) for what a published version
+contains and the [current-contract guide](docs/user-guide/current-contracts.md) for compatibility.
 
 ## What It Does
 
 - Defines workflows as directed graphs with conditional edge routing
-- Executes workflows through a stateless engine (state in, state out)
+- Executes workflows through a stateless engine (state in, state out), in Java or Python
 - Supports human-in-the-loop tasks and external event correlation
 - Supports structured parallel fork/join and asynchronous actions that return `PENDING`
 - Provides a visual drag-and-drop editor, routing simulator, instance viewer, and definition diff viewer
@@ -72,10 +72,10 @@ To build components individually:
 
 ```bash
 # Engine only
-cd engine-java && mvn clean install
+cd engine-java && ./mvnw clean install
 
 # UI only
-cd ui && npm install && npm run lint && npm test && npm run build
+cd ui && npm ci && npm run lint && npm test && npm run build
 
 # Python engine only (from the repository root)
 uv sync --project engine-python --locked --extra document-tools
@@ -89,7 +89,7 @@ To run the visual editor dev app:
 
 ```bash
 cd ui
-npm install
+npm ci
 npm run dev
 ```
 
@@ -97,6 +97,9 @@ The dev server starts at **http://localhost:5173** with selectable editor, viewe
 Viewer scenarios have their own definitions/instances rather than previewing the current editor graph.
 
 ## Engine Usage
+
+The Java engine is shown below. The Python engine has the same operations with snake_case names; install it
+with `pip install apitomy-flow` and see its [README](engine-python/README.md) for a complete example.
 
 ```java
 // Create executors for your action types
@@ -140,6 +143,7 @@ engine-java/              Java workflow engine library
   src/main/java/io/apitomy/flow/
     model/               Workflow, WorkflowNode, WorkflowEdge, WorkflowInstance, HumanTaskInfo, ReceiveEventInfo
     engine/              WorkflowEngine, ConditionEvaluator, JsonNodeELResolver
+    changeset/           ChangeSets, ContentRevision (AI-assisted editing support)
     spi/                 NodeExecutor, WorkflowEventListener, WorkflowErrorHandler
     validation/          WorkflowShape preflight and WorkflowValidator
 engine-python/            Python engine (apitomy-flow), test-only TCK adapter, examples

@@ -42,7 +42,16 @@ const revision = computeContentRevision(workflow); // "sha256:3f1c..."
 ```
 
 In Java, use `io.apitomy.flow.changeset.ContentRevision.of(workflow)`, which accepts either a `Workflow`
-model or a Jackson `JsonNode`. Both implementations are verified by `conformance/content-revision.json`.
+model or a Jackson `JsonNode`. The two overloads can disagree: the `Workflow` overload omits null properties,
+while a tree from `valueToTree(workflow)` keeps them as `null` and hashes differently. Hash the same JSON
+document you send to the editor. In Python, install the `document-tools` extra
+(`pip install "apitomy-flow[document-tools]"`) and pass the workflow's JSON form, a `dict`:
+
+```python
+--8<-- "engine-python/examples/document_tools_usage.py:revision"
+```
+
+All three implementations are verified by `conformance/content-revision.json`.
 
 ## Change sets
 
@@ -77,6 +86,8 @@ the workflow unchanged.
 - `unset` lists top-level config keys (for `updateNode`) or edge fields (for `updateEdge`) to remove, for
   example `timeout` or `condition`. It is applied after `patch`; a key in both is `malformed`.
 - `null` in a patch is stored as a value. It does not remove the key; use `unset` for that.
+- Required edge fields (`id`, `source`, `target`, `priority`, `isDefault`) cannot be unset; trying is
+  `malformed`.
 
 Removing one entry from a nested mapping means resending the whole mapping. To drop input `foo` from an
 action node whose inputs are `foo` and `bar`:
@@ -92,7 +103,9 @@ const dropFoo: ChangeSet = {
 
 ### Errors
 
-Failures are returned, never thrown, as `{ code, opIndex?, reason }`. `reason` is human-readable; `code`
+Failures are returned, never thrown, as `{ code, opIndex?, reason }`. The one exception: the pure
+`applyChangeSet` functions throw if a change set contains a value that cannot be structured-cloned, such as
+a function; the editor handle catches this and returns `malformed`. `reason` is human-readable; `code`
 is stable and suitable for mapping to agent prompt hints.
 
 | Code | Meaning |
@@ -117,6 +130,14 @@ In Java, `io.apitomy.flow.changeset.ChangeSets.apply(workflow, changeSet)` and
 `ChangeSets.applyChecked(workflow, changeSet)` take Jackson `JsonNode`s and return a sealed
 `ChangeSetResult` (`Applied(workflow)` or `Rejected(error)`) with the same semantics and error codes. Both
 implementations are verified by `conformance/changesets.json`. Java does not place positionless nodes.
+
+Python's `apitomy_flow.document_tools` provides `apply_changeset` and `apply_changeset_checked` with the same
+semantics and error codes. They take and return plain JSON dictionaries; a `ChangeSetResult` has either a
+`document` or an `error`. Like Java, Python does not place positionless nodes.
+
+```python
+--8<-- "engine-python/examples/document_tools_usage.py:changeset"
+```
 
 ## The editor handle
 

@@ -1,31 +1,52 @@
 # Engine Usage
 
-The `WorkflowEngine` is a stateless Java class with synchronous calls and support for asynchronous work.
+`WorkflowEngine` is a stateless class, in Java and in Python, with synchronous calls and support for
+asynchronous work. Python method and field names are the snake_case forms of the Java names
+(`startWorkflow` → `start_workflow`, `activeBranches` → `active_branches`); the
+[Python Engine](python-engine.md#java-and-python-names) page lists every difference.
 State-changing calls return snapshots without mutating the input; read-only calls return info or values.
-Some no-op paths return the same snapshot. See [current branch contracts](current-contracts.md).
+Some no-op paths return the same snapshot. See [current contracts](current-contracts.md).
 
 ## Creating the Engine
 
-```java
-WorkflowEngine engine = new WorkflowEngine(
-    NodeExecutorProvider.fromList(executor1, executor2),  // NodeExecutorProvider
-    List.of(listener1, listener2),                        // WorkflowEventListener implementations
-    myErrorHandler                                        // WorkflowErrorHandler (optional, defaults to fail-on-error)
-);
-```
+=== "Java"
+
+    ```java
+    WorkflowEngine engine = new WorkflowEngine(
+        NodeExecutorProvider.fromList(executor1, executor2),  // NodeExecutorProvider
+        List.of(listener1, listener2),                        // WorkflowEventListener implementations
+        myErrorHandler                                        // WorkflowErrorHandler (optional, defaults to fail-on-error)
+    );
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:create"
+    ```
 
 `NodeExecutorProvider` is a functional interface: implement custom lookup (e.g. a service registry), or
-use `fromList`. All dependencies are passed via constructor — no CDI or service discovery.
+use `fromList`. In Python, use `ExecutorProvider.from_list`, or subclass `ExecutorProvider` and override
+`get_executor`. All dependencies are passed via constructor — no CDI or service discovery. The Python
+constructor also takes an optional keyword-only `clock` for deterministic tests.
 
 ## Starting a Workflow
 
-```java
-// With auto-generated UUID
-WorkflowInstance instance = engine.startWorkflow(definition, initialContext);
+=== "Java"
 
-// With caller-provided ID
-WorkflowInstance instance = engine.startWorkflow(definition, initialContext, "my-id-123");
-```
+    ```java
+    // With auto-generated UUID
+    WorkflowInstance instance = engine.startWorkflow(definition, initialContext);
+
+    // With caller-provided ID
+    WorkflowInstance instance = engine.startWorkflow(definition, initialContext, "my-id-123");
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:start"
+    ```
 
 `startWorkflow` does the following:
 
@@ -41,14 +62,23 @@ The returned instance is in `WAITING` (all remaining branches parked, including 
 
 ## Completing a Waiting Node
 
-```java
-NodeResult result = new NodeResult(NodeResultStatus.COMPLETED,
-    Map.of("approved", true, "comment", "Looks good"));
+=== "Java"
 
-WorkflowInstance updated = engine.completeCurrentNode(definition, instance, result);
-```
+    ```java
+    NodeResult result = new NodeResult(NodeResultStatus.COMPLETED,
+        Map.of("approved", true, "comment", "Looks good"));
 
-- Throws `IllegalStateException` if the instance is not `WAITING` or has no single current node
+    WorkflowInstance updated = engine.completeCurrentNode(definition, instance, result);
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:complete"
+    ```
+
+- Throws `IllegalStateException` (Python: `WorkflowStateError`) if the instance is not `WAITING` or has no
+  single current node
 - Merges the result's output into the workflow context
 - Evaluates outgoing edges and chains through action nodes until the next wait or end
 
@@ -60,18 +90,34 @@ remain presentation metadata rather than submission validation.
 
 ## Cancelling a Workflow
 
-```java
-WorkflowInstance cancelled = engine.cancelWorkflow(definition, instance);
-```
+=== "Java"
+
+    ```java
+    WorkflowInstance cancelled = engine.cancelWorkflow(definition, instance);
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:cancel"
+    ```
 
 - Sets status to `CANCELLED` and fires `onWorkflowCancelled`
 - No-op if the instance is already in a terminal state (`COMPLETED`, `FAILED`, `CANCELLED`)
 
 ## Checking Event Correlation
 
-```java
-boolean matches = engine.matchesEvent(definition, instance, eventPayload);
-```
+=== "Java"
+
+    ```java
+    boolean matches = engine.matchesEvent(definition, instance, eventPayload);
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/event_correlation.py:matches-any"
+    ```
 
 See [Event Correlation](event-correlation.md) for details.
 
@@ -85,21 +131,29 @@ The driver continues runnable siblings before returning `WAITING`. Use this bran
 3. **Handle** — perform the external work (present a task inbox, listen for events, schedule a timer)
 4. **Resume** — call `completeNode(workflow, latestInstance, nodeId, result)` with the outcome
 
-```java
-WorkflowInstance instance = engine.startWorkflow(workflow, inputs);
+=== "Java"
 
-if (instance.status() == InstanceStatus.WAITING) {
-    for (ActiveBranch branch : instance.activeBranches()) {
-        String nodeId = branch.nodeId();
-        HumanTaskInfo task = engine.getHumanTaskInfo(workflow, instance, nodeId);
-        ReceiveEventInfo event = engine.getReceiveEventInfo(workflow, instance, nodeId);
-        WaitInfo wait = engine.getWaitInfo(workflow, instance, nodeId);
-        ActionInfo action = engine.getActionInfo(workflow, instance, nodeId);
-        // For this node, dispatch the applicable task/event/timer/action integration.
-        // Store nodeId with the work item; persist state before durable dispatch.
+    ```java
+    WorkflowInstance instance = engine.startWorkflow(workflow, inputs);
+
+    if (instance.status() == InstanceStatus.WAITING) {
+        for (ActiveBranch branch : instance.activeBranches()) {
+            String nodeId = branch.nodeId();
+            HumanTaskInfo task = engine.getHumanTaskInfo(workflow, instance, nodeId);
+            ReceiveEventInfo event = engine.getReceiveEventInfo(workflow, instance, nodeId);
+            WaitInfo wait = engine.getWaitInfo(workflow, instance, nodeId);
+            ActionInfo action = engine.getActionInfo(workflow, instance, nodeId);
+            // For this node, dispatch the applicable task/event/timer/action integration.
+            // Store nodeId with the work item; persist state before durable dispatch.
+        }
     }
-}
-```
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:wait-states"
+    ```
 
 The host persists the returned instance, schedules timers, manages subscriptions and serializes delivery
 against the latest saved state. Use durable dispatch/idempotency for external side effects; callbacks and
@@ -109,40 +163,70 @@ completion IDs provide no exactly-once guarantee. See [compatibility](current-co
 
 An executor may dispatch external work and return:
 
-```java
-return new NodeResult(NodeResultStatus.PENDING, Map.of("jobId", jobId));
-```
+=== "Java"
+
+    ```java
+    return new NodeResult(NodeResultStatus.PENDING, Map.of("jobId", jobId));
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:pending"
+    ```
 
 Partial output is mapped/merged immediately; the history entry stays open and no `onNodeCompleted` fires.
 The host later supplies `COMPLETED` or `FAILED` through `completeNode`. A `PENDING` completion re-parks the
 node and may merge further partial output. Required ACTION outputs are checked on the final result itself;
 an earlier partial value in context does not satisfy a missing required field in that result.
 
-`getActionInfo(workflow, instance, nodeId)` returns `nodeId`, `nodeName`, `actionType`, resolved `inputs`,
-and `expectedOutputs` for an active parked action, or null otherwise. Info reads do not execute the action.
-Input resolution failures in action/human info reads throw `WorkflowError` rather than applying recovery.
+`getActionInfo(workflow, instance, nodeId)` returns `nodeId`, `nodeName`, `actionType`, resolved `inputs`, and
+`expectedOutputs` for an active parked action, or null otherwise. In Python, `get_action_info` returns
+`node_id`, `node_name`, `action_type`, `resolved_inputs` and `expected_outputs`. Info reads do not execute the
+action. Input resolution failures in action/human info reads throw `WorkflowError` rather than applying
+recovery.
 
-The overloads without `nodeId` use the single current node, or the first eligible branch in
-`activeBranches` order when multiple branches are parked. They do not enumerate all work. The corresponding
-`matchesEvent` convenience overload means “any parked receiver matches”; it does not identify the node
-to finish.
+The overloads without `nodeId` (Python: calls without `node_id`) use the single current node, or the first
+eligible branch in `activeBranches` order when multiple branches are parked. They do not enumerate all work.
+The corresponding `matchesEvent` convenience overload means “any parked receiver matches”; it does not
+identify the node to finish.
 
 ## Resolving Expressions
 
-```java
-Object value = engine.resolveExpression("context.creditScore", instance.context());
-```
+=== "Java"
 
-Evaluates Jakarta EL against workflow context and returns the resolved value. This is useful for resolving
-human-task display values. Nested map access and Jackson `JsonNode` navigation are supported.
+    ```java
+    Object value = engine.resolveExpression("context.creditScore", instance.context());
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:resolve"
+    ```
+
+Evaluates an expression against workflow context and returns the resolved value. This is useful for resolving
+human-task display values. Java evaluates Jakarta EL and also navigates Jackson `JsonNode` values; Python
+evaluates the [EL subset](python-engine.md#expression-dialect) over mappings and lists and raises
+`ExpressionError` (from `apitomy_flow.expressions`) when an expression cannot be parsed or evaluated.
 
 ## Getting Human Task Info
 
-```java
-HumanTaskInfo info = engine.getHumanTaskInfo(definition, instance);
-```
+=== "Java"
 
-Returns `HumanTaskInfo` for an eligible parked human-task node, null otherwise. The record contains:
+    ```java
+    HumanTaskInfo info = engine.getHumanTaskInfo(definition, instance);
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:task-info"
+    ```
+
+Returns `HumanTaskInfo` for an eligible parked human-task node, null (Python: `None`) otherwise. The record
+contains the fields below; Python spells them in snake_case (`node_id`, `node_name`, ...) and returns
+`outputs` as a tuple.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -183,7 +267,7 @@ anything omitted. Hosts (such as Axiom) use this metadata to render the runtime 
 | `label` | no | human-readable field label | `name` |
 | `description` | no | help/hint text shown under the field | none |
 | `widget` | no | rendering hint: `text`/`textarea`/`select` (string types only) | inferred from `type` |
-| `defaultValue` | no | pre-filled value | none |
+| `defaultValue` | no | pre-filled value (Python attribute: `default_value`) | none |
 | `options` | no | `List<OutputOption>` (`label`, `value`) — choices for `widget: select` | none |
 
 **Default widget inference** (when `widget` is omitted): `string` → `text`, `number` → `number`,
@@ -196,11 +280,21 @@ human answers against the declared outputs — hosts remain responsible for vali
 
 ## Getting Receive Event Info
 
-```java
-ReceiveEventInfo info = engine.getReceiveEventInfo(definition, instance);
-```
+=== "Java"
 
-Returns `ReceiveEventInfo` for an eligible parked receiver, null otherwise. The record contains:
+    ```java
+    ReceiveEventInfo info = engine.getReceiveEventInfo(definition, instance);
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/event_correlation.py:info"
+    ```
+
+Returns `ReceiveEventInfo` for an eligible parked receiver, null otherwise. The record contains the fields
+below (Python: `node_id`, `event_type`, `match_expressions`, ... as for human tasks), plus `lookback` and
+`subscriptionKey`, described in [Event Correlation](event-correlation.md):
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -209,7 +303,7 @@ Returns `ReceiveEventInfo` for an eligible parked receiver, null otherwise. The 
 | `eventType` | String | The event type this node is waiting for |
 | `matchExpressions` | List<String> | Raw EL expressions used for event correlation |
 | `outputMappings` | List<EventOutputMapping> | Optional expressions mapping the event into context |
-| `timeout` | Duration | Configured timeout to schedule, or null when the node waits indefinitely |
+| `timeout` | Duration | Configured timeout to schedule, or null when the node waits indefinitely. Python has its own `Duration` type with nanosecond precision |
 
 Use `eventType` to index waiting instances and avoid checking unrelated instances when an event arrives.
 
@@ -218,9 +312,17 @@ Use `eventType` to index waiting instances and avoid checking unrelated instance
 When `ReceiveEventInfo.timeout()` is non-null, the host stores and fires a timer for that node. When it
 fires, call:
 
-```java
-WorkflowInstance next = engine.onReceiveEventTimeout(definition, instance, nodeId);
-```
+=== "Java"
+
+    ```java
+    WorkflowInstance next = engine.onReceiveEventTimeout(definition, instance, nodeId);
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/event_correlation.py:timeout"
+    ```
 
 The engine completes the parked node without merging any event output and follows the node's timeout
 edge (`isTimeout: true`). Timers race with event delivery, so the call is a no-op (the same instance is
@@ -228,13 +330,21 @@ returned) when the instance is not `WAITING` or the node is not a currently park
 for example because the event was already delivered. Inside loops only the current open activation can
 time out; a stale timer from an earlier pass is a no-op unless the branch is parked at the node again,
 so hosts should cancel or version their timers per activation. Calling it for a parked node that has no
-timeout edge throws `IllegalStateException`.
+timeout edge throws `IllegalStateException` (Python: `WorkflowStateError`).
 
 ## Getting Wait Info
 
-```java
-WaitInfo info = engine.getWaitInfo(definition, instance);
-```
+=== "Java"
+
+    ```java
+    WaitInfo info = engine.getWaitInfo(definition, instance);
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:wait-info"
+    ```
 
 Returns `WaitInfo` for an eligible parked wait node, null otherwise. The record contains:
 
@@ -262,11 +372,19 @@ every branch. `advance` progresses all runnable branches; the instance stays `RU
 can still make progress and `WAITING` when every remaining branch is parked on a human task, received
 event, or wait node.
 
-```java
-WorkflowInstance instance = engine.startWorkflow(workflow, context);
-// After a fork, more than one branch may be active at once.
-List<ActiveBranch> active = instance.activeBranches();
-```
+=== "Java"
+
+    ```java
+    WorkflowInstance instance = engine.startWorkflow(workflow, context);
+    // After a fork, more than one branch may be active at once.
+    List<ActiveBranch> active = instance.activeBranches();
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:parallel"
+    ```
 
 Key semantics:
 
@@ -280,10 +398,18 @@ Key semantics:
 
 Resume a specific parked branch by node id — sibling branches keep waiting:
 
-```java
-// Complete one waiting human-task/event/wait branch, addressed by node id:
-WorkflowInstance next = engine.completeNode(workflow, instance, "notify-team", result);
-```
+=== "Java"
+
+    ```java
+    // Complete one waiting human-task/event/wait branch, addressed by node id:
+    WorkflowInstance next = engine.completeNode(workflow, instance, "notify-team", result);
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:parallel-complete"
+    ```
 
 `completeCurrentNode` remains available and delegates to `completeNode` for the single-branch case.
 `getActionInfo`, `getHumanTaskInfo`, `getReceiveEventInfo`, `getWaitInfo`, and `matchesEvent` accept a
@@ -295,6 +421,10 @@ Execution snapshots own acyclic JSON-like payloads: nested maps and lists are re
 and Jackson trees are detached on ingress and read. Mutating an original input collection or a tree read
 from the snapshot cannot change its JSON state. Already-owned collections may be shared internally.
 
+In Python, nested JSON is held in read-only snapshots (`OwnedMap`, `OwnedList` in `apitomy_flow.snapshots`);
+`thaw` converts one back to plain `dict`s and `list`s, and `dump_instance` and `instance_to_dict` produce
+plain JSON.
+
 Opaque Java objects (including non-JSON extension values) remain host-owned references and must stay
 immutable. Cyclic object graphs are outside this contract. The same ownership applies to definitions,
 history payloads, result values, and typed config adapters; it is not a general-purpose object freezer.
@@ -302,14 +432,22 @@ history payloads, result values, and typed config adapters; it is not a general-
 State-changing calls preserve the input snapshot. Terminal cancellation and some parked retry paths can
 return the input object itself, so do not rely on fresh identity:
 
-```java
-WorkflowInstance waiting = engine.startWorkflow(definition, context);
-WorkflowInstance completed = engine.completeCurrentNode(definition, waiting, result);
+=== "Java"
 
-// 'waiting' is unchanged
-assert waiting.status() == InstanceStatus.WAITING;
-assert completed.status() == InstanceStatus.COMPLETED;
-```
+    ```java
+    WorkflowInstance waiting = engine.startWorkflow(definition, context);
+    WorkflowInstance completed = engine.completeCurrentNode(definition, waiting, result);
+
+    // 'waiting' is unchanged
+    assert waiting.status() == InstanceStatus.WAITING;
+    assert completed.status() == InstanceStatus.COMPLETED;
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:immutability"
+    ```
 
 ## Threading
 

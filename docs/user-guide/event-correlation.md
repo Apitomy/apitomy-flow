@@ -1,7 +1,8 @@
 # Event Correlation
 
 The host finds candidate instances when an external event arrives, then uses the stateless engine to
-test correlation and deliver the event to the chosen branch.
+test correlation and deliver the event to the chosen branch. Both engines work the same way; Python names
+are snake_case and the node ID is a keyword argument: `matches_event(workflow, instance, event, node_id=...)`.
 
 ## How It Works
 
@@ -12,9 +13,17 @@ test correlation and deliver the event to the chosen branch.
 
 ## matchesEvent
 
-```java
-boolean matches = engine.matchesEvent(definition, instance, nodeId, eventPayload);
-```
+=== "Java"
+
+    ```java
+    boolean matches = engine.matchesEvent(definition, instance, nodeId, eventPayload);
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/event_correlation.py:matches"
+    ```
 
 Returns `true` if all three conditions are met:
 
@@ -35,12 +44,20 @@ single cursor. A true result does not tell you which branch to complete. Matchin
 mappings, and parsed lookback for a parked receiver. Index by event type to avoid loading every waiting instance. The overload
 without a node ID returns the current or first eligible receiver, not the full set.
 
-```java
-ReceiveEventInfo info = engine.getReceiveEventInfo(definition, instance);
-// info.eventType()   → "pr-merged"
-// info.matchExpressions() → ["event.repository == context.repository", ...]
-// info.lookback()    → EventLookback[mode=DURATION, duration=PT10M]
-```
+=== "Java"
+
+    ```java
+    ReceiveEventInfo info = engine.getReceiveEventInfo(definition, instance);
+    // info.eventType()   → "pr-merged"
+    // info.matchExpressions() → ["event.repository == context.repository", ...]
+    // info.lookback()    → EventLookback[mode=DURATION, duration=PT10M]
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/event_correlation.py:info"
+    ```
 
 ## Receive-Event Node Config
 
@@ -62,7 +79,8 @@ the event before checking expressions.
 
 ### match
 
-Optional Jakarta EL expressions that must all evaluate to boolean `true` (AND semantics). Two root
+Optional EL expressions that must all evaluate to boolean `true` (AND semantics). Java evaluates
+Jakarta EL; Python evaluates the [EL subset](python-engine.md#expression-dialect). Two root
 variables are available:
 
 | Variable | Description |
@@ -85,7 +103,8 @@ edge marked `"isTimeout": true`; that edge is the path taken when no matching ev
 
 Normal edge selection ignores timeout edges, so a node with one normal edge and one timeout edge is not a
 parallel fork. The host reads `ReceiveEventInfo.timeout()`, schedules a timer, and calls
-`engine.onReceiveEventTimeout(workflow, instance, nodeId)` when it fires. A timeout for a node that is no
+`engine.onReceiveEventTimeout(workflow, instance, nodeId)` when it fires (Python:
+`engine.on_receive_event_timeout(workflow, instance, node_id)`). A timeout for a node that is no
 longer parked is a no-op. Validation codes: `INVALID_RECEIVE_EVENT_TIMEOUT`, `MISSING_TIMEOUT_EDGE`,
 `MULTIPLE_TIMEOUT_EDGES`, `MISSING_EVENT_EDGE`, `INVALID_TIMEOUT_EDGE` (errors) and
 `TIMEOUT_EDGE_WITH_CONDITION` (warning). In the editor, set **Timeout** on the node and connect its bottom
@@ -102,10 +121,11 @@ event that arrived *before* the branch parked can still be delivered:
 | `none` | Only events delivered after the node parks |
 | ISO-8601 duration, e.g. `PT10M` | Events newer than *now minus duration*, still limited to the instance start |
 
-Durations must be positive and use the `java.time.Duration` form (`PnDTnHnMnS`). Other values are
-rejected with `INVALID_LOOKBACK`. Flow does not store events; running the look-back is the host's job.
-`ReceiveEventInfo.lookback()` returns the parsed `EventLookback` (a `Mode` of `RUN_START`, `NONE`, or
-`DURATION`, plus the `Duration` for the last mode), so hosts do not have to parse the value again.
+Durations must be positive and use the ISO 8601 day-time form `PnDTnHnMnS` (the form Java's
+`java.time.Duration` parses). Other values are rejected with `INVALID_LOOKBACK`. Flow does not store events;
+running the look-back is the host's job. `ReceiveEventInfo.lookback()` returns the parsed `EventLookback` (a
+`Mode` of `RUN_START`, `NONE`, or `DURATION`, plus the `Duration` for the last mode), so hosts do not have to
+parse the value again. In Python, `info.lookback` has a `mode` (`LookbackMode`) and a `duration`.
 
 ### correlationKey
 
@@ -125,8 +145,8 @@ candidate.
 
 | Field | Evaluated against | Description |
 |-------|-------------------|-------------|
-| `subscriptionKey` | `context` | Evaluated when the node is parked; exposed as `ReceiveEventInfo.subscriptionKey()` |
-| `eventKey` | `event` | Evaluated against the incoming event; see `WorkflowEngine.evaluateEventKey(...)` |
+| `subscriptionKey` | `context` | Evaluated when the node is parked; exposed as `ReceiveEventInfo.subscriptionKey()` (Python: `subscription_key`) |
+| `eventKey` | `event` | Evaluated against the incoming event; see `WorkflowEngine.evaluateEventKey(...)` (Python: `evaluate_event_key`) |
 
 Both expressions are required when `correlationKey` is present, and both must be valid EL. Each is a
 single expression; build composite keys with EL string concatenation, for example
@@ -134,13 +154,22 @@ single expression; build composite keys with EL string concatenation, for exampl
 
 When a key is configured, `matchesEvent` requires the subscription key to be non-null and equal to the
 event key. `match` expressions still apply as an additional filter. Nodes without a `correlationKey`
-behave exactly as before, and `subscriptionKey()` / `evaluateEventKey(...)` return `null` for them.
+behave exactly as before, and `subscriptionKey()` / `evaluateEventKey(...)` return `null` (Python: `None`)
+for them.
 
-```java
-ReceiveEventInfo info = engine.getReceiveEventInfo(definition, instance, nodeId);
-String subscriptionKey = info.subscriptionKey();          // store in an indexed column
-String eventKey = engine.evaluateEventKey(definition, nodeId, event);  // look up waiting runs
-```
+=== "Java"
+
+    ```java
+    ReceiveEventInfo info = engine.getReceiveEventInfo(definition, instance, nodeId);
+    String subscriptionKey = info.subscriptionKey();          // store in an indexed column
+    String eventKey = engine.evaluateEventKey(definition, nodeId, event);  // look up waiting runs
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/event_correlation.py:correlation-key"
+    ```
 
 ## Expression Examples
 
@@ -153,9 +182,10 @@ event.action == 'closed' && event.pull_request.merged == true
 
 Dot notation navigates nested maps: `event.pull_request.number` reads the number inside `pull_request`.
 
-EL navigation supports nested Jackson `JsonNode` values as well as maps/lists. The public event parameter
-is still `Map<String, Object>`; convert a root `readTree` result to a map or place its fields/trees inside
-that map. A root `JsonNode` cannot be passed directly to `matchesEvent`.
+In Java, EL navigation supports nested Jackson `JsonNode` values as well as maps/lists. The public event
+parameter is still `Map<String, Object>`; convert a root `readTree` result to a map or place its fields/trees
+inside that map. A root `JsonNode` cannot be passed directly to `matchesEvent`. In Python, pass the event as
+a mapping, for example the result of `json.loads`.
 
 ## Complete Example
 
@@ -181,33 +211,41 @@ The receive-event node config:
 
 ### Correlation Flow
 
-```java
-// An event arrives from GitHub
-Map<String, Object> event = Map.of(
-    "type", "pr-merged",
-    "repository", "apitomy/axiom",
-    "pull_request", Map.of("number", 42)
-);
+=== "Java"
 
-// Check all waiting instances
-for (WorkflowInstance instance : waitingInstances) {
-    Workflow definition = getDefinition(instance.workflowId());
+    ```java
+    // An event arrives from GitHub
+    Map<String, Object> event = Map.of(
+        "type", "pr-merged",
+        "repository", "apitomy/axiom",
+        "pull_request", Map.of("number", 42)
+    );
 
-    for (ActiveBranch branch : instance.activeBranches()) {
-        if (engine.matchesEvent(definition, instance, branch.nodeId(), event)) {
-            NodeResult result = new NodeResult(NodeResultStatus.COMPLETED, event);
-            WorkflowInstance updated = engine.completeNode(definition, instance, branch.nodeId(), result);
-            save(updated);
-            break; // This host policy delivers to the first matching receiver only.
+    // Check all waiting instances
+    for (WorkflowInstance instance : waitingInstances) {
+        Workflow definition = getDefinition(instance.workflowId());
+
+        for (ActiveBranch branch : instance.activeBranches()) {
+            if (engine.matchesEvent(definition, instance, branch.nodeId(), event)) {
+                NodeResult result = new NodeResult(NodeResultStatus.COMPLETED, event);
+                WorkflowInstance updated = engine.completeNode(definition, instance, branch.nodeId(), result);
+                save(updated);
+                break; // This host policy delivers to the first matching receiver only.
+            }
         }
     }
-}
-```
+    ```
 
-`getDefinition` and `save` are host operations in this sketch. Load/update under the host's concurrency
-policy, persist the returned snapshot, and deduplicate delivery. To fan out to more than one receiver,
-re-check each candidate against the latest returned state; one completion may terminate the instance.
-The engine does not provide an event bus or exactly-once completion.
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/event_correlation.py:flow"
+    ```
+
+`getDefinition` and `save` (Python: `get_definition` and `save`) are host operations in this sketch.
+Load/update under the host's concurrency policy, persist the returned snapshot, and deduplicate delivery. To
+fan out to more than one receiver, re-check each candidate against the latest returned state; one completion
+may terminate the instance. The engine does not provide an event bus or exactly-once completion.
 
 ## Event output mappings
 
@@ -228,7 +266,8 @@ the node still completes and routes normally.
 ```
 
 All mappings see the same pre-merge `context` and incoming `event`; a mapping cannot read another
-mapping's newly written key. `ReceiveEventInfo.outputMappings()` exposes the declarations. A mapping
+mapping's newly written key. `ReceiveEventInfo.outputMappings()` (Python: `output_mappings`) exposes the
+declarations. A mapping
 exception enters structured `OUTPUT_MAPPING` recovery without merging a partial result; RETRY leaves the
 receiver parked for another delivery. Shared [executable fixtures](../developer-guide/documentation-checks.md)
 cover mappings and serialized parallel resumes.

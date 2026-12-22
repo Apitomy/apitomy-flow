@@ -20,12 +20,13 @@ still reach legacy handlers with their result and a null exception. Newly diagno
 and malformed-result failures supply a `WorkflowError` through the existing exception parameter.
 Handlers needing all identities can override `handleError` (or extend `DefaultErrorHandler` and override it).
 
-`FAIL` preserves the diagnostic in the existing string `WorkflowInstance.failureReason`; no JSON field
-names or result/resolution record shapes change. `onWorkflowFailed` receives the structured error. A
-throwing or malformed handler fails once with phase `ERROR_HANDLER`, retaining the handler exception as
-cause and the original `WorkflowError` as a suppressed exception; both appear in the failure reason.
-Failure text is for operators, not a stable parser format. Expressions, exception messages, and explicit
-FAILED output diagnostics can contain host data; apply the host's normal access and retention policies.
+`FAIL` preserves the diagnostic in the existing string `WorkflowInstance.failureReason`; no JSON field names
+or result/resolution record shapes change. `onWorkflowFailed` receives the structured error, or null for
+engine limits such as an exhausted driver budget. A throwing or malformed handler fails once with phase
+`ERROR_HANDLER`, retaining the handler exception as cause and the original `WorkflowError` as a suppressed
+exception; both appear in the failure reason. Failure text is for operators, not a stable parser format.
+Expressions, exception messages, and explicit FAILED output diagnostics can contain host data; apply the
+host's normal access and retention policies.
 
 ## Input policy and recovery
 

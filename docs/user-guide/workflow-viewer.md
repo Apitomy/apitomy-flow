@@ -149,7 +149,7 @@ When `actionTypes` is set, Action nodes use the `icon` and `color` of their Acti
 as in the editor. Share one catalog between the two components:
 
 ```tsx
-import { type ActionTypeDescriptor } from '@apitomy/flow-ui';
+import { WorkflowEditor, type ActionTypeDescriptor } from '@apitomy/flow-ui';
 import { EnvelopeIcon, SlackIcon } from '@patternfly/react-icons';
 
 const actionTypes: ActionTypeDescriptor[] = [

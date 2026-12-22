@@ -31,10 +31,10 @@ See the [README](README.md) for prerequisites and setup instructions.
 ./build.sh
 
 # Engine only
-cd engine-java && mvn clean install
+cd engine-java && ./mvnw clean install
 
 # UI only
-cd ui && npm install && npm run lint && npm test && npm run build
+cd ui && npm ci && npm run lint && npm test && npm run build
 
 # UI dev server
 cd ui && npm run dev
@@ -55,11 +55,11 @@ Publishing credentials are never needed to build or test. See
 
 - Java 21, pure library (no framework dependencies)
 - Follow existing code patterns (records, immutable state)
-- Run `mvn test` before committing
+- Run `./mvnw test` before committing
 
 ### UI (React/TypeScript)
 
-- React 19, TypeScript 5.9 with strict mode
+- React 19, TypeScript 6 with strict mode
 - Named exports, `function` declarations (not arrow-const)
 - Plain CSS with PatternFly CSS variables
 - Run `npm run lint` and `npm test` before committing
@@ -70,6 +70,8 @@ Publishing credentials are never needed to build or test. See
 - Public APIs have docstrings and explicit type annotations; methods use snake_case, local variables
   camelCase.
 - Run `ruff check`, `mypy` and `pytest` (commands above) before committing.
+- Python code samples in the documentation are included from `engine-python/examples/` and run by the tests;
+  change the example file, not the page (see the documentation checks guide).
 
 ### Engine behavior and the shared conformance kit (TCK)
 
@@ -98,7 +100,8 @@ uv run --project tools/tck python -m flow_tck run --adapter java --adapter pytho
 
 ## Pull Request Process
 
-1. **Ensure all CI checks pass** (engine build + test, UI lint + build + test)
+1. **Ensure all CI checks pass** (engine build + test, UI lint + build + test, UI browser tests, Python
+   lint + type + test, and the TCK)
 2. **Keep PRs focused** on a single feature or bug fix
 3. **Include a clear description** of what the PR does and why
 4. **Reference related issues** in your PR description (e.g., "Fixes #123")

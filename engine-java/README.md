@@ -4,8 +4,9 @@ A lightweight, stateless workflow engine library for Java. Define workflows as g
 nodes and conditional edges, then execute them with pluggable action handlers, error strategies,
 and event listeners.
 
-This README describes this branch's source, including pending C1–C14 changes; it is not a release
-announcement. See [current contracts](../docs/user-guide/current-contracts.md) before choosing an artifact.
+The engine is published to Maven Central as `io.apitomy:apitomy-flow-engine`. A Python engine with the same
+behavior is published to PyPI as `apitomy-flow`. See [current
+contracts](../docs/user-guide/current-contracts.md) for compatibility.
 
 ## Features
 

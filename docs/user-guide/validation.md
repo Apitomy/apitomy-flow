@@ -1,7 +1,8 @@
 # Validation
 
-The engine provides a `WorkflowValidator` that checks workflow definitions for structural and
-semantic problems before execution. TypeScript implements corresponding browser checks with intentional
+The Java engine provides a `WorkflowValidator`, and the Python engine the `apitomy_flow.validation`
+functions, that check workflow definitions for structural and semantic problems before execution. Both
+report the same problem codes. TypeScript implements corresponding browser checks with intentional
 expression/duration differences. Neither a manual rule count nor schema validity proves executability.
 
 ## Authoritative sources
@@ -10,10 +11,13 @@ Inspect these paths at the same revision as the artifacts you run:
 
 - Java: `engine-java/src/main/java/io/apitomy/flow/validation/WorkflowShape.java`, `WorkflowValidator.java`,
   and `engine-java/src/main/java/io/apitomy/flow/engine/ParallelRegions.java`.
+- Python: `engine-python/src/apitomy_flow/validation/shape.py`, `semantic.py`, and
+  `engine-python/src/apitomy_flow/topology.py`.
 - Browser: `ui/src/validation/workflowShape.ts`, `validateWorkflow.ts`, and
   `ui/src/simulation/parallelRegions.ts`.
 - Executable shared expectations: `conformance/validation.json`, `config-invalid-v1.json`,
-  `parallel-topology.json`, and `expressions.json`.
+  `parallel-topology.json`, and `expressions.json`, plus the validation cases of the
+  [conformance TCK](../developer-guide/conformance-tck.md), which all three implementations run.
 
 The [repository](https://github.com/Apitomy/apitomy-flow) is the source authority; select the relevant
 branch/tag when browsing it. [Documentation checks](../developer-guide/documentation-checks.md) execute
@@ -31,6 +35,15 @@ List<ValidationProblem> problems = validator.validate(workflow);
 boolean hasErrors = validator.hasErrors(problems);
 ```
 
+### Python
+
+```python
+--8<-- "engine-python/examples/validating_workflows.py:usage"
+```
+
+`validate_document` runs the shape preflight on raw JSON first and returns those problems without decoding;
+`validate_workflow` checks an already decoded `Workflow`. Neither raises for an invalid definition.
+
 ### TypeScript
 
 ```typescript
@@ -39,7 +52,7 @@ import { parseWorkflow } from '@apitomy/flow-ui';
 const { workflow, problems, error } = parseWorkflow(jsonText);
 const hasErrors = problems.some(p => p.severity === 'error');
 if (workflow && !error && !hasErrors) {
-    // Accepted and normalized for browser use; Java start still validates before execution.
+    // Accepted and normalized for browser use; engine start still validates before execution.
 }
 ```
 
@@ -53,10 +66,10 @@ the Java class or a callable built-in validator.
 | Severity | Meaning |
 |----------|---------|
 | **ERROR** | Definition rejected at this validation boundary; fix before importing/starting |
-| **WARNING** | Advisory; may still fail at runtime or require Java validation |
+| **WARNING** | Advisory; may still fail at runtime or require engine validation |
 
-`startWorkflow` automatically validates the definition and rejects workflows with ERROR-level
-problems.
+`startWorkflow` (Python: `start_workflow`) automatically validates the definition and rejects workflows with
+ERROR-level problems.
 
 ## Validation Rules
 
@@ -143,7 +156,7 @@ Some codes in later tables can therefore be errors for malformed types and warni
 | `INVALID_EVENT_TYPE_VALUE` | Receive-event node `eventType` is not a non-blank string |
 | `AUTOMATED_CYCLE` | Cycle containing only action nodes (could cause infinite execution) |
 | `MISSING_START_INPUTS` | Start node has no inputs defined |
-| `INVALID_INPUT_DEFINITION` | Start node input entry is missing a name |
+| `INVALID_INPUT_DEFINITION` | Start node input entry has a blank name (an absent or non-string name is a shape ERROR) |
 | `DUPLICATE_INPUT_NAME` | Start node has multiple inputs with the same name |
 | `MISSING_ACTION_INPUTS` | Action node has no inputs defined |
 | `DUPLICATE_OUTPUT_NAME` | Action or human-task node has duplicate output names |
@@ -178,6 +191,12 @@ Some codes in later tables can therefore be errors for malformed types and warni
 | `MISSING_CORRELATION_KEY_EXPRESSION` | ERROR | `subscriptionKey` or `eventKey` missing/blank when `correlationKey` is present |
 | `INVALID_CORRELATION_KEY_EXPRESSION` | ERROR | Key expression is not valid EL |
 
+### Receive-event timeouts
+
+`INVALID_RECEIVE_EVENT_TIMEOUT`, `MISSING_TIMEOUT_EDGE`, `MULTIPLE_TIMEOUT_EDGES`, `MISSING_EVENT_EDGE` and
+`INVALID_TIMEOUT_EDGE` are errors; `TIMEOUT_EDGE_WITH_CONDITION` is a warning. Browser import also reports
+`INVALID_EDGE_TIMEOUT` when `isTimeout` is not a boolean. See [Timeouts](event-correlation.md#timeouts).
+
 ### Parallel Structure (ERROR)
 
 | Code | Description |
@@ -201,12 +220,18 @@ public record ValidationProblem(
 ) {}
 ```
 
-Java uses uppercase enum constants; JSON and TypeScript severities are lowercase `error` / `warning`.
+Java uses uppercase enum constants; JSON and TypeScript severities are lowercase `error` / `warning`. Python's
+`ValidationProblem` has the fields `code`, `severity` (a `ValidationSeverity` whose values are `error` and
+`warning`), `nodeId`, `edgeId`, `field` and `message`.
 
 ## Rule Coverage
 
 Both validators check structure and semantics; shared JSON conformance fixtures pin selected problem
-codes, severities and affected node/edge IDs. The Java validator remains authoritative for full EL.
+codes, severities and affected node/edge IDs. The Java validator remains authoritative for full EL. The
+Python validator checks expressions against the EL subset that the Python engine evaluates; as in the browser,
+expressions outside the subset produce the `UNSUPPORTED_EXPRESSION_DIALECT` warning. Like the other
+validators, it checks edge conditions, task titles and bodies, correlation keys and event output mappings,
+but not action inputs, human-task inputs or receive-event `match` expressions.
 
 Diagnostic multiplicity can differ: Java reports cyclic action strongly connected components; the
 browser stops after its first detected automated cycle. Duration checks also differ for signed and

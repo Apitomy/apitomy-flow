@@ -1,6 +1,6 @@
 # Architecture
 
-This page describes the combined branch implementation; see
+This page describes the implementation on `main`; see
 [current contracts](../user-guide/current-contracts.md) for release status and compatibility boundaries.
 
 ## Design principles
@@ -24,7 +24,7 @@ This page describes the combined branch implementation; see
 | Category | Methods |
 |---|---|
 | Lifecycle | `startWorkflow`, `completeNode`, `completeCurrentNode`, `cancelWorkflow` |
-| Correlation | `matchesEvent`, including a node-addressed overload |
+| Correlation | `matchesEvent`, including a node-addressed overload; `evaluateEventKey`; `onReceiveEventTimeout` |
 | Expressions | `resolveExpression` |
 | Parked-node info | `getActionInfo`, `getHumanTaskInfo`, `getReceiveEventInfo`, `getWaitInfo`; each has a node-addressed overload |
 
@@ -60,14 +60,16 @@ and measured benchmark evidence.
 
 ### Validation and expressions
 
-Both validators perform shape preflight before semantic traversal, followed by graph structure,
-connectivity, conditions, semantic configuration, and parallel-region checks. Do not infer coverage from
-a manually maintained rule total: codes may appear in several phases and severities depend on the failure.
-[Validation](../user-guide/validation.md) links to the authoritative implementations and shared fixtures.
+All three validators (Java, Python and browser) perform shape preflight before semantic traversal, followed by
+graph structure, connectivity, conditions, semantic configuration, and parallel-region checks. Do not infer
+coverage from a manually maintained rule total: codes may appear in several phases and severities depend on
+the failure. [Validation](../user-guide/validation.md) links to the authoritative implementations and shared
+fixtures.
 
 Java binds `context` for routing/input resolution and both `context` and `event` for event correlation and
 output mappings. Blank conditions are unconditional; a conditional edge selects only boolean `true`.
-The browser classifies expressions as supported, malformed subset syntax, or unsupported dialect.
+Python binds the same roots. Python and the browser classify expressions as supported, malformed subset
+syntax, or unsupported dialect.
 
 ## Python engine
 
