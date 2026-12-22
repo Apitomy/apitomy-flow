@@ -11,7 +11,7 @@ JSON shape that the editor exports and that both engines read:
 === "Java"
 
     ```java
-    Workflow workflow = new Workflow("my-workflow", "Review Process", null,
+    Workflow workflow = new Workflow("my-workflow", "Review Process", null, null,
         List.of(
             new WorkflowNode("start", NodeType.START, "Start",
                 Map.of("inputs", List.of(Map.of("name", "itemId", "type", "string", "required", true))),
@@ -95,6 +95,7 @@ Human task nodes can also define `inputs` (a map of label to EL expression, eval
 ## Display in the Visual Editor
 
 ```tsx
+import { useState } from 'react';
 import { WorkflowEditor, WorkflowViewer } from '@apitomy/flow-ui';
 import type { FlowTheme } from '@apitomy/flow-ui';
 

@@ -16,7 +16,7 @@ before each completion. `ParallelTopologyTest` covers conditional choices inside
 
 ```sh
 cd engine-java
-mvn -Dtest=AsyncActionNodeTest,ConformanceTest,ParallelTopologyTest,WorkflowEngineStructuredErrorTest,JsonOwnershipTest,NodeConfigTest test
+./mvnw -Dtest=AsyncActionNodeTest,ConformanceTest,ParallelTopologyTest,WorkflowEngineStructuredErrorTest,JsonOwnershipTest,NodeConfigTest test
 ```
 
 For a full start-to-finish application-style example, read
@@ -24,7 +24,8 @@ For a full start-to-finish application-style example, read
 
 ## Python examples
 
-Every Python code sample in these guides is included from a file in `engine-python/examples/`, using
+Every runnable Python code sample in these guides (all but a few signature outlines in
+[Node Executors](../user-guide/node-executors.md)) is included from a file in `engine-python/examples/`, using
 `--8<-- "engine-python/examples/<file>.py:<section>"` with matching `# --8<-- [start:<section>]` and
 `# --8<-- [end:<section>]` markers in the file. Each file runs on its own and asserts the results its
 snippets describe. `engine-python/tests/test_docs_examples.py` runs every example and fails if a page names a
@@ -82,10 +83,10 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Linux CI installs browser OS dependencies with `npx playwright install --with-deps chromium`. To use a
-compatible local Chrome, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Ports 4173 and 4174 must be available.
-The command builds/packs the library, installs and builds the consumer, checks declarations and browser
-types, then runs Chromium tests. Trace/screenshot/HTML reports go to ignored test output directories.
+Linux CI installs browser OS dependencies with `npx playwright install --with-deps --only-shell chromium`. To
+use a compatible local Chrome, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Ports 4173 and 4174 must be
+available. The command builds/packs the library, installs and builds the consumer, checks declarations and
+browser types, then runs Chromium tests. Trace/screenshot/HTML reports go to ignored test output directories.
 
 Rendered tests cover focus-owned undo/delete, drag transactions, drafts, async SPI results/imports, live
 loop/parallel history, positionless diff/viewer updates, and consumer CSS. They fail on browser exceptions
@@ -100,6 +101,9 @@ The repository's `serve-docs.sh` uses MkDocs and Material; install them in your 
 python3 -m pip install mkdocs mkdocs-material
 mkdocs build --strict
 ```
+
+Or, without installing anything, with uv:
+`uvx --from mkdocs --with mkdocs-material --with pymdown-extensions mkdocs build --strict`.
 
 `mkdocs.yml` includes the current contracts, typed configuration, diff, errors, indexed architecture, and
 this page in navigation. Strict link checks cover published guide targets and anchors; archived design

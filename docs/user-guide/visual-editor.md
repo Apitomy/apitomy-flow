@@ -24,13 +24,18 @@ function MyWorkflowEditor({ initialWorkflow }: { initialWorkflow: Workflow }) {
 | Prop | Type | Required | Description |
 |------|------|----------|-------------|
 | `workflow` | `Workflow` | Yes | Mount-time graph and live host metadata; see synchronization below |
-| `onChange` | `(workflow: Workflow) => void` | No | Publishes committed document revisions, including undo/redo and import. Never called when `readOnly` is true |
+| `onChange` | `(workflow: Workflow, meta: ChangeMeta) => void` | No | Publishes committed document revisions, including undo/redo and import. `meta.origin` tells user, host and agent changes apart; `meta.contentRevision` is the base revision for the next change set. Never called when `readOnly` is true |
 | `readOnly` | `boolean` | No | Presents the definition without allowing changes (default: `false`). See [Read-only mode](#read-only-mode) |
 | `theme` | `FlowTheme` | No | `'light'` or `'dark'` (default: `'light'`). Controls the color scheme of the editor and React Flow canvas |
 | `onValidationChange` | `(problems: ValidationProblem[]) => void` | No | Called when validation results change (e.g. to disable a Save button when errors exist). Receives the merged built-in and host problems |
 | `spi` | `EditorSpi` | No | Host extension object. Supplies action-type descriptors (`actionTypes`) and/or a custom `validate` function. See [Host Extension (SPI)](#host-extension-spi) |
 | `propertiesDisplay` | `'panel' \| 'dialog'` | No | Where node and edge properties are edited (default: `'panel'`). See [Properties dialog](#properties-dialog) |
 | `features` | `EditorFeatures` | No | Switches individual toolbar features off, e.g. `{ import: false, simulate: false }`. See [Optional features](#optional-features) |
+| `ref` | `Ref<WorkflowEditorHandle>` | No | Imperative handle for proposing and applying change sets. See [The editor handle](ai-assisted-editing.md#the-editor-handle) |
+| `onProposalResolved` | `(id: string, outcome: ProposalOutcome) => void` | No | Called once for each proposal: accepted, rejected, stale or withdrawn. See [Events](ai-assisted-editing.md#events) |
+| `onSelectionChange` | `(selection: EditorSelection) => void` | No | Called when the set of selected nodes and edges changes |
+| `highlightApplied` | `boolean` | No | Select the elements an applied change set added or changed (default: `true`). See [Review UX](ai-assisted-editing.md#review-ux) |
+| `appliedChangeLayout` | `'place' \| 'tidy'` | No | How applied change sets are laid out (default: `'place'`). See [Review UX](ai-assisted-editing.md#review-ux) |
 
 ## Features
 
@@ -369,11 +374,15 @@ const spi: EditorSpi = {
 ```ts
 interface EditorSpi {
   actionTypes?: ActionTypeProvider;   // action-type descriptors for the properties panel
+  openActionType?: (request: { value: string; resolved: boolean }) => void;  // open the host's editor
   validate?: WorkflowValidator;       // host-contributed validation
+  contextActions?: (context: FlowContext) => ContextAction[];  // host items in context menus
 }
 ```
 
-Both fields are optional; provide either or both.
+All fields are optional; provide any combination. `openActionType` and `contextActions` are described in
+[Live Action Type catalog](ai-assisted-editing.md#live-action-type-catalog) and
+[Context actions](ai-assisted-editing.md#context-actions).
 
 #### Action-type descriptors
 

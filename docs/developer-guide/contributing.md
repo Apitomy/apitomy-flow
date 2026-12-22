@@ -6,8 +6,7 @@ See [CONTRIBUTING.md](https://github.com/Apitomy/apitomy-flow/blob/main/CONTRIBU
 
 ### Prerequisites
 
-- Java 21+
-- Maven 3.9+
+- Java 21+ (Maven comes with the `engine-java/mvnw` wrapper)
 - Node.js 22+
 - [uv](https://docs.astral.sh/uv/) (Python 3.12+ for the Python engine and TCK tooling)
 
@@ -18,7 +17,7 @@ See [CONTRIBUTING.md](https://github.com/Apitomy/apitomy-flow/blob/main/CONTRIBU
 ./build.sh
 
 # Engine tests
-cd engine-java && mvn test
+cd engine-java && ./mvnw test
 
 # UI lint + tests
 cd ui && npm run lint && npm test
@@ -58,7 +57,12 @@ uv run --project engine-python ruff check engine-python
 
 All PRs must pass:
 
-- **Engine Build + Test** — `mvn clean install`
-- **UI Lint + Build + Test** — `npm run lint`, `npm test`, `npm run build`
+- **Engine Build + Test** — `./mvnw clean install`
+- **UI Lint + Build + Test** — `npm run lint`, `npm test`, `npx tsc --noEmit`, `npm run typecheck:tck`,
+  `npm run build`
+- **UI Browser + Packed Consumer** — `npm run test:browser` (Playwright, Chromium)
 - **Python Lint + Type + Test + Package** — `ruff`, `mypy`, `pytest` and `uv build`, on Python 3.12 and 3.14
-- **TCK** — the shared conformance suite across the Java, Python and browser implementations
+- **TCK Tooling + Corpus Gates** — `tools/tck` lint, typecheck and tests, `flow_tck validate`,
+  `inventory --strict` and `legacy`
+- **TCK Cross-Runtime** — a strict run of the Java, Python and browser adapters, plus instance interchange
+  between Java and Python

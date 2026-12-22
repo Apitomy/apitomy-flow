@@ -66,8 +66,10 @@ difference is `intentional` or a `tracked-defect`. There is no skip or xfail mec
 3. Write expectations by hand from the reviewed Java behavior or specification, never by copying an
    implementation's output. Use the closed assertion operators (`equals`, `containsFields`, `absent`,
    `present`, `matchesPattern`, `length`, `containsElement`, `noElementMatching`).
-4. Add the ID to `manifest.json`, map any native test it replaces in `migration-map.json`, then run
-   `validate`, the `tools/tck` tests and the adapters.
+4. For hand-written case files, add the ID to `manifest.json`; `build.py` updates the manifest for the cases
+   it generates. Map any native test the case replaces in `migration-map.json` (`mapmig.py` in the same
+   directory refreshes the runtime records), then run `validate`, the `tools/tck` tests and the adapters:
+   `python3 tools/tck/scripts/runtime_cases/build.py` regenerates the builder's cases.
 
 Never change an existing expected value to make an implementation pass. Fix the implementation, or record a
 reviewed deviation with evidence.

@@ -6,6 +6,9 @@ on:
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
+      # Pages include code from these files (pymdownx.snippets)
+      - 'engine-python/examples/**'
+      - 'conformance/config-v1.json'
   workflow_dispatch:
 
 jobs:

@@ -51,7 +51,7 @@ recovery/selection corrections. Run the same commands on a selected revision for
 
 ```bash
 # From engine-java/
-mvn -Dtest=ArchitectureBenchmarkTest -Dflow.benchmark=true test
+./mvnw -Dtest=ArchitectureBenchmarkTest -Dflow.benchmark=true test
 
 # From ui/, after npm ci
 FLOW_BENCHMARK=1 npx vitest run src/hooks/editorBenchmark.test.ts

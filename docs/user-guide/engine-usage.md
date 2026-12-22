@@ -208,7 +208,7 @@ identify the node to finish.
 Evaluates an expression against workflow context and returns the resolved value. This is useful for resolving
 human-task display values. Java evaluates Jakarta EL and also navigates Jackson `JsonNode` values; Python
 evaluates the [EL subset](python-engine.md#expression-dialect) over mappings and lists and raises
-`ExpressionError` when an expression cannot be parsed or evaluated.
+`ExpressionError` (from `apitomy_flow.expressions`) when an expression cannot be parsed or evaluated.
 
 ## Getting Human Task Info
 
@@ -421,8 +421,9 @@ Execution snapshots own acyclic JSON-like payloads: nested maps and lists are re
 and Jackson trees are detached on ingress and read. Mutating an original input collection or a tree read
 from the snapshot cannot change its JSON state. Already-owned collections may be shared internally.
 
-In Python, nested JSON is held in read-only snapshots (`OwnedMap`, `OwnedList`); `thaw` converts one back to
-plain `dict`s and `list`s, and `dump_instance` and `instance_to_dict` produce plain JSON.
+In Python, nested JSON is held in read-only snapshots (`OwnedMap`, `OwnedList` in `apitomy_flow.snapshots`);
+`thaw` converts one back to plain `dict`s and `list`s, and `dump_instance` and `instance_to_dict` produce
+plain JSON.
 
 Opaque Java objects (including non-JSON extension values) remain host-owned references and must stay
 immutable. Cyclic object graphs are outside this contract. The same ownership applies to definitions,

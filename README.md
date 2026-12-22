@@ -7,9 +7,9 @@ Designed as a standalone library that integrates into Apitomy products (starting
 [Axiom](https://github.com/Apitomy/apitomy-axiom)).
 
 Each release publishes the Java engine to Maven Central, the Python engine to PyPI and the UI components to
-npm, all under one version number. These documents describe the source on `main`; check the
-[releases](https://github.com/Apitomy/apitomy-flow/releases) for what a published version contains and the
-[current-contract guide](docs/user-guide/current-contracts.md) for compatibility.
+npm, all under one version number (prereleases go to Maven Central only). These documents describe the source
+on `main`; check the [releases](https://github.com/Apitomy/apitomy-flow/releases) for what a published version
+contains and the [current-contract guide](docs/user-guide/current-contracts.md) for compatibility.
 
 ## What It Does
 
@@ -72,10 +72,10 @@ To build components individually:
 
 ```bash
 # Engine only
-cd engine-java && mvn clean install
+cd engine-java && ./mvnw clean install
 
 # UI only
-cd ui && npm install && npm run lint && npm test && npm run build
+cd ui && npm ci && npm run lint && npm test && npm run build
 
 # Python engine only (from the repository root)
 uv sync --project engine-python --locked --extra document-tools
@@ -89,7 +89,7 @@ To run the visual editor dev app:
 
 ```bash
 cd ui
-npm install
+npm ci
 npm run dev
 ```
 
@@ -143,6 +143,7 @@ engine-java/              Java workflow engine library
   src/main/java/io/apitomy/flow/
     model/               Workflow, WorkflowNode, WorkflowEdge, WorkflowInstance, HumanTaskInfo, ReceiveEventInfo
     engine/              WorkflowEngine, ConditionEvaluator, JsonNodeELResolver
+    changeset/           ChangeSets, ContentRevision (AI-assisted editing support)
     spi/                 NodeExecutor, WorkflowEventListener, WorkflowErrorHandler
     validation/          WorkflowShape preflight and WorkflowValidator
 engine-python/            Python engine (apitomy-flow), test-only TCK adapter, examples

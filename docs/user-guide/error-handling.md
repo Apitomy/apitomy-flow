@@ -85,7 +85,7 @@ backoff remain proposed in [#86](https://github.com/Apitomy/apitomy-flow/issues/
 | Situation | Java | Python |
 |---|---|---|
 | Invalid definition at start | `WorkflowValidationException` | `WorkflowValidationError` (its `problems` lists every problem) |
-| Missing or null required start input | Exception before execution | `ValueError` before execution |
+| Missing or null required start input | `IllegalArgumentException` before execution | `ValueError` before execution |
 | Completing a non-WAITING instance or a node that is not parked | `IllegalStateException` | `WorkflowStateError` |
 | Input-resolution failure in a read-only action/human info call | `WorkflowError` | `WorkflowError` |
 | `resolveExpression` / `resolve_expression` cannot evaluate | `ConditionEvaluationException` | `ExpressionError` |
@@ -98,9 +98,10 @@ the node. Listener exceptions are logged and swallowed, and later listeners stil
 ## Host integration
 
 `failureReason` remains a string for wire compatibility, not a stable machine-readable format.
-`onWorkflowFailed` receives the structured error. Error recovery does not roll back external side effects;
-use idempotency and durable host transactions/outboxes. Listeners are synchronous observations without
-exactly-once delivery, replay, veto, or persistence guarantees.
+`onWorkflowFailed` receives the structured error, or null (Python: `None`) when the failure has no structured
+cause, for example when the 100-unit driver budget runs out. Error recovery does not roll back external side
+effects; use idempotency and durable host transactions/outboxes. Listeners are synchronous observations
+without exactly-once delivery, replay, veto, or persistence guarantees.
 
 See [Engine errors and host extension contracts](../developer-guide/engine-errors.md) for registration
 validation, nullability, callback ordering, legacy adapter details, and migration guidance. The

@@ -53,10 +53,10 @@ retain their existing expression semantics; other JSON values are literals. Unde
 represent omitted fields in authored TypeScript; functions, symbols, and opaque class instances are not
 JSON. Finite numbers are required by JSON even though TypeScript's `number` also represents nonfinite values.
 
-Built-in optional config fields accept explicit null. Missing/null declaration `type` defaults to
-`string`, and missing/null `required` defaults to false. Empty/missing/null event output lists preserve
-legacy flat event merging. Field presentation defaults remain in the runtime info/display consumers;
-reading configuration never writes defaults into the original config.
+Built-in optional config fields accept explicit null. Missing/null declaration `type` defaults to `string`,
+and missing/null `required` defaults to false. Empty/missing/null event output lists write nothing to context
+(see [Event output mappings](event-correlation.md#event-output-mappings)). Field presentation defaults remain
+in the runtime info/display consumers; reading configuration never writes defaults into the original config.
 
 `position` is optional and nullable, matching Java and the import validators. Layout produces guaranteed
 positions; canvas conversion uses origin for a missing position. Browser import still performs its
@@ -144,7 +144,7 @@ structurally wrong values instead of coercing them; run validation before interp
 [Executable documentation examples](../developer-guide/documentation-checks.md) include the actual shared
 config fixture and focused Java/Python/TypeScript runners, plus the built-package browser consumer.
 
-Run `mvn test` in `engine-java/`; run `uv run --project engine-python pytest engine-python/tests` from the
+Run `./mvnw test` in `engine-java/`; run `uv run --project engine-python pytest engine-python/tests` from the
 repository root; run `npm test`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` in
 `ui/`. Compile-only consumer assertions check discrimination, recursive extensions, nullable/defaulted
 fields, optional positions, and package-root exports. ESLint's `no-explicit-any` rule is enabled globally;

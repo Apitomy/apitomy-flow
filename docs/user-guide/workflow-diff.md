@@ -37,7 +37,7 @@ fix the definition before relying on its diff.
   order and primitive types remain significant. A concurrent position edit stays a semantic change.
 - **Cosmetic node:** only position differs. Missing, null, and unusable/nonfinite positions count as
   unpositioned; two unpositioned nodes do not differ merely because of absence representation.
-- **Changed edge:** source, target, condition, priority, default flag, or label differs.
+- **Changed edge:** source, target, condition, priority, default flag, timeout flag, or label differs.
 - **Unchanged:** none of those fields differs.
 
 Workflow name/version label the comparison header; arbitrary workflow/node/edge extension fields outside

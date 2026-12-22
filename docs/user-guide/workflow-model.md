@@ -145,9 +145,10 @@ Condition expressions use `context` as the root variable.
 Conditions, inputs, titles, event matches and correlation keys are EL expressions. The Java engine evaluates
 full Jakarta EL. The Python engine and the editor's browser simulator evaluate a defined subset: property and
 index access, literals, and arithmetic, comparison, logical, ternary and `+=` (concatenation) operators, but
-no lambdas, method calls, assignment or collection literals. Definitions that stay within the subset behave
-the same in every engine; see [Expression dialect](python-engine.md#expression-dialect) for the details.
-Examples:
+no lambdas, method calls, assignment or collection literals. Definitions that stay within the subset route and
+evaluate the same in every engine, although rendered text can differ (Java renders `7.0` where Python renders
+`7`, and formats maps and lists differently); see [Expression dialect](python-engine.md#expression-dialect)
+for the details. Examples:
 
 ```
 context.result.status == 'affected'

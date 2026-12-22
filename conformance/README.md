@@ -20,15 +20,15 @@ language-specific fixture is required.
 | `changesets.json` | Change-set vectors for every op, `unset`, every error code, cascades, renames and ordering; `"@current"` as `baseRevision` is replaced by the input workflow's content revision; expected workflows are compared without layout |
 | `config-v1.json`, `config-invalid-v1.json` | All built-in configs, nullability/defaults, optional positions, nested host extensions, and shared rejection cases |
 
-Run from `engine-java/`: `mvn test`. Run from `ui/`: `npm test` and `npx tsc --noEmit`.
+Run from `engine-java/`: `./mvnw test`. Run from `ui/`: `npm test` and `npx tsc --noEmit`.
 See [typed configuration](../docs/user-guide/typed-configuration.md) for schema versioning and migration.
 Focused runners are `ConformanceTest`/`ParallelTopologyTest` and
 `src/simulation/conformance.test.ts`/`src/simulation/parallelTopology.test.ts`.
 
 ## Versioned TCK
 
-Every vector here is also migrated into the versioned TCK (`tck/v1/`), where the Java and browser adapters
-(and later Python) run it through the central comparator. The migration is generated, never hand-copied:
+Every vector here is also migrated into the versioned TCK (`tck/v1/`), where the Java, Python and browser
+adapters run it through the central comparator. The migration is generated, never hand-copied:
 `uv run --project tools/tck python -m flow_tck legacy --write` regenerates the `tck/v1/cases` entries whose
 `provenance` names a file in this directory, and `tools/tck` tests fail when they drift. Values the legacy
 runners obtained from an engine at test time (change-set base revisions, parallel resume drivers, pinned

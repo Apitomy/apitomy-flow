@@ -8,9 +8,9 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Linux CI uses `npx playwright install --with-deps chromium`. To use an existing compatible Chromium,
-set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its executable. The default is Playwright's pinned Chromium.
-The dedicated `ui-browser` Verify job runs the full command separately from the fast Vitest suite.
+Linux CI uses `npx playwright install --with-deps --only-shell chromium`. To use an existing compatible
+Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its executable. The default is Playwright's pinned
+Chromium. The dedicated `ui-browser` Verify job runs the full command separately from the fast Vitest suite.
 
 `test:browser` builds the library, packs it with npm, installs the tarball into `consumer/`, validates
 the peer dependency tree, typechecks and builds the consumer, typechecks the browser harness, and runs

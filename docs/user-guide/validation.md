@@ -156,7 +156,7 @@ Some codes in later tables can therefore be errors for malformed types and warni
 | `INVALID_EVENT_TYPE_VALUE` | Receive-event node `eventType` is not a non-blank string |
 | `AUTOMATED_CYCLE` | Cycle containing only action nodes (could cause infinite execution) |
 | `MISSING_START_INPUTS` | Start node has no inputs defined |
-| `INVALID_INPUT_DEFINITION` | Start node input entry is missing a name |
+| `INVALID_INPUT_DEFINITION` | Start node input entry has a blank name (an absent or non-string name is a shape ERROR) |
 | `DUPLICATE_INPUT_NAME` | Start node has multiple inputs with the same name |
 | `MISSING_ACTION_INPUTS` | Action node has no inputs defined |
 | `DUPLICATE_OUTPUT_NAME` | Action or human-task node has duplicate output names |
@@ -191,6 +191,12 @@ Some codes in later tables can therefore be errors for malformed types and warni
 | `MISSING_CORRELATION_KEY_EXPRESSION` | ERROR | `subscriptionKey` or `eventKey` missing/blank when `correlationKey` is present |
 | `INVALID_CORRELATION_KEY_EXPRESSION` | ERROR | Key expression is not valid EL |
 
+### Receive-event timeouts
+
+`INVALID_RECEIVE_EVENT_TIMEOUT`, `MISSING_TIMEOUT_EDGE`, `MULTIPLE_TIMEOUT_EDGES`, `MISSING_EVENT_EDGE` and
+`INVALID_TIMEOUT_EDGE` are errors; `TIMEOUT_EDGE_WITH_CONDITION` is a warning. Browser import also reports
+`INVALID_EDGE_TIMEOUT` when `isTimeout` is not a boolean. See [Timeouts](event-correlation.md#timeouts).
+
 ### Parallel Structure (ERROR)
 
 | Code | Description |
@@ -222,8 +228,10 @@ Java uses uppercase enum constants; JSON and TypeScript severities are lowercase
 
 Both validators check structure and semantics; shared JSON conformance fixtures pin selected problem
 codes, severities and affected node/edge IDs. The Java validator remains authoritative for full EL. The
-Python validator checks expressions against the EL subset that the Python engine evaluates; expressions
-outside the subset produce the `UNSUPPORTED_EXPRESSION_DIALECT` warning there as in the browser.
+Python validator checks expressions against the EL subset that the Python engine evaluates; as in the browser,
+expressions outside the subset produce the `UNSUPPORTED_EXPRESSION_DIALECT` warning. Like the other
+validators, it checks edge conditions, task titles and bodies, correlation keys and event output mappings,
+but not action inputs, human-task inputs or receive-event `match` expressions.
 
 Diagnostic multiplicity can differ: Java reports cyclic action strongly connected components; the
 browser stops after its first detected automated cycle. Duration checks also differ for signed and
