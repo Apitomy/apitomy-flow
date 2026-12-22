@@ -92,6 +92,10 @@ cases.append(split("history.title-and-body.preserved-through-wire-round-trip",
                    "interchange.history.human-task-title-and-body",
                    "Human-task titles and bodies recorded at entry survive the wire.",
                    "persist", ["routing-pending-v1", "runtime-wire-v1"]))
+cases.append(split("history.assignees.preserved-through-wire-round-trip",
+                   "interchange.history.human-task-assignees",
+                   "Human-task assignees recorded at entry survive the wire.",
+                   "persist", ["routing-pending-v1", "runtime-wire-v1"]))
 cases.append(split("history.title-and-body.loop-visits-capture-their-own-values",
                    "interchange.history.loop-visit-history",
                    "Per-visit loop history recorded before export is kept; the destination records the next visit.",

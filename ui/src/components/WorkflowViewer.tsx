@@ -11,7 +11,7 @@ import { toReactFlowNodes, toReactFlowEdges } from '../utils/conversion.ts';
 import { nodeVisits, nodeVisitsByBranch, type NodeBranchVisits } from '../utils/nodeHistory.ts';
 import { getNodeDefinition } from '../utils/nodeDefinition.ts';
 import { nodeInputRows } from '../utils/nodeInputs.ts';
-import { humanTaskSummary } from '../utils/humanTaskSummary.ts';
+import { humanTaskSummary, parkedAssignees } from '../utils/humanTaskSummary.ts';
 import { getNodeStatusBadge } from '../utils/nodeStatus.ts';
 import { activeNodeIds, activeEdgeIds, traversedEdgeIds, parallelRole } from '../utils/parallelView.ts';
 import { analyzeParallelRegions } from '../simulation/parallelRegions.ts';
@@ -120,6 +120,9 @@ function WorkflowViewerInner({ workflow, instance, theme = 'light', nodeContextM
   const appearances = useMemo(() => actionAppearanceByNodeId(laidOutNodes, actionTypeCatalog),
     [laidOutNodes, actionTypeCatalog]);
 
+  const assignees = useMemo(() => isTerminal ? new Map<string, string[]>() : parkedAssignees(instance.history, activeIds),
+    [instance.history, activeIds, isTerminal]);
+
   const nodes = useMemo(() => {
     return toReactFlowNodes(laidOutNodes).map(node => {
       const isCurrent = activeIds.has(node.id);
@@ -142,6 +145,7 @@ function WorkflowViewerInner({ workflow, instance, theme = 'light', nodeContextM
           ...node.data,
           isCurrent: isCurrent && !isTerminal,
           actionAppearance: appearances.get(node.id),
+          assignees: assignees.get(node.id),
           parallelRole: parallelRole(node.id, parallelAnalysis),
         },
         className,
@@ -149,7 +153,7 @@ function WorkflowViewerInner({ workflow, instance, theme = 'light', nodeContextM
         draggable: false,
       };
     });
-  }, [laidOutNodes, activeIds, instance.status, isTerminal, visitedNodeIds, selectedNodeId, appearances, parallelAnalysis]);
+  }, [laidOutNodes, activeIds, instance.status, isTerminal, visitedNodeIds, selectedNodeId, appearances, assignees, parallelAnalysis]);
 
   const edges = useMemo(() => {
     return toReactFlowEdges(workflow.edges).map(edge => {
@@ -452,6 +456,12 @@ function NodeDetail({ node, history, visits, visitsByBranch, visitIndex, onSelec
             <div className="workflow-viewer__context-entry">
               <span className="workflow-viewer__context-key">Title</span>
               <ValueDisplay value={taskSummary.title} title="Title" theme={theme} />
+            </div>
+          )}
+          {taskSummary?.assignees !== undefined && (
+            <div className="workflow-viewer__context-entry">
+              <span className="workflow-viewer__context-key">Assignees</span>
+              <span className="workflow-viewer__context-value">{taskSummary.assignees.join(', ')}</span>
             </div>
           )}
           {taskSummary?.description !== undefined && (

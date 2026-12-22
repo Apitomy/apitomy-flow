@@ -169,7 +169,9 @@ A panel on the right side shows configuration fields for the selected node or ed
 - Event Type, Match Expressions, Lookback (`run-start` default, `none`, or a duration), and Outputs
   (receive-event nodes; each output is a Name plus an EL expression over `event`, and with no outputs
   nothing is written to the context)
-- Title (an EL expression for the task inbox subject; blank uses the node name), Description, Inputs
+- Title (an EL expression for the task inbox subject; blank uses the node name), Description, Assignees
+  (each a plain name, stored as a quoted EL literal, or an expression; the host can offer
+  [suggestions](#assignee-suggestions)), Inputs
   (label/expression pairs), and Outputs (human task nodes). Each output is a
   form field the assignee fills in to complete the task and supports rich authoring metadata: name,
   type dropdown, required checkbox, label, help/description text, a widget (`text` / `textarea` /
@@ -375,6 +377,7 @@ const spi: EditorSpi = {
 interface EditorSpi {
   actionTypes?: ActionTypeProvider;   // action-type descriptors for the properties panel
   openActionType?: (request: { value: string; resolved: boolean }) => void;  // open the host's editor
+  assigneeSuggestions?: AssigneeSuggestionProvider;  // names offered for human-task assignees
   validate?: WorkflowValidator;       // host-contributed validation
   contextActions?: (context: FlowContext) => ContextAction[];  // host items in context menus
 }
@@ -418,6 +421,24 @@ replaces the default play icon (it is sized to 16px). `color` is a single accent
 and icon; the background and text keep their theme colors so nodes stay readable in light and dark mode.
 Nodes whose type has no descriptor, or whose catalog is still loading, use the default look. Pass the same
 catalog to `WorkflowViewer`'s `actionTypes` prop so running workflows look the same.
+
+#### Assignee suggestions
+
+`assigneeSuggestions` offers names, such as the host's users and groups, while an author edits a human-task
+node's assignees. It is either an array or a function returning a `Promise` of one:
+
+```ts
+type AssigneeSuggestionProvider = AssigneeSuggestion[] | (() => Promise<AssigneeSuggestion[]>);
+
+interface AssigneeSuggestion {
+  value: string;    // the string the engine hands back in HumanTaskInfo.assignees
+  label?: string;   // shown next to the value
+}
+```
+
+These are only suggestions: authors can always type another name or an expression, and names are not
+validated. If the provider fails, no suggestions are shown. Pass a stable array or function; a new reference
+reloads the list.
 
 #### Host-provided validation
 

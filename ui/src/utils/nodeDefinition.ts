@@ -1,5 +1,6 @@
 import { type WorkflowNode, type ActionConfig, type HumanTaskConfig, type StartConfig,
   type ReceiveEventConfig, type NodeConfig } from '../types/workflow.ts';
+import { assigneeEntries, assigneeText } from './assignees.ts';
 import { inputValueText } from './mapInputs.ts';
 import { describeLookback } from './lookback.ts';
 
@@ -37,7 +38,7 @@ export interface NodeDefinitionView {
 /** Fields consumed directly by the special-cased sections below, and therefore excluded from the generic Config fallback. */
 const HANDLED_CONFIG_KEYS: Record<string, Set<string>> = {
   start: new Set(['inputs']),
-  'human-task': new Set(['title', 'description', 'inputs', 'outputs']),
+  'human-task': new Set(['title', 'description', 'assignees', 'inputs', 'outputs']),
   action: new Set(['actionType', 'inputs', 'outputs']),
   'receive-event': new Set(['outputs', 'lookback', 'correlationKey']),
 };
@@ -78,6 +79,12 @@ function startInputsSection(config: StartConfig): DefinitionSection | null {
       };
     }),
   };
+}
+
+function assigneesSection(config: HumanTaskConfig): DefinitionSection | null {
+  const entries = assigneeEntries(config.assignees);
+  return entries.length === 0 ? null
+    : { label: 'Assignees', fields: entries.map(entry => ({ label: assigneeText(entry) })) };
 }
 
 function humanTaskOutputsSection(config: HumanTaskConfig): DefinitionSection | null {
@@ -190,7 +197,7 @@ export function getNodeDefinition(node: WorkflowNode): NodeDefinitionView {
   } else if (node.type === 'human-task') {
     title = typeof config.title === 'string' && config.title.trim() ? config.title : undefined;
     description = typeof config.description === 'string' && config.description ? config.description : undefined;
-    sections = [mapInputsSection(node.config ?? {}), humanTaskOutputsSection(node.config ?? {})]
+    sections = [assigneesSection(node.config ?? {}), mapInputsSection(node.config ?? {}), humanTaskOutputsSection(node.config ?? {})]
       .filter((s): s is DefinitionSection => s !== null);
   } else if (node.type === 'action') {
     sections = actionSections(node.config ?? {});

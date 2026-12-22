@@ -59,6 +59,9 @@ export function normalizeWorkflow(raw: unknown): {
             optionalString('title', 'INVALID_TASK_TITLE');
             optionalString('description', 'INVALID_TASK_DESCRIPTION');
             optionalString('body', 'INVALID_TASK_BODY');
+            field(config.assignees == null
+                || (Array.isArray(config.assignees) && config.assignees.every(item => typeof item === 'string')),
+            'INVALID_TASK_ASSIGNEES', 'config.assignees', 'an array of strings');
         }
         if (node.type === 'wait') optionalString('duration', 'INVALID_WAIT_DURATION');
         if (node.type === 'receive-event') {

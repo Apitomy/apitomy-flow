@@ -121,6 +121,8 @@ def checkpoint(instance: WorkflowInstance) -> dict[str, Any]:
             visit["title"] = entry.title
         if entry.body is not None:
             visit["body"] = entry.body
+        if entry.assignees is not None:
+            visit["assignees"] = list(entry.assignees)
         history.append(visit)
     return {
         "instanceId": instance.id,

@@ -165,7 +165,7 @@ Conditions, inputs, titles and correlation keys use the EL subset shared with th
 **Unsupported syntax** is classified separately from malformed syntax: lambdas (`->`), collection and map
 literals, assignment, `;` sequences, method calls, and non-ASCII identifiers. Evaluation raises an
 `ExpressionError` with category `unsupported`. Validation reports the `UNSUPPORTED_EXPRESSION_DIALECT` warning
-for edge conditions, task titles and bodies, correlation keys and event output mappings. It does not check
+for edge conditions, task titles, bodies and assignees, correlation keys and event output mappings. It does not check
 action inputs, human-task inputs or receive-event `match` expressions, so unsupported or malformed text there
 is found only at runtime. `unsupported` does not certify that
 the text is valid Jakarta EL. Each call site keeps its existing failure policy: routing and input failures
@@ -219,7 +219,7 @@ category `evaluation`. The functions never modify `context` or `event`.
 
 Instance JSON written by either runtime can be resumed by the other for the portable contract: pending
 actions, parked human tasks, waits and receivers, nested parallel arrivals, event mappings, timeout paths,
-recorded history input/title/body, and recovery after resume. Timestamps keep nanosecond text. The TCK
+recorded history input/title/body/assignees, and recovery after resume. Timestamps keep nanosecond text. The TCK
 checks Java→Python, Python→Java, and both same-runtime controls on every build.
 
 Interchange does not cover executor implementations (each host registers its own), opaque host objects in

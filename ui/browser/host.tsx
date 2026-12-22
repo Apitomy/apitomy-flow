@@ -54,6 +54,7 @@ function EditorHost({ id }: { id: string }) {
             ...(contextActions ? { contextActions } : {}),
             ...(params.has('catalog') ? {
                 actionTypes: catalog,
+                assigneeSuggestions: ASSIGNEES,
                 ...(params.has('noOpen') ? {} : {
                     openActionType: (request) => setOpenRequests(previous => [...previous, request]),
                 }),
@@ -123,6 +124,8 @@ function EditorHost({ id }: { id: string }) {
         <output data-testid="open-requests">{JSON.stringify(openRequests)}</output>
     </section>;
 }
+
+const ASSIGNEES = [{ value: 'alice', label: 'Alice' }];
 
 function Viewers() {
     const [updated, setUpdated] = useState(false);

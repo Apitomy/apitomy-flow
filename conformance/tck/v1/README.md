@@ -99,7 +99,7 @@ Required: `status` (`running`, `waiting`, `completed`, `failed`, `cancelled`), `
 null), `context`, `activeBranches [{branchId, nodeId}]`, `joinArrivals`, `failureReason` (string or null) and
 `history`. Optional: `instanceId`, `workflowId`. Each history visit requires `nodeId`, `branchId`,
 `edgeId` (string or null), `completed` (timestamp reduced to a flag) and `output` (object or null); `input`,
-`title` and `body` are present only when the engine recorded them. All values are read from the actual
+`title`, `body` and `assignees` are present only when the engine recorded them. All values are read from the actual
 instance; adapters never derive them from topology or rewrite terminal cursors.
 
 The browser adapter maps its `SimState` onto this shape: `blocked` is reported as `waiting`, visits carry no
@@ -111,7 +111,8 @@ outcomes the simulator genuinely cannot produce are expressed as named per-case 
 
 `info` is `null` when the addressed node (or, without `nodeId`, every active branch) is not an eligible parked
 node of the requested kind. Otherwise it is one of four closed shapes: action `{nodeId, nodeName, actionType,
-resolvedInputs, expectedOutputs}`, human task `{nodeId, nodeName, description, inputs, outputs, title, body}`,
+resolvedInputs, expectedOutputs}`, human task `{nodeId, nodeName, description, inputs, outputs, title, body,
+assignees}`,
 receive event `{nodeId, nodeName, eventType, matchExpressions, outputMappings, lookback, subscriptionKey,
 timeout}` and wait `{nodeId, nodeName, duration}`. Human-task outputs carry effective metadata (label and
 widget defaults applied); action `expectedOutputs` are reported as declared. `lookback.mode` is `run-start`,

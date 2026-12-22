@@ -642,6 +642,7 @@ function enterEntry(node: WorkflowNode, edge: WorkflowEdge | undefined, context:
     const title = node.type === 'human-task' ? taskTitle(node, context) : undefined;
     const hasBody = node.type === 'human-task' && typeof node.config.body === 'string' && node.config.body.trim() !== '';
     const body = hasBody ? taskBody(node, context) : undefined;
+    const assignees = taskAssignees(node, context);
     return {
         nodeId: node.id,
         nodeName: node.name,
@@ -651,6 +652,7 @@ function enterEntry(node: WorkflowNode, edge: WorkflowEdge | undefined, context:
         ...(input ? { input } : {}),
         ...(title !== undefined ? { title } : {}),
         ...(body !== undefined ? { body } : {}),
+        ...(assignees !== undefined ? { assignees } : {}),
     };
 }
 
@@ -679,6 +681,27 @@ export function taskBody(node: WorkflowNode, context: Record<string, unknown>): 
     } catch {
         return description;
     }
+}
+
+/**
+ * Resolves a human task's assignee expressions, mirroring the engine: entries keep their authored order, and
+ * one that fails or yields null, an object or an array is dropped.
+ *
+ * @param node the human-task node
+ * @param context the context at entry time
+ * @return the resolved assignees, or `undefined` when the node configures none
+ */
+export function taskAssignees(node: WorkflowNode, context: Record<string, unknown>): string[] | undefined {
+    const entries = node.type === 'human-task' ? node.config.assignees : undefined;
+    if (!Array.isArray(entries) || entries.length === 0) return undefined;
+    return entries.flatMap(expression => {
+        try {
+            const value = resolveExpression(expression, { context });
+            return value === null || value === undefined || typeof value === 'object' ? [] : [String(value)];
+        } catch {
+            return [];
+        }
+    });
 }
 
 /**

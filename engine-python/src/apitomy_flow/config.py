@@ -212,6 +212,15 @@ class HumanTaskConfig(_View):
         """Body template."""
         return _text(self.wire, "body")
 
+    def assignees(self) -> list[str]:
+        """Assignee expressions (a literal is quoted); empty when absent."""
+        result: list[str] = []
+        for value in _list(self.wire, "assignees"):
+            if not isinstance(value, str):
+                raise ValueError("config.assignees entries must be strings")
+            result.append(value)
+        return result
+
     def inputs(self) -> OwnedMap:
         """Input expression map."""
         return _object(self.wire.get("inputs"))

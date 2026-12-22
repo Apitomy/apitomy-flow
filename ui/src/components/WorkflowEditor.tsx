@@ -27,6 +27,7 @@ import { validateWorkflow } from '../validation/validateWorkflow.ts';
 import { analyzeParallelRegions } from '../simulation/parallelRegions.ts';
 import { useHostValidation } from '../hooks/useHostValidation.ts';
 import { useActionTypeCatalog } from '../hooks/useActionTypeCatalog.ts';
+import { useAssigneeSuggestions } from '../hooks/useAssigneeSuggestions.ts';
 import { unresolvedActionTypeIds } from '../utils/unresolvedActionTypes.ts';
 import { actionAppearanceByNodeId } from '../utils/actionAppearance.ts';
 import {
@@ -229,6 +230,7 @@ function WorkflowEditorInner({
 
   const hostProblems = useHostValidation(semanticWorkflow, spi?.validate);
   const actionTypeCatalog = useActionTypeCatalog(spi?.actionTypes);
+  const assigneeSuggestions = useAssigneeSuggestions(spi?.assigneeSuggestions);
 
   const validationProblems = useMemo(
     () => [...builtInProblems, ...hostProblems],
@@ -956,6 +958,7 @@ function WorkflowEditorInner({
         ) : !dialogMode && (
           <PropertiesPanel
             actionTypeCatalog={actionTypeCatalog}
+            assigneeSuggestions={assigneeSuggestions}
             draftIdentity={`${selectedNodeId ? state.nodeKeys[selectedNodeId] : ''}:${state.draftReset}`}
             selectedNode={selectedNode}
             selectedEdge={selectedEdge}
@@ -977,6 +980,7 @@ function WorkflowEditorInner({
           <PropertiesPanel
             embedded
             actionTypeCatalog={actionTypeCatalog}
+            assigneeSuggestions={assigneeSuggestions}
             draftIdentity={`${dialogNode ? state.nodeKeys[dialogNode.id] : dialogEdge?.id ?? ''}:${state.draftReset}`}
             selectedNode={dialogNode}
             selectedEdge={dialogNode ? undefined : dialogEdge}

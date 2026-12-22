@@ -366,4 +366,9 @@ describe('getNodeDefinition', () => {
     const def = getNodeDefinition(node({ type: 'end', config: {} }));
     expect(def.sections).toEqual([]);
   });
+
+  it('lists human-task assignees as names and expressions', () => {
+    const def = getNodeDefinition(node({ type: 'human-task', config: { assignees: ["'alice'", 'context.owner'] } }));
+    expect(def.sections).toEqual([{ label: 'Assignees', fields: [{ label: 'alice' }, { label: 'context.owner' }] }]);
+  });
 });

@@ -123,7 +123,7 @@ def test_repository_inventory_covers_every_test_file() -> None:
     assert vitestFiles <= files
     assert len({s.sourceId for s in sources}) == len(sources)
     validatorTests = [s for s in sources if s.file.endswith("WorkflowValidatorTest.java")]
-    assert len(validatorTests) == 87
+    assert len(validatorTests) == 88
 
 
 def test_committed_migration_map_matches_repository_inventory() -> None:

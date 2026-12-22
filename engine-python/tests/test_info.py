@@ -26,6 +26,7 @@ from apitomy_flow import (
     WorkflowEventListener,
     WorkflowInstance,
     WorkflowNode,
+    instance_from_dict,
     instance_to_dict,
     thaw,
 )
@@ -212,3 +213,32 @@ def test_wait_and_receive_event_info_use_precise_durations() -> None:
 def test_resolve_expression_delegates_to_evaluator() -> None:
     assert WorkflowEngine().resolve_expression("context.a + 1", {"a": 1}) == 2
     assert WorkflowEngine().resolve_expression(None, {}) is None
+
+
+def test_human_task_assignees_resolve_and_drop_unusable_entries() -> None:
+    configured = ["'alice'", "context.event.owner", "context.missing", "'open", "alice", "context.ids", "context.n"]
+    flow = linear(node("task", "human-task", {"assignees": configured}))
+    engine = WorkflowEngine()
+    instance = engine.start_workflow(flow, {"event": {"owner": "bob"}, "ids": ["x"], "n": 7})
+    info = engine.get_human_task_info(flow, instance)
+    assert info is not None and info.assignees == ("alice", "bob", "7")
+    assert info.to_dict()["assignees"] == ["alice", "bob", "7"]
+    assert (instance.history or ())[-1].assignees == ("alice", "bob", "7")
+
+
+@pytest.mark.parametrize("config", [{}, {"assignees": None}, {"assignees": []}])
+def test_unassigned_human_task_has_empty_info_and_records_nothing(config: dict[str, object]) -> None:
+    flow = linear(node("task", "human-task", config))
+    engine = WorkflowEngine()
+    instance = engine.start_workflow(flow, {})
+    info = engine.get_human_task_info(flow, instance)
+    assert info is not None and info.assignees == ()
+    assert (instance.history or ())[-1].assignees is None
+
+
+def test_recorded_assignees_survive_the_wire_and_completion() -> None:
+    flow = linear(node("task", "human-task", {"assignees": ["context.owner"]}))
+    engine = WorkflowEngine()
+    parked = instance_from_dict(instance_to_dict(engine.start_workflow(flow, {"owner": "alice"})))
+    done = engine.complete_node(flow, parked, "task", NodeResult(NodeResultStatus.COMPLETED, {"owner": "bob"}))
+    assert [h.assignees for h in done.history or ()][:2] == [None, ("alice",)]

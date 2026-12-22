@@ -39,7 +39,7 @@ export function instance(updated = false): WorkflowInstance {
         history: [
             { nodeId: 'a', nodeName: 'Action', branchId: 'left', enteredOn: time, completedOn: time, output: { visit: 'first' } },
             { nodeId: 'a', nodeName: 'Action', branchId: 'left', enteredOn: time, output: { visit: 'second' } },
-            { nodeId: 'h', nodeName: 'Review', branchId: 'right', enteredOn: time },
+            { nodeId: 'h', nodeName: 'Review', branchId: 'right', enteredOn: time, assignees: ['alice', 'bob'] },
             ...(updated ? [{ nodeId: 'a', nodeName: 'Action', branchId: 'right', enteredOn: time,
                 completedOn: time, output: { visit: 'third' } }] : []),
         ], createdOn: time, updatedOn: time,

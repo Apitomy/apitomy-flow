@@ -68,6 +68,7 @@
                 "title": { "$ref": "#/definitions/text" },
                 "description": { "$ref": "#/definitions/text" },
                 "body": { "$ref": "#/definitions/text" },
+                "assignees": { "type": ["array", "null"], "items": { "type": "string" }, "description": "EL expressions for who should complete the task; a literal name is quoted" },
                 "inputs": { "type": ["object", "null"] },
                 "outputs": { "$ref": "#/definitions/fields" }
             },

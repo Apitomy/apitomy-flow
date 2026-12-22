@@ -198,6 +198,13 @@ def workflow_to_dict(workflow: Workflow) -> dict[str, JsonValue]:
     }
 
 
+def _text_list(data: Mapping[str, Any], key: str) -> Sequence[str] | None:
+    values = _optional_list(data, key)
+    if values is not None and not all(isinstance(value, str) for value in values):
+        raise ValueError(f"{key} must be an array of strings")
+    return values
+
+
 def _history_from_dict(data: object) -> HistoryEntry:
     entry = _object(data, "history entry")
     return HistoryEntry(
@@ -212,6 +219,7 @@ def _history_from_dict(data: object) -> HistoryEntry:
         _optional_object(entry, "input"),
         _text(entry, "title"),
         _text(entry, "body"),
+        _text_list(entry, "assignees"),
     )
 
 
@@ -232,6 +240,8 @@ def _history_to_dict(entry: HistoryEntry) -> dict[str, JsonValue]:
         result["title"] = entry.title
     if entry.body is not None:
         result["body"] = entry.body
+    if entry.assignees is not None:
+        result["assignees"] = list(entry.assignees)
     return result
 
 

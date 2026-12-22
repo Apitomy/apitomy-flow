@@ -65,6 +65,9 @@ final class Observations {
             if (entry.body() != null) {
                 visit.put("body", entry.body());
             }
+            if (entry.assignees() != null) {
+                visit.set("assignees", MAPPER.valueToTree(entry.assignees()));
+            }
         }
         return state;
     }

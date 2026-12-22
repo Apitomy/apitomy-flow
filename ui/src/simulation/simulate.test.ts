@@ -580,3 +580,20 @@ describe('fork / AND-join', () => {
         expect(root1History.some(h => h.nodeId === 'b')).toBe(true);
     });
 });
+
+describe('recorded assignees', () => {
+    const run = (assignees: unknown, context: Record<string, unknown>) => runSimulation(...((wf: Workflow) =>
+        [wf, startSimulation(wf, context)] as const)(workflow(
+        [node('start', 'start'), node('task', 'human-task', { assignees }), node('end', 'end')],
+        [edge('e1', 'start', 'task'), edge('e2', 'task', 'end')]))).history.at(-1)?.assignees;
+
+    it('resolves entries in order and drops the unusable ones', () => {
+        expect(run(["'alice'", 'context.owner', 'context.missing', "'open", 'alice', 'context.list', 'context.n'],
+            { owner: 'bob', list: ['x'], n: 7 })).toEqual(['alice', 'bob', '7']);
+    });
+
+    it('records nothing when no assignees are configured', () => {
+        expect(run(undefined, {})).toBeUndefined();
+        expect(run([], {})).toBeUndefined();
+    });
+});

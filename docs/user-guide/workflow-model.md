@@ -60,7 +60,7 @@ Automated work delegated to a `NodeExecutor` provided by the host application.
 
 Blocks until a human responds. The engine sets the instance to `WAITING` status.
 
-- **Config**: The engine interprets five keys:
+- **Config**: The engine interprets six keys:
     - `title` (String, optional) — an EL expression computing the task title, e.g. the subject of the item
       in a task inbox. Join text and values with the EL string concatenation operator `+=`
       (e.g. `"'Review ' += context.cveId"`; note that `+` is numeric addition in EL). When the title is
@@ -72,13 +72,21 @@ Blocks until a human responds. The engine sets the instance to `WAITING` status.
       is logged. Write `\${` for a literal `${`. When the body is absent or blank, or cannot be parsed
       (e.g. an unterminated `${`), the description is used instead. The result is raw markdown and is
       **not escaped** — context values are inserted verbatim, so hosts must sanitize it when rendering.
+    - `assignees` (List<String>, optional) — who should complete the task. Like string `inputs`, every entry
+      is an EL expression: quote a literal name (`"'alice'"`) and leave other expressions bare
+      (`"context.event.owner"`). An unquoted name such as `"alice"` is an unknown variable, not a literal.
+      Results are converted to text; an entry that fails or yields `null`, an object or a list is dropped and
+      logged. Absent or empty means the host default. The engine never interprets the values: mapping them to
+      users or groups, claiming and reassignment are host concerns.
     - `inputs` (Map<String, Object>) — expression strings or JSON literals, resolved on entry and info reads
       (e.g. `{"Credit Score": "context.creditScore"}`)
     - `outputs` (List of `{name, type, required}`) — defines the form schema for task completion
 
   The validator emits `MISSING_TASK_DESCRIPTION` and `MISSING_TASK_OUTPUTS` warnings when these are absent,
-  an `INVALID_TASK_TITLE_EXPRESSION` warning when the title is not valid EL, and an
-  `INVALID_TASK_BODY_EXPRESSION` warning when the body has an invalid or unterminated `${...}` expression.
+  an `INVALID_TASK_TITLE_EXPRESSION` warning when the title is not valid EL, an
+  `INVALID_TASK_BODY_EXPRESSION` warning when the body has an invalid or unterminated `${...}` expression, and
+  an `INVALID_TASK_ASSIGNEE_EXPRESSION` or `EMPTY_TASK_ASSIGNEE` warning for an assignee entry that is not
+  valid EL or is blank. It does not check that assignees exist.
 - **Behavior**: Completes when the host calls `completeNode` with the response (`completeCurrentNode` for
   one parked branch). The host validates the submitted form values.
 
@@ -218,8 +226,8 @@ substitute for status and branch records. Each `HistoryEntry` has an optional `b
 a missing history branch ID denotes `root`. Entries also record, when the node is entered, the `input`
 values it received (declared workflow inputs for a start node, resolved inputs for action and human-task
 nodes) and, for human-task nodes, the computed task `title` and, when the node configures a `body`, the
-rendered `body`; all are omitted when absent, so viewers can
-show per-visit values even after later nodes change the context. Timestamps serialize as ISO 8601 strings
+rendered `body`, and, when it configures `assignees`, the resolved list; all are omitted when absent, so
+viewers can show per-visit values even after later nodes change the context. Timestamps serialize as ISO 8601 strings
 with nanosecond precision, so instances move between the Java and Python engines without loss. Java uses
 Jackson 3 (built-in `java.time` support; no module registration); Python reads and writes instances with
 `load_instance` / `dump_instance`. Old instances missing branch collections normalize to empty collections

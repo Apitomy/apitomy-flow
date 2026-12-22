@@ -12,3 +12,4 @@
 }
 .flow-node-human-task:hover { box-shadow: 0 2px 8px var(--flow-shadow, rgba(0, 0, 0, 0.12)); filter: brightness(0.97); }
 .flow-node-human-task.selected { box-shadow: 0 0 0 2px var(--flow-brand, #06c); }
+.flow-node-human-task__assignees { font-size: 11px; opacity: 0.8; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -264,6 +264,10 @@ def definitions():
     add("valid-markdown-task-body", through(ht("t", body="## ${context.id}\n\nPlain {braces} and **${'x' += context.y}**",
                                                description="d", outputs=xOut)),
         [J + "validTaskBodyTemplateHasNoProblem", U + "semantic rules > accepts a valid markdown body template"])
+    add("task-assignee-expressions", through(ht("t", assignees=["'alice'", "context.owner", "'a' +=", " "],
+                                                description="d", outputs=xOut)),
+        [J + "invalidOrBlankTaskAssigneesAreWarnings",
+         U + "semantic rules > warns about malformed and blank assignees only"])
     add("object-match-configs-are-rejected",
         w([s(), recv("r1", eventType="deploy", match={"repo": "a", "branch": "main"}),
            recv("r2", eventType="deploy", match={"branch": "main", "repo": "a"}), end()],

@@ -86,7 +86,7 @@ If preflight finds errors, semantic checks do not run on the malformed data.
 Examples include `INVALID_WORKFLOW`, `INVALID_NODE`, `INVALID_EDGE`, `INVALID_NODE_TYPE`,
 `INVALID_NODE_POSITION`, `INVALID_INPUTS_TYPE`, `INVALID_OUTPUTS_TYPE`, `INVALID_INPUT_DEFINITION`,
 `INVALID_OUTPUT_DEFINITION`, `INVALID_TASK_TITLE`, `INVALID_TASK_DESCRIPTION`, `INVALID_TASK_BODY`,
-`INVALID_MATCH_TYPE`, and
+`INVALID_TASK_ASSIGNEES`, `INVALID_MATCH_TYPE`, and
 `INVALID_LOOKBACK`. Browser outer-field
 checks additionally include `INVALID_NODES`, `INVALID_EDGES`, `INVALID_NODE_CONFIG`, `INVALID_NODE_NAME`,
 `INVALID_WORKFLOW_DESCRIPTION`, `INVALID_WORKFLOW_VERSION`, and edge field-type diagnostics.
@@ -164,6 +164,8 @@ Some codes in later tables can therefore be errors for malformed types and warni
 | `MISSING_TASK_DESCRIPTION` | Human task node has no description |
 | `INVALID_TASK_TITLE_EXPRESSION` | Human task `title` is not valid EL (the node name is used at runtime) |
 | `INVALID_TASK_BODY_EXPRESSION` | Human task `body` has an invalid or unterminated `${...}` expression (it degrades at runtime) |
+| `INVALID_TASK_ASSIGNEE_EXPRESSION` | Human task `assignees` entry is not valid EL (it is dropped at runtime) |
+| `EMPTY_TASK_ASSIGNEE` | Human task `assignees` entry is blank (it is dropped at runtime) |
 | `MISSING_TASK_OUTPUTS` | Human task node has no outputs defined |
 | `EMPTY_TASK_INPUT_EXPRESSION` | Human task input has an empty or blank EL expression |
 | `MISSING_WAIT_DURATION` | Wait node has no duration configured |
@@ -230,7 +232,7 @@ Both validators check structure and semantics; shared JSON conformance fixtures 
 codes, severities and affected node/edge IDs. The Java validator remains authoritative for full EL. The
 Python validator checks expressions against the EL subset that the Python engine evaluates; as in the browser,
 expressions outside the subset produce the `UNSUPPORTED_EXPRESSION_DIALECT` warning. Like the other
-validators, it checks edge conditions, task titles and bodies, correlation keys and event output mappings,
+validators, it checks edge conditions, task titles, bodies and assignees, correlation keys and event output mappings,
 but not action inputs, human-task inputs or receive-event `match` expressions.
 
 Diagnostic multiplicity can differ: Java reports cyclic action strongly connected components; the

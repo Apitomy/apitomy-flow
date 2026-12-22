@@ -403,6 +403,16 @@ public class WorkflowValidator {
                     problems.add(ValidationProblem.warning("INVALID_TASK_BODY_EXPRESSION",
                         "Human task body contains an invalid or unterminated ${...} expression", node.id()));
                 }
+                for (String assignee : config.assignees()) {
+                    // Warnings: at runtime an entry that is blank or fails is dropped.
+                    if (assignee.isBlank()) {
+                        problems.add(ValidationProblem.warning("EMPTY_TASK_ASSIGNEE",
+                            "Human task has a blank assignee", node.id()));
+                    } else if (!conditionEvaluator.isValid(assignee)) {
+                        problems.add(ValidationProblem.warning("INVALID_TASK_ASSIGNEE_EXPRESSION",
+                            "Human task assignee is not valid EL: " + assignee, node.id()));
+                    }
+                }
                 if (!node.config().containsKey("description")) {
                     problems.add(ValidationProblem.warning("MISSING_TASK_DESCRIPTION",
                         "Human task node has no description", node.id()));

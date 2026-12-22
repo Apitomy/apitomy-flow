@@ -15,6 +15,8 @@ export type FlowNodeData = { [K in NodeType]: Record<string, unknown> & {
   actionAppearance?: ActionAppearance;
   /** Static fork/join role for the authoring hint, if any (editor only). */
   parallelRole?: ParallelRole;
+  /** Assignees resolved for a parked human-task node (viewer only). */
+  assignees?: string[];
   /** Wire fields retained for host extensions when converting back from the canvas. */
   definition?: WorkflowNode;
 } }[NodeType];

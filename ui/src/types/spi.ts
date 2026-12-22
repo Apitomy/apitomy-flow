@@ -34,6 +34,22 @@ export type ActionTypeProvider =
   | ActionTypeDescriptor[]
   | (() => Promise<ActionTypeDescriptor[]>);
 
+/** An assignee the editor offers for human-task nodes. */
+export interface AssigneeSuggestion {
+  /** The assignee string the engine will hand back to the host. */
+  value: string;
+  /** Human-readable name shown next to the value. */
+  label?: string;
+}
+
+/**
+ * Assignee suggestions: a static list, or a function resolving to one. Pass a new array or function to reload;
+ * a stable one is loaded once per editor.
+ */
+export type AssigneeSuggestionProvider =
+  | AssigneeSuggestion[]
+  | (() => Promise<AssigneeSuggestion[]>);
+
 /**
  * A host-provided validator invoked as the user authors a workflow. May run
  * synchronously or return a Promise (e.g. for server-backed checks). Its
@@ -60,6 +76,11 @@ export interface EditorSpi {
    * and is true while the catalog is still loading.
    */
   openActionType?: (request: { value: string; resolved: boolean }) => void;
+  /**
+   * Names offered while editing a human-task node's assignees, e.g. the host's users and groups. They are
+   * suggestions only: authors can always type another name or an EL expression.
+   */
+  assigneeSuggestions?: AssigneeSuggestionProvider;
   /** Optional host-provided additional validation (see {@link WorkflowValidator}). */
   validate?: WorkflowValidator;
   /**

@@ -4,7 +4,7 @@ import { ActionTypeSelect } from './ActionTypeSelect.tsx';
 import { type FlowNodeData } from '../../utils/conversion.ts';
 import type { WorkflowInput, ReceiveEventConfig } from '../../types/workflow.ts';
 import { type EditorSpi } from '../../types/spi.ts';
-import { type ActionTypeDescriptor } from '../../types/spi.ts';
+import { type ActionTypeDescriptor, type AssigneeSuggestion } from '../../types/spi.ts';
 import { type ActionTypeCatalog, type CatalogStatus } from '../../hooks/actionTypeCatalogState.ts';
 import { isUnresolvedActionType } from '../../utils/unresolvedActionTypes.ts';
 import { type HumanTaskOutput, type OutputWidget, type ActionOutputConfig, type EventOutputMapping } from '../../types/workflow.ts';
@@ -12,6 +12,8 @@ import { type ValidationProblem } from '../../types/validation.ts';
 import { inputValueText } from '../../utils/mapInputs.ts';
 import { lookbackMode, withLookback, type LookbackMode } from '../../utils/lookback.ts';
 import { withCorrelationKeyField } from '../../utils/correlationKey.ts';
+import { assigneeEntries } from '../../utils/assignees.ts';
+import { AssigneesEditor } from './AssigneesEditor.tsx';
 import { MapInputsEditor } from './MapInputsEditor.tsx';
 import { DefaultValueEditor, OptionsEditor } from './HumanTaskOutputFields.tsx';
 import { evaluateCondition, ElEvaluationError } from '../../simulation/elEvaluator.ts';
@@ -21,6 +23,8 @@ import './PropertiesPanel.css';
 interface PropertiesPanelProps {
   /** The editor's Action Type catalog. */
   actionTypeCatalog?: ActionTypeCatalog;
+  /** Names offered for human-task assignees, loaded from `spi.assigneeSuggestions`. */
+  assigneeSuggestions?: AssigneeSuggestion[];
   /** Stable logical node identity plus explicit history/import/selection reset token. */
   draftIdentity?: string;
   selectedNode?: Node<FlowNodeData>;
@@ -428,6 +432,20 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
               <div className="properties-panel__hint">
                 Rich task content shown to the assignee. Embed EL with <code>{'${...}'}</code>. Leave blank to
                 use the description.
+              </div>
+            </div>
+            <div className="properties-panel__field">
+              <label>Assignees (optional)</label>
+              <AssigneesEditor
+                key={draftIdentity ?? selectedNode.id}
+                entries={assigneeEntries(selectedNode.data.config.assignees)}
+                suggestions={props.assigneeSuggestions}
+                onChange={(assignees) => onNodeChange(selectedNode.id, {
+                  config: { ...selectedNode.data.config, assignees: assignees.length > 0 ? assignees : undefined },
+                })}
+              />
+              <div className="properties-panel__hint">
+                Who should complete the task. Leave empty to use the host&apos;s default.
               </div>
             </div>
             <div className="properties-panel__field">

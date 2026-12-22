@@ -118,6 +118,12 @@ export interface HumanTaskConfig extends ConfigExtensions {
      * unparseable, the description is used. A failing expression renders as an empty string.
      */
     body?: string | null;
+    /**
+     * Who should complete the task: EL expressions, so a literal name is quoted (`'alice'`) and others read
+     * the context (`context.event.owner`). Absent or empty means the host default; an entry that fails or
+     * yields no scalar value is dropped. The engine does not interpret the resolved values.
+     */
+    assignees?: string[] | null;
     inputs?: JsonObject | null;
     outputs?: HumanTaskOutput[] | null;
 }

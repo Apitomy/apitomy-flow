@@ -20,7 +20,7 @@ from .config import ActionConfig, HumanTaskConfig
 from .errors import WorkflowError, WorkflowErrorPhase
 from .expressions import evaluate_condition
 from .graph import WorkflowGraphIndex
-from .info import history_body, task_title
+from .info import history_assignees, history_body, task_title
 from .model import (
     ActiveBranch,
     HistoryEntry,
@@ -131,6 +131,7 @@ def complete_history_entry(
                 h.input,
                 h.title,
                 h.body,
+                h.assignees,
             )
             break
     return updated(instance, history=history)
@@ -385,6 +386,7 @@ class Driver:
             recorded_inputs(node, context),
             task_title(node, taskConfig, context) if taskConfig is not None else None,
             history_body(node, taskConfig, context) if taskConfig is not None else None,
+            history_assignees(node, taskConfig, context) if taskConfig is not None else None,
         )
         instance = updated(instance, history=(*history_of(instance), entry), updated_on=now)
         enteredInstance = instance

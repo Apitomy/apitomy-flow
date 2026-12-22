@@ -2,6 +2,8 @@ from lib import *
 
 T = "WorkflowEngineHumanTaskTitleTest"
 B = "WorkflowEngineHumanTaskBodyTest"
+A = "WorkflowEngineHumanTaskAssigneesTest"
+SIM = "ui/src/simulation/simulate.test.ts#recorded assignees > "
 HI = "WorkflowEngineHistoryInputTest"
 RP = ["routing-pending-v1"]
 H = ["runtime-host-v1"]
@@ -39,9 +41,61 @@ BODIES = [  # slug, description, body, context, expected body, provenance method
      "fallsBackToDescriptionWhenTemplateCannotBeParsed"),
 ]
 
+ASSIGNEES = [  # slug, assignees, context, expected, provenance
+    ("literal", ["'alice'", "'o\\'brien'"], {}, ["alice", "o'brien"], [src(A, "resolvesLiteralsAndExpressionsInOrder")]),
+    ("expression", ["context.event.owner", "'team-' += context.team", "context.id"],
+     {"event": {"owner": "bob"}, "team": "red", "id": 42}, ["bob", "team-red", "42"],
+     [src(A, "resolvesLiteralsAndExpressionsInOrder")]),
+    ("failing-and-null-entries-are-dropped", ["context.missing", "'unterminated", "alice", " ", "'bob'"], {}, ["bob"],
+     [src(A, "dropsFailingNullAndBlankEntries"), SIM + "resolves entries in order and drops the unusable ones"]),
+    ("container-results-are-dropped", ["context.list", "context.map", "'bob'"], {"list": ["a"], "map": {"a": 1}}, ["bob"],
+     [src(A, "dropsObjectAndListResults"), SIM + "resolves entries in order and drops the unusable ones"]),
+    ("all-entries-dropped", ["context.missing"], {}, [], [src(A, "dropsFailingNullAndBlankEntries")]),
+    ("absent", None, {}, None, [src(A, "absentOrEmptyAssigneesAreEmptyAndNotRecorded"),
+                                SIM + "records nothing when no assignees are configured"]),
+    ("empty", [], {}, None, [src(A, "absentOrEmptyAssigneesAreEmptyAndNotRecorded"),
+                             SIM + "records nothing when no assignees are configured"]),
+]
+
 
 def cases():
     cs = []
+    for slug, assignees, context, expected, provenance in ASSIGNEES:
+        config = {"description": "d"} if assignees is None else {"description": "d", "assignees": assignees}
+        program = [cmd_start(task_wf(**config), context)]
+        cs.append(case(
+            f"history.assignees.{slug}",
+            RP, program,
+            [status("start", "waiting"), eq("start", "/state/history/1/assignees", expected) if expected is not None
+             else absent("start", "/state/history/1/assignees")],
+            description="Assignee expressions resolve at entry in authored order; entries without a scalar value are dropped, and nothing is recorded without configured assignees.",
+            provenance=provenance))
+        cs.append(case(
+            f"history.assignees.{slug}.info",
+            H, program + [cmd_info("info", "human-task")], [eq("info", "/info/assignees", expected or [])],
+            provenance=[p for p in provenance if not p.startswith(SIM)]))
+    assigned = task_wf(description="d", assignees=["context.owner"])
+    cs.append(case(
+        "history.assignees.preserved-through-wire-round-trip",
+        RP, [cmd_start(assigned, {"owner": "alice"}), {"id": "persist", "op": "roundTrip"},
+             cmd_complete("done", None, output={"owner": "bob"})],
+        [eq("persist", "/state/history/1/assignees", ["alice"]), eq("done", "/state/history/1/assignees", ["alice"]),
+         absent("done", "/state/history/0/assignees"), absent("done", "/state/history/2/assignees"),
+         eq("done", "/state/context", {"owner": "bob"})],
+        description="Assignees recorded at entry survive the wire and are not rewritten by later context changes.",
+        provenance=[src(A, "recordsAssigneesAtEntryAndPreservesThemOnCompletion")]))
+    pair = wf([start(), {"id": "task", "name": "Task", "type": "human-task",
+                         "config": {"assignees": ["context.owner"]}, "position": POS},
+               {"id": "other", "name": "Other", "type": "human-task", "config": {}, "position": POS}, end()],
+              [edge("e1", "start", "task"), edge("e2", "start", "other"), edge("e3", "task", "end"),
+               edge("e4", "other", "end")], "wf")
+    cs.append(case(
+        "history.assignees.info-reflects-current-context",
+        H + ["parallel-v1"],
+        [cmd_start(pair, {"owner": "alice"}), cmd_complete("drift", "other", output={"owner": "bob"}),
+         cmd_info("info", "human-task", "task")],
+        [eq("drift", "/state/history/1/assignees", ["alice"]), eq("info", "/info/assignees", ["bob"])],
+        description="Info re-resolves assignees against the current context while the visit keeps its entry-time value."))
     for slug, title, context, expected, method in TITLES:
         config = {"description": "Do it"}
         if title is not None:

@@ -310,6 +310,20 @@ describe('validateWorkflow', () => {
       expect(codes).not.toContain('UNSUPPORTED_EXPRESSION_DIALECT');
     });
 
+    it('warns about malformed and blank assignees only', () => {
+      const w = workflow(
+        [
+          node('start', 'start'),
+          node('t', 'human-task', { assignees: ["'alice'", 'context.owner', "'a' +=", ' '], description: 'd', outputs: [{ name: 'x', type: 'string', required: true }] }),
+          node('end', 'end'),
+        ],
+        [edge('e1', 'start', 't'), edge('e2', 't', 'end')],
+      );
+      expect(validateWorkflow(w).filter(p => p.nodeId === 't').map(p => [p.severity, p.code])).toEqual([
+        ['warning', 'INVALID_TASK_ASSIGNEE_EXPRESSION'], ['warning', 'EMPTY_TASK_ASSIGNEE'],
+      ]);
+    });
+
     it('INVALID_TASK_TITLE_EXPRESSION warning for malformed title', () => {
       const w = workflow(
         [

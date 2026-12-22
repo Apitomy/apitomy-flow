@@ -51,6 +51,11 @@ import './App.css';
 
 const spi: EditorSpi = {
   actionTypes: demoCatalog,
+  assigneeSuggestions: [
+    { value: 'alice', label: 'Alice (security)' },
+    { value: 'bob', label: 'Bob (platform)' },
+    { value: 'release-managers', label: 'Release managers (group)' },
+  ],
   validate: createHostValidator(demoCatalog),
 };
 

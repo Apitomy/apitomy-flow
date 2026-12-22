@@ -99,6 +99,9 @@ def definitions():
             ("receive-event-null-match-entry", "receive-event", {"match": [None]}),
             ("wait-numeric-duration", "wait", {"duration": 3})]:
         add(f"nested-{slug}", java_with(java_node(type_, config)), [nested])
+    for slug, assignees in [("string", "alice"), ("numeric-entry", ["'alice'", 42])]:
+        add(f"nested-human-task-assignees-{slug}", java_with(java_node("human-task", {"assignees": assignees})),
+            ["engine-java/src/main/java/io/apitomy/flow/validation/WorkflowShape.java"])
     # ------------------------------------------------------------------ browser JSON boundary
     for index, (slug, raw) in enumerate([
             ("null", None), ("number", 3), ("boolean", True), ("string", "workflow"), ("array", []), ("empty-object", {}),

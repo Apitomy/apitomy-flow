@@ -276,6 +276,19 @@ class WorkflowValidatorTest {
     }
 
     @Test
+    void invalidOrBlankTaskAssigneesAreWarnings() {
+        WorkflowNode task = new WorkflowNode("ht", NodeType.HUMAN_TASK, "ht",
+            Map.of("assignees", List.of("'alice'", "context.owner", "'a' +=", " "), "description", "d"),
+            new Position(200, 0));
+        Workflow w = new Workflow("w", "W", null, null,
+            List.of(startNode("start"), task, endNode("end")),
+            List.of(edge("e1", "start", "ht"), edge("e2", "ht", "end")));
+        assertEquals(List.of("INVALID_TASK_ASSIGNEE_EXPRESSION", "EMPTY_TASK_ASSIGNEE"), validate(w).stream()
+            .filter(p -> p.code().contains("ASSIGNEE") && p.severity() == ValidationSeverity.WARNING)
+            .map(ValidationProblem::code).toList());
+    }
+
+    @Test
     void missingTaskOutputs() {
         Workflow w = new Workflow("w", "W", null, null,
             List.of(startNode("start"), humanTaskNode("ht"), endNode("end")),
