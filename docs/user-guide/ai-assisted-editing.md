@@ -42,7 +42,14 @@ const revision = computeContentRevision(workflow); // "sha256:3f1c..."
 ```
 
 In Java, use `io.apitomy.flow.changeset.ContentRevision.of(workflow)`, which accepts either a `Workflow`
-model or a Jackson `JsonNode`. Both implementations are verified by `conformance/content-revision.json`.
+model or a Jackson `JsonNode`. In Python, install the `document-tools` extra
+(`pip install "apitomy-flow[document-tools]"`) and pass the workflow's JSON form, a `dict`:
+
+```python
+--8<-- "engine-python/examples/document_tools_usage.py:revision"
+```
+
+All three implementations are verified by `conformance/content-revision.json`.
 
 ## Change sets
 
@@ -117,6 +124,14 @@ In Java, `io.apitomy.flow.changeset.ChangeSets.apply(workflow, changeSet)` and
 `ChangeSets.applyChecked(workflow, changeSet)` take Jackson `JsonNode`s and return a sealed
 `ChangeSetResult` (`Applied(workflow)` or `Rejected(error)`) with the same semantics and error codes. Both
 implementations are verified by `conformance/changesets.json`. Java does not place positionless nodes.
+
+Python's `apitomy_flow.document_tools` provides `apply_changeset` and `apply_changeset_checked` with the same
+semantics and error codes. They take and return plain JSON dictionaries; a `ChangeSetResult` has either a
+`document` or an `error`. Like Java, Python does not place positionless nodes.
+
+```python
+--8<-- "engine-python/examples/document_tools_usage.py:changeset"
+```
 
 ## The editor handle
 

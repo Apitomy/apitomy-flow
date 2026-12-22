@@ -286,9 +286,10 @@ if (result.workflow) {
 The **Simulate** switch in the toolbar opens an interactive simulation of the workflow's routing
 logic against a sample context — without deploying or running a real instance. It answers "which
 branch does this input take?" and "does my condition evaluate the way I think?" entirely at
-authoring time. Shared Java/TypeScript fixtures verify priority-ordered edge selection, `isDefault`
+authoring time. Shared conformance fixtures verify priority-ordered edge selection, `isDefault`
 fallback, structured fork/join routing, and a browser subset of Jakarta EL. Simulation is an authoring
-aid; host execution and full Jakarta EL behavior require verification with the Java engine.
+aid; verify host execution with the engine you run (Java or Python), and full Jakarta EL behavior with
+the Java engine. The Python engine evaluates the same subset as the browser.
 
 **Running a simulation:**
 

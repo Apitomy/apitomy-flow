@@ -1,6 +1,6 @@
 # Typed configuration and wire contract v1
 
-This is the combined branch contract, including pending
+This contract was introduced in
 [#131](https://github.com/Apitomy/apitomy-flow/issues/131). See [current contracts](current-contracts.md)
 for artifact selection, host workflow revisions, instance-version limits, and related pending proposals.
 
@@ -9,11 +9,11 @@ ends in `workflow-v1.schema.json`; this contract version is independent of `Work
 remains a host-managed workflow revision. Compatible additions retain v1; incompatible wire changes
 require a new schema version and migration guidance. Existing definitions need no new version field.
 
-`conformance/config-v1.json` exercises all six node kinds, literal JSON, omitted/defaulted fields, nulls,
-and host extensions. Maven and Vitest consume this same file; Vitest also executes the schema with Ajv.
-`config-invalid-v1.json` checks the same structural failures in both validators and the schema.
-Semantic validation (graph topology, expressions, durations, and missing required configuration) remains
-the responsibility of the existing validators. Passing the schema alone does not imply executability.
+`conformance/config-v1.json` exercises all six node kinds, literal JSON, omitted/defaulted fields, nulls, and
+host extensions. Maven, pytest and Vitest consume this same file; Vitest also executes the schema with Ajv.
+`config-invalid-v1.json` checks the same structural failures in both validators and the schema. Semantic
+validation (graph topology, expressions, durations, and missing required configuration) remains the
+responsibility of the existing validators. Passing the schema alone does not imply executability.
 
 ## TypeScript authoring
 
@@ -84,14 +84,14 @@ metadata remains accepted by import and retained on export. No new rejection is 
 ## Host extensions
 
 Unknown keys inside config, field declarations, options, and event mappings are host-owned JSON and
-round-trip in both runtimes. Prefer namespaced keys (`x-acme`, for example) to avoid future built-in name
+round-trip in every runtime. Prefer namespaced keys (`x-acme`, for example) to avoid future built-in name
 collisions. Existing unprefixed extension keys remain supported. Preserve extensions by spreading the
 original config/declaration when changing a built-in field. Built-in keys keep their per-kind meaning;
 an extension cannot change the required shape of a built-in key on that node kind.
 
-Browser imports also retain unknown workflow/node/edge fields. Java records have never accepted arbitrary
-unknown fields at those outer levels; this change preserves that existing boundary. Put portable host
-metadata in config rather than assuming arbitrary outer fields will deserialize in Java.
+Browser imports also retain unknown workflow/node/edge fields. The Java and Python engines drop unknown fields
+at those outer levels. Put portable host metadata in config rather than assuming arbitrary outer fields
+survive an engine round trip.
 
 ## Java adapters
 
@@ -125,12 +125,27 @@ Ownership follows `JsonSnapshots`: nested maps/lists are read-only, Jackson tree
 non-JSON opaque Java extension values remain host-owned immutable references. The portable schema
 covers JSON only. Existing executor config maps and SPI signatures remain available.
 
+## Python views
+
+`node.typed_config()` returns a per-kind view from `apitomy_flow.config`: `StartConfig`, `EndConfig`,
+`ActionConfig`, `HumanTaskConfig`, `ReceiveEventConfig` or `WaitConfig`. Accessors are methods with
+snake_case names; `Field`, `Option`, `OutputMapping` and `CorrelationKey` describe nested declarations.
+
+```python
+--8<-- "engine-python/examples/typed_config.py:views"
+```
+
+Each view's `wire` attribute is the read-only original config mapping, including explicit nulls and
+extension keys. As in Java, absent collections read as empty, and accessors raise `ValueError` for
+structurally wrong values instead of coercing them; run validation before interpreting untrusted definitions.
+
 ## Verification
 
 [Executable documentation examples](../developer-guide/documentation-checks.md) include the actual shared
-config fixture and focused Java/TypeScript runners, plus the built-package browser consumer.
+config fixture and focused Java/Python/TypeScript runners, plus the built-package browser consumer.
 
-Run `mvn test` in `engine-java/`; run `npm test`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` in
+Run `mvn test` in `engine-java/`; run `uv run --project engine-python pytest engine-python/tests` from the
+repository root; run `npm test`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` in
 `ui/`. Compile-only consumer assertions check discrimination, recursive extensions, nullable/defaulted
 fields, optional positions, and package-root exports. ESLint's `no-explicit-any` rule is enabled globally;
 the implementation currently needs no exceptions. Deliberately malformed test fixtures use documented

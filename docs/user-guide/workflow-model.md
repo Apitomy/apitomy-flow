@@ -17,7 +17,7 @@ conditions that determine routing.
 Workflow definitions are JSON-serializable. The consuming application stores them however it chooses.
 
 See [typed configuration and wire contract v1](typed-configuration.md) for the shared schema, per-node
-TypeScript/Java APIs, host extension fields, defaults, and source-compatibility guidance.
+TypeScript, Java and Python APIs, host extension fields, defaults, and source-compatibility guidance.
 
 ## Node Types
 
@@ -122,7 +122,7 @@ Edges connect nodes and control the flow of execution.
 | `id` | String | Unique identifier |
 | `source` | String | Source node ID |
 | `target` | String | Target node ID |
-| `condition` | String | Jakarta EL expression (optional) |
+| `condition` | String | EL expression (optional); see [Expressions](#expressions) |
 | `priority` | int | Evaluation order — lower numbers first |
 | `isDefault` | boolean | Fallback when no conditions match |
 | `label` | String | Display label (optional) |
@@ -133,12 +133,21 @@ Edges connect nodes and control the flow of execution.
 When a node completes, the engine evaluates its outgoing edges:
 
 1. Edges are sorted by `priority` (ascending)
-2. Each edge's `condition` is evaluated against the workflow context using Jakarta EL
+2. Each edge's `condition` is evaluated against the workflow context
 3. The first edge whose condition returns `true` is followed
 4. If no condition matches, the `default` edge is followed
 5. If no edge matches and there is no default, the error handler is invoked
 
-Condition expressions use `context` as the root variable:
+Condition expressions use `context` as the root variable.
+
+#### Expressions
+
+Conditions, inputs, titles, event matches and correlation keys are EL expressions. The Java engine evaluates
+full Jakarta EL. The Python engine and the editor's browser simulator evaluate a defined subset: property and
+index access, literals, and arithmetic, comparison, logical, ternary and `+=` (concatenation) operators, but
+no lambdas, method calls, assignment or collection literals. Definitions that stay within the subset behave
+the same in every engine; see [Expression dialect](python-engine.md#expression-dialect) for the details.
+Examples:
 
 ```
 context.result.status == 'affected'
@@ -209,8 +218,10 @@ a missing history branch ID denotes `root`. Entries also record, when the node i
 values it received (declared workflow inputs for a start node, resolved inputs for action and human-task
 nodes) and, for human-task nodes, the computed task `title` and, when the node configures a `body`, the
 rendered `body`; all are omitted when absent, so viewers can
-show per-visit values even after later nodes change the context. Java timestamps serialize as ISO strings
-with Jackson 3 (built-in `java.time` support; no module registration). Old instances missing branch collections normalize to empty collections
+show per-visit values even after later nodes change the context. Timestamps serialize as ISO 8601 strings
+with nanosecond precision, so instances move between the Java and Python engines without loss. Java uses
+Jackson 3 (built-in `java.time` support; no module registration); Python reads and writes instances with
+`load_instance` / `dump_instance`. Old instances missing branch collections normalize to empty collections
 in Java; that alone does not synthesize parked branches for safe resume. Hosts must migrate legacy runtime
 state and retain the correct definition. See [current contracts](current-contracts.md).
 
@@ -218,7 +229,7 @@ state and retain the correct definition. See [current contracts](current-contrac
 
 ```
           ┌─────────┐
-          │ RUNNING  │ ← startWorkflow / completeCurrentNode
+          │ RUNNING  │ ← startWorkflow / completeNode
           └────┬─────┘
                │
     ┌──────────┼──────────┐

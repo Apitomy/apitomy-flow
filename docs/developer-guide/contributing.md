@@ -9,6 +9,7 @@ See [CONTRIBUTING.md](https://github.com/Apitomy/apitomy-flow/blob/main/CONTRIBU
 - Java 21+
 - Maven 3.9+
 - Node.js 22+
+- [uv](https://docs.astral.sh/uv/) (Python 3.12+ for the Python engine and TCK tooling)
 
 ### Build and Test
 
@@ -21,6 +22,12 @@ cd engine-java && mvn test
 
 # UI lint + tests
 cd ui && npm run lint && npm test
+
+# Python engine (from the repository root)
+uv sync --project engine-python --locked --extra document-tools
+uv run --project engine-python pytest engine-python/tests
+uv run --project engine-python mypy engine-python/src engine-python/tck_adapter engine-python/examples
+uv run --project engine-python ruff check engine-python
 ```
 
 ### Coding Standards
@@ -31,6 +38,13 @@ cd ui && npm run lint && npm test
 - Records for immutable data types
 - All engine methods return new state (never mutate input)
 - JUnit 5 for tests
+
+**Engine (Python):**
+
+- Python 3.12+; the runtime core has no third-party dependencies
+- Frozen dataclasses and read-only snapshots for immutable data
+- `mypy --strict` and `ruff`; pytest for tests
+- Documentation examples live in `engine-python/examples/` and run in the test suite
 
 **UI (React/TypeScript):**
 
@@ -46,3 +60,5 @@ All PRs must pass:
 
 - **Engine Build + Test** — `mvn clean install`
 - **UI Lint + Build + Test** — `npm run lint`, `npm test`, `npm run build`
+- **Python Lint + Type + Test + Package** — `ruff`, `mypy`, `pytest` and `uv build`, on Python 3.12 and 3.14
+- **TCK** — the shared conformance suite across the Java, Python and browser implementations

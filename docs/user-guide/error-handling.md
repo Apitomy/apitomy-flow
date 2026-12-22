@@ -1,8 +1,8 @@
 # Error Handling
 
 The host supplies a `WorkflowErrorHandler` to choose failure, retry, or recovery transitions. The default
-handler fails. The combined branch adds structured diagnostics while retaining legacy methods and wire
-fields; see [current contracts](current-contracts.md) for delivery status.
+handler fails. Errors carry structured diagnostics; Java also keeps its legacy callback methods, and both
+engines keep the legacy wire fields. See [current contracts](current-contracts.md) for compatibility.
 
 ## Structured and legacy callbacks
 
@@ -16,11 +16,23 @@ ErrorResolution handleNodeError(WorkflowInstance instance, WorkflowNode node,
 ErrorResolution handleNoMatchingEdge(WorkflowInstance instance, WorkflowNode node);
 ```
 
-The default adapter preserves legacy dispatch. Explicit FAILED results supply the result and a null
+The Python engine has only the structured method. Subclass `WorkflowErrorHandler`, override `handle_error`,
+and pass the handler as the engine's third argument:
+
+```python
+--8<-- "engine-python/examples/error_handling.py:handler"
+
+--8<-- "engine-python/examples/error_handling.py:register"
+```
+
+In Java, the default adapter preserves legacy dispatch. Explicit FAILED results supply the result and a null
 exception. Executor exceptions preserve their original identity; newly diagnosed input/output/result
 failures supply `WorkflowError`. Edge-condition exceptions carry the expression via
 `ConditionEvaluationException` rather than being reduced to “no matching edge.” Missing-edge selection
 still invokes `handleNoMatchingEdge`. Override structured handling for a uniform view across phases.
+
+Python's `WorkflowErrorPhase` members have the same names; their values are the lowercase wire names
+(`input-resolution`, `executor-lookup`, ...).
 
 | Phase | Examples |
 |---|---|
@@ -37,7 +49,7 @@ still invokes `handleNoMatchingEdge`. Override structured handling for a uniform
 |---|---|
 | `ErrorResolution.fail()` | Set FAILED, preserve a diagnostic `failureReason`, notify `onWorkflowFailed` |
 | `ErrorResolution.retry()` | Retry at the failed boundary; see the phase-specific behavior below |
-| `ErrorResolution.transitionTo("repair")` | Enter an existing non-START node through normal execution/parking behavior |
+| `ErrorResolution.transitionTo("repair")` (Python: `transition_to`) | Enter an existing non-START node through normal execution/parking behavior |
 
 Recovery affects the failed branch; unanswered parked siblings remain parked. Invalid output is not
 merged. A malformed handler fails once without recursive handler invocation, retaining the handler cause
@@ -63,19 +75,25 @@ These guards bound in-process loops; they do not schedule backoff or persist an 
 immutable input error will not repair itself through immediate retries.
 
 For transient action failures a handler can return `retry()` under its own host policy; for bad config or
-data, transition to a repair node or fail. Do not mutate `instance.context()` to increment a retry counter:
+data, transition to a repair node or fail. Do not mutate `instance.context()` (Python: `instance.context`) to
+increment a retry counter:
 it is an owned snapshot. Persist durable attempt counts and scheduling in the host. Declarative retry and
 backoff remain proposed in [#86](https://github.com/Apitomy/apitomy-flow/issues/86).
 
 ## Errors outside recovery
 
-- Invalid definitions fail start with `WorkflowValidationException`; required start input checks throw
-  before execution. Inspect validation problems rather than treating this as an executor retry.
-- Completing a non-WAITING instance or a node that is not parked throws `IllegalStateException`.
-- Read-only action/human info calls throw `WorkflowError` on input-resolution failure: no state can change.
-- `resolveExpression` throws `ConditionEvaluationException`; event matching returns false on evaluation
-  failure. Correlation does not complete the node.
-- Host JVM `Error`s propagate. Listener `Exception`s are logged/swallowed, and later listeners still run.
+| Situation | Java | Python |
+|---|---|---|
+| Invalid definition at start | `WorkflowValidationException` | `WorkflowValidationError` (its `problems` lists every problem) |
+| Missing or null required start input | Exception before execution | `ValueError` before execution |
+| Completing a non-WAITING instance or a node that is not parked | `IllegalStateException` | `WorkflowStateError` |
+| Input-resolution failure in a read-only action/human info call | `WorkflowError` | `WorkflowError` |
+| `resolveExpression` / `resolve_expression` cannot evaluate | `ConditionEvaluationException` | `ExpressionError` |
+| Fatal host errors | JVM `Error`s propagate | `BaseException`s that are not `Exception`s propagate |
+
+Inspect validation problems rather than treating a start failure as an executor retry. Read-only info calls
+cannot change state. Event matching returns false on evaluation failure, and correlation does not complete
+the node. Listener exceptions are logged and swallowed, and later listeners still run.
 
 ## Host integration
 

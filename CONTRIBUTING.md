@@ -70,6 +70,8 @@ Publishing credentials are never needed to build or test. See
 - Public APIs have docstrings and explicit type annotations; methods use snake_case, local variables
   camelCase.
 - Run `ruff check`, `mypy` and `pytest` (commands above) before committing.
+- Python code samples in the documentation are included from `engine-python/examples/` and run by the tests;
+  change the example file, not the page (see the documentation checks guide).
 
 ### Engine behavior and the shared conformance kit (TCK)
 

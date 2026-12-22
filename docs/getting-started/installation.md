@@ -12,9 +12,8 @@ Add the engine dependency to your Maven project:
 </dependency>
 ```
 
-Set `apitomy-flow.version` to your selected artifact version. These guides describe the combined source
-branch, not a guarantee that pending changes are in the latest release. See
-[current contracts](../user-guide/current-contracts.md); build/install the branch for its exact behavior.
+Set `apitomy-flow.version` to your selected release. The Java engine, the Python engine and the UI share one
+version number per release. See [current contracts](../user-guide/current-contracts.md) for compatibility.
 
 ### Requirements
 
@@ -31,11 +30,14 @@ The Python engine runs the same workflow definitions and instance JSON with the 
 ```bash
 pip install apitomy-flow                    # runtime core, no third-party dependencies
 pip install "apitomy-flow[document-tools]"  # optional RFC 8785 revisions and change sets
+uv add apitomy-flow                         # or add it to a uv-managed project
 ```
 
-Requires Python 3.12+. The distribution is not yet published to PyPI; until it is, build it with
-`uv build --project engine-python` and install the wheel from `engine-python/dist/`. See
-[Python Engine](../user-guide/python-engine.md).
+The import package is `apitomy_flow`.
+
+Requires Python 3.12+. The package is published to [PyPI](https://pypi.org/project/apitomy-flow/) from 4.0.1
+on, with the same version number as the Java engine and the UI. See [Python
+Engine](../user-guide/python-engine.md).
 
 ## Visual Editor (React)
 

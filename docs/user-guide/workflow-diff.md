@@ -1,8 +1,8 @@
 # Workflow Diff Viewer
 
 `WorkflowDiffViewer` is a read-only visual comparison of two workflow definitions. It is exported from
-`@apitomy/flow-ui` alongside the editor and instance viewer. This page describes the combined branch
-behavior, including pending [#134](https://github.com/Apitomy/apitomy-flow/issues/134).
+`@apitomy/flow-ui` alongside the editor and instance viewer. Key-order and missing-position
+handling were introduced in [#134](https://github.com/Apitomy/apitomy-flow/issues/134).
 
 ```tsx
 import { WorkflowDiffViewer } from '@apitomy/flow-ui';

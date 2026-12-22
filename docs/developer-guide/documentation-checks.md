@@ -22,6 +22,23 @@ mvn -Dtest=AsyncActionNodeTest,ConformanceTest,ParallelTopologyTest,WorkflowEngi
 For a full start-to-finish application-style example, read
 `engine-java/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java`.
 
+## Python examples
+
+Every Python code sample in these guides is included from a file in `engine-python/examples/`, using
+`--8<-- "engine-python/examples/<file>.py:<section>"` with matching `# --8<-- [start:<section>]` and
+`# --8<-- [end:<section>]` markers in the file. Each file runs on its own and asserts the results its
+snippets describe. `engine-python/tests/test_docs_examples.py` runs every example and fails if a page names a
+section that does not exist (MkDocs only checks that the file exists). `test_distribution_metadata.py` runs
+the example in `engine-python/README.md`, which is the package's PyPI page.
+
+```sh
+uv run --project engine-python pytest engine-python/tests/test_docs_examples.py engine-python/tests/test_distribution_metadata.py
+uv run --project engine-python mypy engine-python/examples
+```
+
+To add a sample, add a marked section to the relevant example file (or a new file) and include it in a
+`=== "Python"` content tab next to the Java sample.
+
 ## Shared JSON and TypeScript examples
 
 The [`conformance` corpus](https://github.com/Apitomy/apitomy-flow/tree/main/conformance) is read by Java

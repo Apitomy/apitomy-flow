@@ -7,6 +7,11 @@ stores definitions and instances, schedules timers, stores events, and performs 
 The Python engine implements the browser-compatible **EL subset**, not Jakarta EL. Definitions that rely on
 full Jakarta EL must run on the Java engine. See [Expression dialect](#expression-dialect) below.
 
+The other guides show Python next to Java: [Quick Start](../getting-started/quick-start.md),
+[Engine Usage](engine-usage.md), [Node Executors](node-executors.md),
+[Event Correlation](event-correlation.md), [Error Handling](error-handling.md) and
+[Validation](validation.md). This page covers what is specific to Python.
+
 ## Installation
 
 The runtime core requires Python 3.12 or newer and has no third-party dependencies:
@@ -16,9 +21,34 @@ pip install apitomy-flow                    # runtime core
 pip install "apitomy-flow[document-tools]"  # adds RFC 8785 content revisions and change sets
 ```
 
-The distribution is not yet published to PyPI (see [current contracts](current-contracts.md)); build it from
-source with `uv build --project engine-python` and install the wheel from `engine-python/dist/`. The import package is
-`apitomy_flow`; the package ships `py.typed` type information.
+The distribution is published to [PyPI](https://pypi.org/project/apitomy-flow/) from 4.0.1 on, with the same
+version number as the Java and npm artifacts. Pick the release that matches the engines you exchange instances
+with. The import package is `apitomy_flow`; the package ships `py.typed` type information.
+
+## Java and Python names
+
+Python uses snake_case for methods and attributes, and attributes instead of record accessor methods
+(`instance.active_branches`, not `instance.activeBranches()`). `null` is `None`. Other differences:
+
+| Java | Python |
+|---|---|
+| `NodeExecutorProvider.fromList(a, b)` | `ExecutorProvider.from_list([a, b])`, or subclass `ExecutorProvider` |
+| `matchesEvent(workflow, instance, nodeId, event)` | `matches_event(workflow, instance, event, node_id=...)` |
+| `getHumanTaskInfo(workflow, instance, nodeId)` and the other info overloads | `get_human_task_info(workflow, instance, node_id=None)` |
+| `ActionInfo.inputs()`, `expectedOutputs()` | `ActionInfo.resolved_inputs`, `expected_outputs` |
+| `WorkflowErrorHandler.handleError(...)`, plus legacy `handleNodeError` / `handleNoMatchingEdge` | `WorkflowErrorHandler.handle_error(...)` only |
+| `ErrorResolution.transitionTo(nodeId)` | `ErrorResolution.transition_to(node_id)` |
+| `IllegalStateException` | `WorkflowStateError` |
+| `WorkflowValidationException` | `WorkflowValidationError` |
+| `ConditionEvaluationException` | `ExpressionError` |
+| `new WorkflowValidator().validate(workflow)` | `validate_workflow(workflow)`, or `validate_document(data)` for raw JSON |
+| Jackson binding of `Workflow` and `WorkflowInstance` | `workflow_from_dict` / `load_workflow`, `load_instance` / `dump_instance` |
+| `node.typedConfig()` | `node.typed_config()` (views in `apitomy_flow.config`) |
+| `ContentRevision.of`, `ChangeSets.apply` / `applyChecked` | `document_tools.content_revision`, `apply_changeset` / `apply_changeset_checked` |
+| `java.time.Instant`, `java.time.Duration` | `apitomy_flow.Instant`, `apitomy_flow.Duration` (nanosecond precision) |
+
+A few data fields keep their wire spelling in Python: `ValidationProblem.nodeId` / `edgeId`,
+`WorkflowError.nodeId` / `edgeId`, `ErrorResolution.targetNodeId` and `ChangeSetError.opIndex`.
 
 ## Complete example
 

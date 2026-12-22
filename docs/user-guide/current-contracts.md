@@ -1,17 +1,14 @@
-# Current branch contracts and compatibility
+# Current contracts and compatibility
 
-These guides describe the combined C1–C14 source branch audited at integration revision `7da7f64`,
-including final C13 corrections through `24644df`.
-They are not a claim that the changes have merged or shipped. The issues from
-[C1 #124](https://github.com/Apitomy/apitomy-flow/issues/124) through
-[C14 #137](https://github.com/Apitomy/apitomy-flow/issues/137) and
-[releases](https://github.com/Apitomy/apitomy-flow/releases) are the delivery authorities. Historical
-audits and design plans describe their own revisions and are not current API specifications.
+These guides describe the source on `main`. A change reaches users in the next release; the
+[releases](https://github.com/Apitomy/apitomy-flow/releases) list what each published version contains.
+Historical audits and design plans describe their own revisions and are not current API specifications.
 
 ## Three independent versions
 
-1. **Artifact version:** select a compatible engine/UI release, or build this branch locally. A snapshot
-   version in `pom.xml` or `package.json` does not prove a change is published.
+1. **Artifact version:** select a compatible engine/UI release, or build `main` locally. Java, Python and
+   the UI share one version number per release. A snapshot or `.dev0` version in `pom.xml`, `package.json` or
+   `pyproject.toml` does not prove a change is published.
 2. **Wire schema version:** [typed configuration v1](typed-configuration.md) defines structural JSON
    compatibility. Compatible additions retain v1; incompatible changes need a new schema and migration.
 3. **Workflow revision:** `Workflow.version` is host-managed metadata. Instances store `workflowId`, not
@@ -26,7 +23,7 @@ fields. Configuration extensions belong in namespaced JSON keys.
 
 ## Responsibilities at integration boundaries
 
-| Boundary | Current branch behavior | Host responsibility / proposed follow-up |
+| Boundary | Current behavior | Host responsibility / proposed follow-up |
 |---|---|---|
 | Persistence | Engine returns JSON snapshots; callbacks are synchronous observations | Persist atomically and dispatch durable work through host transactions/outboxes |
 | Completion | `completeNode` addresses an active parked node by ID | Serialize deliveries and deduplicate; activation identity is proposed in [#115](https://github.com/Apitomy/apitomy-flow/issues/115) |
@@ -35,15 +32,15 @@ fields. Configuration extensions belong in namespaced JSON keys.
 | Validation | Definition shape/semantics and required action output presence are checked | Validate human submissions and domain values; reusable runtime validation is proposed in [#117](https://github.com/Apitomy/apitomy-flow/issues/117) |
 | Editor synchronization | Mount-initialized graph, live metadata, transactional local history | Remount with a key for replacement; further synchronization is proposed in [#121](https://github.com/Apitomy/apitomy-flow/issues/121) |
 | Simulation | Shared fixtures verify a browser EL/routing subset | Verify real executors, timers, correlation, and full EL with Java |
-| Python engine | Runtime parity with Java under the EL subset; Java/Python instance interchange checked by the TCK | Use Java for definitions needing full Jakarta EL; package `apitomy-flow` is not yet published |
+| Python engine | Runtime parity with Java under the EL subset; Java/Python instance interchange checked by the TCK | Use Java for definitions needing full Jakarta EL |
 
 ## Python engine and shared TCK
 
-The [Python engine](python-engine.md) (`apitomy-flow`, Python 3.12+) implements the Java runtime contract
-with the browser-compatible EL subset, not full Jakarta EL. Runtime behavior of all three implementations is
-pinned by the shared [conformance TCK](../developer-guide/conformance-tck.md); profile-specific differences
-are listed in `conformance/tck/v1/deviations.json`. The Python distribution is built and verified in CI but
-not yet published. It will share the version number and release tag of the Java and npm artifacts.
+The [Python engine](python-engine.md) (`apitomy-flow`, Python 3.12+) implements the Java runtime contract with
+the browser-compatible EL subset, not full Jakarta EL. Runtime behavior of all three implementations is pinned
+by the shared [conformance TCK](../developer-guide/conformance-tck.md); profile-specific differences are
+listed in `conformance/tck/v1/deviations.json`. The Python distribution is published to PyPI as `apitomy-flow`
+from 4.0.1 on, under the same version number and release tag as the Java and npm artifacts.
 
 ## Migration checks
 

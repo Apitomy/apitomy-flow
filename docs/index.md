@@ -3,8 +3,8 @@
 **Lightweight visual workflow engine for orchestrating long-running project lifecycles.**
 
 Apitomy Flow is a standalone library designed to integrate into [Apitomy](https://www.apitomy.io/) products.
-It provides a stateless workflow execution engine (Java) and a visual drag-and-drop editor (React) for
-defining and monitoring workflows.
+It provides a stateless workflow execution engine, in Java and in Python, and a visual drag-and-drop
+editor (React) for defining and monitoring workflows.
 
 ## Key Features
 
@@ -17,22 +17,26 @@ defining and monitoring workflows.
 - **Parallel fork/join and pending actions** support multiple parked branches
 - **Routing simulation and definition diff** support authoring and review
 
-## Two Components
+## Components
 
-| Component | Technology | Purpose |
-|-----------|-----------|---------|
-| **Engine** | Java 21, pure library | Workflow execution, validation, event correlation |
-| **UI** | React 19, TypeScript | `WorkflowEditor`, `WorkflowViewer`, and `WorkflowDiffViewer` |
+| Component | Package | Technology | Purpose |
+|-----------|---------|-----------|---------|
+| **Engine (Java)** | `io.apitomy:apitomy-flow-engine` (Maven) | Java 21, pure library | Workflow execution, validation, event correlation |
+| **Engine (Python)** | `apitomy-flow` (PyPI) | Python 3.12+, no dependencies | The same engine for Python applications |
+| **UI** | `@apitomy/flow-ui` (npm) | React 19, TypeScript | `WorkflowEditor`, `WorkflowViewer`, and `WorkflowDiffViewer` |
 
-The engine has no framework dependencies — it works in any Java application. The visual editor is a
-React component library that consuming applications import and render.
+Both engines run the same workflow definitions and read and write the same instance JSON, so one engine can
+resume an instance the other saved. Neither has framework dependencies. The Java engine supports full Jakarta
+EL in expressions; the Python engine supports a subset (see [Python Engine](user-guide/python-engine.md)). The
+visual editor is a React component library that consuming applications import and render. All three packages
+are released together under one version number.
 
 ## Getting Started
 
-These guides describe the source branch, including pending C1–C14 changes, rather than guaranteeing
-availability in a published artifact. Start with [current contracts](user-guide/current-contracts.md).
+Code examples show the Java and Python engines side by side; choose a tab once and every page follows it.
+See [current contracts](user-guide/current-contracts.md) for compatibility.
 
-- [Installation](getting-started/installation.md) — Maven coordinates and npm package
+- [Installation](getting-started/installation.md) — Maven, PyPI and npm packages
 - [Quick Start](getting-started/quick-start.md) — Run your first workflow in minutes
 
 ## User Guide
@@ -40,6 +44,7 @@ availability in a published artifact. Start with [current contracts](user-guide/
 - [Workflow Model](user-guide/workflow-model.md) — nodes, edges, and instances
 - [Typed Configuration](user-guide/typed-configuration.md) — wire schema and source migration
 - [Engine Usage](user-guide/engine-usage.md) — running and resuming workflows with `WorkflowEngine`
+- [Python Engine](user-guide/python-engine.md) — Python names, expression subset, and Java interchange
 - [Node Executors](user-guide/node-executors.md) — implementing action nodes
 - [Error Handling](user-guide/error-handling.md) — fail / retry / transition strategies
 - [Event Correlation](user-guide/event-correlation.md) — matching external events to waiting instances

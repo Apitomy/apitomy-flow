@@ -1,6 +1,6 @@
 # Architecture
 
-This page describes the combined branch implementation; see
+This page describes the implementation on `main`; see
 [current contracts](../user-guide/current-contracts.md) for release status and compatibility boundaries.
 
 ## Design principles
