@@ -21,7 +21,7 @@ export type FlowNodeData = { [K in NodeType]: Record<string, unknown> & {
   definition?: WorkflowNode;
 } }[NodeType];
 
-/** Source handle id of a receive-event node's timeout port; edges leaving it have `isTimeout: true`. */
+/** Source handle id of a receive-event or human-task node's timeout port; edges leaving it have `isTimeout: true`. */
 export const TIMEOUT_HANDLE = 'timeout';
 
 /** Converts wire nodes to canvas nodes while retaining host extension fields for export. */

@@ -312,7 +312,7 @@ class WorkflowEngine:
         assert isinstance(config, WaitConfig)
         return wait_info(node, config)
 
-    # ------------------------------------------------------------------ receive-event correlation and timeouts
+    # ------------------------------------------------------------------ receive-event correlation and node timeouts
 
     def matches_event(
         self,
@@ -362,16 +362,32 @@ class WorkflowEngine:
         Raises:
             WorkflowStateError: if the eligible parked node has no timeout edge.
         """
+        return self._on_timeout(workflow, instance, node_id, NodeType.RECEIVE_EVENT, "Receive-event")
+
+    def on_human_task_timeout(self, workflow: Workflow, instance: WorkflowInstance, node_id: str) -> WorkflowInstance:
+        """Resume a parked human-task branch as timed out and follow its timeout edge.
+
+        The history entry completes with empty output and nothing is merged into the context. Returns
+        ``instance`` unchanged when the instance is not WAITING or the node is not an open parked human-task
+        branch, for example because the task was already completed.
+
+        Raises:
+            WorkflowStateError: if the eligible parked node has no timeout edge.
+        """
+        return self._on_timeout(workflow, instance, node_id, NodeType.HUMAN_TASK, "Human-task")
+
+    def _on_timeout(
+        self, workflow: Workflow, instance: WorkflowInstance, node_id: str, kind: NodeType, kindName: str
+    ) -> WorkflowInstance:
         if not _is_parked(instance, node_id):
             return instance
         index = WorkflowGraphIndex(workflow)
         node = index.node(node_id)
-        if receive_event_config(node) is None:
+        if node is None or node.type is not kind:
             return instance
-        assert node is not None
         timeoutEdge = next((e for e in index.outgoing(node_id) if e.is_timeout), None)
         if timeoutEdge is None:
-            raise WorkflowStateError(f"Receive-event node has no timeout edge: {node_id}")
+            raise WorkflowStateError(f"{kindName} node has no timeout edge: {node_id}")
         branch = next(
             b
             for b in instance.active_branches

@@ -48,6 +48,7 @@ Paths in `manifest.json` are relative to this directory (`"pathBase": "manifest-
   browser simulator always parks actions). `step.untilSettled: true` repeats single steps while the
   simulation is `running` and observes the final state. `roundTrip` is valid under `runtime-wire-v1` and
   `routing-pending-v1`: runtime adapters round-trip the wire instance, the browser its `SimState`.
+  `timeout.kind` selects the host's timeout call: `receive-event` (default) or `human-task`.
 - `assertions`: base assertions that apply to every applicable profile. Operators are `equals`,
   `containsFields`, `absent`, `present`, `matchesPattern`, `length`, `containsElement` (some array element
   is type-aware-equal to `value`) and `noElementMatching` (no array element is an object whose fields include
@@ -112,7 +113,7 @@ outcomes the simulator genuinely cannot produce are expressed as named per-case 
 `info` is `null` when the addressed node (or, without `nodeId`, every active branch) is not an eligible parked
 node of the requested kind. Otherwise it is one of four closed shapes: action `{nodeId, nodeName, actionType,
 resolvedInputs, expectedOutputs}`, human task `{nodeId, nodeName, description, inputs, outputs, title, body,
-assignees}`,
+assignees, timeout}`,
 receive event `{nodeId, nodeName, eventType, matchExpressions, outputMappings, lookback, subscriptionKey,
 timeout}` and wait `{nodeId, nodeName, duration}`. Human-task outputs carry effective metadata (label and
 widget defaults applied); action `expectedOutputs` are reported as declared. `lookback.mode` is `run-start`,

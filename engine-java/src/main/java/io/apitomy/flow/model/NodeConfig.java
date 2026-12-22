@@ -74,6 +74,8 @@ public sealed interface NodeConfig permits NodeConfig.Start, NodeConfig.End, Nod
                 throw new IllegalArgumentException("config.assignees entries must be strings");
             }).toList();
         }
+        /** Returns the optional ISO-8601 timeout text, or null when the task waits indefinitely. */
+        public String timeout() { return text(wire, "timeout"); }
         /** Returns literal or expression-valued inputs; absent/null means empty. */
         public Map<String, Object> inputs() { return object(wire.get("inputs")); }
         /** Returns output declarations including presentation metadata. */

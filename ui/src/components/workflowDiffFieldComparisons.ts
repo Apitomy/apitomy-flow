@@ -12,7 +12,7 @@ const NODE_CONFIG_FIELDS: Record<NodeType, string[]> = {
   start: ['inputs'],
   end: ['outcome'],
   action: ['description', 'actionType', 'inputs', 'outputs'],
-  'human-task': ['title', 'description', 'body', 'assignee', 'assignees', 'inputs', 'outputs'],
+  'human-task': ['title', 'description', 'body', 'assignee', 'assignees', 'inputs', 'outputs', 'timeout'],
   'receive-event': ['eventType', 'lookback', 'description', 'inputs', 'outputs', 'correlationKey', 'timeout'],
   wait: ['duration'],
 };

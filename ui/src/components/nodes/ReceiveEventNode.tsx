@@ -1,6 +1,7 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react';
-import { EnvelopeIcon, OutlinedClockIcon } from '@patternfly/react-icons';
-import { TIMEOUT_HANDLE, type FlowNodeData } from '../../utils/conversion.ts';
+import { EnvelopeIcon } from '@patternfly/react-icons';
+import { type FlowNodeData } from '../../utils/conversion.ts';
+import { TimeoutPort } from './TimeoutPort.tsx';
 import './ReceiveEventNode.css';
 
 /**
@@ -17,18 +18,7 @@ export function ReceiveEventNode({ data, selected }: NodeProps) {
       <EnvelopeIcon />
       <span>{nodeData.name}</span>
       <Handle type="source" position={Position.Right} />
-      {timeout && (
-        <>
-          <span className="flow-node-receive-event__timeout" title="Timeout"><OutlinedClockIcon /> {timeout}</span>
-          <Handle
-            type="source"
-            id={TIMEOUT_HANDLE}
-            position={Position.Bottom}
-            className="flow-node-receive-event__timeout-handle"
-            title="Timeout path"
-          />
-        </>
-      )}
+      <TimeoutPort timeout={timeout} classPrefix="flow-node-receive-event" />
     </div>
   );
 }

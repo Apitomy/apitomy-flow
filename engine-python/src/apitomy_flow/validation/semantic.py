@@ -316,14 +316,14 @@ class _Run:
                 continue
             source = self.index.node(edge.source)
             validSource = False
-            if source is not None and source.type is NodeType.RECEIVE_EVENT:
+            if source is not None and source.type in (NodeType.RECEIVE_EVENT, NodeType.HUMAN_TASK):
                 sourceConfig = source.typed_config()
-                assert isinstance(sourceConfig, ReceiveEventConfig)
+                assert isinstance(sourceConfig, (ReceiveEventConfig, HumanTaskConfig))
                 validSource = sourceConfig.timeout() is not None
             if not validSource:
                 self.edge_error(
                     "INVALID_TIMEOUT_EDGE",
-                    "Timeout edges may only leave a receive-event node with a timeout configured",
+                    "Timeout edges may only leave a receive-event or human-task node with a timeout configured",
                     edge.id,
                 )
             if edge.is_default or not _blank(edge.condition):
@@ -386,7 +386,7 @@ class _Run:
         elif eventType.strip() == "":
             self.warning("INVALID_EVENT_TYPE_VALUE", "Receive-event node eventType must be a non-blank string", node.id)
         self._event_output_mappings(config.outputs(), node.id)
-        self._receive_event_timeout(node, config)
+        self._timeout(node, config.timeout(), "INVALID_RECEIVE_EVENT_TIMEOUT", "Receive-event")
         lookback = config.lookback()
         if lookback is not None:
             try:
@@ -403,8 +403,7 @@ class _Run:
             self._correlation_expression(key.subscription_key(), "subscriptionKey", node.id)
             self._correlation_expression(key.event_key(), "eventKey", node.id)
 
-    def _receive_event_timeout(self, node: WorkflowNode, config: ReceiveEventConfig) -> None:
-        timeout = config.timeout()
+    def _timeout(self, node: WorkflowNode, timeout: str | None, invalidCode: str, kindName: str) -> None:
         if timeout is None:
             return
         try:
@@ -414,20 +413,20 @@ class _Run:
             valid = False
         if not valid:
             self.error(
-                "INVALID_RECEIVE_EVENT_TIMEOUT",
-                f"Receive-event timeout must be a positive ISO 8601 duration: {timeout}",
+                invalidCode,
+                f"{kindName} timeout must be a positive ISO 8601 duration: {timeout}",
                 node.id,
             )
         outgoing = self.index.outgoing(node.id)
         timeoutEdges = sum(1 for e in outgoing if e.is_timeout)
         if timeoutEdges == 0:
-            self.error("MISSING_TIMEOUT_EDGE", "Receive-event node with a timeout must have a timeout edge", node.id)
+            self.error("MISSING_TIMEOUT_EDGE", f"{kindName} node with a timeout must have a timeout edge", node.id)
         elif timeoutEdges > 1:
-            self.error("MULTIPLE_TIMEOUT_EDGES", "Receive-event node must have exactly one timeout edge", node.id)
+            self.error("MULTIPLE_TIMEOUT_EDGES", f"{kindName} node must have exactly one timeout edge", node.id)
         if timeoutEdges > 0 and timeoutEdges == len(outgoing):
             self.error(
                 "MISSING_EVENT_EDGE",
-                "Receive-event node with a timeout must also have a normal outgoing edge",
+                f"{kindName} node with a timeout must also have a normal outgoing edge",
                 node.id,
             )
 
@@ -526,6 +525,7 @@ class _Run:
             outputs = config.outputs()
             self._output_names(outputs, node.id)
             self._output_metadata(outputs, node.id)
+        self._timeout(node, config.timeout(), "INVALID_HUMAN_TASK_TIMEOUT", "Human-task")
 
     def _output_names(self, outputs: list[Field], nodeId: str | None) -> None:
         contextKeys: set[str | None] = set()

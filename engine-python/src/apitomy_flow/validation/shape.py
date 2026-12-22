@@ -152,6 +152,7 @@ def _config(out: _Collector, nodeId: str | None, kind: NodeType | None, config: 
             "a list of strings",
             nodeId,
         )
+        _optional_string(out, config, "timeout", "INVALID_HUMAN_TASK_TIMEOUT", nodeId)
     if kind is NodeType.WAIT:
         _optional_string(out, config, "duration", "INVALID_WAIT_DURATION", nodeId)
     if kind is NodeType.RECEIVE_EVENT:

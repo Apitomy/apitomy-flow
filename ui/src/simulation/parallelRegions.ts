@@ -29,7 +29,7 @@ function isUnconditional(e: WorkflowEdge): boolean {
     return !e.condition || e.condition.trim() === '';
 }
 
-/** A fork's branch edges, excluding any receive-event timeout edge. */
+/** A fork's branch edges, excluding any timeout edge. */
 function forkBranches(workflow: Workflow, nodeId: string): WorkflowEdge[] {
     return outgoing(workflow, nodeId).filter(e => !e.isTimeout);
 }
@@ -58,7 +58,7 @@ export function analyzeParallelRegions(workflow: Workflow): ParallelAnalysis {
     const problems: ParallelProblem[] = [];
 
     for (const node of workflow.nodes) {
-        // Timeout edges are exclusive alternatives to a receive-event's normal path, never fork branches.
+        // Timeout edges are exclusive alternatives to a blocking node's normal path, never fork branches.
         const out = forkBranches(workflow, node.id);
         if (out.length < 2) {
             continue;

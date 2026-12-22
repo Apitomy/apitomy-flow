@@ -61,7 +61,7 @@ public final class ParallelRegions {
         List<Problem> problems = new ArrayList<>();
 
         for (WorkflowNode node : workflow.nodes()) {
-            // Timeout edges are exclusive alternatives to a receive-event's normal path, never fork branches.
+            // Timeout edges are exclusive alternatives to a blocking node's normal path, never fork branches.
             List<WorkflowEdge> outgoing = workflow.getOutgoingEdges(node.id()).stream()
                 .filter(e -> !e.isTimeout())
                 .toList();
@@ -152,7 +152,7 @@ public final class ParallelRegions {
         }
     }
 
-    /** Returns a fork's branch edges, excluding any receive-event timeout edge. */
+    /** Returns a fork's branch edges, excluding any timeout edge. */
     private static List<WorkflowEdge> forkBranches(Workflow workflow, String forkId) {
         return workflow.getOutgoingEdges(forkId).stream().filter(e -> !e.isTimeout()).toList();
     }

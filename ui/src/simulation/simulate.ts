@@ -402,7 +402,7 @@ class EdgeConditionError extends Error {
  * show which matched, which were false, and which were skipped.
  */
 function selectEdge(workflow: Workflow, node: WorkflowNode, scope: ElScope): EdgeSelection {
-    // Timeout edges are only followed when the host reports a receive-event timeout (never simulated).
+    // Timeout edges are only followed when the host reports a timeout (never simulated).
     const outgoing = workflow.edges
         .filter(e => e.source === node.id && !e.isTimeout)
         .sort((a, b) => a.priority - b.priority);

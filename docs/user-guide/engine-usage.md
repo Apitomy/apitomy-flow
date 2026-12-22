@@ -238,6 +238,7 @@ contains the fields below; Python spells them in snake_case (`node_id`, `node_na
 | `assignees` | List<String> | Who should complete the task, resolved from the node's `assignees`; empty means the host default |
 | `inputs` | Map<String, Object> | Display labels as keys, resolved context values as values |
 | `outputs` | List<OutputDefinition> | The form fields to complete the task (see below) |
+| `timeout` | Duration | Configured timeout to schedule, or null when the task waits indefinitely (see [below](#human-task-timeouts)) |
 
 Input expression strings resolve against instance context; non-string JSON inputs remain literals.
 
@@ -283,6 +284,31 @@ outputs, and `select` requires `options`. The values in `HumanTaskInfo.outputs` 
 
 These attributes are authoring metadata only. As before, the engine does **not** validate submitted
 human answers against the declared outputs — hosts remain responsible for validating submissions.
+
+## Human Task Timeouts
+
+When `HumanTaskInfo.timeout()` is non-null, the host stores and fires a timer for that node. When it fires,
+call:
+
+=== "Java"
+
+    ```java
+    WorkflowInstance next = engine.onHumanTaskTimeout(definition, instance, nodeId);
+    ```
+
+=== "Python"
+
+    ```python
+    --8<-- "engine-python/examples/engine_usage.py:task-timeout"
+    ```
+
+The engine completes the parked task with an empty output, merges nothing into context, and follows the
+node's timeout edge (`isTimeout: true`). The same rules as for [receive-event
+timeouts](#receive-event-timeouts) apply: the call is a no-op when the task is no longer parked, a stale timer
+matters only if the branch is parked at the node again, and a parked node without a timeout edge throws
+`IllegalStateException` (Python: `WorkflowStateError`). Each call acts only on its own node type. A host
+that closes the task in its inbox should do so when the timeout path is taken; a later `completeNode` for that
+node is rejected.
 
 ## Getting Receive Event Info
 

@@ -63,6 +63,11 @@ public class TestWorkflows {
             Map.of("eventType", eventType, "timeout", timeout, "outputs", outputs), new Position(200, 0));
     }
 
+    public static WorkflowNode humanTaskNodeWithTimeout(String id, String timeout) {
+        return new WorkflowNode(id, NodeType.HUMAN_TASK, id,
+            Map.of("description", "d", "outputs", List.of(), "timeout", timeout), new Position(200, 0));
+    }
+
     public static WorkflowEdge timeoutEdge(String id, String source, String target) {
         return new WorkflowEdge(id, source, target, null, 0, false, null, true);
     }

@@ -25,6 +25,7 @@ This page describes the implementation on `main`; see
 |---|---|
 | Lifecycle | `startWorkflow`, `completeNode`, `completeCurrentNode`, `cancelWorkflow` |
 | Correlation | `matchesEvent`, including a node-addressed overload; `evaluateEventKey`; `onReceiveEventTimeout` |
+| Human-task timeout | `onHumanTaskTimeout` |
 | Expressions | `resolveExpression` |
 | Parked-node info | `getActionInfo`, `getHumanTaskInfo`, `getReceiveEventInfo`, `getWaitInfo`; each has a node-addressed overload |
 

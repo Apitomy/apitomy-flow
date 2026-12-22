@@ -250,3 +250,31 @@ assert instance.status is InstanceStatus.COMPLETED, instance.failure_reason
 assert instance.context is not None
 assert instance.context["mergedPr"] == 7 and instance.context["report"] == "done"
 assert listener1.entered.count("create-report") == 1  # the AND-join fired once
+
+definition = workflow_from_dict(
+    {
+        "id": "timed-approval",
+        "name": "Timed approval",
+        "nodes": [
+            {"id": "start", "type": "start", "name": "Start", "config": {}},
+            {"id": "review", "type": "human-task", "name": "Review", "config": {"timeout": "P2D"}},
+            {"id": "approved", "type": "end", "name": "Approved", "config": {}},
+            {"id": "expired", "type": "end", "name": "Expired", "config": {}},
+        ],
+        "edges": [
+            _edge("e1", "start", "review"),
+            _edge("e2", "review", "approved"),
+            {**_edge("e3", "review", "expired"), "isTimeout": True},
+        ],
+    }
+)
+node_id = "review"
+instance = engine.start_workflow(definition, {})
+timed_task = engine.get_human_task_info(definition, instance, node_id)
+assert timed_task is not None and str(timed_task.timeout) == "PT48H"
+
+# --8<-- [start:task-timeout]
+next_instance = engine.on_human_task_timeout(definition, instance, node_id)
+# --8<-- [end:task-timeout]
+assert next_instance.current_node_id == "expired"
+assert engine.on_human_task_timeout(definition, next_instance, node_id) is next_instance  # stale timer: no-op

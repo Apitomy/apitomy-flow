@@ -1166,7 +1166,8 @@
                         "outputs",
                         "title",
                         "body",
-                        "assignees"
+                        "assignees",
+                        "timeout"
                     ],
                     "properties": {
                         "nodeId": {
@@ -1210,6 +1211,13 @@
                             "items": {
                                 "type": "string"
                             }
+                        },
+                        "timeout": {
+                            "description": "ISO-8601 duration in java.time.Duration canonical form (PTnHnMnS; days are expressed as hours), or null.",
+                            "type": [
+                                "string",
+                                "null"
+                            ]
                         }
                     }
                 },

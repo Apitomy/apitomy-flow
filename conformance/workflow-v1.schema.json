@@ -69,6 +69,7 @@
                 "description": { "$ref": "#/definitions/text" },
                 "body": { "$ref": "#/definitions/text" },
                 "assignees": { "type": ["array", "null"], "items": { "type": "string" }, "description": "EL expressions for who should complete the task; a literal name is quoted" },
+                "timeout": { "$ref": "#/definitions/text", "description": "Optional positive ISO-8601 duration; requires exactly one isTimeout edge" },
                 "inputs": { "type": ["object", "null"] },
                 "outputs": { "$ref": "#/definitions/fields" }
             },
@@ -138,7 +139,7 @@
                 "label": { "$ref": "#/definitions/text" },
                 "priority": { "$ref": "#/definitions/integer" },
                 "isDefault": { "$ref": "#/definitions/flag" },
-                "isTimeout": { "$ref": "#/definitions/flag", "description": "Receive-event timeout edge, followed only when the host reports a timeout" }
+                "isTimeout": { "$ref": "#/definitions/flag", "description": "Receive-event or human-task timeout edge, followed only when the host reports a timeout" }
             },
             "additionalProperties": true
         }

@@ -10,8 +10,10 @@ import pytest
 from workflows import edge, end, node, start, workflow
 
 from apitomy_flow import (
+    Duration,
     InstanceStatus,
     NodeResult,
+    NodeResultStatus,
     Workflow,
     WorkflowEdge,
     WorkflowEngine,
@@ -105,6 +107,57 @@ def test_timeout_without_timeout_edge_raises_state_error() -> None:
     parked = engine.start_workflow(flow, {})
     with pytest.raises(WorkflowStateError, match="no timeout edge: recv"):
         engine.on_receive_event_timeout(flow, parked, "recv")
+
+
+def timed_task(timeout: object = "PT1H") -> Workflow:
+    """start -> task (timeout) -> done | timeout -> expired."""
+    return workflow(
+        [start(), node("task", "human-task", {"timeout": timeout}), end("done"), end("expired")],
+        [
+            edge("e1", "start", "task"),
+            edge("e2", "task", "done"),
+            edge("t1", "task", "expired", isTimeout=True),
+        ],
+    )
+
+
+def test_human_task_timeout_fires_callbacks_and_is_exposed_as_a_duration() -> None:
+    recorder = Recorder()
+    engine = WorkflowEngine(listeners=[recorder])
+    flow = timed_task()
+    parked = engine.start_workflow(flow, {})
+    info = engine.get_human_task_info(flow, parked)
+    assert info is not None and info.timeout == Duration.parse("PT1H")
+    recorder.events.clear()
+    timedOut = engine.on_human_task_timeout(flow, parked, "task")
+    assert parked.status is InstanceStatus.WAITING
+    assert timedOut.status is InstanceStatus.COMPLETED
+    assert recorder.events[:2] == [("completed", ("task", {})), ("edge", "t1")]
+    assert [h.node_id for h in timedOut.history or ()] == ["start", "task", "expired"]
+
+
+def test_human_task_timeout_returns_same_instance_when_not_a_parked_human_task() -> None:
+    engine = WorkflowEngine()
+    flow = timed_task()
+    parked = engine.start_workflow(flow, {})
+    assert engine.on_human_task_timeout(flow, parked, "missing") is parked
+    assert engine.on_human_task_timeout(flow, parked, "done") is parked
+    assert engine.on_receive_event_timeout(flow, parked, "task") is parked
+    done = engine.complete_node(flow, parked, "task", NodeResult(NodeResultStatus.COMPLETED, {}))
+    assert engine.on_human_task_timeout(flow, done, "task") is done
+    eventFlow = timed()
+    eventParked = engine.start_workflow(eventFlow, {})
+    assert engine.on_human_task_timeout(eventFlow, eventParked, "recv") is eventParked
+
+
+def test_human_task_timeout_without_timeout_edge_raises_state_error() -> None:
+    flow = workflow(
+        [start(), node("task", "human-task"), end()], [edge("e1", "start", "task"), edge("e2", "task", "end")]
+    )
+    engine = WorkflowEngine()
+    parked = engine.start_workflow(flow, {})
+    with pytest.raises(WorkflowStateError, match="Human-task node has no timeout edge: task"):
+        engine.on_human_task_timeout(flow, parked, "task")
 
 
 @pytest.mark.parametrize(("value", "text"), [(7, "7"), ("o-1", "o-1"), (True, "true"), (None, None)])

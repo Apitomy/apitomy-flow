@@ -320,7 +320,8 @@ public class WorkflowEngine {
 
         return new HumanTaskInfo(node.id(), node.name(), description,
             Collections.unmodifiableMap(resolvedInputs), outputs, taskTitle(node, config, instance.context()),
-            taskBody(node, config, instance.context()), taskAssignees(node, config, instance.context()));
+            taskBody(node, config, instance.context()), taskAssignees(node, config, instance.context()),
+            parseTimeout(config.timeout(), "human-task"));
     }
 
     /**
@@ -477,7 +478,7 @@ public class WorkflowEngine {
         }
 
         return new ReceiveEventInfo(node.id(), node.name(), eventType, matchExpressions, outputMappings,
-            config.parsedLookback(), subscriptionKey, parseTimeout(config.timeout()));
+            config.parsedLookback(), subscriptionKey, parseTimeout(config.timeout(), "receive-event"));
     }
 
     /**
@@ -509,12 +510,13 @@ public class WorkflowEngine {
     }
 
     /**
-     * Parses a receive-event timeout, returning {@code null} for absent, malformed, or non-positive values.
+     * Parses a node timeout, returning {@code null} for absent, malformed, or non-positive values.
      *
-     * @param text the authored ISO-8601 duration text
+     * @param text     the authored ISO-8601 duration text
+     * @param kindName the node kind, for logging
      * @return the positive duration, or {@code null}
      */
-    private static Duration parseTimeout(String text) {
+    private static Duration parseTimeout(String text, String kindName) {
         if (text == null) {
             return null;
         }
@@ -522,7 +524,7 @@ public class WorkflowEngine {
             Duration duration = Duration.parse(text);
             return duration.isNegative() || duration.isZero() ? null : duration;
         } catch (Exception e) {
-            log.warn("Invalid receive-event timeout '{}': {}", text, e.getMessage());
+            log.warn("Invalid {} timeout '{}': {}", kindName, text, e.getMessage());
             return null;
         }
     }
@@ -544,17 +546,44 @@ public class WorkflowEngine {
      * @throws IllegalStateException if the parked node has no timeout edge
      */
     public WorkflowInstance onReceiveEventTimeout(Workflow workflow, WorkflowInstance instance, String nodeId) {
+        return onTimeout(workflow, instance, nodeId, NodeType.RECEIVE_EVENT, "Receive-event");
+    }
+
+    /**
+     * Resumes a parked HUMAN_TASK branch as timed out: the node's history entry is completed with an empty
+     * output, nothing is merged into the context, and the branch follows the node's timeout edge
+     * ({@code isTimeout == true}). The host calls this when the timer it scheduled from
+     * {@link HumanTaskInfo#timeout()} fires.
+     *
+     * <p>Timers race with task completion, so this is a no-op (the instance is returned unchanged) when the
+     * instance is not WAITING or the node is not currently a parked HUMAN_TASK branch — for example because
+     * the task was already completed, the workflow was cancelled, or the branch has moved on. When a node is
+     * re-entered inside a loop, only the current (open) activation can time out.
+     *
+     * @param workflow the workflow definition
+     * @param instance the instance whose branch timed out
+     * @param nodeId   the id of the parked human-task node
+     * @return the advanced instance, or {@code instance} unchanged when the node is not parked
+     * @throws IllegalStateException if the parked node has no timeout edge
+     */
+    public WorkflowInstance onHumanTaskTimeout(Workflow workflow, WorkflowInstance instance, String nodeId) {
+        return onTimeout(workflow, instance, nodeId, NodeType.HUMAN_TASK, "Human-task");
+    }
+
+    /** Times out a parked branch of the given node kind; any other node or state is a no-op. */
+    private WorkflowInstance onTimeout(Workflow workflow, WorkflowInstance instance, String nodeId, NodeType type,
+                                       String kindName) {
         if (!isParkedNode(instance, nodeId)) {
             return instance;
         }
         WorkflowNode node = workflow.findNodeById(nodeId).orElse(null);
-        if (node == null || node.type() != NodeType.RECEIVE_EVENT) {
+        if (node == null || node.type() != type) {
             return instance;
         }
         WorkflowEdge timeoutEdge = workflow.getOutgoingEdges(nodeId).stream()
             .filter(WorkflowEdge::isTimeout)
             .findFirst()
-            .orElseThrow(() -> new IllegalStateException("Receive-event node has no timeout edge: " + nodeId));
+            .orElseThrow(() -> new IllegalStateException(kindName + " node has no timeout edge: " + nodeId));
         ActiveBranch branch = instance.activeBranches().stream()
             .filter(b -> nodeId.equals(b.nodeId()) && isBranchOpen(instance, b.branchId(), nodeId))
             .findFirst()
@@ -1219,7 +1248,7 @@ public class WorkflowEngine {
 
         for (WorkflowEdge edge : outgoing) {
             if (edge.isTimeout()) {
-                continue; // followed only via onReceiveEventTimeout
+                continue; // followed only via onReceiveEventTimeout / onHumanTaskTimeout
             }
             if (edge.isDefault()) {
                 defaultEdge = edge;

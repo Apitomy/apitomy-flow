@@ -126,6 +126,11 @@ export interface HumanTaskConfig extends ConfigExtensions {
     assignees?: string[] | null;
     inputs?: JsonObject | null;
     outputs?: HumanTaskOutput[] | null;
+    /**
+     * Optional positive ISO-8601 duration (e.g. `P2D`). When set, the node must have exactly one
+     * outgoing edge with `isTimeout: true`, followed only when the host reports the timeout.
+     */
+    timeout?: string | null;
 }
 export interface ReceiveEventConfig extends ConfigExtensions {
     eventType?: string | null;
@@ -185,7 +190,7 @@ export interface WorkflowEdge {
   priority: number;
   isDefault: boolean;
   label?: string;
-  /** Receive-event timeout edge (leaves the node's `timeout` port); never chosen by normal routing. */
+  /** Receive-event or human-task timeout edge (leaves the node's `timeout` port); never chosen by normal routing. */
   isTimeout?: boolean;
 }
 

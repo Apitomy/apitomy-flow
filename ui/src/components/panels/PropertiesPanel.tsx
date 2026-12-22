@@ -98,6 +98,33 @@ function NodeProblems({ problems }: { problems: ValidationProblem[] }) {
 
 const OUTPUT_WIDGETS: OutputWidget[] = ['text', 'textarea', 'select'];
 
+/** Timeout duration input of a blocking node, with a reminder to connect the timeout port once it is set. */
+function TimeoutField({ id, timeout, elapsedHint, onChange }: {
+  id: string;
+  timeout: string | null | undefined;
+  /** When the timeout path is taken, e.g. "when no event arrives in time". */
+  elapsedHint: string;
+  onChange: (timeout: string | undefined) => void;
+}) {
+  return (
+    <div className="properties-panel__field">
+      <label htmlFor={id}>Timeout (ISO 8601, optional)</label>
+      <input
+        id={id}
+        type="text"
+        value={timeout || ''}
+        placeholder="e.g. PT1H — leave blank to wait indefinitely"
+        onChange={(e) => onChange(e.target.value === '' ? undefined : e.target.value)}
+      />
+      {timeout && (
+        <div className="properties-panel__hint">
+          Connect the node&apos;s bottom <em>timeout</em> port to the path taken {elapsedHint}.
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * Editor for a human-task node's `outputs` — the form fields a person fills in to complete the task.
  * The minimal case (name / type / required) stays inline; label, description, widget, select options
@@ -469,6 +496,14 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
                 })}
               />
             </div>
+            <TimeoutField
+              id={`node-timeout-${selectedNode.id}`}
+              timeout={selectedNode.data.config.timeout}
+              elapsedHint="when nobody completes the task in time"
+              onChange={(timeout) => onNodeChange(selectedNode.id, {
+                config: { ...selectedNode.data.config, timeout },
+              })}
+            />
           </>
         )}
         {selectedNode.data.nodeType === 'wait' && (
@@ -508,22 +543,14 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
                 })}
               />
             </div>
-            <div className="properties-panel__field">
-              <label>Timeout (ISO 8601, optional)</label>
-              <input
-                type="text"
-                value={eventConfig.timeout || ''}
-                placeholder="e.g. PT1H — leave blank to wait indefinitely"
-                onChange={(e) => onNodeChange(selectedNode.id, {
-                  config: { ...selectedNode.data.config, timeout: e.target.value === '' ? undefined : e.target.value },
-                })}
-              />
-              {eventConfig.timeout && (
-                <div className="properties-panel__hint">
-                  Connect the node&apos;s bottom <em>timeout</em> port to the path taken when no event arrives in time.
-                </div>
-              )}
-            </div>
+            <TimeoutField
+              id={`node-timeout-${selectedNode.id}`}
+              timeout={eventConfig.timeout}
+              elapsedHint="when no event arrives in time"
+              onChange={(timeout) => onNodeChange(selectedNode.id, {
+                config: { ...selectedNode.data.config, timeout },
+              })}
+            />
             <div className="properties-panel__field">
               <label>Match Expressions (EL)</label>
               <div className="properties-panel__match-list">
@@ -692,7 +719,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
         <div className="properties-panel__header">{selectedEdge.data?.isTimeout ? 'Timeout Edge' : 'Edge'}</div>
         {Boolean(selectedEdge.data?.isTimeout) && (
           <div className="properties-panel__hint">
-            Followed only when the source receive-event node&apos;s timeout elapses; conditions are ignored.
+            Followed only when the source node&apos;s timeout elapses; conditions are ignored.
           </div>
         )}
         <div className="properties-panel__field">

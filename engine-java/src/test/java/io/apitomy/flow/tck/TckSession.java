@@ -241,8 +241,10 @@ final class TckSession {
                         observation.set("state", Observations.checkpoint(instance));
                     }
                     case "timeout" -> {
-                        instance = engine.onReceiveEventTimeout(workflow, instance,
-                            command.path("nodeId").asString());
+                        String timedOut = command.path("nodeId").asString();
+                        instance = "human-task".equals(command.path("kind").asString("receive-event"))
+                            ? engine.onHumanTaskTimeout(workflow, instance, timedOut)
+                            : engine.onReceiveEventTimeout(workflow, instance, timedOut);
                         observation.set("state", Observations.checkpoint(instance));
                     }
                     case "matchesEvent" -> {

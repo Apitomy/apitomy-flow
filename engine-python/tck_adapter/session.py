@@ -219,7 +219,9 @@ class Session:
         elif op == "cancel":
             self._instance = engine.cancel_workflow(workflow, instance)
         elif op == "timeout":
-            self._instance = engine.on_receive_event_timeout(workflow, instance, command["nodeId"])
+            isTask = command.get("kind") == "human-task"
+            timeout = engine.on_human_task_timeout if isTask else engine.on_receive_event_timeout
+            self._instance = timeout(workflow, instance, command["nodeId"])
         elif op == "matchesEvent":
             observation["matched"] = engine.matches_event(workflow, instance, command["event"], node_id=nodeId)
             return

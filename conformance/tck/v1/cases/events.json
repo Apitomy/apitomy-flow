@@ -930,6 +930,362 @@
                 {"at": "roundTrip", "path": "/document/edges/0/isTimeout", "op": "absent"},
                 {"at": "roundTrip", "path": "/document/nodes/1/config/timeout", "op": "equals", "value": "PT1H"}
             ]
+        },
+        {
+            "id": "events.human-timeout.info-exposes-configured-timeout",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.humanTaskInfoExposesTimeout"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "P1D"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task", "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/timeout", "op": "equals", "value": "PT24H"},
+                {"at": "info", "path": "/info/nodeId", "op": "equals", "value": "task"}
+            ]
+        },
+        {
+            "id": "events.human-timeout.info-timeout-null-when-unconfigured",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.humanTaskInfoTimeoutIsNullWhenNotConfigured"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task", "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/timeout", "op": "equals", "value": null}
+            ]
+        },
+        {
+            "id": "events.human-timeout.completion-follows-normal-edge",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.completionFollowsNormalEdge"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"approved": true}}, "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete", "path": "/state/currentNodeId", "op": "equals", "value": "done"},
+                {"at": "complete", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "complete", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "complete", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "complete", "path": "/state/history/2/nodeId", "op": "equals", "value": "done"},
+                {"at": "complete", "path": "/state/history/2/edgeId", "op": "equals", "value": "e2"}
+            ]
+        },
+        {
+            "id": "events.human-timeout.timeout-before-completion-follows-timeout-edge",
+            "description": "A timeout completes the parked task with an empty result and follows only the timeout edge; an answer arriving afterwards is rejected.",
+            "requires": ["runtime-events-v1", "runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.timeoutFollowsTimeoutEdge"],
+            "host": {"listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}, "context": {"id": 7}},
+                {"id": "timeout", "op": "timeout", "kind": "human-task", "nodeId": "task"},
+                {"id": "late", "op": "complete", "result": {"status": "completed", "output": {"approved": true}}, "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "timeout", "path": "/state/currentNodeId", "op": "equals", "value": "expired"},
+                {"at": "timeout", "path": "/state/context", "op": "equals", "value": {"id": 7}},
+                {"at": "timeout", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "timeout", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "timeout", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "timeout", "path": "/state/history/2/nodeId", "op": "equals", "value": "expired"},
+                {"at": "timeout", "path": "/state/history/1/completed", "op": "equals", "value": true},
+                {"at": "timeout", "path": "/state/history/1/output", "op": "equals", "value": {}},
+                {"at": "timeout", "path": "/state/history/2/edgeId", "op": "equals", "value": "t1"},
+                {"at": "timeout", "path": "/callbacks", "op": "equals", "value": [{"listener": "audit", "callback": "nodeCompleted", "status": "running", "nodeId": "task", "resultStatus": "completed", "output": {}}, {"listener": "audit", "callback": "edgeFollowed", "status": "running", "edgeId": "t1"}, {"listener": "audit", "callback": "nodeEntered", "status": "running", "nodeId": "expired"}, {"listener": "audit", "callback": "workflowCompleted", "status": "completed"}]},
+                {"at": "late", "path": "/error", "op": "containsFields", "value": {"category": "invalid-call"}},
+                {"at": "late", "path": "/state", "op": "absent"}
+            ]
+        },
+        {
+            "id": "events.human-timeout.timeout-after-completion-is-a-no-op",
+            "requires": ["runtime-events-v1", "runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.timeoutOnNodeThatIsNotAParkedHumanTaskReturnsTheSameInstance"],
+            "host": {"listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"approved": true}}, "nodeId": "task"},
+                {"id": "timeout", "op": "timeout", "kind": "human-task", "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "timeout", "path": "/state/currentNodeId", "op": "equals", "value": "done"},
+                {"at": "timeout", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "timeout", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "timeout", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "timeout", "path": "/state/history/2/nodeId", "op": "equals", "value": "done"},
+                {"at": "timeout", "path": "/callbacks", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "events.human-timeout.ineligible-node-or-call-is-a-no-op",
+            "description": "Unknown, unparked and cancelled nodes are ignored, and the receive-event call never times out a human task.",
+            "requires": ["runtime-events-v1", "runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.timeoutOnNodeThatIsNotAParkedHumanTaskReturnsTheSameInstance"],
+            "host": {"listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}, "context": {}},
+                {"id": "done", "op": "timeout", "kind": "human-task", "nodeId": "done"},
+                {"id": "missing", "op": "timeout", "kind": "human-task", "nodeId": "missing"},
+                {"id": "eventCall", "op": "timeout", "kind": "receive-event", "nodeId": "task"},
+                {"id": "cancel", "op": "cancel"},
+                {"id": "cancelled", "op": "timeout", "kind": "human-task", "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "done", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "done", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "task"}]},
+                {"at": "done", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "done", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "done", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "done", "path": "/callbacks", "op": "equals", "value": []},
+                {"at": "missing", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "missing", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "task"}]},
+                {"at": "missing", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "missing", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "missing", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "missing", "path": "/callbacks", "op": "equals", "value": []},
+                {"at": "eventCall", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "eventCall", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "task"}]},
+                {"at": "eventCall", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "eventCall", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "eventCall", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "eventCall", "path": "/callbacks", "op": "equals", "value": []},
+                {"at": "cancelled", "path": "/state/status", "op": "equals", "value": "cancelled"},
+                {"at": "cancelled", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "cancelled", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "cancelled", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "cancelled", "path": "/callbacks", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "events.human-timeout.parked-receive-event-is-a-no-op",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.humanTaskTimeoutOnReceiveEventReturnsTheSameInstance"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "recv", "name": "recv", "type": "receive-event", "config": {"eventType": "payment", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "recv", "priority": 0}, {"id": "e2", "source": "recv", "target": "done", "priority": 0}, {"id": "t1", "source": "recv", "target": "expired", "priority": 0, "isTimeout": true}]}, "context": {}},
+                {"id": "timeout", "op": "timeout", "kind": "human-task", "nodeId": "recv"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "timeout", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "recv"}]},
+                {"at": "timeout", "path": "/state/history", "op": "length", "value": 2},
+                {"at": "timeout", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "timeout", "path": "/state/history/1/nodeId", "op": "equals", "value": "recv"}
+            ]
+        },
+        {
+            "id": "events.human-timeout.parked-task-without-timeout-edge-is-an-invalid-call",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.timeoutOnParkedTaskWithoutTimeoutEdgeThrows"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "timeout", "op": "timeout", "kind": "human-task", "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/error", "op": "containsFields", "value": {"category": "invalid-call"}},
+                {"at": "timeout", "path": "/state", "op": "absent"}
+            ]
+        },
+        {
+            "id": "events.human-timeout.parallel-branch-timeout-leaves-sibling-parked",
+            "requires": ["runtime-events-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.timeoutInsideParallelBranchLeavesSiblingParked"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT5M"}, "position": {"x": 0, "y": 0}}, {"id": "delay", "name": "delay", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "onTime", "name": "onTime", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "late", "name": "late", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "merge", "name": "merge", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "join", "name": "join", "type": "wait", "config": {"duration": "PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "f1", "source": "start", "target": "task", "priority": 0}, {"id": "f2", "source": "start", "target": "delay", "priority": 0}, {"id": "r1", "source": "task", "target": "onTime", "priority": 0}, {"id": "rt", "source": "task", "target": "late", "priority": 0, "isTimeout": true}, {"id": "o1", "source": "onTime", "target": "merge", "priority": 0}, {"id": "l1", "source": "late", "target": "merge", "priority": 0}, {"id": "m1", "source": "merge", "target": "join", "priority": 0}, {"id": "d1", "source": "delay", "target": "join", "priority": 0}, {"id": "j1", "source": "join", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"},
+                {"id": "timeout", "op": "timeout", "kind": "human-task", "nodeId": "task"},
+                {"id": "taskInfo", "op": "info", "kind": "human-task", "nodeId": "task"},
+                {"id": "stale", "op": "timeout", "kind": "human-task", "nodeId": "task"},
+                {"id": "late", "op": "complete", "result": {"status": "completed"}, "nodeId": "late"},
+                {"id": "merge", "op": "complete", "result": {"status": "completed"}, "nodeId": "merge"},
+                {"id": "delay", "op": "complete", "result": {"status": "completed"}, "nodeId": "delay"},
+                {"id": "join", "op": "complete", "result": {"status": "completed"}, "nodeId": "join"}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "task"}, {"branchId": "root.1", "nodeId": "delay"}]},
+                {"at": "info", "path": "/info/timeout", "op": "equals", "value": "PT5M"},
+                {"at": "timeout", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "timeout", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.1", "nodeId": "delay"}, {"branchId": "root.0", "nodeId": "late"}]},
+                {"at": "taskInfo", "path": "/info", "op": "equals", "value": null},
+                {"at": "stale", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "stale", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.1", "nodeId": "delay"}, {"branchId": "root.0", "nodeId": "late"}]},
+                {"at": "merge", "path": "/state/joinArrivals", "op": "equals", "value": {"join": ["m1"]}},
+                {"at": "delay", "path": "/state/currentNodeId", "op": "equals", "value": "join"},
+                {"at": "join", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "join", "path": "/state/history", "op": "noElementMatching", "value": {"nodeId": "onTime"}}
+            ]
+        },
+        {
+            "id": "events.human-timeout.re-entered-task-can-time-out-again",
+            "description": "Only the open activation can time out; a stale timer between activations is ignored.",
+            "requires": ["runtime-events-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT10M"}, "position": {"x": 0, "y": 0}}, {"id": "remind", "name": "remind", "type": "human-task", "config": {"description": "d", "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "remind", "priority": 0, "isTimeout": true}, {"id": "e3", "source": "remind", "target": "task", "priority": 0}]}, "context": {}},
+                {"id": "first", "op": "timeout", "kind": "human-task", "nodeId": "task"},
+                {"id": "stale", "op": "timeout", "kind": "human-task", "nodeId": "task"},
+                {"id": "reminded", "op": "complete", "result": {"status": "completed"}, "nodeId": "remind"},
+                {"id": "second", "op": "timeout", "kind": "human-task", "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "first", "path": "/state/currentNodeId", "op": "equals", "value": "remind"},
+                {"at": "stale", "path": "/state/currentNodeId", "op": "equals", "value": "remind"},
+                {"at": "stale", "path": "/state/history", "op": "length", "value": 3},
+                {"at": "reminded", "path": "/state/currentNodeId", "op": "equals", "value": "task"},
+                {"at": "second", "path": "/state/history", "op": "length", "value": 5},
+                {"at": "second", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "second", "path": "/state/history/1/nodeId", "op": "equals", "value": "task"},
+                {"at": "second", "path": "/state/history/2/nodeId", "op": "equals", "value": "remind"},
+                {"at": "second", "path": "/state/history/3/nodeId", "op": "equals", "value": "task"},
+                {"at": "second", "path": "/state/history/4/nodeId", "op": "equals", "value": "remind"}
+            ]
+        },
+        {
+            "id": "events.human-timeout.valid-configuration-has-no-timeout-problems",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.human-timeout.invalid-duration-pt0s",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT0S"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_HUMAN_TASK_TIMEOUT", "severity": "error", "nodeId": "task", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.human-timeout.invalid-duration-p0d",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "P0D"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_HUMAN_TASK_TIMEOUT", "severity": "error", "nodeId": "task", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.human-timeout.invalid-duration-negative-pt1m",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "-PT1M"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_HUMAN_TASK_TIMEOUT", "severity": "error", "nodeId": "task", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.human-timeout.invalid-duration-p1m",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "P1M"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_HUMAN_TASK_TIMEOUT", "severity": "error", "nodeId": "task", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.human-timeout.invalid-duration-soon",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.invalidAndNonPositiveTimeoutsAreRejected"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "soon"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_HUMAN_TASK_TIMEOUT", "severity": "error", "nodeId": "task", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.human-timeout.non-string-timeout-is-a-shape-error",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.nonStringTimeoutIsAShapeError"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": 5}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_HUMAN_TASK_TIMEOUT", "severity": "error", "nodeId": "task", "edgeId": null, "field": null}}
+            ]
+        },
+        {
+            "id": "events.human-timeout.validation-missing-timeout-edge",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.timeoutEdgeRulesApplyToHumanTasks"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_TIMEOUT_EDGE", "severity": "error", "nodeId": "task", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.human-timeout.validation-multiple-timeout-edges",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.timeoutEdgeRulesApplyToHumanTasks"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "a", "priority": 0, "isTimeout": true}, {"id": "t2", "source": "task", "target": "b", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MULTIPLE_TIMEOUT_EDGES", "severity": "error", "nodeId": "task", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.human-timeout.validation-missing-normal-edge",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.timeoutEdgeRulesApplyToHumanTasks"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "t1", "source": "task", "target": "a", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_EVENT_EDGE", "severity": "error", "nodeId": "task", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.human-timeout.validation-timeout-edge-without-timeout",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.timeoutEdgeRulesApplyToHumanTasks"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "a", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TIMEOUT_EDGE", "severity": "error", "nodeId": null, "edgeId": "t1", "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "events.human-timeout.human-task-with-timeout-is-not-a-fork",
+            "requires": ["parallel-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/HumanTaskTimeoutTest.java#HumanTaskTimeoutTest.humanTaskWithTimeoutIsNotTreatedAsFork"],
+            "program": [
+                {"id": "topology", "op": "topology", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "topology", "path": "/topology", "op": "equals", "value": {"forks": [], "joins": [], "joinArrivals": {}, "problems": []}}
+            ]
+        },
+        {
+            "id": "events.human-timeout.timeout-round-trips",
+            "requires": ["definition-v1"],
+            "program": [
+                {"id": "roundTrip", "op": "definitionRoundTrip", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "task", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "done", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "expired", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "done", "priority": 0}, {"id": "t1", "source": "task", "target": "expired", "priority": 0, "isTimeout": true}]}}
+            ],
+            "assertions": [
+                {"at": "roundTrip", "path": "/document/edges/2/isTimeout", "op": "equals", "value": true},
+                {"at": "roundTrip", "path": "/document/nodes/1/config/timeout", "op": "equals", "value": "PT1H"}
+            ]
         }
     ]
 }

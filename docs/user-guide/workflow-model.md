@@ -81,6 +81,7 @@ Blocks until a human responds. The engine sets the instance to `WAITING` status.
     - `inputs` (Map<String, Object>) — expression strings or JSON literals, resolved on entry and info reads
       (e.g. `{"Credit Score": "context.creditScore"}`)
     - `outputs` (List of `{name, type, required}`) — defines the form schema for task completion
+    - `timeout` (String, optional) — how long to wait for an answer; see **Timeout** below
 
   The validator emits `MISSING_TASK_DESCRIPTION` and `MISSING_TASK_OUTPUTS` warnings when these are absent,
   an `INVALID_TASK_TITLE_EXPRESSION` warning when the title is not valid EL, an
@@ -89,6 +90,11 @@ Blocks until a human responds. The engine sets the instance to `WAITING` status.
   valid EL or is blank. It does not check that assignees exist.
 - **Behavior**: Completes when the host calls `completeNode` with the response (`completeCurrentNode` for
   one parked branch). The host validates the submitted form values.
+- **Timeout** (optional): `timeout` is a positive ISO 8601 duration (e.g. `P2D`). As for receive-event nodes,
+  a task with a timeout must have exactly one outgoing edge with `isTimeout: true` plus at least one normal
+  edge. The host schedules a timer from `HumanTaskInfo.timeout()` and calls `onHumanTaskTimeout` when it
+  fires; the engine then follows the timeout edge. See
+  [Human Task Timeouts](engine-usage.md#human-task-timeouts).
 
 ### Receive Event
 
@@ -134,7 +140,7 @@ Edges connect nodes and control the flow of execution.
 | `priority` | int | Evaluation order — lower numbers first |
 | `isDefault` | boolean | Fallback when no conditions match |
 | `label` | String | Display label (optional) |
-| `isTimeout` | boolean | Receive-event timeout edge (optional, default `false`); never chosen by normal routing |
+| `isTimeout` | boolean | Receive-event or human-task timeout edge (optional, default `false`); never chosen by normal routing |
 
 ### Conditional Routing
 
