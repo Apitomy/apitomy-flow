@@ -17,7 +17,8 @@ C13 (#136) builds on the C1–C12 fixes. The public workflow record and wire fie
   external completion use it. It produces values/structured errors and cannot drive branches,
   change instance status, publish callbacks or invoke recovery.
 - `RecoveryPolicy` invokes and validates host recovery decisions, contextualizes diagnostics, retains
-  original and handler causes, and identifies retries that await another external delivery. This is an
+  original and handler causes, and identifies retries that await another external delivery.
+  `RecoveryTargets` decides which transitions an unfinished parallel region permits. This is an
   internal extraction, not a public SPI or wire change. `WorkflowEngine` still owns branch queues,
   budgets, history, callbacks, state application, and recovery sequencing.
 - `MapInputsEditor` owns the shared action/human-task row draft lifecycle; its existing pure

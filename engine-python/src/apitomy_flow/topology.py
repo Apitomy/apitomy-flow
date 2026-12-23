@@ -26,6 +26,23 @@ class ParallelProblem:
 
 
 @dataclass(frozen=True, slots=True)
+class ParallelRegion:
+    """A paired fork and join with the interior nodes of each fork branch.
+
+    For a well-formed workflow the arms are disjoint, exclude the fork and join, and contain any nested region
+    completely.
+    """
+
+    fork: str
+    join: str
+    arms: tuple[frozenset[str | None], ...]
+
+    def arm_of(self, node_id: str | None) -> int | None:
+        """The index of the arm containing ``node_id``, or ``None`` if it is not inside this region."""
+        return next((i for i, arm in enumerate(self.arms) if node_id in arm), None)
+
+
+@dataclass(frozen=True, slots=True)
 class ParallelAnalysis:
     """Forks in declaration order, their joins, join arrival edges, and problems.
 
@@ -38,6 +55,7 @@ class ParallelAnalysis:
     joins: tuple[str, ...]
     arrival_edges: MappingProxyType[str, tuple[str, ...]]
     problems: tuple[ParallelProblem, ...]
+    regions: tuple[ParallelRegion, ...] = ()
 
     def is_fork(self, node_id: str | None) -> bool:
         """Whether ``node_id`` is a fork."""
@@ -56,6 +74,11 @@ class ParallelAnalysis:
         if join_node_id is None:
             return frozenset()
         return frozenset(self.arrival_edges.get(join_node_id, ()))
+
+    def enclosing(self, node_id: str | None) -> list[ParallelRegion]:
+        """The regions containing ``node_id`` strictly between fork and join, innermost first."""
+        containing = [region for region in self.regions if region.arm_of(node_id) is not None]
+        return sorted(containing, key=lambda region: sum(map(len, region.arms)))
 
 
 def analyze_parallel_regions(workflow: Workflow) -> ParallelAnalysis:
@@ -79,17 +102,23 @@ def analyze_parallel_regions(workflow: Workflow) -> ParallelAnalysis:
     forkToJoin: dict[str, str] = {}
     joins: list[str] = []
     arrivals: dict[str, tuple[str, ...]] = {}
+    regions: list[ParallelRegion] = []
     for forkId in forks:
         join = _find_join(index, forkId, problems)
         if join is None:
             continue
-        _validate_region(workflow, index, forkId, join, problems)
+        regions.append(ParallelRegion(forkId, join, _validate_region(workflow, index, forkId, join, problems)))
         forkToJoin[forkId] = join
         if join not in joins:
             joins.append(join)
         arrivals[join] = tuple(dict.fromkeys(e.id for e in index.incoming(join) if e.id is not None))
     return ParallelAnalysis(
-        tuple(forks), MappingProxyType(forkToJoin), tuple(joins), MappingProxyType(arrivals), tuple(problems)
+        tuple(forks),
+        MappingProxyType(forkToJoin),
+        tuple(joins),
+        MappingProxyType(arrivals),
+        tuple(problems),
+        tuple(regions),
     )
 
 
@@ -103,7 +132,9 @@ def _branches(index: WorkflowGraphIndex, nodeId: str | None) -> list[WorkflowEdg
 
 def _validate_region(
     workflow: Workflow, index: WorkflowGraphIndex, forkId: str, join: str, problems: list[ParallelProblem]
-) -> None:
+) -> tuple[frozenset[str | None], ...]:
+    """Report structural problems and return the interior nodes of each fork branch, in branch order."""
+    arms: list[frozenset[str | None]] = []
     regionNodes: set[str | None] = set()
     arrivalEdges: set[str | None] = set()
     unbalanced = crossing = reentry = False
@@ -125,6 +156,7 @@ def _validate_region(
         crossing |= not branchNodes.isdisjoint(regionNodes)
         arrivalEdges |= branchArrivals
         regionNodes |= branchNodes
+        arms.append(frozenset(branchNodes))
     for candidate in workflow.edges:
         if candidate is None:
             continue
@@ -141,6 +173,7 @@ def _validate_region(
         problems.append(ParallelProblem("UNBALANCED_PARALLEL", forkId))
     if crossing:
         problems.append(ParallelProblem("CROSSING_PARALLEL_REGIONS", forkId))
+    return tuple(arms)
 
 
 def _is_end(index: WorkflowGraphIndex, nodeId: str | None) -> bool:

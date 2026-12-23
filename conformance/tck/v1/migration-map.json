@@ -14807,6 +14807,81 @@
             "reason": "Browser editor or presentation helper (migration matrix section 4); not shared engine semantics."
         },
         {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionCannotReenterUnfinishedRegion",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
+            "sourceSymbol": "WorkflowEngineParallelTest.transitionCannotReenterUnfinishedRegion",
+            "category": "parameterized-family",
+            "behaviorIds": [
+                "parallel.recovery-target.before-the-fork-after-sibling-arrival-is-rejected",
+                "parallel.recovery-target.before-the-fork-with-parked-sibling-is-rejected",
+                "parallel.recovery-target.the-fork-after-sibling-arrival-is-rejected",
+                "parallel.recovery-target.the-fork-with-parked-sibling-is-rejected",
+                "parallel.recovery-target.the-join-after-sibling-arrival-is-rejected",
+                "parallel.recovery-target.the-join-with-parked-sibling-is-rejected",
+                "parallel.recovery-target.a-sibling-arm-after-sibling-arrival-is-rejected",
+                "parallel.recovery-target.a-sibling-arm-with-parked-sibling-is-rejected"
+            ],
+            "caseIds": [
+                "parallel.recovery-target.before-the-fork-after-sibling-arrival-is-rejected",
+                "parallel.recovery-target.before-the-fork-with-parked-sibling-is-rejected",
+                "parallel.recovery-target.the-fork-after-sibling-arrival-is-rejected",
+                "parallel.recovery-target.the-fork-with-parked-sibling-is-rejected",
+                "parallel.recovery-target.the-join-after-sibling-arrival-is-rejected",
+                "parallel.recovery-target.the-join-with-parked-sibling-is-rejected",
+                "parallel.recovery-target.a-sibling-arm-after-sibling-arrival-is-rejected",
+                "parallel.recovery-target.a-sibling-arm-with-parked-sibling-is-rejected"
+            ],
+            "disposition": "shared",
+            "family": {
+                "fixtureSource": "inline",
+                "selection": "@ValueSource(strings = {\"prep\", \"F\", \"J\", \"B\"})",
+                "fixtureIds": [
+                    "prep",
+                    "F",
+                    "J",
+                    "B"
+                ]
+            }
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionWithinOwnArmOrToRepairIsAccepted",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
+            "sourceSymbol": "WorkflowEngineParallelTest.transitionWithinOwnArmOrToRepairIsAccepted",
+            "category": "parameterized-family",
+            "behaviorIds": [
+                "parallel.recovery-target.own-arm-restart-joins-once",
+                "parallel.recovery-target.repair-to-end-with-parked-sibling"
+            ],
+            "caseIds": [
+                "parallel.recovery-target.own-arm-restart-joins-once",
+                "parallel.recovery-target.repair-to-end-with-parked-sibling"
+            ],
+            "disposition": "shared",
+            "family": {
+                "fixtureSource": "inline",
+                "selection": "@ValueSource(strings = {\"A1\", \"A2\", \"repair\", \"end\"})",
+                "fixtureIds": [
+                    "A1",
+                    "A2",
+                    "repair",
+                    "end"
+                ]
+            }
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionFromFinishedJoinRestartsRegion",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java",
+            "sourceSymbol": "WorkflowEngineParallelTest.transitionFromFinishedJoinRestartsRegion",
+            "category": "test",
+            "behaviorIds": [
+                "parallel.recovery-target.finished-region-restarts"
+            ],
+            "caseIds": [
+                "parallel.recovery-target.finished-region-restarts"
+            ],
+            "disposition": "shared"
+        },
+        {
             "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java#ParallelRegionsTest.forkTimeoutEdgeIntoItsOwnRegionCrosses",
             "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ParallelRegionsTest.java",
             "sourceSymbol": "ParallelRegionsTest.forkTimeoutEdgeIntoItsOwnRegionCrosses",

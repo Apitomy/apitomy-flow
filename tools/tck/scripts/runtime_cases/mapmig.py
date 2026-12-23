@@ -72,7 +72,7 @@ ADAPTER_REASON = ("Native TCK adapter harness test: verifies the Java adapter pr
 MIXED.update(MANUAL_MIXED)
 NATIVE.update(MANUAL_NATIVE)
 
-MODULES = ["g_lifecycle", "g_loan", "g_actions", "g_recovery", "g_events", "g_info", "g_history", "g_parallel", "g_expressions", "g_templates", "g_validation", "g_conditions", "g_simulate", "g_boundary", "g_misc", "g_documents", "g_regions"]
+MODULES = ["g_lifecycle", "g_loan", "g_actions", "g_recovery", "g_events", "g_info", "g_history", "g_parallel", "g_recovery_targets", "g_expressions", "g_templates", "g_validation", "g_conditions", "g_simulate", "g_boundary", "g_misc", "g_documents", "g_regions"]
 
 
 def main():

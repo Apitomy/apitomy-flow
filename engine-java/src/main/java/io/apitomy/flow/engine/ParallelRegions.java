@@ -8,6 +8,7 @@ import io.apitomy.flow.model.WeakIdentityCache;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -28,18 +29,39 @@ public final class ParallelRegions {
     /** A structural problem discovered during analysis. */
     public record Problem(String code, String nodeId) {}
 
+    /**
+     * A paired fork and join with the interior nodes of each fork branch. For a well-formed workflow the
+     * arms are disjoint, exclude the fork and join, and contain any nested region completely.
+     */
+    record Region(String fork, String join, List<Set<String>> arms) {
+        /** @return the index of the arm containing the node, or -1 if the node is not inside this region. */
+        int armOf(String nodeId) {
+            for (int i = 0; i < arms.size(); i++) {
+                if (arms.get(i).contains(nodeId)) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        int size() { return arms.stream().mapToInt(Set::size).sum(); }
+    }
+
     private final Set<String> forks;
     private final Map<String, String> forkToJoin;
     private final Set<String> joins;
     private final Map<String, Set<String>> joinIncomingEdgeIds;
+    private final List<Region> regions;
     private final List<Problem> problems;
 
     private ParallelRegions(Set<String> forks, Map<String, String> forkToJoin, Set<String> joins,
-                            Map<String, Set<String>> joinIncomingEdgeIds, List<Problem> problems) {
+                            Map<String, Set<String>> joinIncomingEdgeIds, List<Region> regions,
+                            List<Problem> problems) {
         this.forks = forks;
         this.forkToJoin = forkToJoin;
         this.joins = joins;
         this.joinIncomingEdgeIds = joinIncomingEdgeIds;
+        this.regions = regions;
         this.problems = problems;
     }
 
@@ -58,6 +80,7 @@ public final class ParallelRegions {
         Map<String, String> forkToJoin = new LinkedHashMap<>();
         Set<String> joins = new LinkedHashSet<>();
         Map<String, Set<String>> joinIncoming = new LinkedHashMap<>();
+        List<Region> regions = new ArrayList<>();
         List<Problem> problems = new ArrayList<>();
 
         for (WorkflowNode node : workflow.nodes()) {
@@ -84,7 +107,7 @@ public final class ParallelRegions {
         for (String forkId : forks) {
             String join = findJoin(workflow, forkId, problems);
             if (join != null) {
-                validateRegion(workflow, forkId, join, problems);
+                regions.add(new Region(forkId, join, validateRegion(workflow, forkId, join, problems)));
                 forkToJoin.put(forkId, join);
                 joins.add(join);
                 Set<String> incoming = new LinkedHashSet<>();
@@ -95,7 +118,7 @@ public final class ParallelRegions {
             }
         }
 
-        return new ParallelRegions(forks, forkToJoin, joins, joinIncoming, problems);
+        return new ParallelRegions(forks, forkToJoin, joins, joinIncoming, regions, problems);
     }
 
     /**
@@ -103,8 +126,12 @@ public final class ParallelRegions {
      * fork branch must therefore own exactly one distinct join edge, and the region must be closed
      * to outside arrivals. Exclusive paths may merge before that edge. Nested forks are checked
      * independently and must finish at their own join before reaching the enclosing join.
+     *
+     * @return the interior nodes of each fork branch, in branch order
      */
-    private static void validateRegion(Workflow workflow, String forkId, String join, List<Problem> problems) {
+    private static List<Set<String>> validateRegion(Workflow workflow, String forkId, String join,
+                                                    List<Problem> problems) {
+        List<Set<String>> arms = new ArrayList<>();
         Set<String> regionNodes = new LinkedHashSet<>();
         Set<String> arrivalEdges = new LinkedHashSet<>();
         boolean unbalanced = false;
@@ -131,6 +158,7 @@ public final class ParallelRegions {
             crossing |= branchNodes.stream().anyMatch(regionNodes::contains);
             arrivalEdges.addAll(branchArrivals);
             regionNodes.addAll(branchNodes);
+            arms.add(branchNodes);
         }
         for (WorkflowEdge edge : workflow.edges()) {
             if (edge.target().equals(join) && !arrivalEdges.contains(edge.id())) {
@@ -151,6 +179,7 @@ public final class ParallelRegions {
         if (crossing) {
             problems.add(new Problem("CROSSING_PARALLEL_REGIONS", forkId));
         }
+        return arms;
     }
 
     /** Returns a fork's branch edges, excluding any timeout edge. */
@@ -262,6 +291,14 @@ public final class ParallelRegions {
     /** @return the incoming edge ids a join must collect before it fires. */
     public Set<String> incomingEdgeIds(String joinNodeId) {
         return Set.copyOf(joinIncomingEdgeIds.getOrDefault(joinNodeId, Set.of()));
+    }
+
+    /** @return the regions containing the node strictly between fork and join, innermost first. */
+    List<Region> enclosing(String nodeId) {
+        return regions.stream()
+            .filter(region -> region.armOf(nodeId) >= 0)
+            .sorted(Comparator.comparingInt(Region::size))
+            .toList();
     }
 
     /** @return the structural problems discovered during analysis. */

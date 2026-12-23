@@ -6,6 +6,8 @@ import io.apitomy.flow.model.WorkflowInstance;
 import io.apitomy.flow.model.WorkflowNode;
 import io.apitomy.flow.spi.*;
 
+import java.util.Set;
+
 /**
  * Shared recovery decision and diagnostic policy for execution and external completion.
  * Invokes the host once and validates its response before the driver applies any state changes.
@@ -37,9 +39,12 @@ final class RecoveryPolicy {
             error.getMessage() == null ? error.getClass().getName() : error.getMessage(), error);
     }
 
-    /** Resolves once; malformed decisions and handler Exceptions become failures retaining both causes. */
+    /**
+     * Resolves once; malformed decisions and handler Exceptions become failures retaining both causes.
+     * {@code occupied} holds the nodes of all other branches, see {@link RecoveryTargets}.
+     */
     Recovery resolve(Workflow workflow, WorkflowInstance instance, WorkflowNode node,
-                     NodeResult result, WorkflowError error) {
+                     NodeResult result, WorkflowError error, Set<String> occupied) {
         try {
             ErrorResolution resolution = handler.handleError(instance, node, result, error);
             if (resolution == null || resolution.action() == null) {
@@ -54,6 +59,10 @@ final class RecoveryPolicy {
                     new IllegalArgumentException("Error handler TRANSITION target not found: " + targetId));
                 if (target.type() == NodeType.START) {
                     throw new IllegalArgumentException("Cannot transition to node type: START");
+                }
+                if (!RecoveryTargets.isAllowed(workflow, node.id(), targetId, occupied)) {
+                    throw new IllegalArgumentException(
+                        "Error handler TRANSITION target conflicts with an unfinished parallel region: " + targetId);
                 }
             } else if (targetId != null) {
                 throw new IllegalArgumentException("Only TRANSITION accepts targetNodeId");
