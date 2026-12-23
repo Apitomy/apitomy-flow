@@ -1245,16 +1245,26 @@
         },
         {
             "id": "validation.rules.engine-only-task-title-syntax",
-            "description": "Method-call syntax in a title is accepted by the Jakarta engine and flagged as unsupported by the subset dialect.",
+            "description": "Method-call syntax in a title is outside the shared expression subset.",
             "requires": ["validation-v1"],
             "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > UNSUPPORTED_EXPRESSION_DIALECT for a title using engine-only syntax"],
             "program": [
                 {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"title": "context.id.toUpperCase()", "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
             ],
-            "assertions": [],
-            "variants": [
-                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]},
-                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "t", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}]}
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "t", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.unsupported-expression-dialect-at-every-location",
+            "description": "Every validated expression location reports the dialect warning, also where a malformed expression is an error (output mappings and correlation keys).",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.syntaxOutsideTheExpressionSubsetIsADialectWarning"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"title": "context.name.toUpperCase()", "body": "Items ${[1, 2]}", "assignees": ["context.owner = 'a'"], "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "r", "name": "r", "type": "receive-event", "config": {"eventType": "e", "outputs": [{"contextKey": "k", "expression": "x -> x"}], "correlationKey": {"subscriptionKey": "{'a': 1}", "eventKey": "event.a; event.b"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "cond", "source": "start", "target": "t", "priority": 0, "isDefault": false, "condition": "empty []"}, {"id": "other", "source": "start", "target": "end", "priority": 1, "isDefault": true}, {"id": "tr", "source": "t", "target": "r", "priority": 0, "isDefault": false}, {"id": "re", "source": "r", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": null, "edgeId": "cond", "field": null}, {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "r", "edgeId": null, "field": null}, {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "r", "edgeId": null, "field": null}, {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "r", "edgeId": null, "field": null}, {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "t", "edgeId": null, "field": null}, {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "t", "edgeId": null, "field": null}, {"code": "UNSUPPORTED_EXPRESSION_DIALECT", "severity": "warning", "nodeId": "t", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
             ]
         },
         {

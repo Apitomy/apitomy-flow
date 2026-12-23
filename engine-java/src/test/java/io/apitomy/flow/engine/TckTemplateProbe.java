@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * Test-only bridge exposing the package-private {@link TextTemplate} parser to the TCK adapter. It does not
- * duplicate parsing; rendering mirrors the human-task body policy (a failing expression renders empty).
+ * duplicate parsing; a failing expression propagates, because the fallback for it belongs to the call site.
  */
 public final class TckTemplateProbe {
 
@@ -41,15 +41,10 @@ public final class TckTemplateProbe {
      * @param context   the context bean
      * @param evaluator the production evaluator
      * @return the rendered text
-     * @throws IllegalArgumentException when the template is malformed
+     * @throws IllegalArgumentException     when the template is malformed
+     * @throws ConditionEvaluationException when an expression fails
      */
     public static String render(String source, Map<String, Object> context, ConditionEvaluator evaluator) {
-        return TextTemplate.parse(source).render(expression -> {
-            try {
-                return evaluator.resolve(expression, context);
-            } catch (Exception error) {
-                return null;
-            }
-        });
+        return TextTemplate.parse(source).render(expression -> evaluator.resolve(expression, context));
     }
 }

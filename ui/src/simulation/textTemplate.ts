@@ -65,7 +65,7 @@ function findExpressionEnd(source: string, start: number): number {
 
 /**
  * Classifies a text template: `invalid` if it cannot be parsed or any embedded expression is invalid,
- * otherwise `unsupported` if any expression uses engine-only syntax, otherwise `supported`.
+ * otherwise `unsupported` if any expression uses syntax outside the subset, otherwise `supported`.
  *
  * @param source the template source
  * @return the template's syntax classification

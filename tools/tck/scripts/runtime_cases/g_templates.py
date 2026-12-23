@@ -6,6 +6,7 @@ SPLIT = T + "parseTextTemplate > splits literal text and expressions, honoring q
 MALFORMED = T + "parseTextTemplate > throws on unterminated or empty expressions"
 PLAIN = T + "classifyTextTemplate > accepts plain text and valid expressions"
 INVALID = T + "classifyTextTemplate > rejects unterminated templates and invalid expressions"
+J = "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest."
 ENGINE_ONLY = T + "classifyTextTemplate > reports engine-only syntax as unsupported"
 RENDER = T + "renderTextTemplate > renders null results as empty strings and converts other values to text"
 TV = ["template-v1"]
@@ -75,11 +76,8 @@ def cases():
                                [eq("render", "/text", '{"a":1,"b":"x"} [1,"two",null]')])]),
         case("template.classify.engine-only-syntax", TV,
              [cmd("Hi ${context.items.stream().count()}", {"items": []})],
-             [eq("render", "/segments", seg(("l", "Hi "), ("e", "context.items.stream().count()")))],
-             provenance=[ENGINE_ONLY],
-             variants=[variant(JAVA, "subset-unsupported-expression",
-                               [eq("render", "/classification", "supported"), eq("render", "/text", "Hi 0")]),
-                       variant(SUBSET, "subset-unsupported-expression",
-                               [eq("render", "/classification", "unsupported"), eq("render", "/text", None),
-                                has("render", "/error", {"category": "expression"})])]),
+             [eq("render", "/segments", seg(("l", "Hi "), ("e", "context.items.stream().count()"))),
+              eq("render", "/classification", "unsupported"), eq("render", "/text", None),
+              has("render", "/error", {"category": "expression"})],
+             provenance=[ENGINE_ONLY, J + "templatesReportInvalidBeforeUnsupported"]),
     ]

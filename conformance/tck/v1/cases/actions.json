@@ -537,6 +537,22 @@
             ]
         },
         {
+            "id": "actions.inputs.unsupported-syntax-is-a-resolution-failure",
+            "description": "An input expression outside the expression subset fails input resolution.",
+            "requires": ["runtime-host-v1"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {}}], "expectedUnused": 1}}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {"name": "context.name.toUpperCase()"}, "outputs": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-action", "source": "start", "target": "action", "priority": 0}, {"id": "action-end", "source": "action", "target": "end", "priority": 0}]}, "context": {"name": "n"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 0},
+                {"at": "start", "path": "/callbacks", "op": "length", "value": 5},
+                {"at": "start", "path": "/callbacks/4", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "start", "path": "/callbacks/4/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "input-resolution", "nodeId": "action", "field": "name", "expression": "context.name.toUpperCase()"}}
+            ]
+        },
+        {
             "id": "actions.inputs.resolution-failure-precedes-provider-lookup",
             "description": "A provider script that would throw is never consulted when input resolution fails first.",
             "requires": ["runtime-host-v1"],

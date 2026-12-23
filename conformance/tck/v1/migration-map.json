@@ -691,6 +691,100 @@
             "disposition": "shared"
         },
         {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.syntaxOutsideTheSubsetIsUnsupported",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.syntaxOutsideTheSubsetIsUnsupported",
+            "category": "test",
+            "behaviorIds": [
+                "expression.dialect.method-invocation",
+                "expression.dialect.lambda",
+                "expression.dialect.collection-literal",
+                "expression.dialect.map-literal",
+                "expression.dialect.assignment-and-sequence",
+                "expression.dialect.unicode-latin-member"
+            ],
+            "caseIds": [
+                "expression.dialect.method-invocation",
+                "expression.dialect.lambda",
+                "expression.dialect.collection-literal",
+                "expression.dialect.map-literal",
+                "expression.dialect.assignment-and-sequence",
+                "expression.dialect.unicode-latin-member"
+            ],
+            "disposition": "shared"
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.templatesReportInvalidBeforeUnsupported",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.templatesReportInvalidBeforeUnsupported",
+            "category": "test",
+            "behaviorIds": [
+                "template.classify.engine-only-syntax"
+            ],
+            "caseIds": [
+                "template.classify.engine-only-syntax"
+            ],
+            "disposition": "shared"
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.onlyContextAndEventAreRootNames",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.onlyContextAndEventAreRootNames",
+            "category": "test",
+            "behaviorIds": [
+                "expression.common.unknown-root-fails-at-evaluation"
+            ],
+            "caseIds": [
+                "expression.common.unknown-root-fails-at-evaluation"
+            ],
+            "disposition": "shared"
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.hostObjectsAreOpaqueValues",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.hostObjectsAreOpaqueValues",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Passes Java records, enums and Jackson POJONode values in the context; opaque host objects have no JSON form."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.mapsListsAndArraysAreNavigated",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.mapsListsAndArraysAreNavigated",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Navigates a Java array beside maps and lists; Java arrays have no JSON form."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.stringsAndNamesNeverReadAsSyntax",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.stringsAndNamesNeverReadAsSyntax",
+            "category": "test",
+            "behaviorIds": [
+                "expression.common.string-escapes",
+                "expression.common.reserved-word-member-names"
+            ],
+            "caseIds": [
+                "expression.common.string-escapes",
+                "expression.common.reserved-word-member-names"
+            ],
+            "disposition": "shared"
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.nestingIsLimited",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.nestingIsLimited",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "The Java and Python parsers limit nesting; the browser parser declares no limit, so it is not shared behavior."
+        },
+        {
             "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConformanceTest.java#ConformanceTest.expressionContract",
             "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConformanceTest.java",
             "sourceSymbol": "ConformanceTest.expressionContract",
@@ -14587,6 +14681,19 @@
             "caseIds": [],
             "disposition": "native",
             "reason": "Mutates a caller-owned list after construction; aliasing/ownership is a native object guarantee."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.syntaxOutsideTheExpressionSubsetIsADialectWarning",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java",
+            "sourceSymbol": "WorkflowValidatorTest.syntaxOutsideTheExpressionSubsetIsADialectWarning",
+            "category": "test",
+            "behaviorIds": [
+                "validation.rules.unsupported-expression-dialect-at-every-location"
+            ],
+            "caseIds": [
+                "validation.rules.unsupported-expression-dialect-at-every-location"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidOrBlankTaskAssigneesAreWarnings",

@@ -14,7 +14,7 @@ contracts](../docs/user-guide/current-contracts.md) for compatibility.
   are read-only and Jackson trees are detached. Opaque host values must remain immutable; host callbacks
   need their own concurrency policy. See [ownership](../docs/user-guide/engine-usage.md#immutability).
 - **Six node types** -- START, END, ACTION, HUMAN_TASK, RECEIVE_EVENT, and WAIT.
-- **Conditional branching** -- edges carry Jakarta EL expressions evaluated against the instance
+- **Conditional branching** -- edges carry EL expressions (a subset of Jakarta EL) evaluated against the instance
   context, with priority ordering and default-edge support.
 - **Async / suspending nodes** -- HUMAN_TASK, RECEIVE_EVENT, WAIT, and ACTION returning `PENDING` park
   for external completion. Use `completeNode(..., nodeId, result)` with concurrent branches;

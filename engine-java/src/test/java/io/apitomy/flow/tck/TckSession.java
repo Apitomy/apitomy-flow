@@ -3,6 +3,7 @@ package io.apitomy.flow.tck;
 import io.apitomy.flow.changeset.ChangeSetResult;
 import io.apitomy.flow.changeset.ChangeSets;
 import io.apitomy.flow.changeset.ContentRevision;
+import io.apitomy.flow.engine.ConditionEvaluationException;
 import io.apitomy.flow.engine.ConditionEvaluator;
 import io.apitomy.flow.engine.ParallelRegions;
 import io.apitomy.flow.engine.TckTemplateProbe;
@@ -106,7 +107,7 @@ final class TckSession {
         String source = command.path("source").asString();
         Map<String, Object> context = map(command.path("context"));
         Map<String, Object> event = command.has("event") ? map(command.path("event")) : null;
-        observation.put("classification", source.isBlank() || evaluator.isValid(source) ? "supported" : "invalid");
+        observation.put("classification", evaluator.classify(source).name().toLowerCase(Locale.ROOT));
         try {
             Object value = event == null ? evaluator.resolve(source, context)
                 : evaluator.resolve(source, context, event);
@@ -128,14 +129,15 @@ final class TckSession {
         String source = command.path("source").asString();
         try {
             ArrayNode segments = observation.putArray("segments");
-            boolean valid = true;
             for (TckTemplateProbe.ProbeSegment segment : TckTemplateProbe.segments(source)) {
                 segments.addObject().put("kind", segment.expression() ? "expression" : "literal")
                     .put("text", segment.text());
-                valid &= !segment.expression() || evaluator.isValid(segment.text());
             }
-            observation.put("classification", valid ? "supported" : "invalid");
+            observation.put("classification", evaluator.classifyTemplate(source).name().toLowerCase(Locale.ROOT));
             observation.put("text", TckTemplateProbe.render(source, map(command.path("context")), evaluator));
+        } catch (ConditionEvaluationException error) {
+            observation.putNull("text");
+            observeError(observation, error);
         } catch (IllegalArgumentException error) {
             observation.remove("segments");
             observation.put("classification", "invalid");

@@ -295,9 +295,8 @@ The **Simulate** switch in the toolbar opens an interactive simulation of the wo
 logic against a sample context — without deploying or running a real instance. It answers "which
 branch does this input take?" and "does my condition evaluate the way I think?" entirely at
 authoring time. Shared conformance fixtures verify priority-ordered edge selection, `isDefault`
-fallback, structured fork/join routing, and a browser subset of Jakarta EL. Simulation is an authoring
-aid; verify host execution with the engine you run (Java or Python), and full Jakarta EL behavior with
-the Java engine. The Python engine evaluates the same subset as the browser.
+fallback, structured fork/join routing, and the EL subset that the Java and Python engines
+evaluate. Simulation is an authoring aid; verify host execution with the engine you run (Java or Python).
 
 **Running a simulation:**
 
@@ -312,17 +311,19 @@ the Java engine. The Python engine evaluates the same subset as the browser.
    writes nothing), and the run continues. `wait`
    nodes route through immediately (no input needed); real engine waits pause for external completion.
 
-**Expression support:** the browser supports JSON property/index access, literals, arithmetic,
+**Expression support:** the browser, like both engines, supports JSON property/index access, literals, arithmetic,
 comparisons, logical operators, `empty`, string concatenation (`'Review ' += context.id`), and lazy
 ternary expressions (`condition ? yes : no`). Conditions select an edge only when the result is boolean
-`true`. Method/function calls, collection literals, lambdas, assignments and sequences require the
-engine's full Jakarta EL.
+`true`. Method/function calls, collection literals, lambdas, assignments and sequences are not
+supported: compute such a value in an action and store it in the context.
 The editor retains such expressions and reports `UNSUPPORTED_EXPRESSION_DIALECT`, rather than calling
-them malformed. This warning means the browser cannot validate them; Java validation remains authoritative.
+them malformed. They also fail when a Java or Python engine evaluates them.
 Trying to simulate them produces an explicit unsupported-dialect error. Edge conditions and event-output
 mappings use the same parser; malformed supported syntax such as `1e` or `1 +` is diagnosed in both.
-Unquoted Unicode identifiers such as `context.café` also receive the advisory unsupported warning and
-remain importable. Use quoted keys such as `context['café']` for browser evaluation.
+Unquoted Unicode identifiers such as `context.café` also receive the unsupported warning and
+remain importable. Use quoted keys such as `context['café']` instead. The browser does not check the engines'
+[nesting limits](workflow-model.md#migrating-java-definitions-that-use-other-el-syntax), so validate very deeply
+nested expressions with an engine.
 
 **Loop guard:** each advancement allows 100 edge moves across runnable branches. Successful fork selection
 has no extra charge; each dispatched child edge consumes one unit. Exactly 100 moves can park all children;

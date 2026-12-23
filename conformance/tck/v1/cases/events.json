@@ -334,6 +334,35 @@
             ]
         },
         {
+            "id": "events.match.unsupported-syntax-is-no-match",
+            "description": "A match expression outside the expression subset fails like any other match expression.",
+            "requires": ["runtime-events-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "t", "match": ["event.name.length() > 0"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "match", "op": "matchesEvent", "event": {"type": "t", "name": "n"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "match", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.key.unsupported-syntax-yields-null-and-no-match",
+            "description": "Correlation key expressions outside the expression subset yield null keys.",
+            "requires": ["runtime-events-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "context.orderId.trim()", "eventKey": "event.data.orderId.trim()"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"orderId": "o-1"}},
+                {"id": "info", "op": "info", "kind": "receive-event"},
+                {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "eu"}}},
+                {"id": "match", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": "o-1", "region": "eu"}}}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/subscriptionKey", "op": "equals", "value": null},
+                {"at": "eventKey", "path": "/key", "op": "equals", "value": null},
+                {"at": "match", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
             "id": "events.validation.correlation-key-missing-event-expression",
             "requires": ["validation-v1"],
             "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.validatorRequiresBothExpressions"],

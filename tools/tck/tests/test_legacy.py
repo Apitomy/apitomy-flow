@@ -115,21 +115,18 @@ def test_every_legacy_vector_is_accounted_for(corpus: Corpus) -> None:
         assert count("changesets.json", row["name"]) == 1
 
 
-def test_unsupported_expressions_are_java_positive_and_subset_negative(corpus: Corpus) -> None:
+def test_unsupported_expressions_are_rejected_by_every_profile(corpus: Corpus) -> None:
     cases = _cases_by_id(corpus)
-    unsupported = [row for row in _read(CONFORMANCE / "expressions.json") if row.get("browser") == "unsupported"]
+    unsupported = [row for row in _read(CONFORMANCE / "expressions.json") if row.get("unsupported")]
     assert unsupported
     for row in unsupported:
         case = next(c for c in cases.values() if c.get("provenance") == [f"conformance/expressions.json#{row['name']}"])
         assert case["requires"][0] == "expression-common-v1"
-        byProfiles = {tuple(v["profiles"]): v["assertions"] for v in case["variants"]}
-        java = {(a["path"], a["op"]): a.get("value") for a in byProfiles[(JAVA,)]}
-        assert java[("/value", "equals")] == {"kind": "json", "value": row["value"]}
-        assert java[("/classification", "equals")] == "supported"
-        subset = {(a["path"], a["op"]): a.get("value") for a in byProfiles[(BROWSER, PYTHON)]}
-        assert subset[("/classification", "equals")] == "unsupported"
-        assert subset[("/error", "containsFields")] == {"category": "expression"}
-        assert ("/value", "absent") in subset
+        assert "variants" not in case
+        assertions = {(a["path"], a["op"]): a.get("value") for a in case["assertions"]}
+        assert assertions[("/classification", "equals")] == "unsupported"
+        assert assertions[("/error", "containsFields")] == {"category": "expression"}
+        assert ("/value", "absent") in assertions
 
 
 def test_concatenation_is_common_supported_syntax(corpus: Corpus) -> None:

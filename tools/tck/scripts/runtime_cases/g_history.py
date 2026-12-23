@@ -146,6 +146,15 @@ def cases():
             H, program + [cmd_info("info", "human-task")],
             [eq("info", "/info/body", expected), eq("info", "/info/description", description)],
             provenance=[src(B, method)]))
+    cs.append(case(
+        "history.unsupported-expression-syntax-uses-the-display-fallbacks",
+        RP, [cmd_start(task_wf(description="d", title="context.name.toUpperCase()",
+                               body="A ${context.name} B ${context.name.toUpperCase()}",
+                               assignees=["context.name", "context.name.toUpperCase()"]), {"name": "ann"})],
+        [status("start", "waiting"), eq("start", "/state/history/1/title", "Review Task"),
+         eq("start", "/state/history/1/body", "A ann B "), eq("start", "/state/history/1/assignees", ["ann"])],
+        description="Title, body and assignee expressions outside the expression subset fail like any other: node "
+                    "name, empty text and dropped entry."))
     scalars = {"flag": True, "dec": 1.5, "big": 10000000, "v": "x"}
     body = "E \\${literal} ${context.v} | B ${context.flag} | D ${context.dec} | N ${context.big}"
     cs.append(case(

@@ -1,8 +1,8 @@
 """Tokens, expression errors, and unsupported-syntax recognition for the browser-compatible EL subset.
 
-Ported from ``ui/src/simulation/elEvaluator.ts``. The lexer is ASCII-only outside string literals; full-EL
+Ported from ``ui/src/simulation/elEvaluator.ts``. The lexer is ASCII-only outside string literals; other Jakarta EL
 constructs (lambdas, collection/map literals, assignment, sequences, non-ASCII identifiers) are reported as
-*unsupported* rather than malformed, because only the Java engine's Jakarta EL parser can judge them.
+*unsupported* rather than malformed, so authors see that the syntax itself is outside the subset.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ type ExpressionSyntax = Literal["supported", "invalid", "unsupported"]
 """Parse-only classification; ``unsupported`` is not a claim that the expression is valid Jakarta EL."""
 
 type ErrorCategory = Literal["syntax", "evaluation", "unsupported"]
-"""Why an expression failed: malformed subset syntax, a runtime failure, or engine-only syntax."""
+"""Why an expression failed: malformed subset syntax, a runtime failure, or syntax outside the subset."""
 
 
 class ExpressionError(Exception):
@@ -32,20 +32,22 @@ class ExpressionError(Exception):
         self.detail = message
 
 
-UNSUPPORTED_MESSAGE = "Unsupported expression dialect; validate and execute with the Java engine"
+UNSUPPORTED_MESSAGE = (
+    "Unsupported expression dialect; compute the value in an action or host code and store it in the context"
+)
 
 
 class SyntaxFailure(Exception):
-    """Internal parse failure; ``unsupported`` distinguishes engine-only syntax from malformed syntax."""
+    """Internal parse failure; ``unsupported`` distinguishes syntax outside the subset from malformed syntax."""
 
     def __init__(self, message: str, unsupported: bool = False) -> None:
-        """Create a failure with ``message``; ``unsupported`` marks syntax outside the browser dialect."""
+        """Create a failure with ``message``; ``unsupported`` marks syntax outside the subset."""
         super().__init__(message)
         self.unsupported = unsupported
 
 
 def unsupported() -> SyntaxFailure:
-    """Build the failure for syntax that requires the engine's full EL parser."""
+    """Build the failure for syntax outside the subset."""
     return SyntaxFailure(UNSUPPORTED_MESSAGE, unsupported=True)
 
 

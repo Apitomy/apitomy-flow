@@ -619,6 +619,19 @@
             ]
         },
         {
+            "id": "routing.simulate.unsupported-condition-syntax-fails-before-the-default",
+            "description": "A condition outside the expression subset fails routing like any failing condition.",
+            "requires": ["routing-pending-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "wf", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "bad", "source": "start", "target": "a", "priority": 1, "isDefault": false, "condition": "context.name.length() > 0"}, {"id": "def", "source": "start", "target": "b", "priority": 2, "isDefault": true}]}, "context": {"name": "n"}, "parkActions": true}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "start", "path": "/state/history", "op": "length", "value": 1},
+                {"at": "start", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"}
+            ]
+        },
+        {
             "id": "routing.simulate.action-parks-and-merges-output",
             "requires": ["routing-pending-v1"],
             "provenance": ["ui/src/simulation/simulate.test.ts#node lifecycle > blocks at an action node and merges its mock output into context"],

@@ -276,6 +276,27 @@ class WorkflowValidatorTest {
     }
 
     @Test
+    void syntaxOutsideTheExpressionSubsetIsADialectWarning() {
+        WorkflowNode task = new WorkflowNode("t", NodeType.HUMAN_TASK, "t",
+            Map.of("title", "context.name.trim()", "body", "Items ${[1, 2]}", "assignees", List.of("x -> x"),
+                "description", "d", "outputs", List.of()), new Position(0, 0));
+        WorkflowNode receive = new WorkflowNode("r", NodeType.RECEIVE_EVENT, "r",
+            Map.of("eventType", "e", "outputs", List.of(Map.of("contextKey", "k", "expression", "event.a = 1")),
+                "correlationKey", Map.of("subscriptionKey", "{'a': 1}", "eventKey", "event.a; event.b")),
+            new Position(0, 0));
+        Workflow w = new Workflow("w", "W", null, null,
+            List.of(startNode("start"), task, receive, endNode("end")),
+            List.of(new WorkflowEdge("cond", "start", "t", "empty []", 0, false, null),
+                new WorkflowEdge("other", "start", "end", null, 1, true, null),
+                edge("e2", "t", "r"), edge("e3", "r", "end")));
+        List<ValidationProblem> problems = validate(w).stream().filter(p -> !p.code().startsWith("MISSING_")).toList();
+        assertEquals(List.of("null/cond", "r/null", "r/null", "r/null", "t/null", "t/null", "t/null"),
+            problems.stream().map(p -> p.nodeId() + "/" + p.edgeId()).toList());
+        assertTrue(problems.stream().allMatch(p -> p.code().equals("UNSUPPORTED_EXPRESSION_DIALECT")
+            && p.severity() == ValidationSeverity.WARNING));
+    }
+
+    @Test
     void invalidOrBlankTaskAssigneesAreWarnings() {
         WorkflowNode task = new WorkflowNode("ht", NodeType.HUMAN_TASK, "ht",
             Map.of("assignees", List.of("'alice'", "context.owner", "'a' +=", " "), "description", "d"),

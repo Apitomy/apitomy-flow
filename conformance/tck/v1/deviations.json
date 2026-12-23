@@ -32,34 +32,6 @@
             "caseIds": ["lifecycle.start.optional-input-default-is-not-applied"]
         },
         {
-            "id": "subset-unsupported-expression",
-            "kind": "intentional",
-            "profiles": ["java-runtime-v1", "browser-simulation-v1", "python-runtime-v1"],
-            "summary": "Expressions outside the supported subset (for example unquoted Unicode identifiers, method calls, lambdas) classify as 'unsupported' and fail evaluation in browser/Python; Java evaluates them as Jakarta EL. Java variants carry the positive Jakarta expectation; browser/Python variants carry the rejection.",
-            "rationale": "Python and browser deliberately implement the browser expression subset; 'unsupported' is conservative and does not certify valid Jakarta EL.",
-            "sources": [
-                "ui/src/simulation/elEvaluator.ts:54-64 (classifyExpression)",
-                "conformance/expressions.json:11-13 (\"browser\": \"unsupported\" vectors)",
-                "ui/src/simulation/conformance.test.ts:35-50",
-                "engine-java/src/test/java/io/apitomy/flow/engine/ConformanceTest.java:48-70"
-            ],
-            "caseIds": [
-                "expression.dialect.unicode-latin-member",
-                "expression.dialect.unicode-han-member",
-                "expression.dialect.unicode-member-in-lazy-ternary-arm",
-                "expression.dialect.parenthesized-unicode-event-member",
-                "expression.dialect.empty-engine-list",
-                "expression.dialect.method-invocation",
-                "expression.dialect.static-invocation",
-                "expression.dialect.collection-literal",
-                "expression.dialect.map-literal",
-                "expression.dialect.lambda",
-                "expression.dialect.assignment-and-sequence",
-                "template.classify.engine-only-syntax",
-                "validation.rules.engine-only-task-title-syntax"
-            ]
-        },
-        {
             "id": "browser-duration-grammar",
             "kind": "intentional",
             "profiles": ["java-runtime-v1", "python-runtime-v1", "browser-simulation-v1"],
@@ -218,7 +190,7 @@
             "sources": [
                 "ui/src/simulation/elEvaluator.ts:532-533 (unary minus on JavaScript numbers)",
                 "engine-python/src/apitomy_flow/expressions/coercion.py (normalize_number keeps -0.0)",
-                "engine-java/src/main/java/io/apitomy/flow/engine/ConditionEvaluator.java (Jakarta EL ELProcessor)",
+                "engine-java/src/main/java/io/apitomy/flow/engine/ConditionEvaluator.java (Jakarta EL operators)",
                 "Java adapter characterization 2026-12-14: '1 / -0' and '1 / (0 * -1)' observe nonFinite Infinity"
             ],
             "caseIds": ["expression.common.division-by-negative-zero"]

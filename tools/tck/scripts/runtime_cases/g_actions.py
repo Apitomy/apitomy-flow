@@ -271,6 +271,14 @@ def cases():
         host={"executors": {"test": script(result("completed", {}), expectedUnused=1)}, "listeners": AUDIT},
         provenance=[src(SE, "invalidInputFailsBeforeExecutorSideEffects")]))
     cs.append(case(
+        "actions.inputs.unsupported-syntax-is-a-resolution-failure",
+        H, [cmd_start(action_wf({"name": "context.name.toUpperCase()"}, []), {"name": "n"})],
+        flat(status("start", "failed"), calls("start", 0), length("start", "/callbacks", 5),
+             failed_callback("start", 4, phase="input-resolution", nodeId="action", field="name",
+                             expression="context.name.toUpperCase()")),
+        description="An input expression outside the expression subset fails input resolution.",
+        host={"executors": {"test": script(result("completed", {}), expectedUnused=1)}, "listeners": AUDIT}))
+    cs.append(case(
         "actions.inputs.resolution-failure-precedes-provider-lookup",
         H, [cmd_start(action_wf({"amount": "1 +"}, []), {})],
         flat(status("start", "failed"), calls("start", 0)),

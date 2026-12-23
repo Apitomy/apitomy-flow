@@ -27,7 +27,6 @@ JAVA: str = "java-runtime-v1"
 PYTHON: str = "python-runtime-v1"
 BROWSER: str = "browser-simulation-v1"
 RUNTIME_PROFILES: list[str] = [JAVA, PYTHON]
-SUBSET_PROFILES: list[str] = [BROWSER, PYTHON]
 
 #: Pinned values that legacy runners obtained from an engine at test time (see module docstring).
 CHARACTERIZATION_FILE: str = "legacy-characterization.json"
@@ -202,7 +201,7 @@ def _expand_expressions(rows: list[JsonObject], source: str) -> list[Case]:
     for row in rows:
         name: str = row["name"]
         expression: str = row["expression"]
-        unsupported = row.get("browser") == "unsupported"
+        unsupported = bool(row.get("unsupported"))
         caseId = EXPRESSION_ID_OVERRIDES.get(
             name, f"expression.{'dialect' if unsupported else 'common'}.{slug(name)}")
         evaluate: JsonObject = {"id": "evaluate", "op": "expression", "source": expression}
@@ -248,24 +247,19 @@ def _expand_expressions(rows: list[JsonObject], source: str) -> list[Case]:
             program.append({"id": "import", "op": "definitionRoundTrip",
                             "workflow": expression_workflow(expression)})
             requires.append("definition-v1")
-            rejected = [
+            assertions = [
                 _eq("evaluate", "/classification", "unsupported"),
                 _contains("evaluate", "/error", {"category": "expression"}),
+                _pattern("evaluate", "/error/message", "(?i)unsupported expression dialect"),
                 _absent("evaluate", "/value"),
                 _absent("evaluate", "/condition"),
                 _eq("import", "/document/edges/0/condition", expression),
                 _eq("import", "/document/nodes/1/config/outputs",
                     [{"contextKey": "result", "expression": expression}]),
             ]
-            rejected.extend(_expression_problems("validate", [("UNSUPPORTED_EXPRESSION_DIALECT", "warning"),
-                                                              ("UNSUPPORTED_EXPRESSION_DIALECT", "warning")]))
-            variants = [
-                _variant([JAVA], "subset-unsupported-expression", positive),
-                _variant(SUBSET_PROFILES, "subset-unsupported-expression", rejected),
-                _variant([BROWSER], "subset-unsupported-expression",
-                         [_pattern("evaluate", "/error/message", "(?i)unsupported.*browser")]),
-            ]
-            cases.append(_case(caseId, requires, program, [], provenance, variants))
+            assertions.extend(_expression_problems("validate", [("UNSUPPORTED_EXPRESSION_DIALECT", "warning"),
+                                                                ("UNSUPPORTED_EXPRESSION_DIALECT", "warning")]))
+            cases.append(_case(caseId, requires, program, assertions, provenance))
         else:
             cases.append(_case(caseId, requires, program, positive, provenance))
     return cases

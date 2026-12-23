@@ -144,16 +144,15 @@
         {
             "id": "template.classify.engine-only-syntax",
             "requires": ["template-v1"],
-            "provenance": ["ui/src/simulation/textTemplate.test.ts#classifyTextTemplate > reports engine-only syntax as unsupported"],
+            "provenance": ["ui/src/simulation/textTemplate.test.ts#classifyTextTemplate > reports engine-only syntax as unsupported", "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.templatesReportInvalidBeforeUnsupported"],
             "program": [
                 {"id": "render", "op": "template", "source": "Hi ${context.items.stream().count()}", "context": {"items": []}}
             ],
             "assertions": [
-                {"at": "render", "path": "/segments", "op": "equals", "value": [{"kind": "literal", "text": "Hi "}, {"kind": "expression", "text": "context.items.stream().count()"}]}
-            ],
-            "variants": [
-                {"profiles": ["java-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "render", "path": "/classification", "op": "equals", "value": "supported"}, {"at": "render", "path": "/text", "op": "equals", "value": "Hi 0"}]},
-                {"profiles": ["browser-simulation-v1", "python-runtime-v1"], "deviationId": "subset-unsupported-expression", "assertions": [{"at": "render", "path": "/classification", "op": "equals", "value": "unsupported"}, {"at": "render", "path": "/text", "op": "equals", "value": null}, {"at": "render", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}]}
+                {"at": "render", "path": "/segments", "op": "equals", "value": [{"kind": "literal", "text": "Hi "}, {"kind": "expression", "text": "context.items.stream().count()"}]},
+                {"at": "render", "path": "/classification", "op": "equals", "value": "unsupported"},
+                {"at": "render", "path": "/text", "op": "equals", "value": null},
+                {"at": "render", "path": "/error", "op": "containsFields", "value": {"category": "expression"}}
             ]
         }
     ]

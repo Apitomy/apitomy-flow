@@ -22,7 +22,7 @@ Inspect these paths at the same revision as the artifacts you run:
 The [repository](https://github.com/Apitomy/apitomy-flow) is the source authority; select the relevant
 branch/tag when browsing it. [Documentation checks](../developer-guide/documentation-checks.md) execute
 the fixtures. We intentionally do not maintain a numeric total: codes can be reused by shape/semantic
-checks, some have multiple severities, and full-EL/browser boundaries are not identical.
+checks, some have multiple severities, and import boundaries are not identical.
 
 ## Usage
 
@@ -169,7 +169,7 @@ Some codes in later tables can therefore be errors for malformed types and warni
 | `MISSING_TASK_OUTPUTS` | Human task node has no outputs defined |
 | `EMPTY_TASK_INPUT_EXPRESSION` | Human task input has an empty or blank EL expression |
 | `MISSING_WAIT_DURATION` | Wait node has no duration configured |
-| `UNSUPPORTED_EXPRESSION_DIALECT` | Browser-only: expression uses syntax outside the supported subset; validate with Java |
+| `UNSUPPORTED_EXPRESSION_DIALECT` | Expression uses syntax outside the supported [subset](workflow-model.md#expressions) and fails at runtime |
 | `WIDGET_TYPE_MISMATCH` | Human-task output declares a `widget` but its `type` is not `string` (widgets apply to string outputs) |
 | `SELECT_MISSING_OPTIONS` | Human-task output uses `widget: select` but declares no options |
 | `MALFORMED_OUTPUT_OPTION` | Human-task output has a `select` option with no value |
@@ -181,9 +181,9 @@ Some codes in later tables can therefore be errors for malformed types and warni
 |---|---|---|
 | `MISSING_OUTPUT_CONTEXT_KEY` | WARNING / shape ERROR | Missing/blank target key, or malformed key/entry type |
 | `MISSING_OUTPUT_EXPRESSION` | WARNING / shape ERROR | Missing/blank expression, or malformed expression type |
-| `INVALID_OUTPUT_EXPRESSION` | ERROR | Invalid expression syntax (browser subset or Java EL respectively) |
+| `INVALID_OUTPUT_EXPRESSION` | ERROR | Malformed expression syntax |
 | `DUPLICATE_OUTPUT_NAME` | WARNING | Repeated target context key |
-| `UNSUPPORTED_EXPRESSION_DIALECT` | WARNING | Browser cannot validate this syntax; consult Java |
+| `UNSUPPORTED_EXPRESSION_DIALECT` | WARNING | Syntax outside the supported subset; the mapping fails at runtime |
 
 ### Receive-event correlation key
 
@@ -231,21 +231,20 @@ Java uses uppercase enum constants; JSON and TypeScript severities are lowercase
 ## Rule Coverage
 
 Both validators check structure and semantics; shared JSON conformance fixtures pin selected problem
-codes, severities and affected node/edge IDs. The Java validator remains authoritative for full EL. The
-Python validator checks expressions against the EL subset that the Python engine evaluates; as in the browser,
-expressions outside the subset produce the `UNSUPPORTED_EXPRESSION_DIALECT` warning. Like the other
-validators, it checks edge conditions, task titles, bodies and assignees, correlation keys and event output mappings,
-but not action inputs, human-task inputs or receive-event `match` expressions.
+codes, severities and affected node/edge IDs. The Java, Python
+and browser validators check expressions against the same EL subset; expressions outside it produce the
+`UNSUPPORTED_EXPRESSION_DIALECT` warning. All three check edge conditions, task titles, bodies and assignees,
+correlation keys and event output mappings, but not action inputs, human-task inputs or receive-event `match` expressions.
 
 Diagnostic multiplicity can differ: Java reports cyclic action strongly connected components; the
 browser stops after its first detected automated cycle. Duration checks also differ for signed and
 case-insensitive forms. Do not require the complete problem lists to be identical across runtimes.
 
-The browser uses one subset parser for edge conditions and event-output mappings. Malformed supported
+Each validator uses one subset parser for edge conditions and event-output mappings. Malformed supported
 syntax produces `INVALID_CONDITION` (warning) or `INVALID_OUTPUT_EXPRESSION` (error). Valid common
-ternaries are supported. Recognized engine-only syntax instead produces the browser-only warning
-`UNSUPPORTED_EXPRESSION_DIALECT`, preserving the expression and allowing import. This warning does not
-certify validity: malformed full-EL constructs may also require Java to diagnose them.
+ternaries are supported. Recognized syntax outside the subset instead produces the warning
+`UNSUPPORTED_EXPRESSION_DIALECT`, preserving the expression and allowing import. The expression fails when an
+engine evaluates it.
 
 See [Simulation and Condition Testing](visual-editor.md#simulation-and-condition-testing) for the subset
 and simulation limits. The repository's `conformance/README.md` describes the executable contract and
