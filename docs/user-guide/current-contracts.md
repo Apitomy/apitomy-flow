@@ -31,13 +31,13 @@ fields. Configuration extensions belong in namespaced JSON keys.
 | Timers/retries | Waits park; call-local retry/transition guards bound recovery | Schedule wake-ups/backoff; see [#85](https://github.com/Apitomy/apitomy-flow/issues/85) and [#86](https://github.com/Apitomy/apitomy-flow/issues/86) |
 | Validation | Definition shape/semantics and required action output presence are checked | Validate human submissions and domain values; reusable runtime validation is proposed in [#117](https://github.com/Apitomy/apitomy-flow/issues/117) |
 | Editor synchronization | Mount-initialized graph, live metadata, transactional local history | Remount with a key for replacement; further synchronization is proposed in [#121](https://github.com/Apitomy/apitomy-flow/issues/121) |
-| Simulation | Shared fixtures verify a browser EL/routing subset | Verify real executors, timers, correlation, and full EL with Java |
-| Python engine | Runtime parity with Java under the EL subset; Java/Python instance interchange checked by the TCK | Use Java for definitions needing full Jakarta EL |
+| Simulation | Shared fixtures verify a browser EL/routing subset | Verify real executors, timers and correlation with the engine you run |
+| Python engine | Runtime parity with Java, including the EL subset; Java/Python instance interchange checked by the TCK | Compute values that need other syntax in an action or host code |
 
 ## Python engine and shared TCK
 
-The [Python engine](python-engine.md) (`apitomy-flow`, Python 3.12+) implements the Java runtime contract with
-the browser-compatible EL subset, not full Jakarta EL. Runtime behavior of all three implementations is pinned
+The [Python engine](python-engine.md) (`apitomy-flow`, Python 3.12+) implements the Java runtime contract,
+including the EL subset that Java, Python and the browser share. Runtime behavior of all three implementations is pinned
 by the shared [conformance TCK](../developer-guide/conformance-tck.md); profile-specific differences are
 listed in `conformance/tck/v1/deviations.json`. The Python distribution is published to PyPI as `apitomy-flow`
 from 4.0.1 on, under the same version number and release tag as the Java and npm artifacts.
@@ -53,7 +53,10 @@ from 4.0.1 on, under the same version number and release tag as the Java and npm
   `currentNodeId` alone cannot identify multiple parked branches.
 - Remove duplicate executor registrations and malformed extension results; inspect structured
   [engine errors](../developer-guide/engine-errors.md) instead of parsing `failureReason` strings.
-- Treat browser `UNSUPPORTED_EXPRESSION_DIALECT` as “not validated here,” not “valid full Jakarta EL.”
+- **Breaking for Java hosts:** rewrite expressions that use Jakarta EL syntax outside the shared subset, or read
+  properties of Java objects. The Java engine now rejects them, as Python and the browser do, and
+  `UNSUPPORTED_EXPRESSION_DIALECT` means that the expression fails in every engine. See
+  [migrating Java definitions](workflow-model.md#migrating-java-definitions-that-use-other-el-syntax).
 - Keep host definition and instance revisions consistent when rendering and resuming. The viewer does not
   repair an instance against an edited definition.
 - Run [executable examples and browser checks](../developer-guide/documentation-checks.md) against the

@@ -4,8 +4,8 @@
 Java engine. Like the Java engine it is stateless and synchronous: state in, updated state out. The host
 stores definitions and instances, schedules timers, stores events, and performs asynchronous work.
 
-The Python engine implements the browser-compatible **EL subset**, not Jakarta EL. Definitions that rely on
-full Jakarta EL must run on the Java engine. See [Expression dialect](#expression-dialect) below.
+The Python engine, the Java engine and the browser simulator accept the same **EL subset**. See
+[Expression dialect](#expression-dialect) below.
 
 The other guides show Python next to Java: [Quick Start](../getting-started/quick-start.md),
 [Engine Usage](engine-usage.md), [Node Executors](node-executors.md),
@@ -151,11 +151,13 @@ Host exception handling catches `Exception`, never `BaseException`.
 
 ## Expression dialect
 
-Conditions, inputs, titles and correlation keys use the EL subset shared with the browser simulator:
+Conditions, inputs, titles and correlation keys use the EL subset shared with the Java engine and the browser
+simulator:
 
 - Root beans `context` and `event`; property access (`context.order.id`), indexes (`context.items[0]`,
-  `context['key with spaces']`) and array `length`. Reading a property or index of `null`, or with
-  a `null` index, yields `null`, so `context.review.approved == true` is `false` when `review` is missing.
+  `context['key with spaces']`) and array `length` (Python and the browser only; it fails on a Java list).
+  Reading a property or index of `null`, or with a `null` index, yields `null`, so
+  `context.review.approved == true` is `false` when `review` is missing.
 - Literals: strings in single or double quotes, numbers, `true`, `false`, `null`.
 - Operators by increasing precedence: `?:`, `||`/`or`, `&&`/`and`, `==`/`eq` `!=`/`ne`, `<` `>` `<=` `>=`
   (`lt` `gt` `le` `ge`), string concatenation `+=`, `+` `-`, `*` `/` `div` `%` `mod`, unary `-` `!` `not`
@@ -170,9 +172,8 @@ literals, assignment, `;` sequences, method calls, and non-ASCII identifiers. Ev
 `ExpressionError` with category `unsupported`. Validation reports the `UNSUPPORTED_EXPRESSION_DIALECT` warning
 for edge conditions, task titles, bodies and assignees, correlation keys and event output mappings. It does not check
 action inputs, human-task inputs or receive-event `match` expressions, so unsupported or malformed text there
-is found only at runtime. `unsupported` does not certify that
-the text is valid Jakarta EL. Each call site keeps its existing failure policy: routing and input failures
-enter recovery, event matching returns `False`, and presentation text falls back.
+is found only at runtime. The Java engine and validator classify and reject the same text. Each call site keeps
+its existing failure policy: routing and input failures enter recovery, event matching returns `False`, and presentation text falls back.
 
 **Numeric boundary.** Evaluation follows the browser's JavaScript semantics, not Python's: booleans are not
 numbers (comparing one with a number, as in `context.flag == 1`, raises an `ExpressionError` rather than
@@ -211,7 +212,7 @@ These functions run the engine's own evaluator, so the text behaves as it does i
 | `code` | `category` | Meaning |
 |---|---|---|
 | `INVALID_EXPRESSION` | `syntax` | Malformed text. The workflow validator reports it under a code naming the location, such as `INVALID_CONDITION`. |
-| `UNSUPPORTED_EXPRESSION_DIALECT` | `unsupported` | Syntax outside the subset, as described above. Evaluating it in Python always fails. |
+| `UNSUPPORTED_EXPRESSION_DIALECT` | `unsupported` | Syntax outside the subset, as described above. Evaluating it always fails. |
 
 Evaluation raises `ExpressionError`, whose `category` is `syntax`, `unsupported` or `evaluation`. An omitted
 `context` is empty and an omitted `event` is `null`, so anything read from either resolves to `null`:
@@ -228,8 +229,7 @@ recorded history input/title/body/assignees, and recovery after resume. Timestam
 checks Java→Python, Python→Java, and both same-runtime controls on every build.
 
 Interchange does not cover executor implementations (each host registers its own), opaque host objects in
-context, non-finite or very large numbers, float-valued correlation keys, or definitions that need Jakarta
-EL beyond the subset. Historical titles and bodies are preserved verbatim; a newly entered task may render
+context, non-finite or very large numbers, or float-valued correlation keys. Historical titles and bodies are preserved verbatim; a newly entered task may render
 container values differently by runtime.
 
 ## Document tools

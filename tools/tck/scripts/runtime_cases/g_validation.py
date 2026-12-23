@@ -256,7 +256,17 @@ def definitions():
         [J + "validTaskTitleExpressionHasNoProblem", U + "semantic rules > accepts a concatenating title expression"])
     add("engine-only-task-title-syntax", through(ht("t", title="context.id.toUpperCase()", description="d", outputs=xOut)),
         [U + "semantic rules > UNSUPPORTED_EXPRESSION_DIALECT for a title using engine-only syntax"],
-        "Method-call syntax in a title is accepted by the Jakarta engine and flagged as unsupported by the subset dialect.")
+        "Method-call syntax in a title is outside the shared expression subset.")
+    add("unsupported-expression-dialect-at-every-location",
+        w([s(), ht("t", title="context.name.toUpperCase()", body="Items ${[1, 2]}", assignees=["context.owner = 'a'"],
+                   description="d", outputs=xOut),
+           recv("r", eventType="e", outputs=[{"contextKey": "k", "expression": "x -> x"}],
+                correlationKey={"subscriptionKey": "{'a': 1}", "eventKey": "event.a; event.b"}), end()],
+          [e("cond", "start", "t", "empty []", 0), e("other", "start", "end", None, 1, True), e("tr", "t", "r"),
+           e("re", "r", "end")]),
+        [J + "syntaxOutsideTheExpressionSubsetIsADialectWarning"],
+        "Every validated expression location reports the dialect warning, also where a malformed expression is an "
+        "error (output mappings and correlation keys).")
     for slug, body in [("malformed", "Hi ${'a' +=}"), ("unterminated", "Hi ${context.name")]:
         add(f"invalid-task-body-{slug}", through(ht("t", body=body, description="d", outputs=xOut)),
             [J + "invalidTaskBodyExpressionIsAWarning",

@@ -11,8 +11,8 @@ This page describes the implementation on `main`; see
 - **Explicit wiring:** executors, listeners, and error handler are constructor dependencies.
 - **Owned JSON snapshots:** nested maps/lists are read-only; Jackson trees are copied on ingress/read.
   Opaque Java objects remain host-owned immutable references. No-op calls may return the input instance.
-- **Two expression dialects:** Java uses Jakarta EL; the Python engine and browser simulation use a verified
-  subset. [Conformance limits](../user-guide/visual-editor.md#simulation-and-condition-testing) are explicit.
+- **One expression dialect:** the Java engine, the Python engine and the browser simulation accept the same
+  subset of Jakarta EL. Coercion details differ in places; [conformance limits](../user-guide/visual-editor.md#simulation-and-condition-testing) are explicit.
 - **Three implementations, one contract:** Java, the [Python engine](../user-guide/python-engine.md), and
   the browser simulator are checked against one shared corpus by the
   [conformance TCK](conformance-tck.md); every profile-specific difference is a reviewed deviation.
@@ -69,8 +69,9 @@ fixtures.
 
 Java binds `context` for routing/input resolution and both `context` and `event` for event correlation and
 output mappings. Blank conditions are unconditional; a conditional edge selects only boolean `true`.
-Python binds the same roots. Python and the browser classify expressions as supported, malformed subset
-syntax, or unsupported dialect.
+Python binds the same roots. All three implementations classify expressions as supported, malformed subset
+syntax, or unsupported dialect. Java parses each expression with the subset grammar (`ParsedExpression`) and
+evaluates accepted ones with Jakarta EL operators over maps, lists, arrays and Jackson trees.
 
 ## Python engine
 

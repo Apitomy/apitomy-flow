@@ -1,6 +1,7 @@
 package io.apitomy.flow.validation;
 
 import io.apitomy.flow.engine.ConditionEvaluator;
+import io.apitomy.flow.engine.ExpressionSyntax;
 import io.apitomy.flow.engine.ParallelRegions;
 import io.apitomy.flow.model.*;
 
@@ -316,10 +317,10 @@ public class WorkflowValidator {
         // Invalid EL conditions
         for (WorkflowEdge edge : workflow.edges()) {
             if (edge.condition() != null && !edge.condition().isBlank()) {
-                if (!conditionEvaluator.isValid(edge.condition())) {
-                    problems.add(ValidationProblem.edgeWarning("INVALID_CONDITION",
-                        "Edge condition is not valid EL: " + edge.condition(), edge.id()));
-                }
+                checkExpression(conditionEvaluator.classify(edge.condition()),
+                    ValidationProblem.edgeWarning("INVALID_CONDITION",
+                        "Edge condition is not valid EL: " + edge.condition(), edge.id()),
+                    "Edge condition", problems);
             }
         }
     }
@@ -391,25 +392,31 @@ public class WorkflowValidator {
             .forEach(node -> {
                 NodeConfig.HumanTask config = (NodeConfig.HumanTask) node.typedConfig();
                 String title = config.title();
-                if (title != null && !title.isBlank() && !conditionEvaluator.isValid(title)) {
+                if (title != null && !title.isBlank()) {
                     // A warning: at runtime a failing title falls back to the node name.
-                    problems.add(ValidationProblem.warning("INVALID_TASK_TITLE_EXPRESSION",
-                        "Human task title is not valid EL: " + title, node.id()));
+                    checkExpression(conditionEvaluator.classify(title),
+                        ValidationProblem.warning("INVALID_TASK_TITLE_EXPRESSION",
+                            "Human task title is not valid EL: " + title, node.id()),
+                        "Human task title", problems);
                 }
                 String body = config.body();
-                if (body != null && !body.isBlank() && !conditionEvaluator.isValidTemplate(body)) {
+                if (body != null && !body.isBlank()) {
                     // A warning: at runtime a broken body degrades (empty expressions or the description).
-                    problems.add(ValidationProblem.warning("INVALID_TASK_BODY_EXPRESSION",
-                        "Human task body contains an invalid or unterminated ${...} expression", node.id()));
+                    checkExpression(conditionEvaluator.classifyTemplate(body),
+                        ValidationProblem.warning("INVALID_TASK_BODY_EXPRESSION",
+                            "Human task body contains an invalid or unterminated ${...} expression", node.id()),
+                        "Human task body", problems);
                 }
                 for (String assignee : config.assignees()) {
                     // Warnings: at runtime an entry that is blank or fails is dropped.
                     if (assignee.isBlank()) {
                         problems.add(ValidationProblem.warning("EMPTY_TASK_ASSIGNEE",
                             "Human task has a blank assignee", node.id()));
-                    } else if (!conditionEvaluator.isValid(assignee)) {
-                        problems.add(ValidationProblem.warning("INVALID_TASK_ASSIGNEE_EXPRESSION",
-                            "Human task assignee is not valid EL: " + assignee, node.id()));
+                    } else {
+                        checkExpression(conditionEvaluator.classify(assignee),
+                            ValidationProblem.warning("INVALID_TASK_ASSIGNEE_EXPRESSION",
+                                "Human task assignee is not valid EL: " + assignee, node.id()),
+                            "Human task assignee", problems);
                     }
                 }
                 if (!node.config().containsKey("description")) {
@@ -563,9 +570,25 @@ public class WorkflowValidator {
         if (expression == null || expression.isBlank()) {
             problems.add(ValidationProblem.error("MISSING_CORRELATION_KEY_EXPRESSION",
                 "Receive-event correlationKey." + field + " is required", nodeId));
-        } else if (!conditionEvaluator.isValid(expression)) {
-            problems.add(ValidationProblem.error("INVALID_CORRELATION_KEY_EXPRESSION",
-                "Receive-event correlationKey." + field + " is not valid EL: " + expression, nodeId));
+        } else {
+            checkExpression(conditionEvaluator.classify(expression),
+                ValidationProblem.error("INVALID_CORRELATION_KEY_EXPRESSION",
+                    "Receive-event correlationKey." + field + " is not valid EL: " + expression, nodeId),
+                "Receive-event correlationKey." + field, problems);
+        }
+    }
+
+    /**
+     * Reports {@code invalid} for a malformed expression, or a dialect warning at the same node or edge for one
+     * outside the supported subset, which would fail at runtime.
+     */
+    private void checkExpression(ExpressionSyntax syntax, ValidationProblem invalid, String subject,
+                                 List<ValidationProblem> problems) {
+        if (syntax == ExpressionSyntax.INVALID) {
+            problems.add(invalid);
+        } else if (syntax == ExpressionSyntax.UNSUPPORTED) {
+            problems.add(new ValidationProblem(ValidationSeverity.WARNING, "UNSUPPORTED_EXPRESSION_DIALECT",
+                subject + " uses syntax outside the supported expression subset", invalid.nodeId(), invalid.edgeId()));
         }
     }
 
@@ -588,10 +611,11 @@ public class WorkflowValidator {
             if (expression == null || expression.isBlank()) {
                 problems.add(ValidationProblem.warning("MISSING_OUTPUT_EXPRESSION",
                     "Receive-event output mapping \"" + contextKey + "\" has no EL expression", nodeId));
-            } else if (!conditionEvaluator.isValid(expression)) {
-                problems.add(ValidationProblem.error("INVALID_OUTPUT_EXPRESSION",
-                    "Receive-event output mapping \"" + contextKey + "\" is not valid EL: " + expression,
-                    nodeId));
+            } else {
+                checkExpression(conditionEvaluator.classify(expression),
+                    ValidationProblem.error("INVALID_OUTPUT_EXPRESSION",
+                        "Receive-event output mapping \"" + contextKey + "\" is not valid EL: " + expression, nodeId),
+                    "Receive-event output mapping \"" + contextKey + "\"", problems);
             }
         }
     }

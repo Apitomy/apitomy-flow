@@ -284,7 +284,7 @@ function validateEdgeConditions(workflow: Workflow, problems: ValidationProblem[
           `Edge condition is not valid EL: ${edge.condition}`, undefined, edge.id));
       } else if (syntax === 'unsupported') {
         problems.push(problem('warning', 'UNSUPPORTED_EXPRESSION_DIALECT',
-          'Edge condition uses syntax unsupported in the browser; validate with the Java engine', undefined, edge.id));
+          'Edge condition uses syntax outside the supported expression subset', undefined, edge.id));
       }
     }
   }
@@ -350,7 +350,7 @@ function validateSemantics(workflow: Workflow, problems: ValidationProblem[]) {
           'Human task body contains an invalid or unterminated ${...} expression', node.id));
       } else if (syntax === 'unsupported') {
         problems.push(problem('warning', 'UNSUPPORTED_EXPRESSION_DIALECT',
-          'Human task body uses syntax unsupported in the browser; validate with the Java engine', node.id));
+          'Human task body uses syntax outside the supported expression subset', node.id));
       }
     }
     const title = node.config.title;
@@ -362,7 +362,7 @@ function validateSemantics(workflow: Workflow, problems: ValidationProblem[]) {
           `Human task title is not valid EL: ${title}`, node.id));
       } else if (syntax === 'unsupported') {
         problems.push(problem('warning', 'UNSUPPORTED_EXPRESSION_DIALECT',
-          'Human task title uses syntax unsupported in the browser; validate with the Java engine', node.id));
+          'Human task title uses syntax outside the supported expression subset', node.id));
       }
     }
     for (const assignee of Array.isArray(node.config.assignees) ? node.config.assignees : []) {
@@ -376,7 +376,7 @@ function validateSemantics(workflow: Workflow, problems: ValidationProblem[]) {
           `Human task assignee is not valid EL: ${assignee}`, node.id));
       } else if (syntax === 'unsupported') {
         problems.push(problem('warning', 'UNSUPPORTED_EXPRESSION_DIALECT',
-          'Human task assignee uses syntax unsupported in the browser; validate with the Java engine', node.id));
+          'Human task assignee uses syntax outside the supported expression subset', node.id));
       }
     }
     if (!node.config.description || (typeof node.config.description === 'string' && node.config.description.trim() === '')) {
@@ -536,7 +536,7 @@ function validateOutputNames(outputDefs: (ActionOutputConfig | HumanTaskOutput)[
  * of the wrong type, is treated the same as a missing value rather than coerced with `String(...)`
  * — this keeps validation aligned with the simulator's runtime check, which requires actual
  * strings and otherwise skips the entry, and mirrors the Java engine validator/runtime. The same
- * browser-subset parser checks both mappings and edge conditions; engine-only syntax is advisory.
+ * subset parser checks both mappings and edge conditions; unsupported syntax is a warning.
  */
 function validateCorrelationExpression(expression: unknown, fieldName: string, nodeId: string,
   problems: ValidationProblem[]) {
@@ -551,7 +551,7 @@ function validateCorrelationExpression(expression: unknown, fieldName: string, n
       `Receive-event correlationKey.${fieldName} is not valid EL: ${expression}`, nodeId));
   } else if (syntax === 'unsupported') {
     problems.push(problem('warning', 'UNSUPPORTED_EXPRESSION_DIALECT',
-      `Receive-event correlationKey.${fieldName} uses syntax unsupported in the browser; validate with the Java engine`, nodeId));
+      `Receive-event correlationKey.${fieldName} uses syntax outside the supported expression subset`, nodeId));
   }
 }
 
@@ -581,7 +581,7 @@ function validateEventOutputMappings(outputDefs: EventOutputMapping[], nodeId: s
           `Receive-event output mapping "${contextKeyVal}" is not valid EL: ${expressionVal}`, nodeId));
       } else if (syntax === 'unsupported') {
         problems.push(problem('warning', 'UNSUPPORTED_EXPRESSION_DIALECT',
-          `Receive-event output mapping "${contextKeyVal}" uses syntax unsupported in the browser; validate with the Java engine`, nodeId));
+          `Receive-event output mapping "${contextKeyVal}" uses syntax outside the supported expression subset`, nodeId));
       }
     }
   }

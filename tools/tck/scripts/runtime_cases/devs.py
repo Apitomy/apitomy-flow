@@ -21,7 +21,7 @@ DEVIATIONS = [
      "rationale": "Design section 4 (expression numeric boundary): Python follows the browser's binary64 arithmetic. Negative zero only differs in the sign of a non-finite result and is outside the portable finite corpus.",
      "sources": ["ui/src/simulation/elEvaluator.ts:532-533 (unary minus on JavaScript numbers)",
                  "engine-python/src/apitomy_flow/expressions/coercion.py (normalize_number keeps -0.0)",
-                 "engine-java/src/main/java/io/apitomy/flow/engine/ConditionEvaluator.java (Jakarta EL ELProcessor)",
+                 "engine-java/src/main/java/io/apitomy/flow/engine/ConditionEvaluator.java (Jakarta EL operators)",
                  "Java adapter characterization 2026-12-14: '1 / -0' and '1 / (0 * -1)' observe nonFinite Infinity"]},
     # ---------------------------------------------------------------- task 19 validation rules
     {"id": "browser-edge-duplicate-rules", "kind": "tracked-defect",

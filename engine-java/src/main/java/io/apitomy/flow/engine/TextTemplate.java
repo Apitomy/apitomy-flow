@@ -45,7 +45,7 @@ final class TextTemplate {
                 i += 3;
             } else if (c == '$' && source.startsWith("{", i + 1)) {
                 int end = findExpressionEnd(source, i + 2);
-                String expression = source.substring(i + 2, end).trim();
+                String expression = ParsedExpression.strip(source.substring(i + 2, end));
                 if (expression.isEmpty()) {
                     throw new IllegalArgumentException("Empty expression at offset " + i);
                 }

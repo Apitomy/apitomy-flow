@@ -693,6 +693,20 @@
             ]
         },
         {
+            "id": "history.unsupported-expression-syntax-uses-the-display-fallbacks",
+            "description": "Title, body and assignee expressions outside the expression subset fail like any other: node name, empty text and dropped entry.",
+            "requires": ["routing-pending-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "title": "context.name.toUpperCase()", "body": "A ${context.name} B ${context.name.toUpperCase()}", "assignees": ["context.name", "context.name.toUpperCase()"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"name": "ann"}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "Review Task"},
+                {"at": "start", "path": "/state/history/1/body", "op": "equals", "value": "A ann B "},
+                {"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": ["ann"]}
+            ]
+        },
+        {
             "id": "history.body.escaped-delimiter-and-scalar-rendering",
             "description": "A backslash escapes the template delimiter; booleans and numbers render as their JSON text.",
             "requires": ["routing-pending-v1"],

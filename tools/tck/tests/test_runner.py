@@ -93,18 +93,18 @@ def _scratch_corpus(tmpPath: Path, extraCases: list[dict[str, Any]]) -> Path:
 
 
 def test_not_applicable_is_explicit_and_unsupported_negative_cases_run(tmp_path: Path) -> None:
-    jakarta = {"id": "expression.jakarta.literal", "requires": ["expression-jakarta-v1"],
-               "program": [{"id": "e", "op": "expression", "source": "7"}],
-               "assertions": [{"at": "e", "path": "/value/value", "op": "equals", "value": 7}]}
-    unsupported = {"id": "expression.subset.unsupported-call", "requires": ["expression-subset-v1"],
+    subsetOnly = {"id": "expression.subset.literal", "requires": ["expression-subset-v1"],
+                  "program": [{"id": "e", "op": "expression", "source": "7"}],
+                  "assertions": [{"at": "e", "path": "/value/value", "op": "equals", "value": 7}]}
+    unsupported = {"id": "expression.common.unsupported-call", "requires": ["expression-common-v1"],
                    "program": [{"id": "e", "op": "expression", "source": "foo()"}],
                    "assertions": [{"at": "e", "path": "/classification", "op": "equals", "value": "unsupported"}]}
-    corpus = load_corpus(_scratch_corpus(tmp_path, [jakarta, unsupported]))
-    report = run_cases(corpus, [_adapter("correct", "python-runtime-v1")], None)
+    corpus = load_corpus(_scratch_corpus(tmp_path, [subsetOnly, unsupported]))
+    report = run_cases(corpus, [_adapter("correct", "java-runtime-v1")], None)
     results = {result.caseId: result for result in report.adapters[0].results}
-    assert results["expression.jakarta.literal"].status == "notApplicable"
-    assert "expression-jakarta-v1" in results["expression.jakarta.literal"].reason
-    assert results["expression.subset.unsupported-call"].status == "passed"
+    assert results["expression.subset.literal"].status == "notApplicable"
+    assert "expression-subset-v1" in results["expression.subset.literal"].reason
+    assert results["expression.common.unsupported-call"].status == "passed"
     assert report.passed
 
 

@@ -226,6 +226,19 @@ def cases():
         [eq("match", "/matched", False)],
         description="A match expression that fails at evaluation makes the event a non-match.",
         provenance=[src(EC, "matchesEventWithELExpressions")]))
+    cs.append(case(
+        "events.match.unsupported-syntax-is-no-match",
+        EV, [cmd_start(recv_wf("t", ["event.name.length() > 0"]), {}), cmd_match("match", {"type": "t", "name": "n"})],
+        [status("start", "waiting"), eq("match", "/matched", False)],
+        description="A match expression outside the expression subset fails like any other match expression."))
+    cs.append(case(
+        "events.key.unsupported-syntax-yields-null-and-no-match",
+        EV, [cmd_start(keyed(key("context.orderId.trim()", "event.data.orderId.trim()")), {"orderId": "o-1"}),
+             cmd_info("info", "receive-event"),
+             {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": shipped("o-1", "eu")},
+             cmd_match("match", shipped("o-1", "eu"))],
+        [eq("info", "/info/subscriptionKey", None), eq("eventKey", "/key", None), eq("match", "/matched", False)],
+        description="Correlation key expressions outside the expression subset yield null keys."))
     for name, k, problems, method in [
             ("missing-event-expression", key("context.orderId", None),
              [problem("MISSING_CORRELATION_KEY_EXPRESSION", "wait"), START_WARNING], "validatorRequiresBothExpressions"),

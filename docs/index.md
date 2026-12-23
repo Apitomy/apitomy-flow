@@ -26,9 +26,8 @@ editor (React) for defining and monitoring workflows.
 | **UI** | `@apitomy/flow-ui` (npm) | React 19, TypeScript | `WorkflowEditor`, `WorkflowViewer`, and `WorkflowDiffViewer` |
 
 Both engines run the same workflow definitions and read and write the same instance JSON, so one engine can
-resume an instance the other saved. Neither has framework dependencies. The Java engine supports full Jakarta
-EL in expressions; the Python engine supports a subset (see [Python Engine](user-guide/python-engine.md)). The
-visual editor is a React component library that consuming applications import and render. All three packages
+resume an instance the other saved. Neither has framework dependencies. Both evaluate the same
+[subset of Jakarta EL](user-guide/workflow-model.md#expressions). The visual editor is a React component library that consuming applications import and render. All three packages
 are released together under one version number.
 
 ## Getting Started

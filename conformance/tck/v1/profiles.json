@@ -9,10 +9,7 @@
             "description": "Expression values confirmed equivalent across Java, Python and browser."
         },
         "expression-subset-v1": {
-            "description": "Browser/Python expression subset: parsing, coercion and evaluation including known Java differences."
-        },
-        "expression-jakarta-v1": {
-            "description": "Full Jakarta EL behavior beyond the shared subset."
+            "description": "Browser/Python expression coercion and evaluation where Java follows Jakarta EL operators instead."
         },
         "template-v1": {
             "description": "Text template parsing, classification and rendering."
@@ -58,9 +55,6 @@
                 "expression-subset-v1": {
                     "status": "not-required"
                 },
-                "expression-jakarta-v1": {
-                    "status": "required"
-                },
                 "template-v1": {
                     "status": "required"
                 },
@@ -104,9 +98,6 @@
                 },
                 "expression-subset-v1": {
                     "status": "required"
-                },
-                "expression-jakarta-v1": {
-                    "status": "unsupported"
                 },
                 "template-v1": {
                     "status": "required"
@@ -152,9 +143,6 @@
                 },
                 "expression-subset-v1": {
                     "status": "required"
-                },
-                "expression-jakarta-v1": {
-                    "status": "unsupported"
                 },
                 "template-v1": {
                     "status": "required",

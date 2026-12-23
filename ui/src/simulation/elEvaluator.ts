@@ -1,9 +1,9 @@
 /**
  * A small, dependency-free evaluator for the subset of Jakarta EL used by workflow edge
  * conditions and node input expressions. It exists so the editor can simulate routing and test
- * conditions in the browser with a tested subset of the Java engine's
- * {@code io.apitomy.flow.engine.ConditionEvaluator} (which delegates to a real Jakarta
- * {@code ELProcessor}). Shared fixtures in `conformance/` pin the supported examples and differences.
+ * conditions in the browser with the subset that the Java engine's
+ * {@code io.apitomy.flow.engine.ConditionEvaluator} and the Python engine accept. Shared fixtures in
+ * `conformance/` pin the supported examples and differences.
  *
  * Supported grammar:
  *  - property access (`a.b.c`) and bracket access (`a[0]`, `a['k']`) over plain JS objects/arrays
@@ -44,18 +44,18 @@ export class ElEvaluationError extends Error {
     }
 }
 
-/** Signals syntax outside the browser dialect, whose validity must be checked by Jakarta EL. */
+/** Signals syntax outside the supported subset, which no engine evaluates. */
 class UnsupportedSyntaxError extends Error {
-    /** Explains that full EL validation and execution require the engine. */
+    /** Explains how to express such a value instead. */
     constructor() {
-        super('Unsupported expression dialect in browser; validate and execute with the Java engine');
+        super('Unsupported expression dialect; compute the value in an action or host code and store it in the context');
     }
 }
 
 /** Parse-only classification; unsupported syntax is not a claim that the expression is valid EL. */
 export type ExpressionSyntax = 'supported' | 'invalid' | 'unsupported';
 
-/** Distinguishes malformed supported syntax from syntax requiring the engine's full EL parser. */
+/** Distinguishes malformed supported syntax from syntax outside the subset. */
 export function classifyExpression(expression: string | null | undefined): ExpressionSyntax {
     if (expression == null || expression.trim() === '') return 'supported';
     try {
@@ -112,7 +112,7 @@ export function resolveExpression(expression: string | null | undefined, scope: 
 }
 
 /**
- * Returns whether an expression parses in the supported browser subset (no evaluation).
+ * Returns whether an expression parses in the supported subset (no evaluation).
  * Use {@link classifyExpression} when unsupported engine syntax must be distinguished from invalid syntax.
  */
 export function isValidExpression(expression: string | null | undefined): boolean {
@@ -232,7 +232,7 @@ function tokenize(input: string): Token[] {
 
         // Operators
         const two = input.slice(i, i + 2);
-        // Do not label full-EL constructs as malformed merely because this parser cannot check them.
+        // Report other Jakarta EL constructs as unsupported syntax rather than as malformed text.
         if (two === '->' || '{};,'.includes(ch)
             || (ch === '=' && two !== '==')) {
             throw new UnsupportedSyntaxError();
@@ -248,8 +248,8 @@ function tokenize(input: string): Token[] {
             continue;
         }
 
-        // The browser lexer is ASCII-only outside strings. Non-ASCII syntax (including Java's
-        // Unicode identifiers) needs full EL validation, not an import-blocking malformed diagnosis.
+        // The lexer is ASCII-only outside strings. Non-ASCII syntax (including Unicode identifiers)
+        // is unsupported, not an import-blocking malformed diagnosis.
         if (input.codePointAt(i)! > 0x7f) throw new UnsupportedSyntaxError();
         throw new Error(`Unexpected character '${ch}' at position ${i}`);
     }

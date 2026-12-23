@@ -3,15 +3,19 @@ package io.apitomy.flow.engine;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.POJONode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.DayOfWeek;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tests the JUEL-based condition evaluator used for edge routing decisions,
+ * Tests the condition evaluator used for edge routing decisions,
  * covering equality checks, nested map access, numeric comparisons, boolean
  * logic, null-safe property access, invalid expressions, and event-based evaluation.
  */
@@ -209,5 +213,91 @@ class ConditionEvaluatorTest {
         // Jakarta EL syntax and is rejected at parse time, so it never reaches the resolver.
         assertThrows(ConditionEvaluationException.class,
             () -> evaluator.evaluate("context.eventPayload.labels.0 == 'bug'", context));
+    }
+
+    @Test
+    void syntaxOutsideTheSubsetIsUnsupported() {
+        Map<String, Object> context = Map.of("name", "ann", "a", 1);
+        for (String expression : List.of("context.name.toUpperCase()", "x -> x", "[1, 2]", "{'k': 1}", "context.a = 1",
+                "context.a; context.name", "context.café")) {
+            assertEquals(ExpressionSyntax.UNSUPPORTED, evaluator.classify(expression), expression);
+            assertFalse(evaluator.isValid(expression), expression);
+            ConditionEvaluationException error = assertThrows(ConditionEvaluationException.class,
+                () -> evaluator.resolve(expression, context), expression);
+            assertTrue(error.getMessage().contains("Unsupported expression dialect"), error.getMessage());
+            assertThrows(ConditionEvaluationException.class,
+                () -> evaluator.evaluate(expression, context, Map.of()), expression);
+        }
+        assertEquals(ExpressionSyntax.INVALID, evaluator.classify("context.a =="));
+        assertTrue(evaluator.isValid(" "));
+    }
+
+    @Test
+    void templatesReportInvalidBeforeUnsupported() {
+        assertEquals(ExpressionSyntax.SUPPORTED, evaluator.classifyTemplate("Hi ${context.name}, {braces}"));
+        assertEquals(ExpressionSyntax.UNSUPPORTED, evaluator.classifyTemplate("Hi ${context.name.trim()}"));
+        assertEquals(ExpressionSyntax.INVALID, evaluator.classifyTemplate("${context.name.trim()} ${1 +}"));
+        assertEquals(ExpressionSyntax.INVALID, evaluator.classifyTemplate("Hi ${context.name"));
+        assertFalse(evaluator.isValidTemplate("Hi ${context.name.trim()}"));
+    }
+
+    @Test
+    void onlyContextAndEventAreRootNames() {
+        assertTrue(evaluator.isValid("customer.name"));
+        for (String expression : List.of("customer", "customer.name", "event", "v0")) {
+            assertThrows(ConditionEvaluationException.class, () -> evaluator.resolve(expression, Map.of()), expression);
+        }
+        assertEquals(1L, evaluator.resolve("true ? 1 : customer", Map.of()));
+    }
+
+    /** A host object of the kind a context may carry by reference. */
+    private record Customer(String name) {
+    }
+
+    @Test
+    void hostObjectsAreOpaqueValues() {
+        Customer customer = new Customer("ann");
+        Map<String, Object> context = new HashMap<>();
+        context.put("customer", customer);
+        context.put("same", new Customer("ann"));
+        context.put("day", DayOfWeek.MONDAY);
+        context.put("tree", new POJONode(customer));
+        assertSame(customer, evaluator.resolve("context.customer", context));
+        assertEquals(true, evaluator.resolve("context.customer == context.same && context.customer != null", context));
+        assertEquals(true, evaluator.resolve("context.day == 'MONDAY' && !empty context.customer", context));
+        for (String expression : List.of("context.customer.name", "context.customer['name']", "context.day.value",
+                "context.tree.name")) {
+            assertThrows(ConditionEvaluationException.class, () -> evaluator.resolve(expression, context), expression);
+        }
+    }
+
+    @Test
+    void mapsListsAndArraysAreNavigated() {
+        Map<String, Object> context = Map.of("list", List.of(1, Map.of("k", "v")), "array", new int[] {4, 5});
+        assertEquals("v", evaluator.resolve("context.list[1].k", context));
+        assertEquals(5, evaluator.resolve("context.array[1]", context));
+        assertNull(evaluator.resolve("context.list[9]", context));
+    }
+
+    @Test
+    void stringsAndNamesNeverReadAsSyntax() {
+        Map<String, Object> context = Map.of("a", 1, "${context.a}", "key", "true", "word");
+        assertEquals("} ${context.a} #{context.a}", evaluator.resolve("'} ${context.a} #{context.a}'", context));
+        assertEquals("key", evaluator.resolve("context['${context.a}']", context));
+        assertEquals("' += \"", evaluator.resolve("'\\' += \"'", context));
+        assertEquals("a\nb\\", evaluator.resolve("'a\\nb\\\\'", context));
+        assertEquals("u0041", evaluator.resolve("'\\u0041'", context));
+        assertEquals("word", evaluator.resolve("context.true", context));
+    }
+
+    @Test
+    void nestingIsLimited() {
+        assertEquals(1L, evaluator.resolve("(".repeat(49) + "1" + ")".repeat(49), Map.of()));
+        assertEquals(200L, evaluator.resolve("1" + " + 1".repeat(199), Map.of()));
+        for (String expression : List.of("(".repeat(50) + "1" + ")".repeat(50), "1" + " + 1".repeat(200),
+                "(".repeat(100_000), "-".repeat(100_000) + "1", "context" + ".a".repeat(100_000))) {
+            assertEquals(ExpressionSyntax.INVALID, evaluator.classify(expression));
+            assertThrows(ConditionEvaluationException.class, () -> evaluator.resolve(expression, Map.of()));
+        }
     }
 }

@@ -9,7 +9,7 @@ language-specific fixture is required.
 
 | File | Contract |
 | --- | --- |
-| `expressions.json` | Raw values, strict boolean routing, numeric coercion, nulls, access, short circuiting, ternaries, malformed syntax, engine-only syntax |
+| `expressions.json` | Raw values, strict boolean routing, numeric coercion, nulls, access, short circuiting, ternaries, malformed syntax, unsupported syntax |
 | `validation.json` | Common duration validation examples and problem codes/severities |
 | `routing.json` | Priority/default routing, event mappings, pre-merge context, output aliases, literal inputs, workflow round trips, parked branches and join arrivals across serialized resumes |
 | `budgets.json` | Fresh budget per advancement, repeated resumes, exact limit and one-over-limit, browser Step and Run |
@@ -37,32 +37,30 @@ problem lists) live in `tck/v1/legacy-characterization.json`, derived by
 by the generated cases. Profile-specific expectations reference `tck/v1/deviations.json`. Edit the fixtures
 here, then regenerate; the legacy runners above stay in place until the migration map retires them.
 
-## Expression subset and engine-only syntax
+## Expression subset and unsupported syntax
 
-The browser supports JSON object/array navigation from `context` and `event`, string/number/boolean/null
+Java, Python and the browser support JSON object/array navigation from `context` and `event`, string/number/boolean/null
 literals, parentheses, comparison, arithmetic, logical and `empty` operators (including keyword aliases),
 and lazy right-associative `condition ? yes : no`. Exponents require digits after the optional sign.
 Only an actual boolean `true` selects a conditional edge; a blank edge is unconditional.
 
-Java uses Jakarta EL. Browser parsing is not a complete Jakarta EL validator. Method/function calls,
-collection literals, lambdas, assignment and sequencing are outside the browser dialect. String
+Method/function calls, collection literals, lambdas, assignment and sequencing are outside the subset. Java
+accepts the same subset and evaluates it with Jakarta EL operators. String
 concatenation (`+=`) is part of the supported subset in every implementation: it binds looser than `+` and
 tighter than equality, stringifies numbers and booleans, and a null operand is an evaluation error.
-Fixtures marked `browser: "unsupported"` must compile and evaluate to their expected values in Java;
-the browser must warn with `UNSUPPORTED_EXPRESSION_DIALECT` and refuse evaluation with an explicit
-unsupported-dialect error. Import retains these expressions verbatim, including event-output mappings.
+For fixtures marked `unsupported: true` every implementation must warn with
+`UNSUPPORTED_EXPRESSION_DIALECT` and refuse evaluation with an explicit unsupported-dialect error. Import retains these expressions verbatim, including event-output mappings.
 
 `classifyExpression` returns `supported`, `invalid`, or `unsupported`. `isValidExpression` is retained
-as a boolean check for the **browser subset**. Both edge and event-output validation use the classifier.
+as a boolean check for the subset. Both edge and event-output validation use the classifier.
 Malformed subset syntax retains `INVALID_CONDITION` (warning) or `INVALID_OUTPUT_EXPRESSION` (error).
-Recognition of an engine-only construct is conservative: it means **not validated here**, not valid EL.
-Malformed expressions containing such constructs may also receive the unsupported warning; use Java
-validation as the authority. Expressions are parsed in full before evaluation, including lazy branches.
+Recognition of an unsupported construct is conservative: malformed expressions containing such constructs may
+also receive the unsupported warning. Expressions are parsed in full before evaluation, including lazy branches.
 
-Unquoted identifiers remain ASCII-only in the browser dialect. Non-ASCII syntax outside string literals,
+Unquoted identifiers are ASCII-only. Non-ASCII syntax outside string literals,
 including valid Unicode members such as `context.café` or `event.变量`, receives the advisory unsupported
 classification and remains importable. Quoted keys (`context['café']`) are supported and evaluate normally.
-The Unicode fixtures exercise Java compilation/evaluation and browser condition/mapping validation/import.
+The Unicode fixtures exercise classification, condition/mapping validation and browser import.
 
 ## Verified guarantees and limits
 

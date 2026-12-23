@@ -50,7 +50,10 @@ class ConformanceTest {
     void expressionContract(Fixture fixture) {
         JsonNode data = fixture.data();
         String expression = data.path("expression").asString();
-        if (data.path("invalid").asBoolean()) {
+        boolean unsupported = data.path("unsupported").asBoolean();
+        if (data.path("invalid").asBoolean() || unsupported) {
+            assertEquals(unsupported ? ExpressionSyntax.UNSUPPORTED : ExpressionSyntax.INVALID,
+                EVALUATOR.classify(expression));
             assertFalse(EVALUATOR.isValid(expression));
             assertThrows(ConditionEvaluationException.class,
                 () -> EVALUATOR.resolve(expression, map(data.path("context")), map(data.path("event"))));
@@ -88,7 +91,10 @@ class ConformanceTest {
                 + ":" + (problem.edgeId() != null ? problem.edgeId() : problem.nodeId())).toList();
         assertEquals(fixture.data().path("invalid").asBoolean()
             ? List.of("INVALID_CONDITION:warning:condition", "INVALID_OUTPUT_EXPRESSION:error:event")
-            : List.of(), problems);
+            : fixture.data().path("unsupported").asBoolean()
+                ? List.of("UNSUPPORTED_EXPRESSION_DIALECT:warning:condition",
+                    "UNSUPPORTED_EXPRESSION_DIALECT:warning:event")
+                : List.of(), problems);
     }
 
     @ParameterizedTest(name = "routing and serialization: {0}")

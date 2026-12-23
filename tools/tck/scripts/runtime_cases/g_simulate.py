@@ -137,6 +137,11 @@ def cases():
                    flat(status("start", "failed"), visits("start", ["start"])),
                    description="A condition that cannot be evaluated fails routing; the default edge is not taken.",
                    provenance=[U + "edge selection — parity with WorkflowEngine.selectEdge > surfaces a condition evaluation error tied to the offending edge"]))
+    cs.append(case("routing.simulate.unsupported-condition-syntax-fails-before-the-default", ROUTE,
+                   [go(w(ends, [e("bad", "start", "a", priority=1, condition="context.name.length() > 0"),
+                                e("def", "start", "b", priority=2, isDefault=True)]), {"name": "n"})],
+                   flat(status("start", "failed"), visits("start", ["start"])),
+                   description="A condition outside the expression subset fails routing like any failing condition."))
     # ------------------------------------------------------------------ action outputs
     linearAct = lambda **config: w([n("start", "start"), n("act", "action", actionType="x", **config), n("end", "end")],
                                    [e("e1", "start", "act"), e("e2", "act", "end")])

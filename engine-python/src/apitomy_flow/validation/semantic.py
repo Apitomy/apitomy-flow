@@ -113,14 +113,14 @@ class _Run:
         invalid: ValidationProblem,
         subject: str,
     ) -> None:
-        """Report Java's ``invalid`` problem, or the Python subset's dialect warning at the same identity."""
+        """Report Java's ``invalid`` problem, or the dialect warning at the same identity."""
         if syntax == "invalid":
             self.problems.append(invalid)
         elif syntax == "unsupported":
             self._add(
                 _WARNING,
                 "UNSUPPORTED_EXPRESSION_DIALECT",
-                f"{subject} uses syntax unsupported by the Python engine",
+                f"{subject} uses syntax outside the supported expression subset",
                 invalid.nodeId,
                 invalid.edgeId,
             )

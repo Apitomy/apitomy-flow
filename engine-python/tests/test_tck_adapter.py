@@ -69,7 +69,6 @@ def test_describe_claims_profile_capabilities_with_document_tools_extra() -> Non
     assert response["profile"] == PROFILE == "python-runtime-v1"
     assert response["capabilities"] == list(CAPABILITIES)
     assert "document-tools-v1" in response["capabilities"]
-    assert "expression-jakarta-v1" not in response["capabilities"]
 
 
 def test_describe_reports_the_git_revision_unless_overridden(monkeypatch: Any) -> None:

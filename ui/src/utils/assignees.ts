@@ -17,7 +17,7 @@ export function nameToEntry(name: string): string {
 
 /**
  * Decodes an entry that is exactly one string literal. Only `\\` and the literal's own quote count as escapes:
- * Jakarta EL rejects any other, so the Java engine would drop the entry although the browser can evaluate it.
+ * an entry with any other escape is left as an expression, so editing the name never rewrites it.
  *
  * @param entry the stored entry
  * @return the plain name (empty for a blank entry), or `null` when the entry is any other expression

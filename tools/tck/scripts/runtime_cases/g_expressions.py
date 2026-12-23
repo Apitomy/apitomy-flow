@@ -1,11 +1,12 @@
 """Hand-authored expression edge cases (task 08). Characterized against the Java and browser adapters.
 
 Common cases hold where all three implementations agree; ``expression-subset-v1`` cases pin browser/Python
-semantics that Java (full Jakarta EL) does not share and are therefore not applicable to the Java profile.
+coercion semantics that Java (Jakarta EL operators) does not share and are therefore not applicable to the Java profile.
 """
 from lib import *
 
 E = "ui/src/simulation/elEvaluator.test.ts#"
+J = "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest."
 COMMON = ["expression-common-v1"]
 SUBSET_CAP = ["expression-subset-v1"]
 SUBSET = ["browser-simulation-v1", "python-runtime-v1"]
@@ -113,6 +114,25 @@ def cases():
               expr("scalarProperty", "context.name.a", NULLS), expr("scalarIndex", "context.name[0]", NULLS)],
              failure("left") + failure("right") + failure("scalarProperty") + failure("scalarIndex"),
              description="Concatenating the null still fails, and so does reading a member of a string."),
+        values("expression.common.string-escapes", COMMON,
+               [(r"'it\'s'", "it's"), (r"'a\\b'", "a\\b"), (r"'a\nb'", "a\nb"), (r"'\$5'", "$5"), ("'${x} #{y}'", "${x} #{y}")],
+               description="A backslash escapes the next character; n, t and r are control characters.",
+               provenance=[J + "stringsAndNamesNeverReadAsSyntax"]),
+        values("expression.common.reserved-word-member-names", COMMON,
+               [("context.true", 1, {"true": 1}), ("context.class", "gold", {"class": "gold"}),
+                ("context.instanceof", None)],
+               description="Member names are plain keys, except the operator words of the subset.",
+               provenance=[J + "stringsAndNamesNeverReadAsSyntax"]),
+        case("expression.common.unknown-root-fails-at-evaluation", COMMON,
+             [expr("name", "customer"), expr("member", "customer.name"), expr("lazy", "true ? 1 : customer")],
+             failure("name") + failure("member") + json_value("lazy", 1),
+             description="Only context and event are root names; any other name parses and fails when evaluated.",
+             provenance=[J + "onlyContextAndEventAreRootNames"]),
+        case("expression.common.scalar-members-are-an-error", COMMON,
+             [expr("text", "context.name.first", {"name": "Ann"}), expr("index", "context.name[0]", {"name": "Ann"}),
+              expr("number", "context.n.value", {"n": 1})],
+             failure("text") + failure("index") + failure("number"),
+             description="Only objects and arrays can be navigated."),
         # ---- browser/Python subset semantics that Java does not share --------------------------------------
         values("expression.subset.numeric-string-forms", SUBSET_CAP,
                [("'0x10' + 0", 16), ("' 12 ' + 0", 12), ("'1e3' + 0", 1000), ("'' + 1", 1)],

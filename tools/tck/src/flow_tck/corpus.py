@@ -32,7 +32,7 @@ _LIFECYCLE_CAPABILITIES: frozenset[str] = frozenset([
 #: Design section 5.3: a command is valid in a case only when the case requires at least one of these
 #: capabilities, so an adapter is never asked to synthesize a result for a capability it does not implement.
 COMMAND_CAPABILITIES: dict[str, frozenset[str]] = {
-    "expression": frozenset(["expression-common-v1", "expression-subset-v1", "expression-jakarta-v1"]),
+    "expression": frozenset(["expression-common-v1", "expression-subset-v1"]),
     "template": frozenset(["template-v1"]),
     "validate": frozenset(["validation-v1"]),
     "definitionRoundTrip": frozenset(["definition-v1"]),

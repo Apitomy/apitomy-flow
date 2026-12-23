@@ -81,7 +81,7 @@ def validate_expression(expression: str | None) -> tuple[ExpressionProblem, ...]
 
     ``INVALID_EXPRESSION`` marks malformed text; the workflow validator reports the same finding under a code
     naming the location, such as ``INVALID_CONDITION``. ``UNSUPPORTED_EXPRESSION_DIALECT`` marks syntax outside
-    the subset, which only the Java engine can judge. Failures that depend on evaluation, including root names
+    the subset, which no engine evaluates. Failures that depend on evaluation, including root names
     other than ``context`` and ``event``, are not reported.
     """
     if expression is None or expression.strip(JS_WHITESPACE) == "":

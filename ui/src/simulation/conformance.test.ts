@@ -34,12 +34,12 @@ describe('shared expression conformance', () => {
         const scope = { context: fixture.context ?? {}, event: fixture.event ?? {} };
         it(`${fixture.name}: evaluation`, () => {
             expect(classifyExpression(fixture.expression))
-                .toBe(fixture.invalid ? 'invalid' : fixture.browser ?? 'supported');
-            if (fixture.invalid || fixture.browser === 'unsupported') {
+                .toBe(fixture.invalid ? 'invalid' : fixture.unsupported ? 'unsupported' : 'supported');
+            if (fixture.invalid || fixture.unsupported) {
                 expect(isValidExpression(fixture.expression)).toBe(false);
                 expect(() => resolveExpression(fixture.expression, scope)).toThrow();
-                if (fixture.browser === 'unsupported') {
-                    expect(() => resolveExpression(fixture.expression, scope)).toThrow(/unsupported.*browser/i);
+                if (fixture.unsupported) {
+                    expect(() => resolveExpression(fixture.expression, scope)).toThrow(/unsupported expression dialect/i);
                 }
             } else if (fixture.error) {
                 expect(isValidExpression(fixture.expression)).toBe(true);
@@ -59,13 +59,13 @@ describe('shared expression conformance', () => {
                 expect(problems).toEqual(fixture.invalid ? [
                     { code: 'INVALID_CONDITION', severity: 'warning', edgeId: 'condition' },
                     { code: 'INVALID_OUTPUT_EXPRESSION', severity: 'error', nodeId: 'event' },
-                ] : fixture.browser === 'unsupported' ? [
+                ] : fixture.unsupported ? [
                     { code: 'UNSUPPORTED_EXPRESSION_DIALECT', severity: 'warning', edgeId: 'condition' },
                     { code: 'UNSUPPORTED_EXPRESSION_DIALECT', severity: 'warning', nodeId: 'event' },
                 ] : []);
                 const imported = parseWorkflow(JSON.stringify(workflow)).workflow;
                 expect(imported !== undefined).toBe(!fixture.invalid);
-                if (fixture.browser === 'unsupported') {
+                if (fixture.unsupported) {
                     expect(imported!.edges[0].condition).toBe(fixture.expression);
                     expect(imported!.nodes[1].config.outputs)
                         .toEqual([{ contextKey: 'result', expression: fixture.expression }]);

@@ -76,7 +76,7 @@ print(instance.status.value)  # completed
 
 Conditions, inputs and titles use a subset of Jakarta EL: property access, literals, and arithmetic,
 comparison, logical and `+=` (concatenation) operators. Lambdas, method calls, assignment and collection
-literals are not supported; definitions that need full Jakarta EL must run on the Java engine.
+literals are not supported. The Java engine and the visual editor use the same subset.
 
 ## Documentation
 

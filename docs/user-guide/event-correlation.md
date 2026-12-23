@@ -79,8 +79,8 @@ the event before checking expressions.
 
 ### match
 
-Optional EL expressions that must all evaluate to boolean `true` (AND semantics). Java evaluates
-Jakarta EL; Python evaluates the [EL subset](python-engine.md#expression-dialect). Two root
+Optional EL expressions that must all evaluate to boolean `true` (AND semantics), written in the
+[EL subset](workflow-model.md#expressions) that all engines share. Two root
 variables are available:
 
 | Variable | Description |

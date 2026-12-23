@@ -14,7 +14,7 @@ See [current contracts](../docs/user-guide/current-contracts.md) for delivery an
   unvisited node styling, status-aware current-node highlighting (with an animated ring), animated
   edges, and a host-augmentable node right-click menu (`nodeContextMenuItems`).
 - **WorkflowDiffViewer** -- read-only, ID-based definition comparison with semantic/cosmetic changes.
-- **Simulation** -- routing and mock completion using a documented browser subset of Jakarta EL.
+- **Simulation** -- routing and mock completion using the subset of Jakarta EL that the engines evaluate.
 - **Six node types** -- Start, End, Action, Human Task, Receive Event, and Wait.
 - **Conditional edges** -- configure EL condition expressions, priority, default-edge flag, and
   labels.

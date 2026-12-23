@@ -157,10 +157,10 @@ Condition expressions use `context` as the root variable.
 
 #### Expressions
 
-Conditions, inputs, titles, event matches and correlation keys are EL expressions. The Java engine evaluates
-full Jakarta EL. The Python engine and the editor's browser simulator evaluate a defined subset: property and
+Conditions, inputs, titles, event matches and correlation keys are EL expressions. The Java engine, the Python
+engine and the editor's browser simulator all accept the same subset of Jakarta EL: property and
 index access, literals, and arithmetic, comparison, logical, ternary and `+=` (concatenation) operators, but
-no lambdas, method calls, assignment or collection literals. Definitions that stay within the subset route and
+no lambdas, method calls, assignment or collection literals. Definitions route and
 evaluate the same in every engine, although rendered text can differ (Java renders `7.0` where Python renders
 `7`, and formats maps and lists differently); see [Expression dialect](python-engine.md#expression-dialect)
 for the details. In every engine, reading a property or index of `null` or of a missing value yields `null`,
@@ -171,6 +171,32 @@ is `true`. Examples:
 context.result.status == 'affected'
 context.score > 80
 context.approved && context.reviewCount >= 2
+```
+
+##### Migrating Java definitions that use other EL syntax
+
+**Breaking change for Java hosts.** Earlier versions of the Java engine evaluated every Jakarta EL expression,
+so a definition could run on Java and fail in Python and the editor. The Java engine now accepts only the shared
+subset. These no longer evaluate:
+
+- method and function calls (`context.name.toUpperCase()`, `Math.max(1, 2)`), lambdas, list, set and map
+  literals, assignment and `;` sequences;
+- unquoted non-ASCII names; write `context['café']` instead of `context.café`;
+- root names other than `context` and `event`;
+- properties of Java objects other than maps, lists, arrays and Jackson trees. Such an object can still be
+  passed through and compared. Store a map in the context if expressions need its fields;
+- more than 50 levels of nested parentheses, ternaries, indexes or unary operators, or an expression tree
+  deeper than 200, such as a chain of more than 200 operands.
+
+Validate your definitions with the new version before deploying it: `WorkflowValidator` reports the `UNSUPPORTED_EXPRESSION_DIALECT`
+warning for syntax outside the subset in the [locations it checks](validation.md#rule-coverage). Check action and
+human-task inputs and receive-event `match` expressions with `new ConditionEvaluator().classify(expression)`.
+At runtime such an expression fails like any other failing expression at the same place. To migrate, compute the
+value in an action or in host code, store it in the context, and refer to it there:
+
+```
+context.name.toUpperCase() == 'ANN'    before
+context.upperName == 'ANN'             after an action writes upperName
 ```
 
 ### Parallel Fork/Join

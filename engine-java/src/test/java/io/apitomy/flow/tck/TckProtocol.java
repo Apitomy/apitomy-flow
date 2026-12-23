@@ -20,7 +20,7 @@ final class TckProtocol {
 
     /** Capabilities whose status is {@code required} for {@code java-runtime-v1} in profiles.json. */
     static final List<String> CAPABILITIES = List.of("definition-v1", "expression-common-v1",
-        "expression-jakarta-v1", "template-v1", "validation-v1", "routing-pending-v1", "parallel-v1",
+        "template-v1", "validation-v1", "routing-pending-v1", "parallel-v1",
         "runtime-host-v1", "runtime-recovery-v1", "runtime-events-v1", "runtime-wire-v1", "document-tools-v1");
 
     private static final Set<String> RUN_FIELDS = Set.of("protocolVersion", "requestId", "operation", "caseId",

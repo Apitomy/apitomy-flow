@@ -37,7 +37,7 @@ def parse_template(source: str) -> tuple[TemplateSegment, ...]:
             i += 3
         elif ch == "$" and source.startswith("{", i + 1):
             end = _expression_end(source, i + 2)
-            expression = source[i + 2 : end].strip(c.JS_WHITESPACE)  # browser String.trim(); Java trims <= U+0020
+            expression = source[i + 2 : end].strip(c.JS_WHITESPACE)  # as the browser and Java do
             if expression == "":
                 raise ValueError(f"Empty expression at offset {i}")
             if literal:
