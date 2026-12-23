@@ -63,6 +63,11 @@ positions; canvas conversion uses origin for a missing position. Browser import 
 existing normalization/layout of absent positions, names, configs, and edge defaults. It does not promise
 byte-identical JSON, preservation of omitted-versus-null outer record fields, or stable property order.
 
+`WorkflowEditor`, `WorkflowViewer`, `WorkflowDiffViewer` and the simulation functions also accept nodes whose
+`name` or `config` is missing or null, and read them as `''` and `{}`. Unlike file import, the `workflow` prop and
+`handle.replace()` keep such nodes as authored: `onChange`, export and content revisions show the original form
+until that node itself is edited.
+
 ### Source compatibility and migration
 
 This strengthens the TypeScript source contract while retaining supported JSON:

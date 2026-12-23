@@ -8,6 +8,7 @@ import { useActionTypeCatalog } from '../hooks/useActionTypeCatalog.ts';
 import { actionAppearanceByNodeId } from '../utils/actionAppearance.ts';
 import { type WorkflowInstance } from '../types/instance.ts';
 import { toReactFlowNodes, toReactFlowEdges } from '../utils/conversion.ts';
+import { withNodeDefaults } from '../utils/nodeDefaults.ts';
 import { nodeVisits, nodeVisitsByBranch, type NodeBranchVisits } from '../utils/nodeHistory.ts';
 import { getNodeDefinition } from '../utils/nodeDefinition.ts';
 import { nodeInputRows } from '../utils/nodeInputs.ts';
@@ -78,13 +79,16 @@ function WorkflowViewerInner({ workflow, instance, theme = 'light', nodeContextM
 
   const isTerminal = instance.status === 'completed' || instance.status === 'failed' || instance.status === 'cancelled';
 
+  // Hosts may pass nodes without a name or config. Keyed on the node array so its identity stays stable.
+  const workflowNodes = useMemo(() => withNodeDefaults(workflow.nodes), [workflow.nodes]);
+
   // Compute layout only when topology changes, not on every instance/status
   // update, so live-updating viewers don't re-run dagre on each poll.
   const laidOutNodes = useMemo(
-    () => (needsLayout(workflow.nodes)
-      ? layoutWorkflow(workflow.nodes, workflow.edges)
-      : workflow.nodes),
-    [workflow.nodes, workflow.edges],
+    () => (needsLayout(workflowNodes)
+      ? layoutWorkflow(workflowNodes, workflow.edges)
+      : workflowNodes),
+    [workflowNodes, workflow.edges],
   );
 
   // Nodes where branches currently sit. At a terminal state the branch set is empty, so fall back to
@@ -196,8 +200,8 @@ function WorkflowViewerInner({ workflow, instance, theme = 'light', nodeContextM
 
   const selectedWorkflowNode = useMemo(() => {
     if (!selectedNodeId) return null;
-    return workflow.nodes.find(n => n.id === selectedNodeId) ?? null;
-  }, [selectedNodeId, workflow.nodes]);
+    return workflowNodes.find(n => n.id === selectedNodeId) ?? null;
+  }, [selectedNodeId, workflowNodes]);
 
   const onNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
     setSelectedNodeId(node.id);
@@ -284,7 +288,7 @@ function WorkflowViewerInner({ workflow, instance, theme = 'light', nodeContextM
         <div className="workflow-viewer__context" style={{ width: panelWidth }}>
           <div className="workflow-viewer__resize-handle" onMouseDown={onResizeStart} />
           <div className="workflow-viewer__context-header">
-            {selectedNodeId ? (selectedWorkflowNode?.name ?? selectedNodeId) : 'Instance Context'}
+            {selectedNodeId ? (selectedWorkflowNode?.name || selectedNodeId) : 'Instance Context'}
             <div className="workflow-viewer__context-actions">
               {!selectedNodeId && (
                 <span className={`workflow-viewer__status workflow-viewer__status--${instance.status}`}>

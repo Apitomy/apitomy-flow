@@ -23,6 +23,7 @@ TypeScript, Java and Python APIs, host extension fields, defaults, and source-co
 
 Every node has an `id`, `type`, `name`, and `config` (type-specific configuration). `position` (visual
 coordinates) is optional and nullable; the browser can lay out definitions that omit it.
+A missing or null `name` or `config` is accepted and read as an empty name or configuration.
 
 ### Start
 

@@ -240,7 +240,7 @@ function reduceCommand(state: EditorState, command: Exclude<EditorCommand, { typ
         case 'cloneNode': {
             const node = document.nodes.find(node => node.id === command.id);
             return node ? reduceCommand(state, { type: 'addNode', node: {
-                ...node, id: command.newId, name: `${node.name} (copy)`,
+                ...node, id: command.newId, name: `${node.name ?? ''} (copy)`,
                 position: { x: (node.position?.x ?? 0) + 40, y: (node.position?.y ?? 0) + 40 },
             } }) : state;
         }

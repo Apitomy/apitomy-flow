@@ -34,6 +34,17 @@ export function configuredWorkflow(): Workflow {
     return result;
 }
 
+/** Every node kind with an omitted or null `config` and `name`, both of which the wire schema allows. */
+export function bareWorkflow(kind: 'missing' | 'null', positioned = true): Workflow {
+    const types = ['start', 'action', 'human-task', 'receive-event', 'wait', 'end'];
+    return {
+        id: 'bare', name: 'Bare',
+        nodes: types.map((type, i) => ({ id: type, type, ...(kind === 'null' ? { name: null, config: null } : {}),
+            ...(positioned ? { position: { x: i * 210, y: i % 2 * 120 } } : {}) })),
+        edges: types.slice(1).map((target, i) => ({ id: `e${i}`, source: types[i], target, priority: 0, isDefault: false })),
+    } as unknown as Workflow; // The TypeScript model requires both fields; host JSON may not have them.
+}
+
 /** Positionless import deliberately reuses IDs and carries new metadata and extensions. */
 export function importedWorkflow(): Workflow {
     return { ...workflow(false), id: 'imported', name: 'Imported', description: 'Imported description', version: 7 };

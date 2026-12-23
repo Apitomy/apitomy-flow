@@ -34,7 +34,8 @@ fix the definition before relying on its diff.
 
 - **Added / removed:** present only on the compare / base side.
 - **Changed node:** type, name, or config differs. JSON object key order is ignored recursively; array
-  order and primitive types remain significant. A concurrent position edit stays a semantic change.
+  order and primitive types remain significant. A missing or null name or config equals an empty one. A
+  concurrent position edit stays a semantic change.
 - **Cosmetic node:** only position differs. Missing, null, and unusable/nonfinite positions count as
   unpositioned; two unpositioned nodes do not differ merely because of absence representation.
 - **Changed edge:** source, target, condition, priority, default flag, timeout flag, or label differs.

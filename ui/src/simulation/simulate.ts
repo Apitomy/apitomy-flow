@@ -3,6 +3,7 @@ import { type HistoryEntry, type ActiveBranch } from '../types/instance.ts';
 import { evaluateCondition, ElEvaluationError, resolveExpression, type ElScope } from './elEvaluator.ts';
 import { analyzeParallelRegions, type ParallelAnalysis } from './parallelRegions.ts';
 import { renderTextTemplate } from './textTemplate.ts';
+import { withNodeDefault } from '../utils/nodeDefaults.ts';
 
 /**
  * Pure, side-effect-free simulation of a workflow's routing logic, mirroring the Java
@@ -88,7 +89,8 @@ export interface SimMock {
 
 /** Starts a simulation, rejecting unsupported parallel topology before entering any node. */
 export function startSimulation(workflow: Workflow, context: Record<string, unknown>): SimState {
-    const startNode = workflow.nodes.find(n => n.type === 'start');
+    const authoredStart = workflow.nodes.find(n => n.type === 'start');
+    const startNode = authoredStart && withNodeDefault(authoredStart);
     const problem = startNode ? analyzeParallelRegions(workflow).problems[0] : undefined;
     if (!startNode || problem) {
         return {
@@ -618,8 +620,10 @@ function recordOutputOnBranch(
     return copy;
 }
 
+/** Finds a node; hosts may pass definitions that omit names and configs, so those are filled in. */
 function findNode(workflow: Workflow, nodeId: string): WorkflowNode | undefined {
-    return workflow.nodes.find(n => n.id === nodeId);
+    const node = workflow.nodes.find(n => n.id === nodeId);
+    return node && withNodeDefault(node);
 }
 
 function fail(state: SimState, error: SimError): SimState {

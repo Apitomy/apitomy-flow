@@ -3,6 +3,7 @@ import {type Workflow, type WorkflowEdge, type WorkflowNode, type NodeConfigMap,
 import {type ValidationProblem} from '../types/validation.ts';
 import {type ParallelRole} from './parallelView.ts';
 import {type ActionAppearance} from './actionAppearance.ts';
+import {withNodeDefault} from './nodeDefaults.ts';
 
 export type FlowNodeData = { [K in NodeType]: Record<string, unknown> & {
   name: string;
@@ -24,16 +25,19 @@ export type FlowNodeData = { [K in NodeType]: Record<string, unknown> & {
 /** Source handle id of a receive-event or human-task node's timeout port; edges leaving it have `isTimeout: true`. */
 export const TIMEOUT_HANDLE = 'timeout';
 
-/** Converts wire nodes to canvas nodes while retaining host extension fields for export. */
+/**
+ * Converts wire nodes to canvas nodes while retaining host extension fields for export. Canvas data always has a
+ * name and config; `definition` keeps the node as authored.
+ */
 export function toReactFlowNodes(nodes: WorkflowNode[]): Node<FlowNodeData>[] {
   return nodes.map(node => ({
     id: node.id,
     type: node.type,
     position: node.position ?? { x: 0, y: 0 },
     data: {
-      name: node.name,
+      name: withNodeDefault(node).name,
       nodeType: node.type,
-      config: node.config,
+      config: withNodeDefault(node).config,
       definition: node,
     } as FlowNodeData, // Renaming the discriminant preserves the node/config correlation.
   }));
