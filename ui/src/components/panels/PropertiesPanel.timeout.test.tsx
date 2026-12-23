@@ -21,7 +21,7 @@ function panel(timeout?: string): string {
 }
 
 function canvasNode(timeout?: string): string {
-  const props = { data: task(timeout).data, selected: false } as unknown as NodeProps;
+  const props = { id: 't', data: task(timeout).data, selected: false } as unknown as NodeProps;
   return renderToStaticMarkup(<ReactFlowProvider><HumanTaskNode {...props} /></ReactFlowProvider>);
 }
 

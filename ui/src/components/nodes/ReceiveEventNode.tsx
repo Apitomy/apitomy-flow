@@ -8,7 +8,7 @@ import './ReceiveEventNode.css';
  * Receive-event node. When `config.timeout` is set, an extra bottom `timeout` source port is shown;
  * edges drawn from it become the node's timeout edge (`isTimeout: true`).
  */
-export function ReceiveEventNode({ data, selected }: NodeProps) {
+export function ReceiveEventNode({ id, data, selected }: NodeProps) {
   const nodeData = data as FlowNodeData;
   const timeout = nodeData.nodeType === 'receive-event' ? nodeData.config.timeout : undefined;
 
@@ -18,7 +18,7 @@ export function ReceiveEventNode({ data, selected }: NodeProps) {
       <EnvelopeIcon />
       <span>{nodeData.name}</span>
       <Handle type="source" position={Position.Right} />
-      <TimeoutPort timeout={timeout} classPrefix="flow-node-receive-event" />
+      <TimeoutPort nodeId={id} timeout={timeout} classPrefix="flow-node-receive-event" />
     </div>
   );
 }

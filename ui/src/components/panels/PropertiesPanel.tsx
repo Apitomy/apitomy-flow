@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { type Node, type Edge } from '@xyflow/react';
 import { ActionTypeSelect } from './ActionTypeSelect.tsx';
 import { type FlowNodeData } from '../../utils/conversion.ts';
@@ -99,13 +99,13 @@ function NodeProblems({ problems }: { problems: ValidationProblem[] }) {
 const OUTPUT_WIDGETS: OutputWidget[] = ['text', 'textarea', 'select'];
 
 /** Timeout duration input of a blocking node, with a reminder to connect the timeout port once it is set. */
-function TimeoutField({ id, timeout, elapsedHint, onChange }: {
-  id: string;
+function TimeoutField({ timeout, elapsedHint, onChange }: {
   timeout: string | null | undefined;
   /** When the timeout path is taken, e.g. "when no event arrives in time". */
   elapsedHint: string;
   onChange: (timeout: string | undefined) => void;
 }) {
+  const id = useId(); // unique when several editors on a page show the same node
   return (
     <div className="properties-panel__field">
       <label htmlFor={id}>Timeout (ISO 8601, optional)</label>
@@ -497,7 +497,6 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
               />
             </div>
             <TimeoutField
-              id={`node-timeout-${selectedNode.id}`}
               timeout={selectedNode.data.config.timeout}
               elapsedHint="when nobody completes the task in time"
               onChange={(timeout) => onNodeChange(selectedNode.id, {
@@ -544,7 +543,6 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
               />
             </div>
             <TimeoutField
-              id={`node-timeout-${selectedNode.id}`}
               timeout={eventConfig.timeout}
               elapsedHint="when no event arrives in time"
               onChange={(timeout) => onNodeChange(selectedNode.id, {

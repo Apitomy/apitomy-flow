@@ -308,7 +308,7 @@ timeouts](#receive-event-timeouts) apply: the call is a no-op when the task is n
 matters only if the branch is parked at the node again, and a parked node without a timeout edge throws
 `IllegalStateException` (Python: `WorkflowStateError`). Each call acts only on its own node type. A host
 that closes the task in its inbox should do so when the timeout path is taken; a later `completeNode` for that
-node is rejected.
+node is rejected unless a loop has parked the branch there again, in which case it completes the new visit.
 
 ## Getting Receive Event Info
 
