@@ -335,6 +335,7 @@ def cases():
         provenance=[src(OM, "rejectsNonStringMappingExpressionBeforeStarting")]))
     cs += timeout_cases()
     cs += human_timeout_cases()
+    cs += fork_timeout_cases()
     return cs
 
 
@@ -544,6 +545,40 @@ def timeout_cases():
         [eq("roundTrip", "/document/edges/2/isTimeout", True), absent("roundTrip", "/document/edges/0/isTimeout"),
          eq("roundTrip", "/document/nodes/1/config/timeout", "PT1H")],
         provenance=[src(TO, "timeoutEdgeRoundTripsThroughJson")]))
+    return cs
+
+
+def fork_timeout_cases():
+    """Timeout edges of forks that leave the fork's region are valid and complete normally."""
+    cs = []
+    region = [human(i) for i in ("a", "b", "inner")]
+    inner = [edge("fa", "f", "a"), edge("fb", "f", "b", priority=1), edge("ai", "a", "inner"), edge("bi", "b", "inner")]
+    timed = {"human-task": task("f", timeout="PT1H"), "receive-event": receive("f", "paid", timeout="PT1H")}
+    for kind, fork in timed.items():
+        past = wf([start(), fork, *region, human("after"), end()],
+                  [edge("s", "start", "f"), *inner, edge("t", "f", "after", timeout=True), edge("ia", "inner", "after"),
+                   edge("ae", "after", "end")])
+        cs.append(case(
+            f"events.fork-timeout.{kind}-timeout-past-the-join-completes",
+            EV + ["parallel-v1"],
+            [cmd_start(past, {}), {"id": "timeout", "op": "timeout", "kind": kind, "nodeId": "f"},
+             cmd_complete("after", "after")],
+            flat(branches("timeout", [("root", "after")]), eq("timeout", "/state/joinArrivals", {}),
+                 status("after", "completed"), visits("after", ["start", "f", "after", "end"]))))
+        nested = wf([start(), human("outer"), fork, *region, human("merge"), human("sibling"), human("join"), end()],
+                    [edge("s", "start", "outer"), edge("of", "outer", "f"), edge("os", "outer", "sibling", priority=1),
+                     *inner, edge("t", "f", "merge", timeout=True), edge("im", "inner", "merge"),
+                     edge("mj", "merge", "join"), edge("sj", "sibling", "join"), edge("je", "join", "end")])
+        cs.append(case(
+            f"events.fork-timeout.nested-{kind}-timeout-into-the-outer-branch-completes",
+            EV + ["parallel-v1"],
+            [cmd_start(nested, {}), cmd_complete("outer", "outer"),
+             {"id": "timeout", "op": "timeout", "kind": kind, "nodeId": "f"}, cmd_complete("merge", "merge"),
+             cmd_complete("sibling", "sibling"), cmd_complete("join", "join")],
+            flat(status("timeout", "waiting"), eq("merge", "/state/joinArrivals", {"join": ["mj"]}),
+                 eq("sibling", "/state/currentNodeId", "join"), eq("sibling", "/state/joinArrivals", {}),
+                 status("join", "completed"), noelem("join", "/state/history", {"nodeId": "inner"})),
+            description="An inner fork's timeout edge may rejoin the enclosing branch: the outer join still gets one arrival per branch."))
     return cs
 
 

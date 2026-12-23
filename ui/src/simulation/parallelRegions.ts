@@ -133,7 +133,9 @@ function validateRegion(workflow: Workflow, forkId: string, join: string, proble
         if (edge.target === join && !arrivalEdges.has(edge.id)) {
             crossing = true;
         }
-        if (regionNodes.has(edge.target) && edge.source !== forkId && !regionNodes.has(edge.source)) {
+        // Only branch edges may enter the region: the fork's timeout edge would activate a single branch.
+        const isBranch = edge.source === forkId && !edge.isTimeout;
+        if (regionNodes.has(edge.target) && !isBranch && !regionNodes.has(edge.source)) {
             crossing = true;
         }
     }

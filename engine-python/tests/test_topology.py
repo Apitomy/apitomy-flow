@@ -190,6 +190,43 @@ def test_timeout_edges_never_make_a_fork() -> None:
     assert analysis.forks == () and analysis.problems == ()
 
 
+def fork_timeout_problems(forkType: str, target: str) -> list[tuple[str, str | None]]:
+    """start -> f -> (a -> a2, b) -> j -> after -> end, with a timeout edge from f to ``target``."""
+    wf = workflow(
+        [
+            start(),
+            node("f", forkType, {"eventType": "x", "timeout": "PT1H"}),
+            *(node(nodeId, "human-task") for nodeId in ("a", "a2", "b", "j", "after")),
+            end(),
+            end("expired"),
+        ],
+        [
+            edge("s", "start", "f"),
+            edge("fa", "f", "a"),
+            edge("fb", "f", "b"),
+            edge("a12", "a", "a2"),
+            edge("aj", "a2", "j"),
+            edge("bj", "b", "j"),
+            edge("ja", "j", "after"),
+            edge("ae", "after", "end"),
+            edge("t", "f", target, isTimeout=True),
+        ],
+    )
+    return codes(analyze_parallel_regions(wf).problems)
+
+
+@pytest.mark.parametrize("forkType", ["human-task", "receive-event"])
+@pytest.mark.parametrize("target", ["a", "a2", "b", "j"])
+def test_fork_timeout_edge_into_its_own_region_crosses(forkType: str, target: str) -> None:
+    assert fork_timeout_problems(forkType, target) == [("CROSSING_PARALLEL_REGIONS", "f")]
+
+
+@pytest.mark.parametrize("forkType", ["human-task", "receive-event"])
+@pytest.mark.parametrize("target", ["after", "end", "expired", "f"])
+def test_fork_timeout_edge_outside_its_region_is_accepted(forkType: str, target: str) -> None:
+    assert fork_timeout_problems(forkType, target) == []
+
+
 def test_analysis_results_are_immutable_and_unknown_joins_are_empty() -> None:
     analysis = analyze_parallel_regions(diamond())
     with pytest.raises(AttributeError):

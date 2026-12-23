@@ -1319,6 +1319,86 @@
                 {"at": "roundTrip", "path": "/document/edges/2/isTimeout", "op": "equals", "value": true},
                 {"at": "roundTrip", "path": "/document/nodes/1/config/timeout", "op": "equals", "value": "PT1H"}
             ]
+        },
+        {
+            "id": "events.fork-timeout.human-task-timeout-past-the-join-completes",
+            "requires": ["runtime-events-v1", "parallel-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "s", "source": "start", "target": "f", "priority": 0}, {"id": "fa", "source": "f", "target": "a", "priority": 0}, {"id": "fb", "source": "f", "target": "b", "priority": 1}, {"id": "ai", "source": "a", "target": "inner", "priority": 0}, {"id": "bi", "source": "b", "target": "inner", "priority": 0}, {"id": "t", "source": "f", "target": "after", "priority": 0, "isTimeout": true}, {"id": "ia", "source": "inner", "target": "after", "priority": 0}, {"id": "ae", "source": "after", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "timeout", "op": "timeout", "kind": "human-task", "nodeId": "f"},
+                {"id": "after", "op": "complete", "result": {"status": "completed"}, "nodeId": "after"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "after"}]},
+                {"at": "timeout", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "after", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "after", "path": "/state/history", "op": "length", "value": 4},
+                {"at": "after", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "after", "path": "/state/history/1/nodeId", "op": "equals", "value": "f"},
+                {"at": "after", "path": "/state/history/2/nodeId", "op": "equals", "value": "after"},
+                {"at": "after", "path": "/state/history/3/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "events.fork-timeout.nested-human-task-timeout-into-the-outer-branch-completes",
+            "description": "An inner fork's timeout edge may rejoin the enclosing branch: the outer join still gets one arrival per branch.",
+            "requires": ["runtime-events-v1", "parallel-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "outer", "name": "outer", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "human-task", "config": {"description": "d", "outputs": [], "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "merge", "name": "merge", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "sibling", "name": "sibling", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "join", "name": "join", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "s", "source": "start", "target": "outer", "priority": 0}, {"id": "of", "source": "outer", "target": "f", "priority": 0}, {"id": "os", "source": "outer", "target": "sibling", "priority": 1}, {"id": "fa", "source": "f", "target": "a", "priority": 0}, {"id": "fb", "source": "f", "target": "b", "priority": 1}, {"id": "ai", "source": "a", "target": "inner", "priority": 0}, {"id": "bi", "source": "b", "target": "inner", "priority": 0}, {"id": "t", "source": "f", "target": "merge", "priority": 0, "isTimeout": true}, {"id": "im", "source": "inner", "target": "merge", "priority": 0}, {"id": "mj", "source": "merge", "target": "join", "priority": 0}, {"id": "sj", "source": "sibling", "target": "join", "priority": 0}, {"id": "je", "source": "join", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "outer", "op": "complete", "result": {"status": "completed"}, "nodeId": "outer"},
+                {"id": "timeout", "op": "timeout", "kind": "human-task", "nodeId": "f"},
+                {"id": "merge", "op": "complete", "result": {"status": "completed"}, "nodeId": "merge"},
+                {"id": "sibling", "op": "complete", "result": {"status": "completed"}, "nodeId": "sibling"},
+                {"id": "join", "op": "complete", "result": {"status": "completed"}, "nodeId": "join"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "merge", "path": "/state/joinArrivals", "op": "equals", "value": {"join": ["mj"]}},
+                {"at": "sibling", "path": "/state/currentNodeId", "op": "equals", "value": "join"},
+                {"at": "sibling", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "join", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "join", "path": "/state/history", "op": "noElementMatching", "value": {"nodeId": "inner"}}
+            ]
+        },
+        {
+            "id": "events.fork-timeout.receive-event-timeout-past-the-join-completes",
+            "requires": ["runtime-events-v1", "parallel-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "receive-event", "config": {"eventType": "paid", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "s", "source": "start", "target": "f", "priority": 0}, {"id": "fa", "source": "f", "target": "a", "priority": 0}, {"id": "fb", "source": "f", "target": "b", "priority": 1}, {"id": "ai", "source": "a", "target": "inner", "priority": 0}, {"id": "bi", "source": "b", "target": "inner", "priority": 0}, {"id": "t", "source": "f", "target": "after", "priority": 0, "isTimeout": true}, {"id": "ia", "source": "inner", "target": "after", "priority": 0}, {"id": "ae", "source": "after", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "timeout", "op": "timeout", "kind": "receive-event", "nodeId": "f"},
+                {"id": "after", "op": "complete", "result": {"status": "completed"}, "nodeId": "after"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "after"}]},
+                {"at": "timeout", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "after", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "after", "path": "/state/history", "op": "length", "value": 4},
+                {"at": "after", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "after", "path": "/state/history/1/nodeId", "op": "equals", "value": "f"},
+                {"at": "after", "path": "/state/history/2/nodeId", "op": "equals", "value": "after"},
+                {"at": "after", "path": "/state/history/3/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "events.fork-timeout.nested-receive-event-timeout-into-the-outer-branch-completes",
+            "description": "An inner fork's timeout edge may rejoin the enclosing branch: the outer join still gets one arrival per branch.",
+            "requires": ["runtime-events-v1", "parallel-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "outer", "name": "outer", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "receive-event", "config": {"eventType": "paid", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "inner", "name": "inner", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "merge", "name": "merge", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "sibling", "name": "sibling", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "join", "name": "join", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "s", "source": "start", "target": "outer", "priority": 0}, {"id": "of", "source": "outer", "target": "f", "priority": 0}, {"id": "os", "source": "outer", "target": "sibling", "priority": 1}, {"id": "fa", "source": "f", "target": "a", "priority": 0}, {"id": "fb", "source": "f", "target": "b", "priority": 1}, {"id": "ai", "source": "a", "target": "inner", "priority": 0}, {"id": "bi", "source": "b", "target": "inner", "priority": 0}, {"id": "t", "source": "f", "target": "merge", "priority": 0, "isTimeout": true}, {"id": "im", "source": "inner", "target": "merge", "priority": 0}, {"id": "mj", "source": "merge", "target": "join", "priority": 0}, {"id": "sj", "source": "sibling", "target": "join", "priority": 0}, {"id": "je", "source": "join", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "outer", "op": "complete", "result": {"status": "completed"}, "nodeId": "outer"},
+                {"id": "timeout", "op": "timeout", "kind": "receive-event", "nodeId": "f"},
+                {"id": "merge", "op": "complete", "result": {"status": "completed"}, "nodeId": "merge"},
+                {"id": "sibling", "op": "complete", "result": {"status": "completed"}, "nodeId": "sibling"},
+                {"id": "join", "op": "complete", "result": {"status": "completed"}, "nodeId": "join"}
+            ],
+            "assertions": [
+                {"at": "timeout", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "merge", "path": "/state/joinArrivals", "op": "equals", "value": {"join": ["mj"]}},
+                {"at": "sibling", "path": "/state/currentNodeId", "op": "equals", "value": "join"},
+                {"at": "sibling", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "join", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "join", "path": "/state/history", "op": "noElementMatching", "value": {"nodeId": "inner"}}
+            ]
         }
     ]
 }

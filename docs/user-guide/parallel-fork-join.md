@@ -97,6 +97,10 @@ simulator apply the same rules; unsupported topology fails simulation before any
   or sibling branches sharing an arrival edge, are rejected (`UNBALANCED_PARALLEL`).
 - Edges from outside the region into its branch interiors or join are rejected
   (`CROSSING_PARALLEL_REGIONS`), including conditional paths that bypass the fork.
+- A receive-event or human-task fork may have a timeout edge, but that edge is not a branch: following it
+  activates none of the branches. It must therefore lead outside the fork's region, for example past the
+  join, to a separate end, or back to the fork. A timeout path into a branch or the join is rejected
+  (`CROSSING_PARALLEL_REGIONS`).
 - A completed region may loop back to its fork, and an inner region may repeat while its outer sibling
   waits. A branch returning to its own fork **before** joining is rejected (`PARALLEL_REGION_CYCLE`).
 - A join may also fork into the next balanced region. Ordinary sequential exclusive choices remain

@@ -106,4 +106,33 @@ describe('analyzeParallelRegions', () => {
         expect(r.joinFor('fork')).toBe('join');
         expect(r.problems).toEqual([]);
     });
+
+    /** start -> f -> (a -> a2, b) -> j -> after -> end, with a timeout edge from f to the target. */
+    function forkTimeoutProblems(forkType: WorkflowNode['type'], target: string) {
+        return analyzeParallelRegions(workflow(
+            [node('start', 'start'), node('f', forkType), node('a', 'human-task'), node('a2', 'human-task'),
+                node('b', 'human-task'), node('j', 'human-task'), node('after', 'human-task'), node('end', 'end'),
+                node('expired', 'end')],
+            [edge('s', 'start', 'f'), edge('fa', 'f', 'a'), edge('fb', 'f', 'b'), edge('a12', 'a', 'a2'),
+                edge('aj', 'a2', 'j'), edge('bj', 'b', 'j'), edge('ja', 'j', 'after'), edge('ae', 'after', 'end'),
+                edge('t', 'f', target, { isTimeout: true })],
+        )).problems;
+    }
+
+    it('reports a fork timeout edge into its own region or join', () => {
+        for (const forkType of ['human-task', 'receive-event'] as const) {
+            for (const target of ['a', 'a2', 'b', 'j']) {
+                expect(forkTimeoutProblems(forkType, target), `${forkType} -> ${target}`)
+                    .toEqual([{ code: 'CROSSING_PARALLEL_REGIONS', nodeId: 'f' }]);
+            }
+        }
+    });
+
+    it('accepts a fork timeout edge that stays outside its region', () => {
+        for (const forkType of ['human-task', 'receive-event'] as const) {
+            for (const target of ['after', 'end', 'expired', 'f']) {
+                expect(forkTimeoutProblems(forkType, target), `${forkType} -> ${target}`).toEqual([]);
+            }
+        }
+    });
 });

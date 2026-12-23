@@ -131,7 +131,9 @@ def _validate_region(
         edge = candidate
         if edge.target == join and edge.id not in arrivalEdges:
             crossing = True
-        if edge.target in regionNodes and edge.source != forkId and edge.source not in regionNodes:
+        # Only branch edges may enter the region: the fork's timeout edge would activate a single branch.
+        isBranch = edge.source == forkId and not edge.is_timeout
+        if edge.target in regionNodes and not isBranch and edge.source not in regionNodes:
             crossing = True
     if reentry:
         problems.append(ParallelProblem("PARALLEL_REGION_CYCLE", forkId))

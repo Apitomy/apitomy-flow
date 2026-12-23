@@ -209,7 +209,7 @@ are errors; `TIMEOUT_EDGE_WITH_CONDITION` is a warning. Browser import also repo
 | `FORK_WITHOUT_JOIN` | Parallel branches from a fork do not re-converge at a single join |
 | `PARALLEL_BRANCH_REACHES_END` | A parallel branch can reach an end node without first joining |
 | `UNBALANCED_PARALLEL` | Each branch must reach its join through one distinct incoming edge |
-| `CROSSING_PARALLEL_REGIONS` | An edge crosses a region boundary, including outside entry |
+| `CROSSING_PARALLEL_REGIONS` | An edge crosses a region boundary, including outside entry and a fork's timeout edge into its own region |
 | `PARALLEL_REGION_CYCLE` | A branch re-enters its fork before joining |
 
 ## ValidationProblem

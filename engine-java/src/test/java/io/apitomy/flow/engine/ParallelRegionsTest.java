@@ -1,6 +1,7 @@
 package io.apitomy.flow.engine;
 
 import io.apitomy.flow.model.Workflow;
+import io.apitomy.flow.model.WorkflowNode;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -67,6 +68,37 @@ class ParallelRegionsTest {
         ParallelRegions regions = ParallelRegions.analyze(wf);
         assertTrue(regions.problems().stream()
             .anyMatch(p -> p.code().equals("FORK_WITHOUT_JOIN") || p.code().equals("PARALLEL_BRANCH_REACHES_END")));
+    }
+
+    /** start → f → (a → a2, b) → j → after → end, with a timeout edge from f to the target. */
+    private List<String> problemsWithForkTimeoutTo(WorkflowNode fork, String target) {
+        Workflow wf = new Workflow("w", "W", null, null,
+            List.of(startNode("start"), fork, humanTaskNode("a"), humanTaskNode("a2"), humanTaskNode("b"),
+                humanTaskNode("j"), humanTaskNode("after"), endNode("end"), endNode("expired")),
+            List.of(edge("s", "start", "f"), edge("fa", "f", "a"), edge("fb", "f", "b"), edge("a12", "a", "a2"),
+                edge("aj", "a2", "j"), edge("bj", "b", "j"), edge("ja", "j", "after"), edge("ae", "after", "end"),
+                timeoutEdge("t", "f", target)));
+        return ParallelRegions.analyze(wf).problems().stream().map(p -> p.code() + ":" + p.nodeId()).toList();
+    }
+
+    @Test
+    void forkTimeoutEdgeIntoItsOwnRegionCrosses() {
+        for (WorkflowNode fork : List.of(humanTaskNodeWithTimeout("f", "PT1H"),
+            receiveEventNodeWithTimeout("f", "paid", "PT1H"))) {
+            for (String target : List.of("a", "a2", "b", "j")) {
+                assertEquals(List.of("CROSSING_PARALLEL_REGIONS:f"), problemsWithForkTimeoutTo(fork, target), target);
+            }
+        }
+    }
+
+    @Test
+    void forkTimeoutEdgeOutsideItsRegionIsAccepted() {
+        for (WorkflowNode fork : List.of(humanTaskNodeWithTimeout("f", "PT1H"),
+            receiveEventNodeWithTimeout("f", "paid", "PT1H"))) {
+            for (String target : List.of("after", "end", "expired", "f")) {
+                assertEquals(List.of(), problemsWithForkTimeoutTo(fork, target), target);
+            }
+        }
     }
 
     @Test
