@@ -124,7 +124,8 @@ snake_case:
   atomically; a node without `outputs` does not merge event data.
 - `ReceiveEventInfo.timeout` is a `Duration`. Schedule a timer and call
   `on_receive_event_timeout(workflow, instance, node_id)` when it fires; this follows the node's timeout edge
-  and is a no-op if the branch is no longer parked.
+  and is a no-op if the branch is no longer parked. Human tasks work the same way with
+  `HumanTaskInfo.timeout` and `on_human_task_timeout(workflow, instance, node_id)`.
 - `ReceiveEventInfo.lookback` is a parsed `EventLookback` (`LookbackMode.RUN_START`, `NONE` or `DURATION`
   with a `Duration`). Running the lookback search over stored events is the host's job.
 

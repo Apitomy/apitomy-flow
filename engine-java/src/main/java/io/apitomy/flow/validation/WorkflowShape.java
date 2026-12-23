@@ -60,6 +60,7 @@ final class WorkflowShape {
             check(assignees == null
                     || (assignees instanceof List<?> list && list.stream().allMatch(String.class::isInstance)),
                 "INVALID_TASK_ASSIGNEES", "config.assignees", "a list of strings", node.id(), problems);
+            optionalString(config, "timeout", "INVALID_HUMAN_TASK_TIMEOUT", node.id(), problems);
         }
         if (type == NodeType.WAIT) optionalString(config, "duration", "INVALID_WAIT_DURATION", node.id(), problems);
         if (type == NodeType.RECEIVE_EVENT) {

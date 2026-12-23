@@ -236,6 +236,10 @@
             "type": "object", "additionalProperties": false, "required": ["id", "op", "nodeId"],
             "properties": {
                 "id": {"$ref": "#/$defs/commandId"}, "op": {"const": "timeout"},
+                "kind": {
+                    "description": "Which timeout call the host makes; defaults to receive-event.",
+                    "enum": ["receive-event", "human-task"]
+                },
                 "nodeId": {"$ref": "#/$defs/nodeId"}
             }
         },

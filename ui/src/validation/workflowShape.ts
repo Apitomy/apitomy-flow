@@ -62,6 +62,7 @@ export function normalizeWorkflow(raw: unknown): {
             field(config.assignees == null
                 || (Array.isArray(config.assignees) && config.assignees.every(item => typeof item === 'string')),
             'INVALID_TASK_ASSIGNEES', 'config.assignees', 'an array of strings');
+            optionalString('timeout', 'INVALID_HUMAN_TASK_TIMEOUT');
         }
         if (node.type === 'wait') optionalString('duration', 'INVALID_WAIT_DURATION');
         if (node.type === 'receive-event') {

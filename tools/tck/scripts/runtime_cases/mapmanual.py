@@ -54,6 +54,7 @@ B = J + "validation/WorkflowBoundaryTest.java#WorkflowBoundaryTest."
 WB = U + "utils/workflowBoundary.test.ts#workflow JSON boundary > "
 TT = U + "simulation/textTemplate.test.ts#taskBody > "
 RT = U + "validation/receiveEventTimeout.test.ts#"
+HTT = U + "validation/humanTaskTimeout.test.ts#human-task timeout "
 SC = U + "types/schema.contract.test.ts#version 1 shared wire contract > "
 CF = U + "simulation/conformance.test.ts#"
 PT = "shared parallel topology fixtures > ${fixture.name}: rejects before entry or completes balanced regions"
@@ -96,7 +97,8 @@ MANUAL_SHARED.update({
         "human-task-invalid-task-title", "human-task-invalid-task-body", "start-invalid-input-definition",
         "start-invalid-input-definition", "start-invalid-input-definition", "start-malformed-output-option",
         "start-malformed-output-option", "action-invalid-output-definition", "action-invalid-output-definition",
-        "action-invalid-output-definition", "action-malformed-output-option", "action-malformed-output-option"], 1)],
+        "action-invalid-output-definition", "action-malformed-output-option", "action-malformed-output-option",
+        "human-task-invalid-human-task-timeout"], 1)],
     # templates: body rendering is observed in recorded history bodies on all three profiles
     TT + "interpolates the body against the context": ["history.body.markdown-interpolation"],
     TT + "renders failing expressions empty": ["history.body.failure-is-empty", "history.body.null-result-is-empty"],
@@ -118,6 +120,20 @@ MANUAL_SHARED.update({
     RT + "receive-event timeout routing > is not a fork": ["events.timeout.receive-event-with-timeout-is-not-a-fork"],
     RT + "receive-event timeout routing > simulation follows the normal edge on event delivery":
         ["events.timeout.event-delivery-follows-normal-edge"],
+    HTT + "validation > accepts a positive timeout with exactly one timeout edge":
+        ["events.human-timeout.valid-configuration-has-no-timeout-problems"],
+    HTT + "validation > rejects invalid or non-positive timeout %s":
+        [f"events.human-timeout.invalid-duration-{s}" for s in ("pt0s", "p0d", "negative-pt1m", "p1m", "soon")],
+    HTT + "validation > requires exactly one timeout edge and a normal edge":
+        ["events.human-timeout.validation-missing-timeout-edge", "events.human-timeout.validation-multiple-timeout-edges",
+         "events.human-timeout.validation-missing-normal-edge"],
+    HTT + "validation > rejects timeout edges from nodes without a timeout":
+        ["events.timeout.validation-timeout-edge-from-start"],
+    HTT + "validation > shape-checks timeout and isTimeout types":
+        ["events.human-timeout.non-string-timeout-is-a-shape-error", "validation.boundary.malformed-string-is-timeout"],
+    HTT + "routing > is not a fork": ["events.human-timeout.human-task-with-timeout-is-not-a-fork"],
+    HTT + "routing > simulation follows the normal edge on completion":
+        ["events.human-timeout.completion-follows-normal-edge"],
     # model / serialization
     M + "EventLookbackTest.java#EventLookbackTest.nullDefaultsToRunStart":
         ["events.info.output-mappings-and-default-run-start-lookback"],

@@ -5,6 +5,7 @@ EC = "WorkflowEngineEventCorrelationTest"
 CK = "WorkflowEngineCorrelationKeyTest"
 OM = "WorkflowEngineReceiveEventOutputMappingsTest"
 TO = "ReceiveEventTimeoutTest"
+HT = "HumanTaskTimeoutTest"
 EV = ["runtime-events-v1"]
 EVR = ["runtime-events-v1", "runtime-recovery-v1"]
 START_WARNING = {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": None, "field": None}
@@ -38,6 +39,19 @@ def shipped(orderId, region):
 def timeout_wf(timeout="PT1H"):
     return wf([start(), receive("recv", "payment", timeout=timeout), end("done"), end("expired")],
               [edge("e1", "start", "recv"), edge("e2", "recv", "done"), edge("t1", "recv", "expired", timeout=True)])
+
+
+def task(nodeId="task", **config):
+    return human(nodeId, description="d", outputs=[], **config)
+
+
+def task_timeout_wf(timeout="PT1H"):
+    return wf([start(), task(timeout=timeout), end("done"), end("expired")],
+              [edge("e1", "start", "task"), edge("e2", "task", "done"), edge("t1", "task", "expired", timeout=True)])
+
+
+def cmd_task_timeout(cid, nodeId="task"):
+    return {"id": cid, "op": "timeout", "kind": "human-task", "nodeId": nodeId}
 
 
 def mapping_wf(mappings, eventType="order.created"):
@@ -302,6 +316,7 @@ def cases():
          elem("start", "/problems", problem("MISSING_OUTPUT_EXPRESSION", "wait"))],
         provenance=[src(OM, "rejectsNonStringMappingExpressionBeforeStarting")]))
     cs += timeout_cases()
+    cs += human_timeout_cases()
     return cs
 
 
@@ -511,4 +526,153 @@ def timeout_cases():
         [eq("roundTrip", "/document/edges/2/isTimeout", True), absent("roundTrip", "/document/edges/0/isTimeout"),
          eq("roundTrip", "/document/nodes/1/config/timeout", "PT1H")],
         provenance=[src(TO, "timeoutEdgeRoundTripsThroughJson")]))
+    return cs
+
+
+def human_timeout_cases():
+    """Human-task timeouts: same host contract as receive-event timeouts, through the human-task call."""
+    cs = []
+    approved = {"approved": True}
+    cs.append(case(
+        "events.human-timeout.info-exposes-configured-timeout",
+        EV, [cmd_start(task_timeout_wf("P1D"), {}), cmd_info("info", "human-task", "task")],
+        [eq("info", "/info/timeout", "PT24H"), eq("info", "/info/nodeId", "task")],
+        provenance=[src(HT, "humanTaskInfoExposesTimeout")]))
+    untimed = wf([start(), task(), end()], [edge("e1", "start", "task"), edge("e2", "task", "end")])
+    cs.append(case(
+        "events.human-timeout.info-timeout-null-when-unconfigured",
+        EV, [cmd_start(untimed, {}), cmd_info("info", "human-task", "task")],
+        [eq("info", "/info/timeout", None)],
+        provenance=[src(HT, "humanTaskInfoTimeoutIsNullWhenNotConfigured")]))
+    cs.append(case(
+        "events.human-timeout.completion-follows-normal-edge",
+        ["routing-pending-v1"],
+        [cmd_start(task_timeout_wf(), {}), cmd_complete("complete", "task", output=approved)],
+        flat(status("complete", "completed"), eq("complete", "/state/currentNodeId", "done"),
+             visits("complete", ["start", "task", "done"]), eq("complete", "/state/history/2/edgeId", "e2")),
+        provenance=[src(HT, "completionFollowsNormalEdge")]))
+    cs.append(case(
+        "events.human-timeout.timeout-before-completion-follows-timeout-edge",
+        EV + ["runtime-host-v1"],
+        [cmd_start(task_timeout_wf(), {"id": 7}), cmd_task_timeout("timeout"),
+         cmd_complete("late", "task", output=approved)],
+        flat(status("timeout", "completed"), eq("timeout", "/state/currentNodeId", "expired"),
+             eq("timeout", "/state/context", {"id": 7}), visits("timeout", ["start", "task", "expired"]),
+             eq("timeout", "/state/history/1/completed", True), eq("timeout", "/state/history/1/output", {}),
+             eq("timeout", "/state/history/2/edgeId", "t1"),
+             eq("timeout", "/callbacks", [
+                 {"listener": "audit", "callback": "nodeCompleted", "status": "running", "nodeId": "task",
+                  "resultStatus": "completed", "output": {}},
+                 {"listener": "audit", "callback": "edgeFollowed", "status": "running", "edgeId": "t1"},
+                 {"listener": "audit", "callback": "nodeEntered", "status": "running", "nodeId": "expired"},
+                 {"listener": "audit", "callback": "workflowCompleted", "status": "completed"}]),
+             has("late", "/error", {"category": "invalid-call"}), absent("late", "/state")),
+        description="A timeout completes the parked task with an empty result and follows only the timeout edge; an answer arriving afterwards is rejected.",
+        host={"listeners": AUDIT},
+        provenance=[src(HT, "timeoutFollowsTimeoutEdge")]))
+    cs.append(case(
+        "events.human-timeout.timeout-after-completion-is-a-no-op",
+        EV + ["runtime-host-v1"],
+        [cmd_start(task_timeout_wf(), {}), cmd_complete("complete", "task", output=approved), cmd_task_timeout("timeout")],
+        flat(status("timeout", "completed"), eq("timeout", "/state/currentNodeId", "done"),
+             visits("timeout", ["start", "task", "done"]), eq("timeout", "/callbacks", [])),
+        host={"listeners": AUDIT},
+        provenance=[src(HT, "timeoutOnNodeThatIsNotAParkedHumanTaskReturnsTheSameInstance")]))
+    cs.append(case(
+        "events.human-timeout.ineligible-node-or-call-is-a-no-op",
+        EV + ["runtime-host-v1"],
+        [cmd_start(task_timeout_wf(), {}), cmd_task_timeout("done", "done"), cmd_task_timeout("missing", "missing"),
+         {"id": "eventCall", "op": "timeout", "kind": "receive-event", "nodeId": "task"},
+         {"id": "cancel", "op": "cancel"}, cmd_task_timeout("cancelled")],
+        flat(*[flat(status(cid, "waiting"), branches(cid, [("root", "task")]), visits(cid, ["start", "task"]),
+                    eq(cid, "/callbacks", [])) for cid in ("done", "missing", "eventCall")],
+             status("cancelled", "cancelled"), visits("cancelled", ["start", "task"]), eq("cancelled", "/callbacks", [])),
+        description="Unknown, unparked and cancelled nodes are ignored, and the receive-event call never times out a human task.",
+        host={"listeners": AUDIT},
+        provenance=[src(HT, "timeoutOnNodeThatIsNotAParkedHumanTaskReturnsTheSameInstance")]))
+    cs.append(case(
+        "events.human-timeout.parked-receive-event-is-a-no-op",
+        EV, [cmd_start(timeout_wf(), {}), cmd_task_timeout("timeout", "recv")],
+        flat(status("timeout", "waiting"), branches("timeout", [("root", "recv")]), visits("timeout", ["start", "recv"])),
+        provenance=[src(HT, "humanTaskTimeoutOnReceiveEventReturnsTheSameInstance")]))
+    cs.append(case(
+        "events.human-timeout.parked-task-without-timeout-edge-is-an-invalid-call",
+        EV, [cmd_start(untimed, {}), cmd_task_timeout("timeout")],
+        [has("timeout", "/error", {"category": "invalid-call"}), absent("timeout", "/state")],
+        provenance=[src(HT, "timeoutOnParkedTaskWithoutTimeoutEdgeThrows")]))
+    par = wf([start(), task(timeout="PT5M"), wait("delay"), wait("onTime"), wait("late"), wait("merge"),
+              wait("join"), end()],
+             [edge("f1", "start", "task"), edge("f2", "start", "delay"), edge("r1", "task", "onTime"),
+              edge("rt", "task", "late", timeout=True), edge("o1", "onTime", "merge"), edge("l1", "late", "merge"),
+              edge("m1", "merge", "join"), edge("d1", "delay", "join"), edge("j1", "join", "end")])
+    cs.append(case(
+        "events.human-timeout.parallel-branch-timeout-leaves-sibling-parked",
+        EV + ["parallel-v1"],
+        [cmd_start(par, {}), cmd_info("info", "human-task"), cmd_task_timeout("timeout"),
+         cmd_info("taskInfo", "human-task", "task"), cmd_task_timeout("stale"),
+         cmd_complete("late", "late"), cmd_complete("merge", "merge"), cmd_complete("delay", "delay"),
+         cmd_complete("join", "join")],
+        flat(status("start", "waiting"), branches("start", [("root.0", "task"), ("root.1", "delay")]),
+             eq("info", "/info/timeout", "PT5M"),
+             status("timeout", "waiting"), branches("timeout", [("root.1", "delay"), ("root.0", "late")]),
+             eq("taskInfo", "/info", None),
+             status("stale", "waiting"), branches("stale", [("root.1", "delay"), ("root.0", "late")]),
+             eq("merge", "/state/joinArrivals", {"join": ["m1"]}), eq("delay", "/state/currentNodeId", "join"),
+             status("join", "completed"), noelem("join", "/state/history", {"nodeId": "onTime"})),
+        provenance=[src(HT, "timeoutInsideParallelBranchLeavesSiblingParked")]))
+    loop = wf([start(), task(timeout="PT10M"), task("remind"), end("done")],
+              [edge("e1", "start", "task"), edge("e2", "task", "done"), edge("t1", "task", "remind", timeout=True),
+               edge("e3", "remind", "task")])
+    cs.append(case(
+        "events.human-timeout.re-entered-task-can-time-out-again",
+        EV, [cmd_start(loop, {}), cmd_task_timeout("first"), cmd_task_timeout("stale"),
+             cmd_complete("reminded", "remind"), cmd_task_timeout("second")],
+        flat(eq("first", "/state/currentNodeId", "remind"), eq("stale", "/state/currentNodeId", "remind"),
+             length("stale", "/state/history", 3), eq("reminded", "/state/currentNodeId", "task"),
+             visits("second", ["start", "task", "remind", "task", "remind"])),
+        description="Only the open activation can time out; a stale timer between activations is ignored."))
+    # ---------------------------------------------------------------- validation / topology / wire
+    cs.append(case(
+        "events.human-timeout.valid-configuration-has-no-timeout-problems",
+        ["validation-v1"], [{"id": "validate", "op": "validate", "workflow": task_timeout_wf()}],
+        [eq("validate", "/problems", [START_WARNING])],
+        provenance=[src(HT, "invalidAndNonPositiveTimeoutsAreRejected")]))
+    for bad in ["PT0S", "P0D", "-PT1M", "P1M", "soon"]:
+        cs.append(case(
+            f"events.human-timeout.invalid-duration-{bad.lower().replace('-', 'negative-')}",
+            ["validation-v1"], [{"id": "validate", "op": "validate", "workflow": task_timeout_wf(bad)}],
+            [eq("validate", "/problems", [problem("INVALID_HUMAN_TASK_TIMEOUT", "task"), START_WARNING])],
+            provenance=[src(HT, "invalidAndNonPositiveTimeoutsAreRejected")]))
+    normal, late = edge("e2", "task", "done"), edge("t1", "task", "a", timeout=True)
+    enter = edge("e1", "start", "task")
+    cs.append(case(
+        "events.human-timeout.non-string-timeout-is-a-shape-error",
+        ["validation-v1"], [{"id": "validate", "op": "validate",
+                             "workflow": wf([start(), task(timeout=5), end("done")], [enter, normal])}],
+        [elem("validate", "/problems", problem("INVALID_HUMAN_TASK_TIMEOUT", "task"))],
+        provenance=[src(HT, "nonStringTimeoutIsAShapeError")]))
+    timed = task(timeout="PT1H")
+    for name, workflow, expected in [
+            ("missing-timeout-edge", wf([start(), timed, end("done")], [enter, normal]),
+             problem("MISSING_TIMEOUT_EDGE", "task")),
+            ("multiple-timeout-edges", wf([start(), timed, end("done"), end("a"), end("b")],
+                                          [enter, normal, late, edge("t2", "task", "b", timeout=True)]),
+             problem("MULTIPLE_TIMEOUT_EDGES", "task")),
+            ("missing-normal-edge", wf([start(), timed, end("a")], [enter, late]), problem("MISSING_EVENT_EDGE", "task")),
+            ("timeout-edge-without-timeout", wf([start(), task(), end("done"), end("a")], [enter, normal, late]),
+             problem("INVALID_TIMEOUT_EDGE", None, edgeId="t1"))]:
+        cs.append(case(
+            f"events.human-timeout.validation-{name}",
+            ["validation-v1"], [{"id": "validate", "op": "validate", "workflow": workflow}],
+            [eq("validate", "/problems", [expected, START_WARNING])],
+            provenance=[src(HT, "timeoutEdgeRulesApplyToHumanTasks")]))
+    cs.append(case(
+        "events.human-timeout.human-task-with-timeout-is-not-a-fork",
+        ["parallel-v1"], [{"id": "topology", "op": "topology", "workflow": task_timeout_wf()}],
+        [eq("topology", "/topology", {"forks": [], "joins": [], "joinArrivals": {}, "problems": []})],
+        provenance=[src(HT, "humanTaskWithTimeoutIsNotTreatedAsFork")]))
+    cs.append(case(
+        "events.human-timeout.timeout-round-trips",
+        ["definition-v1"], [{"id": "roundTrip", "op": "definitionRoundTrip", "workflow": task_timeout_wf()}],
+        [eq("roundTrip", "/document/edges/2/isTimeout", True), eq("roundTrip", "/document/nodes/1/config/timeout", "PT1H")]))
     return cs

@@ -172,7 +172,8 @@ A panel on the right side shows configuration fields for the selected node or ed
 - Title (an EL expression for the task inbox subject; blank uses the node name), Description, Assignees
   (each a plain name, stored as a quoted EL literal, or an expression; the host can offer
   [suggestions](#assignee-suggestions)), Inputs
-  (label/expression pairs), and Outputs (human task nodes). Each output is a
+  (label/expression pairs), Outputs, and Timeout (human task nodes; connect the node's bottom *timeout* port
+  to the path taken when nobody answers in time). Each output is a
   form field the assignee fills in to complete the task and supports rich authoring metadata: name,
   type dropdown, required checkbox, label, help/description text, a widget (`text` / `textarea` /
   `select`), a default value, and — for the `select` widget — an editable list of label/value

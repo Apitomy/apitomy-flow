@@ -296,6 +296,17 @@
             ]
         },
         {
+            "id": "validation.config.19-human-task-invalid-human-task-timeout",
+            "requires": ["validation-v1"],
+            "provenance": ["conformance/config-invalid-v1.json#18"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "bad", "name": "Bad", "version": 1, "nodes": [{"id": "bad", "type": "human-task", "name": "Bad", "config": {"timeout": 42}}], "edges": []}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "containsElement", "value": {"code": "INVALID_HUMAN_TASK_TIMEOUT", "severity": "error", "nodeId": "bad", "edgeId": null, "field": null}}
+            ]
+        },
+        {
             "id": "validation.rules.no-start-node",
             "requires": ["validation-v1"],
             "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.noStartNode", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > structural rules > NO_START_NODE when no start"],

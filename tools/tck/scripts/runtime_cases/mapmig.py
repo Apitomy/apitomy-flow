@@ -51,6 +51,8 @@ NATIVE = {
         "NodeExecutorProvider.fromList registration validation is a Java SPI construction concern.",
     sid("WorkflowEngineStructuredErrorTest", "duplicateExecutorsAreRejectedInsteadOfOverwriting"):
         "NodeExecutorProvider.fromList duplicate detection is a Java SPI construction concern.",
+    sid("HumanTaskTimeoutTest", "constructorsWithoutTimeoutDefaultItToNull"):
+        "Exercises Java HumanTaskInfo convenience constructors, not engine behavior.",
     sid("WorkflowEngineHumanTaskTitleTest", "legacyConstructorUsesNodeNameAsTitle"):
         "Exercises a Java HumanTaskInfo convenience constructor, not engine behavior.",
     sid("WorkflowEngineHumanTaskBodyTest", "legacyConstructorsUseDescriptionAsBody"):

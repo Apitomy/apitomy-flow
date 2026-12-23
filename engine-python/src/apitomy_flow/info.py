@@ -112,7 +112,7 @@ class ActionInfo:
 
 @dataclass(frozen=True, slots=True)
 class HumanTaskInfo:
-    """A parked human task: inputs, effective output metadata, and resolved title/body/assignees.
+    """A parked human task: inputs, effective output metadata, resolved title/body/assignees, and timeout.
 
     Empty ``assignees`` means the host default; the engine does not interpret the values.
     """
@@ -125,6 +125,7 @@ class HumanTaskInfo:
     title: str | None
     body: str | None
     assignees: tuple[str, ...] = ()
+    timeout: Duration | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Observation shape."""
@@ -137,6 +138,7 @@ class HumanTaskInfo:
             "title": self.title,
             "body": self.body,
             "assignees": list(self.assignees),
+            "timeout": _duration_text(self.timeout),
         }
 
 
@@ -316,6 +318,7 @@ def human_task_info(
         task_title(node, config, context),
         task_body(node, config, context),
         task_assignees(node, config, context),
+        positive_duration(config.timeout(), "human-task"),
     )
 
 
@@ -354,14 +357,14 @@ def wait_info(node: WorkflowNode, config: WaitConfig) -> WaitInfo:
     return WaitInfo(node.id, node.name, duration)
 
 
-def positive_duration(text: str | None) -> Duration | None:
-    """Parse a receive-event timeout; absent, invalid, zero, or negative durations yield ``None``."""
+def positive_duration(text: str | None, kindName: str = "receive-event") -> Duration | None:
+    """Parse a node timeout; absent, invalid, zero, or negative durations yield ``None``."""
     if text is None:
         return None
     try:
         duration = Duration.parse(text)
     except Exception as error:
-        log.warning("Invalid receive-event timeout '%s': %s", text, error)
+        log.warning("Invalid %s timeout '%s': %s", kindName, text, error)
         return None
     return None if duration.is_zero() or duration.is_negative() else duration
 

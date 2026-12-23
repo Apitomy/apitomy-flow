@@ -166,6 +166,7 @@ def test_model_missing_kind_and_id_stop_before_traversal() -> None:
         ("human-task", {"body": 42}, "INVALID_TASK_BODY"),
         ("human-task", {"assignees": "alice"}, "INVALID_TASK_ASSIGNEES"),
         ("human-task", {"assignees": ["'alice'", 42]}, "INVALID_TASK_ASSIGNEES"),
+        ("human-task", {"timeout": 60}, "INVALID_HUMAN_TASK_TIMEOUT"),
         ("human-task", {"outputs": [{"name": "x", "options": {}}]}, "INVALID_OUTPUT_DEFINITION"),
         ("human-task", {"outputs": [{"name": "x", "options": [None]}]}, "MALFORMED_OUTPUT_OPTION"),
         ("receive-event", {"match": {}}, "INVALID_MATCH_TYPE"),
@@ -481,6 +482,31 @@ def test_receive_event_timeout_rules(timeout: str, timeoutEdges: int, normal: bo
     wf = workflow(
         [start(), node("r", "receive-event", {"eventType": "e", "timeout": timeout}), action("late"), end()], edges
     )
+    unrelated = {"DUPLICATE_EDGE", "NO_INCOMING_EDGES", "UNREACHABLE_NODE"}
+    assert [c for c in codes(validate_workflow(wf)) if c not in unrelated] == expected
+
+
+@pytest.mark.parametrize(
+    ("timeout", "timeoutEdges", "normal", "expected"),
+    [
+        ("PT1M", 1, True, []),
+        ("PT0S", 1, True, ["INVALID_HUMAN_TASK_TIMEOUT"]),
+        ("-PT1M", 1, True, ["INVALID_HUMAN_TASK_TIMEOUT"]),
+        ("P1M", 1, True, ["INVALID_HUMAN_TASK_TIMEOUT"]),
+        ("soon", 1, True, ["INVALID_HUMAN_TASK_TIMEOUT"]),
+        ("PT1M", 0, True, ["MISSING_TIMEOUT_EDGE"]),
+        ("PT1M", 2, True, ["MULTIPLE_TIMEOUT_EDGES"]),
+        ("PT1M", 1, False, ["MISSING_EVENT_EDGE"]),
+    ],
+)
+def test_human_task_timeout_rules(timeout: str, timeoutEdges: int, normal: bool, expected: list[str]) -> None:
+    edges = [edge("s", "start", "r")]
+    if normal:
+        edges.append(edge("ok", "r", "end"))
+    edges += [edge(f"t{i}", "r", "late", isTimeout=True) for i in range(timeoutEdges)]
+    edges.append(edge("le", "late", "end"))
+    task = node("r", "human-task", {"description": "d", "outputs": [], "timeout": timeout})
+    wf = workflow([start(), task, action("late"), end()], edges)
     unrelated = {"DUPLICATE_EDGE", "NO_INCOMING_EDGES", "UNREACHABLE_NODE"}
     assert [c for c in codes(validate_workflow(wf)) if c not in unrelated] == expected
 

@@ -339,7 +339,8 @@ public class WorkflowValidator {
                         "Receive-event node eventType must be a non-blank string", node.id()));
                 }
                 validateEventOutputMappings(config.outputs(), node.id(), problems);
-                validateReceiveEventTimeout(workflow, node, config, problems);
+                validateTimeout(workflow, node, config.timeout(), "INVALID_RECEIVE_EVENT_TIMEOUT", "Receive-event",
+                    problems);
                 String lookback = config.lookback();
                 if (lookback != null) {
                     try {
@@ -353,17 +354,15 @@ public class WorkflowValidator {
                 validateCorrelationKey(config.correlationKey(), node.id(), problems);
             });
 
-        // Timeout edges may only leave receive-event nodes that configure a timeout
+        // Timeout edges may only leave receive-event or human-task nodes that configure a timeout
         for (WorkflowEdge edge : workflow.edges()) {
             if (!edge.isTimeout()) {
                 continue;
             }
             WorkflowNode source = workflow.findNodeById(edge.source()).orElse(null);
-            boolean validSource = source != null && source.type() == NodeType.RECEIVE_EVENT
-                && ((NodeConfig.ReceiveEvent) source.typedConfig()).timeout() != null;
-            if (!validSource) {
+            if (source == null || configuredTimeout(source) == null) {
                 problems.add(ValidationProblem.edgeError("INVALID_TIMEOUT_EDGE",
-                    "Timeout edges may only leave a receive-event node with a timeout configured", edge.id()));
+                    "Timeout edges may only leave a receive-event or human-task node with a timeout configured", edge.id()));
             }
             if (edge.isDefault() || (edge.condition() != null && !edge.condition().isBlank())) {
                 problems.add(ValidationProblem.edgeWarning("TIMEOUT_EDGE_WITH_CONDITION",
@@ -432,6 +431,8 @@ public class WorkflowValidator {
                     validateOutputNames(config.outputs(), node.id(), problems);
                     validateHumanTaskOutputMetadata(config.outputs(), node.id(), problems);
                 }
+                validateTimeout(workflow, node, config.timeout(), "INVALID_HUMAN_TASK_TIMEOUT", "Human-task",
+                    problems);
             });
 
         // Wait node duration validation
@@ -478,13 +479,21 @@ public class WorkflowValidator {
         detectAutomatedCycles(workflow, problems);
     }
 
+    /** Returns the authored timeout of a node kind that supports one, or null. */
+    private static String configuredTimeout(WorkflowNode node) {
+        return switch (node.type()) {
+            case RECEIVE_EVENT -> ((NodeConfig.ReceiveEvent) node.typedConfig()).timeout();
+            case HUMAN_TASK -> ((NodeConfig.HumanTask) node.typedConfig()).timeout();
+            default -> null;
+        };
+    }
+
     /**
-     * Validates a receive-event timeout: the duration must be a positive ISO-8601 duration and the node
-     * must have exactly one timeout edge plus at least one normal (event) outgoing edge.
+     * Validates a receive-event or human-task timeout: the duration must be a positive ISO-8601 duration and
+     * the node must have exactly one timeout edge plus at least one normal outgoing edge.
      */
-    private void validateReceiveEventTimeout(Workflow workflow, WorkflowNode node,
-                                             NodeConfig.ReceiveEvent config, List<ValidationProblem> problems) {
-        String timeout = config.timeout();
+    private void validateTimeout(Workflow workflow, WorkflowNode node, String timeout, String invalidCode,
+                                 String kindName, List<ValidationProblem> problems) {
         if (timeout == null) {
             return;
         }
@@ -496,21 +505,21 @@ public class WorkflowValidator {
             valid = false;
         }
         if (!valid) {
-            problems.add(ValidationProblem.error("INVALID_RECEIVE_EVENT_TIMEOUT",
-                "Receive-event timeout must be a positive ISO 8601 duration: " + timeout, node.id()));
+            problems.add(ValidationProblem.error(invalidCode,
+                kindName + " timeout must be a positive ISO 8601 duration: " + timeout, node.id()));
         }
         List<WorkflowEdge> outgoing = workflow.getOutgoingEdges(node.id());
         long timeoutEdges = outgoing.stream().filter(WorkflowEdge::isTimeout).count();
         if (timeoutEdges == 0) {
             problems.add(ValidationProblem.error("MISSING_TIMEOUT_EDGE",
-                "Receive-event node with a timeout must have a timeout edge", node.id()));
+                kindName + " node with a timeout must have a timeout edge", node.id()));
         } else if (timeoutEdges > 1) {
             problems.add(ValidationProblem.error("MULTIPLE_TIMEOUT_EDGES",
-                "Receive-event node must have exactly one timeout edge", node.id()));
+                kindName + " node must have exactly one timeout edge", node.id()));
         }
         if (timeoutEdges > 0 && timeoutEdges == outgoing.size()) {
             problems.add(ValidationProblem.error("MISSING_EVENT_EDGE",
-                "Receive-event node with a timeout must also have a normal outgoing edge", node.id()));
+                kindName + " node with a timeout must also have a normal outgoing edge", node.id()));
         }
     }
 

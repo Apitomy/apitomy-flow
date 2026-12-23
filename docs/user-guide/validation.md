@@ -193,11 +193,13 @@ Some codes in later tables can therefore be errors for malformed types and warni
 | `MISSING_CORRELATION_KEY_EXPRESSION` | ERROR | `subscriptionKey` or `eventKey` missing/blank when `correlationKey` is present |
 | `INVALID_CORRELATION_KEY_EXPRESSION` | ERROR | Key expression is not valid EL |
 
-### Receive-event timeouts
+### Receive-event and human-task timeouts
 
-`INVALID_RECEIVE_EVENT_TIMEOUT`, `MISSING_TIMEOUT_EDGE`, `MULTIPLE_TIMEOUT_EDGES`, `MISSING_EVENT_EDGE` and
-`INVALID_TIMEOUT_EDGE` are errors; `TIMEOUT_EDGE_WITH_CONDITION` is a warning. Browser import also reports
-`INVALID_EDGE_TIMEOUT` when `isTimeout` is not a boolean. See [Timeouts](event-correlation.md#timeouts).
+`INVALID_RECEIVE_EVENT_TIMEOUT`, `INVALID_HUMAN_TASK_TIMEOUT`, `MISSING_TIMEOUT_EDGE`, `MULTIPLE_TIMEOUT_EDGES`,
+`MISSING_EVENT_EDGE` (no normal edge beside the timeout edge, for either node type) and `INVALID_TIMEOUT_EDGE`
+are errors; `TIMEOUT_EDGE_WITH_CONDITION` is a warning. Browser import also reports `INVALID_EDGE_TIMEOUT` when
+`isTimeout` is not a boolean. See [receive-event timeouts](event-correlation.md#timeouts) and
+[human task timeouts](engine-usage.md#human-task-timeouts).
 
 ### Parallel Structure (ERROR)
 

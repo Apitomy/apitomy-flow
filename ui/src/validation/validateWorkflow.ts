@@ -97,7 +97,7 @@ function validateStructure(workflow: Workflow, problems: ValidationProblem[]) {
     }
   }
 
-  // Duplicate edges (same source and target). Timeout edges are excluded: a receive-event node's timeout
+  // Duplicate edges (same source and target). Timeout edges are excluded: a node's timeout
   // edge commonly targets the same node as its normal edge (e.g. "do the work whether or not the event
   // arrives"). Multiple timeout edges are reported separately as MULTIPLE_TIMEOUT_EDGES.
   const edgePairs = new Set<string>();
@@ -313,15 +313,15 @@ function validateSemantics(workflow: Workflow, problems: ValidationProblem[]) {
       validateCorrelationExpression(correlationKey.subscriptionKey, 'subscriptionKey', node.id, problems);
       validateCorrelationExpression(correlationKey.eventKey, 'eventKey', node.id, problems);
     }
-    validateReceiveEventTimeout(workflow, node.id, node.config.timeout, problems);
+    validateTimeout(workflow, node.id, node.config.timeout, 'INVALID_RECEIVE_EVENT_TIMEOUT', 'Receive-event', problems);
   }
 
-  // Timeout edges may only leave receive-event nodes that configure a timeout
+  // Timeout edges may only leave receive-event or human-task nodes that configure a timeout
   for (const edge of workflow.edges.filter(e => e.isTimeout)) {
     const source = workflow.nodes.find(n => n.id === edge.source);
-    if (!source || source.type !== 'receive-event' || source.config.timeout == null) {
+    if (!source || (source.type !== 'receive-event' && source.type !== 'human-task') || source.config.timeout == null) {
       problems.push(problem('error', 'INVALID_TIMEOUT_EDGE',
-        'Timeout edges may only leave a receive-event node with a timeout configured', undefined, edge.id));
+        'Timeout edges may only leave a receive-event or human-task node with a timeout configured', undefined, edge.id));
     }
     if (edge.isDefault || (edge.condition && edge.condition.trim() !== '')) {
       problems.push(problem('warning', 'TIMEOUT_EDGE_WITH_CONDITION',
@@ -397,6 +397,7 @@ function validateSemantics(workflow: Workflow, problems: ValidationProblem[]) {
       validateOutputNames(outputsVal, node.id, problems);
       validateHumanTaskOutputMetadata(outputsVal, node.id, problems);
     }
+    validateTimeout(workflow, node.id, node.config.timeout, 'INVALID_HUMAN_TASK_TIMEOUT', 'Human-task', problems);
   }
 
   // Wait node duration validation
@@ -599,28 +600,28 @@ function stableStringify(value: unknown): string {
 }
 
 /**
- * Validates a receive-event timeout (mirrors the Java validator): it must be a positive ISO-8601 duration,
+ * Validates a receive-event or human-task timeout (mirrors the Java validator): it must be a positive ISO-8601 duration,
  * and the node needs exactly one timeout edge plus at least one normal outgoing edge.
  */
-function validateReceiveEventTimeout(workflow: Workflow, nodeId: string, timeout: string | null | undefined,
-                                     problems: ValidationProblem[]) {
+function validateTimeout(workflow: Workflow, nodeId: string, timeout: string | null | undefined,
+                         invalidCode: string, kindName: string, problems: ValidationProblem[]) {
   if (timeout === undefined || timeout === null) return;
   if (!isValidIsoDuration(timeout) || !/[1-9]/.test(timeout)) {
-    problems.push(problem('error', 'INVALID_RECEIVE_EVENT_TIMEOUT',
-      `Receive-event timeout must be a positive ISO 8601 duration: ${timeout}`, nodeId));
+    problems.push(problem('error', invalidCode,
+      `${kindName} timeout must be a positive ISO 8601 duration: ${timeout}`, nodeId));
   }
   const outgoing = workflow.edges.filter(e => e.source === nodeId);
   const timeoutEdges = outgoing.filter(e => e.isTimeout).length;
   if (timeoutEdges === 0) {
     problems.push(problem('error', 'MISSING_TIMEOUT_EDGE',
-      'Receive-event node with a timeout must have a timeout edge', nodeId));
+      `${kindName} node with a timeout must have a timeout edge`, nodeId));
   } else if (timeoutEdges > 1) {
     problems.push(problem('error', 'MULTIPLE_TIMEOUT_EDGES',
-      'Receive-event node must have exactly one timeout edge', nodeId));
+      `${kindName} node must have exactly one timeout edge`, nodeId));
   }
   if (timeoutEdges > 0 && timeoutEdges === outgoing.length) {
     problems.push(problem('error', 'MISSING_EVENT_EDGE',
-      'Receive-event node with a timeout must also have a normal outgoing edge', nodeId));
+      `${kindName} node with a timeout must also have a normal outgoing edge`, nodeId));
   }
 }
 

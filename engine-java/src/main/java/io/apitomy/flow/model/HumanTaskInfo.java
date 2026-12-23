@@ -1,10 +1,12 @@
 package io.apitomy.flow.model;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Describes a parked human task so a host can present it, e.g. as an item in a task inbox.
+ * Describes a parked human task so a host can present it, e.g. as an item in a task inbox, and
+ * schedule its timeout.
  *
  * @param nodeId      the human-task node id
  * @param nodeName    the human-task node name
@@ -22,6 +24,8 @@ import java.util.Map;
  *                    the instance context, in authored order, without the entries that failed or yielded no
  *                    scalar value; empty (never {@code null}) means the host default. The engine does not
  *                    interpret the values — hosts map them to their own users or groups
+ * @param timeout     the configured timeout the host should schedule, or {@code null} when the node waits
+ *                    indefinitely (or the configured duration is invalid)
  */
 public record HumanTaskInfo(
     String nodeId,
@@ -31,7 +35,8 @@ public record HumanTaskInfo(
     List<OutputDefinition> outputs,
     String title,
     String body,
-    List<String> assignees
+    List<String> assignees,
+    Duration timeout
 ) {
     /** Owns the assignees; {@code null} becomes an empty list. */
     public HumanTaskInfo {
@@ -39,7 +44,8 @@ public record HumanTaskInfo(
     }
 
     /**
-     * Back-compat constructor for callers that predate assignees; there are none.
+     * Back-compat constructor for callers that predate assignees and timeouts; there are no assignees and
+     * the timeout is {@code null}.
      *
      * @param nodeId      the human-task node id
      * @param nodeName    the human-task node name
@@ -47,11 +53,11 @@ public record HumanTaskInfo(
      * @param inputs      the resolved input values
      * @param outputs     the form fields
      * @param title       the task title
-     * @param body        the task body
+     * @param body        the task body, or {@code null}
      */
     public HumanTaskInfo(String nodeId, String nodeName, String description, Map<String, Object> inputs,
                          List<OutputDefinition> outputs, String title, String body) {
-        this(nodeId, nodeName, description, inputs, outputs, title, body, List.of());
+        this(nodeId, nodeName, description, inputs, outputs, title, body, List.of(), null);
     }
 
     /**

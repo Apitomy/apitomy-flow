@@ -3,7 +3,7 @@
 A fork is a node with at least two non-timeout outgoing edges that are all unconditional and non-default.
 Each fork is paired with its synchronizing join, and closed-region rules are checked: every branch owns
 exactly one distinct join arrival edge, no outside edge enters the region or its join, branches cannot
-re-enter their fork before joining, and no branch reaches an end node first. Receive-event timeout edges
+re-enter their fork before joining, and no branch reaches an end node first. Timeout edges
 are never fork branches. Pure and side-effect free; shared by validation and (later) the engine.
 """
 

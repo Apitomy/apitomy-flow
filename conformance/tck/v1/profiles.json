@@ -36,7 +36,7 @@
             "description": "Recovery handler decisions and structured runtime errors."
         },
         "runtime-events-v1": {
-            "description": "Event matching, correlation keys, lookback metadata and receive-event timeouts."
+            "description": "Event matching, correlation keys, lookback metadata and receive-event and human-task timeouts."
         },
         "runtime-wire-v1": {
             "description": "WorkflowInstance wire serialization and resume."

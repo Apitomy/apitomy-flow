@@ -221,6 +221,10 @@ class HumanTaskConfig(_View):
             result.append(value)
         return result
 
+    def timeout(self) -> str | None:
+        """Raw timeout duration text."""
+        return _text(self.wire, "timeout")
+
     def inputs(self) -> OwnedMap:
         """Input expression map."""
         return _object(self.wire.get("inputs"))

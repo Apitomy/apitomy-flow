@@ -102,7 +102,7 @@ class WorkflowEngineHumanTaskAssigneesTest {
     @Test
     void recordsOwnTheirAssignees() {
         List<String> supplied = new ArrayList<>(List.of("a"));
-        HumanTaskInfo info = new HumanTaskInfo("id", "Name", "d", Map.of(), List.of(), "T", "B", supplied);
+        HumanTaskInfo info = new HumanTaskInfo("id", "Name", "d", Map.of(), List.of(), "T", "B", supplied, null);
         HistoryEntry entry = new HistoryEntry("n", "N", null, null, null, null, null, "root", null, "T", "B", supplied);
         supplied.add("b");
         assertEquals(List.of("a"), info.assignees());

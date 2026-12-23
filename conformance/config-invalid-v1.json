@@ -16,5 +16,6 @@
     { "type": "action", "config": { "outputs": [{ "name": "result", "description": { "bad": true } }] }, "code": "INVALID_OUTPUT_DEFINITION" },
     { "type": "action", "config": { "outputs": [{ "name": "result", "widget": [] }] }, "code": "INVALID_OUTPUT_DEFINITION" },
     { "type": "action", "config": { "outputs": [{ "name": "result", "options": [null] }] }, "code": "MALFORMED_OUTPUT_OPTION" },
-    { "type": "action", "config": { "outputs": [{ "name": "result", "options": [{ "label": 42 }] }] }, "code": "MALFORMED_OUTPUT_OPTION" }
+    { "type": "action", "config": { "outputs": [{ "name": "result", "options": [{ "label": 42 }] }] }, "code": "MALFORMED_OUTPUT_OPTION" },
+    { "type": "human-task", "config": { "timeout": 42 }, "code": "INVALID_HUMAN_TASK_TIMEOUT" }
 ]
