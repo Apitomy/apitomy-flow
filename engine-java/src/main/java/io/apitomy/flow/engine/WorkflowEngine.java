@@ -339,9 +339,6 @@ public class WorkflowEngine {
         for (String expression : config.assignees()) {
             try {
                 Object value = conditionEvaluator.resolve(expression, context);
-                if (value instanceof JsonNode tree) {
-                    value = JsonNodeELResolver.unwrap(tree); // else text renders quoted and JSON null as "null"
-                }
                 if (value == null || value instanceof Map || value instanceof Collection || value.getClass().isArray()
                         || (value instanceof JsonNode tree && tree.isContainer())) {
                     log.warn("Assignee expression for human task {} yielded no scalar value; dropping it: {}",
@@ -780,7 +777,7 @@ public class WorkflowEngine {
         if (expectedType == null) {
             return false;
         }
-        Object actualType = event.get("type");
+        Object actualType = JsonNodeELResolver.unwrap(event.get("type"));
         if (!expectedType.equals(actualType)) {
             return false;
         }
