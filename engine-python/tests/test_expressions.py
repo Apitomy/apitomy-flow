@@ -1,6 +1,7 @@
 """Browser-compatible expression semantics (ported from ``ui/src/simulation/elEvaluator.test.ts``)."""
 
 import math
+import time
 from typing import Any
 
 import pytest
@@ -191,6 +192,20 @@ def test_numeric_string_coercion(text: str, expected: float) -> None:
 def test_numeric_string_rejection(text: str) -> None:
     with pytest.raises(ExpressionError):
         res(f"{text} + 0")
+
+
+@pytest.mark.parametrize("source", ["context.s + 0", "context.s > 1", "context.items[context.s]"])
+def test_long_non_numeric_string_is_coerced_in_linear_time(source: str) -> None:
+    ctx = {"s": "1" * 20_000 + "x", "items": [1]}
+    started = time.perf_counter()
+    if source.startswith("context.items"):
+        assert res(source, ctx) is None  # an unmatched array index resolves to null
+    else:
+        with pytest.raises(ExpressionError) as caught:
+            res(source, ctx)
+        assert caught.value.category == "evaluation"
+    # Takes about a millisecond when linear; quadratic backtracking takes several seconds.
+    assert time.perf_counter() - started < 1
 
 
 def test_non_breaking_space_is_js_whitespace() -> None:
