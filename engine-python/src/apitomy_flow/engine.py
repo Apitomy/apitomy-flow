@@ -413,7 +413,7 @@ class WorkflowEngine:
         error: WorkflowError,
     ) -> WorkflowInstance:
         driver = self._driver
-        recovery = driver.resolve(workflow, instance, node, result, error)
+        recovery = driver.resolve(workflow, instance, branchId, node, result, error, deque())
         if recovery.awaits_external_delivery(node):
             return instance
         return self._resume_resolution(workflow, instance, branchId, node, recovery)

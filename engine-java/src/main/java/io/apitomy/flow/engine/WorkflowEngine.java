@@ -213,7 +213,8 @@ public class WorkflowEngine {
     private WorkflowInstance handleFailedCompletion(Workflow workflow, WorkflowInstance instance,
                                                     String branchId, WorkflowNode node,
                                                     NodeResult result, WorkflowError error) {
-        Recovery resolution = recoveryPolicy.resolve(workflow, instance, node, result, error);
+        Recovery resolution = recoveryPolicy.resolve(workflow, instance, node, result, error,
+            occupiedNodes(instance, branchId, new ArrayDeque<>()));
         if (resolution.awaitsExternalDelivery(node)) {
             return instance; // External tasks require another delivery, never action-executor dispatch.
         }
@@ -846,6 +847,30 @@ public class WorkflowEngine {
             .toList());
     }
 
+    /**
+     * Returns where every other branch is: active branches, joins holding recorded arrivals, and fork
+     * children that are still queued and therefore not active yet.
+     */
+    private static Set<String> occupiedNodes(WorkflowInstance instance, String branchId, Deque<BranchWork> work) {
+        Set<String> occupied = new LinkedHashSet<>();
+        for (ActiveBranch branch : instance.activeBranches()) {
+            if (!Objects.equals(branch.branchId(), branchId)) {
+                occupied.add(branch.nodeId());
+            }
+        }
+        for (BranchWork item : work) {
+            if (item.kind() == WorkKind.MOVE && !Objects.equals(item.branch().branchId(), branchId)) {
+                occupied.add(item.edge().target());
+            }
+        }
+        instance.joinArrivals().forEach((join, arrivals) -> {
+            if (!arrivals.isEmpty()) {
+                occupied.add(join);
+            }
+        });
+        return occupied;
+    }
+
     /** Queues only completed activations, without duplicating a pending recovery entry for this branch. */
     private void enqueueContinuation(WorkflowInstance instance, String branchId, Deque<BranchWork> work) {
         if (work.stream().anyMatch(item -> item.branch().branchId().equals(branchId))) {
@@ -934,7 +959,8 @@ public class WorkflowEngine {
                     transitions++;
                     lastError = e;
                     instance = applyResolution(workflow, instance, branch.branchId(), node,
-                        recoveryPolicy.resolve(workflow, instance, node, null, e), work);
+                        recoveryPolicy.resolve(workflow, instance, node, null, e,
+                            occupiedNodes(instance, branch.branchId(), work)), work);
                     if (instance.status() != InstanceStatus.RUNNING) return instance;
                     enqueueContinuation(instance, branch.branchId(), work);
                     continue;
@@ -944,7 +970,8 @@ public class WorkflowEngine {
                     lastError = new WorkflowError(WorkflowError.Phase.EDGE_SELECTION, node.id(), null,
                         null, null, "No matching outgoing edge", null);
                     instance = applyResolution(workflow, instance, branch.branchId(), node,
-                        recoveryPolicy.resolve(workflow, instance, node, null, lastError), work);
+                        recoveryPolicy.resolve(workflow, instance, node, null, lastError,
+                            occupiedNodes(instance, branch.branchId(), work)), work);
                     if (instance.status() != InstanceStatus.RUNNING) return instance;
                     enqueueContinuation(instance, branch.branchId(), work);
                     continue;
@@ -1074,7 +1101,8 @@ public class WorkflowEngine {
                 try {
                     values.inputs(node, instance.context());
                 } catch (WorkflowError error) {
-                    Recovery recovery = recoveryPolicy.resolve(workflow, instance, node, null, error);
+                    Recovery recovery = recoveryPolicy.resolve(workflow, instance, node, null, error,
+                        occupiedNodes(instance, branchId, work));
                     if (recovery.action() == ErrorAction.RETRY) {
                         recovery = new Recovery(ErrorResolution.transitionTo(node.id()), error);
                     }
@@ -1193,7 +1221,8 @@ public class WorkflowEngine {
             }
 
             if (error != null) {
-                Recovery resolution = recoveryPolicy.resolve(workflow, instance, actionNode, result, error);
+                Recovery resolution = recoveryPolicy.resolve(workflow, instance, actionNode, result, error,
+                    occupiedNodes(instance, branchId, work));
                 if (resolution.action() == ErrorAction.RETRY) {
                     if (++retries > MAX_RETRIES) {
                         return failWorkflow(instance,

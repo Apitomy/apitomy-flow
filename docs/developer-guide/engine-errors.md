@@ -66,7 +66,7 @@ from non-action external completion retries. See
 | Provider | Return an executor or null for unavailable. Null and thrown Exceptions enter recoverable `EXECUTOR_LOOKUP` failure. |
 | `fromList` registry | Snapshot registrations; reject null list/elements, null/blank action types, and duplicates at the second registration. `actionType()` exceptions propagate at construction. |
 | Executor/result | Result and status must be non-null; null output means no values. Output keys must be non-null strings; values may be null. Invalid results enter recovery before merging. |
-| Error handler | Return a non-null resolution/action. Only TRANSITION accepts a target, which must be nonblank and identify an existing non-START node. Invalid decisions fail without recursively invoking the handler. |
+| Error handler | Return a non-null resolution/action. Only TRANSITION accepts a target, which must be nonblank and identify an existing non-START node. While other branches are unfinished the target must also respect [parallel regions](../user-guide/error-handling.md#transition-targets-in-parallel-regions). Invalid decisions fail without recursively invoking the handler. |
 | Listener registration | Null list means no listeners; otherwise the engine copies registrations in order and rejects null elements. |
 
 `NodeResult` and `ErrorResolution` constructors remain permissive for compatibility; validation happens
@@ -98,4 +98,7 @@ and idempotent work dispatch for durable integration; throwing from a callback d
 2. Fix invalid input expressions previously masked as null, or select a repair transition in the handler.
 3. Allow non-null exceptions alongside completed results rejected by output validation.
 4. Remove duplicate registrations and malformed results/resolutions that previously escaped or were accepted.
-5. Treat failureReason as diagnostic text; retain existing JSON readers and persisted instance shapes.
+5. Check handlers that return TRANSITION from inside a parallel region. Targets that re-enter the unfinished
+   region (fork, join, sibling arm, or a node leading back to them), or that another detached branch can also
+   reach, now fail with phase `ERROR_HANDLER`; previously they could fire a join early or run branches twice.
+6. Treat failureReason as diagnostic text; retain existing JSON readers and persisted instance shapes.

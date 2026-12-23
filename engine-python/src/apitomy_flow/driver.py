@@ -179,12 +179,29 @@ class Driver:
         self,
         workflow: Workflow,
         instance: WorkflowInstance,
+        branchId: str | None,
         node: WorkflowNode,
         result: NodeResult | None,
         error: WorkflowError,
+        work: WorkQueue,
     ) -> Recovery:
-        """Consult the recovery policy."""
-        return self._recovery.resolve(workflow, instance, node, result, error)
+        """Consult the recovery policy for the failing branch; ``work`` holds the call's queued items."""
+        occupied = self._occupied_nodes(instance, branchId, work)
+        return self._recovery.resolve(workflow, instance, node, result, error, occupied)
+
+    @staticmethod
+    def _occupied_nodes(instance: WorkflowInstance, branchId: str | None, work: WorkQueue) -> set[str | None]:
+        """Where every other branch is.
+
+        Covers active branches, joins holding recorded arrivals, and fork children that are still queued and
+        therefore not active yet.
+        """
+        occupied = {b.node_id for b in instance.active_branches if b.branch_id != branchId}
+        occupied.update(
+            item.edge.target for item in work if item.edge is not None and item.branch.branch_id != branchId
+        )
+        occupied.update(join for join, arrivals in instance.join_arrivals.items() if arrivals)
+        return occupied
 
     # ------------------------------------------------------------------ queue seeding
 
@@ -280,7 +297,7 @@ class Driver:
                         instance,
                         branch.branch_id,
                         node,
-                        self.resolve(workflow, instance, node, None, error),
+                        self.resolve(workflow, instance, branch.branch_id, node, None, error, work),
                         work,
                     )
                     if instance.status is not InstanceStatus.RUNNING:
@@ -297,7 +314,7 @@ class Driver:
                         instance,
                         branch.branch_id,
                         node,
-                        self.resolve(workflow, instance, node, None, lastError),
+                        self.resolve(workflow, instance, branch.branch_id, node, None, lastError, work),
                         work,
                     )
                     if instance.status is not InstanceStatus.RUNNING:
@@ -402,7 +419,7 @@ class Driver:
             try:
                 resolve_inputs(node, context)
             except WorkflowError as error:
-                recovery = self.resolve(workflow, instance, node, None, error)
+                recovery = self.resolve(workflow, instance, branchId, node, None, error, work)
                 if recovery.action is ErrorAction.RETRY:
                     recovery = Recovery(ErrorResolution.transition_to(node.id), error)  # type: ignore[arg-type]
                 return self.apply_resolution(workflow, instance, branchId, node, recovery, work)
@@ -473,7 +490,7 @@ class Driver:
                 error = contextual_error(phase, node, failure)
 
             if error is not None:
-                recovery = self.resolve(workflow, instance, node, result, error)
+                recovery = self.resolve(workflow, instance, branchId, node, result, error, work)
                 if recovery.action is ErrorAction.RETRY:
                     retries += 1
                     if retries > MAX_RETRIES:

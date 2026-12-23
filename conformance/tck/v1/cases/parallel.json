@@ -2736,6 +2736,666 @@
             ]
         },
         {
+            "id": "parallel.recovery-target.before-the-fork-after-sibling-arrival-is-rejected",
+            "description": "Restarting the region would reuse the sibling's recorded arrival.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed", "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionCannotReenterUnfinishedRegion"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "prep"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "b", "op": "complete", "result": {"status": "completed"}, "nodeId": "B"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {"J": ["B-J"]}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "A1", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A1"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.before-the-fork-with-parked-sibling-is-rejected",
+            "description": "Restarting the region would reuse the sibling's recorded arrival.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed", "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionCannotReenterUnfinishedRegion"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "prep"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "A1", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A1"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.the-fork-after-sibling-arrival-is-rejected",
+            "description": "Forking again would reuse the sibling's recorded arrival.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed", "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionCannotReenterUnfinishedRegion"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "F"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "b", "op": "complete", "result": {"status": "completed"}, "nodeId": "B"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {"J": ["B-J"]}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "A1", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A1"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.the-fork-with-parked-sibling-is-rejected",
+            "description": "Forking again would reuse the sibling's recorded arrival.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed", "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionCannotReenterUnfinishedRegion"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "F"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "A1", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A1"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.the-join-after-sibling-arrival-is-rejected",
+            "description": "The join must not run without every branch arriving.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed", "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionCannotReenterUnfinishedRegion"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "J"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "b", "op": "complete", "result": {"status": "completed"}, "nodeId": "B"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {"J": ["B-J"]}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "A1", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A1"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.the-join-with-parked-sibling-is-rejected",
+            "description": "The join must not run without every branch arriving.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed", "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionCannotReenterUnfinishedRegion"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "J"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "A1", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A1"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.a-sibling-arm-after-sibling-arrival-is-rejected",
+            "description": "The sibling would run and arrive twice.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed", "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionCannotReenterUnfinishedRegion"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "B"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "b", "op": "complete", "result": {"status": "completed"}, "nodeId": "B"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {"J": ["B-J"]}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "A1", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A1"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.a-sibling-arm-with-parked-sibling-is-rejected",
+            "description": "The sibling would run and arrive twice.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed", "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionCannotReenterUnfinishedRegion"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "B"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "A1", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A1"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.path-looping-back-to-the-fork-is-rejected",
+            "description": "A target after the join is invalid when a loop leads from it back into the unfinished region.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "review"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A", "name": "A", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "review", "name": "review", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A", "source": "F", "target": "A", "priority": 0}, {"id": "A-J", "source": "A", "target": "J", "priority": 0}, {"id": "J-review", "source": "J", "target": "review", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "again", "source": "review", "target": "prep", "priority": 0, "condition": "context.again == true"}, {"id": "done", "source": "review", "target": "end", "priority": 2147483647, "isDefault": true}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "b", "op": "complete", "result": {"status": "completed"}, "nodeId": "B"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {"J": ["B-J"]}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "A", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.queued-sibling-counts-as-unfinished-region",
+            "description": "A fails before its sibling is entered; the sibling is only queued, but the region has already started.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "prep"}]}, "listeners": [{"name": "audit"}], "executors": {"a": {"responses": [{"kind": "result", "status": "failed", "output": {}}]}, "b": {"responses": [{"kind": "result", "status": "completed", "output": {}}], "expectedUnused": 1}, "j": {"responses": [{"kind": "result", "status": "completed", "output": {}}], "expectedUnused": 1}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A", "name": "A", "type": "action", "config": {"actionType": "a"}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "action", "config": {"actionType": "b"}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "action", "config": {"actionType": "j"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-A", "source": "prep", "target": "A", "priority": 0}, {"id": "A-J", "source": "A", "target": "J", "priority": 0}, {"id": "J-end", "source": "J", "target": "end", "priority": 0}, {"id": "prep-B", "source": "prep", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}]}, "context": {}},
+                {"id": "fork", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"}
+            ],
+            "assertions": [
+                {"at": "fork", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "fork", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "fork", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "fork", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "A", "response": "transition"}},
+                {"at": "fork", "path": "/callbacks", "op": "length", "value": 4},
+                {"at": "fork", "path": "/callbacks/3", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "fork", "path": "/callbacks/3/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A"}},
+                {"at": "fork", "path": "/executorCalls", "op": "length", "value": 1}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.routing-failure-before-the-fork-is-rejected",
+            "description": "Routing failures of a branch obey the same rule as node failures.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "prep"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0, "condition": "context.ready == true"}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {"ready": false}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "b", "op": "complete", "result": {"status": "completed"}, "nodeId": "B"},
+                {"id": "a1", "op": "complete", "result": {"status": "completed"}, "nodeId": "A1"},
+                {"id": "failed", "op": "complete", "result": {"status": "completed"}, "nodeId": "A2"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {"J": ["B-J"]}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "edge-selection", "nodeId": "A2", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 2},
+                {"at": "failed", "path": "/callbacks/1", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/1/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A2"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.input-resolution-failure-before-the-fork-is-rejected",
+            "description": "A human task whose inputs cannot be resolved on entry obeys the same rule.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "prep"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {"inputs": {"bad": "context.name.first"}}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {"name": "Ann"}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "b", "op": "complete", "result": {"status": "completed"}, "nodeId": "B"},
+                {"id": "failed", "op": "complete", "result": {"status": "completed"}, "nodeId": "A1"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {"J": ["B-J"]}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "input-resolution", "nodeId": "A2", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 4},
+                {"at": "failed", "path": "/callbacks/3", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/3/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A2"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.output-mapping-failure-before-the-fork-is-rejected",
+            "description": "So does an event whose output mapping fails.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "prep"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "receive-event", "config": {"eventType": "t", "outputs": [{"contextKey": "x", "expression": "event.name.first"}]}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "b", "op": "complete", "result": {"status": "completed"}, "nodeId": "B"},
+                {"id": "failed", "op": "complete", "result": {"status": "completed", "output": {"type": "t", "name": "Ann"}}, "nodeId": "A1"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {"J": ["B-J"]}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "output-mapping", "nodeId": "A1", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "A1"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.own-arm-restart-joins-once",
+            "description": "Going back within the failing branch's own arm keeps the arrival contract.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed", "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionWithinOwnArmOrToRepairIsAccepted"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "A1"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "b", "op": "complete", "result": {"status": "completed"}, "nodeId": "B"},
+                {"id": "a1", "op": "complete", "result": {"status": "completed"}, "nodeId": "A1"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A2"},
+                {"id": "again1", "op": "complete", "result": {"status": "completed"}, "nodeId": "A1"},
+                {"id": "again2", "op": "complete", "result": {"status": "completed"}, "nodeId": "A2"},
+                {"id": "j", "op": "complete", "result": {"status": "completed"}, "nodeId": "J"},
+                {"id": "after", "op": "complete", "result": {"status": "completed"}, "nodeId": "after"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "failed", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "A1"}]},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {"J": ["B-J"]}},
+                {"at": "again1", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "A2"}]},
+                {"at": "again2", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "J#join", "nodeId": "J"}]},
+                {"at": "again2", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "after", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "after", "path": "/state/history", "op": "length", "value": 11},
+                {"at": "after", "path": "/state/history/0/nodeId", "op": "equals", "value": "start"},
+                {"at": "after", "path": "/state/history/1/nodeId", "op": "equals", "value": "prep"},
+                {"at": "after", "path": "/state/history/2/nodeId", "op": "equals", "value": "F"},
+                {"at": "after", "path": "/state/history/3/nodeId", "op": "equals", "value": "A1"},
+                {"at": "after", "path": "/state/history/4/nodeId", "op": "equals", "value": "B"},
+                {"at": "after", "path": "/state/history/5/nodeId", "op": "equals", "value": "A2"},
+                {"at": "after", "path": "/state/history/6/nodeId", "op": "equals", "value": "A1"},
+                {"at": "after", "path": "/state/history/7/nodeId", "op": "equals", "value": "A2"},
+                {"at": "after", "path": "/state/history/8/nodeId", "op": "equals", "value": "J"},
+                {"at": "after", "path": "/state/history/9/nodeId", "op": "equals", "value": "after"},
+                {"at": "after", "path": "/state/history/10/nodeId", "op": "equals", "value": "end"}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.repair-to-end-with-parked-sibling",
+            "description": "A node with no path back into the region is a valid detour; its end completes the instance.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed", "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionWithinOwnArmOrToRepairIsAccepted"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "repair"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"},
+                {"id": "repair", "op": "complete", "result": {"status": "completed"}, "nodeId": "repair"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.1", "nodeId": "B"}, {"branchId": "root.0", "nodeId": "repair"}]},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "repair", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "repair", "path": "/state/currentNodeId", "op": "equals", "value": "error-end"}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.after-the-join-abandons-the-region",
+            "description": "Skipping past the join gives up the region: the join can no longer fire, so later nodes still run once.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "after"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"},
+                {"id": "b", "op": "complete", "result": {"status": "completed"}, "nodeId": "B"},
+                {"id": "after", "op": "complete", "result": {"status": "completed"}, "nodeId": "after"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.1", "nodeId": "B"}, {"branchId": "root.0", "nodeId": "after"}]},
+                {"at": "b", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "after"}]},
+                {"at": "b", "path": "/state/joinArrivals", "op": "equals", "value": {"J": ["B-J"]}},
+                {"at": "b", "path": "/state/history", "op": "noElementMatching", "value": {"nodeId": "J"}},
+                {"at": "after", "path": "/state/status", "op": "equals", "value": "completed"}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.two-detours-stay-apart",
+            "description": "Two branches may leave the region along separate paths.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "repair"}, {"kind": "resolution", "action": "transition", "targetNodeId": "repair2"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "first", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"},
+                {"id": "second", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "B"}
+            ],
+            "assertions": [
+                {"at": "second", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "second", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.0", "nodeId": "repair"}, {"branchId": "root.1", "nodeId": "repair2"}]}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.two-detours-to-the-same-node-are-rejected",
+            "description": "Two branches parked on one node could not be completed separately.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "repair"}, {"kind": "resolution", "action": "transition", "targetNodeId": "repair"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "first", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"},
+                {"id": "second", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "B"}
+            ],
+            "assertions": [
+                {"at": "first", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.1", "nodeId": "B"}, {"branchId": "root.0", "nodeId": "repair"}]},
+                {"at": "second", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "second", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "second", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "second", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "B", "response": "transition"}},
+                {"at": "second", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "second", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "second", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "B"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.detour-cannot-return-to-the-region",
+            "description": "A branch that left an unfinished region cannot re-enter it.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "repair"}, {"kind": "resolution", "action": "transition", "targetNodeId": "prep"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "first", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "A1"},
+                {"id": "second", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "repair"}
+            ],
+            "assertions": [
+                {"at": "second", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "second", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "second", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "second", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "repair", "response": "transition"}},
+                {"at": "second", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "second", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "second", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "repair"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.nested-outer-arm-before-inner-fork-is-rejected",
+            "description": "A failure in an inner arm may not move anywhere else inside the enclosing regions.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "P"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "P", "name": "P", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "FI", "name": "FI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "X", "name": "X", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "Y", "name": "Y", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "JI", "name": "JI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "M", "name": "M", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "C", "name": "C", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-F", "source": "start", "target": "F", "priority": 0}, {"id": "F-P", "source": "F", "target": "P", "priority": 0}, {"id": "P-FI", "source": "P", "target": "FI", "priority": 0}, {"id": "FI-X", "source": "FI", "target": "X", "priority": 0}, {"id": "X-JI", "source": "X", "target": "JI", "priority": 0}, {"id": "JI-M", "source": "JI", "target": "M", "priority": 0}, {"id": "M-J", "source": "M", "target": "J", "priority": 0}, {"id": "J-end", "source": "J", "target": "end", "priority": 0}, {"id": "FI-Y", "source": "FI", "target": "Y", "priority": 0}, {"id": "Y-JI", "source": "Y", "target": "JI", "priority": 0}, {"id": "F-C", "source": "F", "target": "C", "priority": 0}, {"id": "C-J", "source": "C", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "p", "op": "complete", "result": {"status": "completed"}, "nodeId": "P"},
+                {"id": "fi", "op": "complete", "result": {"status": "completed"}, "nodeId": "FI"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "X"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "X", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "X"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.nested-inner-fork-is-rejected",
+            "description": "A failure in an inner arm may not move anywhere else inside the enclosing regions.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "FI"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "P", "name": "P", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "FI", "name": "FI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "X", "name": "X", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "Y", "name": "Y", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "JI", "name": "JI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "M", "name": "M", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "C", "name": "C", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-F", "source": "start", "target": "F", "priority": 0}, {"id": "F-P", "source": "F", "target": "P", "priority": 0}, {"id": "P-FI", "source": "P", "target": "FI", "priority": 0}, {"id": "FI-X", "source": "FI", "target": "X", "priority": 0}, {"id": "X-JI", "source": "X", "target": "JI", "priority": 0}, {"id": "JI-M", "source": "JI", "target": "M", "priority": 0}, {"id": "M-J", "source": "M", "target": "J", "priority": 0}, {"id": "J-end", "source": "J", "target": "end", "priority": 0}, {"id": "FI-Y", "source": "FI", "target": "Y", "priority": 0}, {"id": "Y-JI", "source": "Y", "target": "JI", "priority": 0}, {"id": "F-C", "source": "F", "target": "C", "priority": 0}, {"id": "C-J", "source": "C", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "p", "op": "complete", "result": {"status": "completed"}, "nodeId": "P"},
+                {"id": "fi", "op": "complete", "result": {"status": "completed"}, "nodeId": "FI"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "X"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "X", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "X"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.nested-inner-join-is-rejected",
+            "description": "A failure in an inner arm may not move anywhere else inside the enclosing regions.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "JI"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "P", "name": "P", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "FI", "name": "FI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "X", "name": "X", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "Y", "name": "Y", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "JI", "name": "JI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "M", "name": "M", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "C", "name": "C", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-F", "source": "start", "target": "F", "priority": 0}, {"id": "F-P", "source": "F", "target": "P", "priority": 0}, {"id": "P-FI", "source": "P", "target": "FI", "priority": 0}, {"id": "FI-X", "source": "FI", "target": "X", "priority": 0}, {"id": "X-JI", "source": "X", "target": "JI", "priority": 0}, {"id": "JI-M", "source": "JI", "target": "M", "priority": 0}, {"id": "M-J", "source": "M", "target": "J", "priority": 0}, {"id": "J-end", "source": "J", "target": "end", "priority": 0}, {"id": "FI-Y", "source": "FI", "target": "Y", "priority": 0}, {"id": "Y-JI", "source": "Y", "target": "JI", "priority": 0}, {"id": "F-C", "source": "F", "target": "C", "priority": 0}, {"id": "C-J", "source": "C", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "p", "op": "complete", "result": {"status": "completed"}, "nodeId": "P"},
+                {"id": "fi", "op": "complete", "result": {"status": "completed"}, "nodeId": "FI"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "X"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "X", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "X"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.nested-outer-arm-after-inner-join-is-rejected",
+            "description": "A failure in an inner arm may not move anywhere else inside the enclosing regions.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "M"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "P", "name": "P", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "FI", "name": "FI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "X", "name": "X", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "Y", "name": "Y", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "JI", "name": "JI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "M", "name": "M", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "C", "name": "C", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-F", "source": "start", "target": "F", "priority": 0}, {"id": "F-P", "source": "F", "target": "P", "priority": 0}, {"id": "P-FI", "source": "P", "target": "FI", "priority": 0}, {"id": "FI-X", "source": "FI", "target": "X", "priority": 0}, {"id": "X-JI", "source": "X", "target": "JI", "priority": 0}, {"id": "JI-M", "source": "JI", "target": "M", "priority": 0}, {"id": "M-J", "source": "M", "target": "J", "priority": 0}, {"id": "J-end", "source": "J", "target": "end", "priority": 0}, {"id": "FI-Y", "source": "FI", "target": "Y", "priority": 0}, {"id": "Y-JI", "source": "Y", "target": "JI", "priority": 0}, {"id": "F-C", "source": "F", "target": "C", "priority": 0}, {"id": "C-J", "source": "C", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "p", "op": "complete", "result": {"status": "completed"}, "nodeId": "P"},
+                {"id": "fi", "op": "complete", "result": {"status": "completed"}, "nodeId": "FI"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "X"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "X", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "X"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.nested-outer-sibling-arm-is-rejected",
+            "description": "A failure in an inner arm may not move anywhere else inside the enclosing regions.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "C"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "P", "name": "P", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "FI", "name": "FI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "X", "name": "X", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "Y", "name": "Y", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "JI", "name": "JI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "M", "name": "M", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "C", "name": "C", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-F", "source": "start", "target": "F", "priority": 0}, {"id": "F-P", "source": "F", "target": "P", "priority": 0}, {"id": "P-FI", "source": "P", "target": "FI", "priority": 0}, {"id": "FI-X", "source": "FI", "target": "X", "priority": 0}, {"id": "X-JI", "source": "X", "target": "JI", "priority": 0}, {"id": "JI-M", "source": "JI", "target": "M", "priority": 0}, {"id": "M-J", "source": "M", "target": "J", "priority": 0}, {"id": "J-end", "source": "J", "target": "end", "priority": 0}, {"id": "FI-Y", "source": "FI", "target": "Y", "priority": 0}, {"id": "Y-JI", "source": "Y", "target": "JI", "priority": 0}, {"id": "F-C", "source": "F", "target": "C", "priority": 0}, {"id": "C-J", "source": "C", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "p", "op": "complete", "result": {"status": "completed"}, "nodeId": "P"},
+                {"id": "fi", "op": "complete", "result": {"status": "completed"}, "nodeId": "FI"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "X"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "X", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "X"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.nested-outer-join-is-rejected",
+            "description": "A failure in an inner arm may not move anywhere else inside the enclosing regions.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "J"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "P", "name": "P", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "FI", "name": "FI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "X", "name": "X", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "Y", "name": "Y", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "JI", "name": "JI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "M", "name": "M", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "C", "name": "C", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-F", "source": "start", "target": "F", "priority": 0}, {"id": "F-P", "source": "F", "target": "P", "priority": 0}, {"id": "P-FI", "source": "P", "target": "FI", "priority": 0}, {"id": "FI-X", "source": "FI", "target": "X", "priority": 0}, {"id": "X-JI", "source": "X", "target": "JI", "priority": 0}, {"id": "JI-M", "source": "JI", "target": "M", "priority": 0}, {"id": "M-J", "source": "M", "target": "J", "priority": 0}, {"id": "J-end", "source": "J", "target": "end", "priority": 0}, {"id": "FI-Y", "source": "FI", "target": "Y", "priority": 0}, {"id": "Y-JI", "source": "Y", "target": "JI", "priority": 0}, {"id": "F-C", "source": "F", "target": "C", "priority": 0}, {"id": "C-J", "source": "C", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "p", "op": "complete", "result": {"status": "completed"}, "nodeId": "P"},
+                {"id": "fi", "op": "complete", "result": {"status": "completed"}, "nodeId": "FI"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "X"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "X", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "X"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.nested-outer-fork-is-rejected",
+            "description": "A failure in an inner arm may not move anywhere else inside the enclosing regions.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "F"}]}, "listeners": [{"name": "audit"}]},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "P", "name": "P", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "FI", "name": "FI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "X", "name": "X", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "Y", "name": "Y", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "JI", "name": "JI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "M", "name": "M", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "C", "name": "C", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-F", "source": "start", "target": "F", "priority": 0}, {"id": "F-P", "source": "F", "target": "P", "priority": 0}, {"id": "P-FI", "source": "P", "target": "FI", "priority": 0}, {"id": "FI-X", "source": "FI", "target": "X", "priority": 0}, {"id": "X-JI", "source": "X", "target": "JI", "priority": 0}, {"id": "JI-M", "source": "JI", "target": "M", "priority": 0}, {"id": "M-J", "source": "M", "target": "J", "priority": 0}, {"id": "J-end", "source": "J", "target": "end", "priority": 0}, {"id": "FI-Y", "source": "FI", "target": "Y", "priority": 0}, {"id": "Y-JI", "source": "Y", "target": "JI", "priority": 0}, {"id": "F-C", "source": "F", "target": "C", "priority": 0}, {"id": "C-J", "source": "C", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "p", "op": "complete", "result": {"status": "completed"}, "nodeId": "P"},
+                {"id": "fi", "op": "complete", "result": {"status": "completed"}, "nodeId": "FI"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "X"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/status", "op": "equals", "value": "failed"},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "failed", "path": "/recoveryCalls", "op": "length", "value": 1},
+                {"at": "failed", "path": "/recoveryCalls/0", "op": "containsFields", "value": {"phase": "execution", "nodeId": "X", "response": "transition"}},
+                {"at": "failed", "path": "/callbacks", "op": "length", "value": 1},
+                {"at": "failed", "path": "/callbacks/0", "op": "containsFields", "value": {"listener": "audit", "callback": "workflowFailed", "status": "failed"}},
+                {"at": "failed", "path": "/callbacks/0/error", "op": "containsFields", "value": {"category": "workflow-error", "phase": "error-handler", "nodeId": "X"}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.nested-inner-region-restarts-after-its-join",
+            "description": "Once the inner join fired, its region is finished and may restart inside the outer arm.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "FI"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "P", "name": "P", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "FI", "name": "FI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "X", "name": "X", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "Y", "name": "Y", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "JI", "name": "JI", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "M", "name": "M", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "C", "name": "C", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-F", "source": "start", "target": "F", "priority": 0}, {"id": "F-P", "source": "F", "target": "P", "priority": 0}, {"id": "P-FI", "source": "P", "target": "FI", "priority": 0}, {"id": "FI-X", "source": "FI", "target": "X", "priority": 0}, {"id": "X-JI", "source": "X", "target": "JI", "priority": 0}, {"id": "JI-M", "source": "JI", "target": "M", "priority": 0}, {"id": "M-J", "source": "M", "target": "J", "priority": 0}, {"id": "J-end", "source": "J", "target": "end", "priority": 0}, {"id": "FI-Y", "source": "FI", "target": "Y", "priority": 0}, {"id": "Y-JI", "source": "Y", "target": "JI", "priority": 0}, {"id": "F-C", "source": "F", "target": "C", "priority": 0}, {"id": "C-J", "source": "C", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "p", "op": "complete", "result": {"status": "completed"}, "nodeId": "P"},
+                {"id": "fi", "op": "complete", "result": {"status": "completed"}, "nodeId": "FI"},
+                {"id": "x", "op": "complete", "result": {"status": "completed"}, "nodeId": "X"},
+                {"id": "y", "op": "complete", "result": {"status": "completed"}, "nodeId": "Y"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "JI"},
+                {"id": "fi2", "op": "complete", "result": {"status": "completed"}, "nodeId": "FI"},
+                {"id": "x2", "op": "complete", "result": {"status": "completed"}, "nodeId": "X"},
+                {"id": "y2", "op": "complete", "result": {"status": "completed"}, "nodeId": "Y"},
+                {"id": "ji2", "op": "complete", "result": {"status": "completed"}, "nodeId": "JI"},
+                {"id": "m", "op": "complete", "result": {"status": "completed"}, "nodeId": "M"},
+                {"id": "c", "op": "complete", "result": {"status": "completed"}, "nodeId": "C"},
+                {"id": "j", "op": "complete", "result": {"status": "completed"}, "nodeId": "J"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root.1", "nodeId": "C"}, {"branchId": "JI#join", "nodeId": "FI"}]},
+                {"at": "failed", "path": "/state/joinArrivals", "op": "equals", "value": {}},
+                {"at": "x2", "path": "/state/joinArrivals", "op": "equals", "value": {"JI": ["X-JI"]}},
+                {"at": "x2", "path": "/state/activeBranches", "op": "containsElement", "value": {"branchId": "JI#join.1", "nodeId": "Y"}},
+                {"at": "j", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "j", "path": "/state/joinArrivals", "op": "equals", "value": {}}
+            ]
+        },
+        {
+            "id": "parallel.recovery-target.finished-region-restarts",
+            "description": "With no unfinished region a target before the fork stays valid, and the join waits for both branches again.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1", "parallel-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/RecoveryTargets.java#RecoveryTargets.isAllowed", "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineParallelTest.java#WorkflowEngineParallelTest.transitionFromFinishedJoinRestartsRegion"],
+            "host": {"recovery": {"responses": [{"kind": "resolution", "action": "transition", "targetNodeId": "prep"}]}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "prep", "name": "prep", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "F", "name": "F", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A1", "name": "A1", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "A2", "name": "A2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "B", "name": "B", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "J", "name": "J", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "after", "name": "after", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair", "name": "repair", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "repair2", "name": "repair2", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "error-end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "start-prep", "source": "start", "target": "prep", "priority": 0}, {"id": "prep-F", "source": "prep", "target": "F", "priority": 0}, {"id": "F-A1", "source": "F", "target": "A1", "priority": 0}, {"id": "A1-A2", "source": "A1", "target": "A2", "priority": 0}, {"id": "A2-J", "source": "A2", "target": "J", "priority": 0}, {"id": "J-after", "source": "J", "target": "after", "priority": 0}, {"id": "after-end", "source": "after", "target": "end", "priority": 0}, {"id": "F-B", "source": "F", "target": "B", "priority": 0}, {"id": "B-J", "source": "B", "target": "J", "priority": 0}, {"id": "repair-error-end", "source": "repair", "target": "error-end", "priority": 0}, {"id": "repair2-error-end", "source": "repair2", "target": "error-end", "priority": 0}]}, "context": {}},
+                {"id": "prep", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "a1", "op": "complete", "result": {"status": "completed"}, "nodeId": "A1"},
+                {"id": "b", "op": "complete", "result": {"status": "completed"}, "nodeId": "B"},
+                {"id": "a2", "op": "complete", "result": {"status": "completed"}, "nodeId": "A2"},
+                {"id": "failed", "op": "complete", "result": {"status": "failed", "output": {}}, "nodeId": "J"},
+                {"id": "prep2", "op": "complete", "result": {"status": "completed"}, "nodeId": "prep"},
+                {"id": "f2", "op": "complete", "result": {"status": "completed"}, "nodeId": "F"},
+                {"id": "b2", "op": "complete", "result": {"status": "completed"}, "nodeId": "B"},
+                {"id": "a12", "op": "complete", "result": {"status": "completed"}, "nodeId": "A1"},
+                {"id": "a22", "op": "complete", "result": {"status": "completed"}, "nodeId": "A2"}
+            ],
+            "assertions": [
+                {"at": "failed", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "J#join", "nodeId": "prep"}]},
+                {"at": "b2", "path": "/state/joinArrivals", "op": "equals", "value": {"J": ["B-J"]}},
+                {"at": "a22", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "J#join", "nodeId": "J"}]},
+                {"at": "a22", "path": "/state/joinArrivals", "op": "equals", "value": {}}
+            ]
+        },
+        {
             "id": "parallel.generated.seed-197630155",
             "description": "Generated series-parallel graph (seed 197630155, 6 nodes) completed in a seeded order; expectations from the structural fork/join model.",
             "requires": ["routing-pending-v1", "parallel-v1"],

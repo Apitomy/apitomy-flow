@@ -141,7 +141,8 @@ Runtime failures are structured `WorkflowError` values with a `WorkflowErrorPhas
 `ErrorResolution.fail()`, `ErrorResolution.retry()` or `ErrorResolution.transition_to(nodeId)`. Without a
 handler every error fails the instance. The same budgets as Java apply: 100 driver units per advancement and
 ten local executor retries after the first attempt. Routing RETRY re-evaluates edges without re-running the
-completed action. An exception raised by the error handler fails the instance once.
+completed action. An exception raised by the error handler fails the instance once, and so does a transition
+that would disturb an [unfinished parallel region](error-handling.md#transition-targets-in-parallel-regions).
 
 `WorkflowEventListener` callbacks (`on_workflow_started`, `on_node_entered`, `on_node_completed`,
 `on_edge_followed`, `on_workflow_completed`, `on_workflow_failed`, `on_workflow_cancelled`) are synchronous

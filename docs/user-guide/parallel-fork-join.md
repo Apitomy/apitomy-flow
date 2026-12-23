@@ -110,6 +110,15 @@ These checks are structural: conditions are not assumed to be always true or mut
 Runtime condition failures, missing matching edges, and loops exceeding the transition limit still fail
 at execution time. Persisted branch and join-arrival fields retain their existing format.
 
+### Recovery inside a region
+
+An error handler's `TRANSITION` does not follow an edge, so the engine applies the closed-region rule when
+the handler returns. While the region is unfinished, a failing branch may move within its own arm, or leave
+the region for a node that cannot lead back to it. A transition to the fork or anything before it, to the
+join, or to a sibling arm fails the instance. See
+[transition targets in parallel regions](error-handling.md#transition-targets-in-parallel-regions) for the
+exact rule and alternatives.
+
 ## Running it
 
 Starting the workflow activates both branches after `fetch-cve`. The instance's `activeBranches` holds

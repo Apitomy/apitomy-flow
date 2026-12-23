@@ -424,7 +424,9 @@ event, or wait node.
 Key semantics:
 
 - **AND-join (wait-for-all).** A join node fires once, only after every parallel branch has arrived.
-  Arrivals accumulate in `joinArrivals` until the last one lands.
+  Arrivals accumulate in `joinArrivals` until the last one lands. Error recovery cannot bypass this:
+  [transitions that would re-enter an unfinished region](error-handling.md#transition-targets-in-parallel-regions)
+  are rejected.
 - **Fail-fast.** If any branch fails and is not recovered by an error handler, the whole instance
   transitions to `FAILED`; sibling branches stop.
 - **END cancels siblings.** An `end` node reached on any branch terminates the entire instance.

@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.List;
 import java.util.Map;
@@ -615,5 +616,79 @@ class WorkflowEngineParallelTest {
         assertEquals(1, result.activeBranches().size());
         assertEquals("a2", result.activeBranches().getFirst().nodeId());
         assertFalse(result.context().containsKey("joined"), "join must not have fired");
+    }
+
+    // --- Recovery transitions while a parallel region is unfinished (issue #326) ---
+
+    private static final NodeResult DONE = new NodeResult(NodeResultStatus.COMPLETED, Map.of());
+    private static final NodeResult FAILED = new NodeResult(NodeResultStatus.FAILED, Map.of());
+
+    /** prep -> F -> {A1 -> A2, B} -> J -> end, all human tasks, plus repair -> end. */
+    private static Workflow regionWorkflow() {
+        return new Workflow("region", "Region", null, 1,
+            List.of(startNode("start"), humanTaskNode("prep"), humanTaskNode("F"), humanTaskNode("A1"),
+                humanTaskNode("A2"), humanTaskNode("B"), humanTaskNode("J"), humanTaskNode("repair"), endNode("end")),
+            List.of(edge("e1", "start", "prep"), edge("e2", "prep", "F"), edge("e3", "F", "A1"),
+                edge("e4", "F", "B"), edge("e5", "A1", "A2"), edge("e6", "A2", "J"), edge("e7", "B", "J"),
+                edge("e8", "J", "end"), edge("e9", "repair", "end")));
+    }
+
+    private static WorkflowEngine transitioningTo(String target) {
+        return new WorkflowEngine(NodeExecutorProvider.fromList(List.of()), List.of(), new DefaultErrorHandler() {
+            @Override
+            public ErrorResolution handleError(WorkflowInstance instance, WorkflowNode node, NodeResult result,
+                                               WorkflowError error) {
+                return ErrorResolution.transitionTo(target);
+            }
+        });
+    }
+
+    /** Runs the region, completing nodes in order, then fails the last one on an instance resumed from JSON. */
+    private static WorkflowInstance failAfter(WorkflowEngine engine, Workflow workflow, String failing,
+                                              String... completed) {
+        WorkflowInstance instance = engine.startWorkflow(workflow, Map.of());
+        for (String nodeId : completed) {
+            instance = engine.completeNode(workflow, instance, nodeId, DONE);
+        }
+        JsonMapper mapper = new JsonMapper();
+        instance = mapper.readValue(mapper.writeValueAsString(instance), WorkflowInstance.class);
+        return engine.completeNode(workflow, instance, failing, FAILED);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"prep", "F", "J", "B"})
+    void transitionCannotReenterUnfinishedRegion(String target) {
+        Workflow workflow = regionWorkflow();
+        WorkflowEngine engine = transitioningTo(target);
+        for (WorkflowInstance failed : List.of(
+                failAfter(engine, workflow, "A1", "prep", "F"),
+                failAfter(engine, workflow, "A1", "prep", "F", "B"))) {
+            assertEquals(InstanceStatus.FAILED, failed.status());
+            assertTrue(failed.failureReason().contains(
+                "TRANSITION target conflicts with an unfinished parallel region: " + target), failed.failureReason());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"A1", "A2", "repair", "end"})
+    void transitionWithinOwnArmOrToRepairIsAccepted(String target) {
+        Workflow workflow = regionWorkflow();
+        WorkflowInstance recovered = failAfter(transitioningTo(target), workflow, "A2", "prep", "F", "A1");
+        if (target.equals("end")) {
+            assertEquals(InstanceStatus.COMPLETED, recovered.status());
+            return;
+        }
+        assertEquals(InstanceStatus.WAITING, recovered.status());
+        assertEquals(List.of(new ActiveBranch("root.1", "B"), new ActiveBranch("root.0", target)),
+            recovered.activeBranches());
+    }
+
+    @Test
+    void transitionFromFinishedJoinRestartsRegion() {
+        Workflow workflow = regionWorkflow();
+        WorkflowInstance recovered = failAfter(transitioningTo("prep"), workflow, "J", "prep", "F", "A1", "B", "A2");
+        assertEquals(InstanceStatus.WAITING, recovered.status());
+        assertEquals("prep", recovered.currentNodeId());
+        assertEquals(Map.of(), recovered.joinArrivals());
     }
 }
