@@ -1814,6 +1814,28 @@
             ]
         },
         {
+            "id": "validation.rules.human-task-fork-timeout-edge-into-its-own-branch",
+            "description": "Following the timeout edge would activate one branch, so the join could never fire.",
+            "requires": ["validation-v1"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "human-task", "config": {"timeout": "PT1H", "description": "d", "outputs": [{"name": "ok", "type": "boolean"}]}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "human-task", "config": {"description": "d", "outputs": [{"name": "ok", "type": "boolean"}]}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "human-task", "config": {"description": "d", "outputs": [{"name": "ok", "type": "boolean"}]}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "human-task", "config": {"description": "d", "outputs": [{"name": "ok", "type": "boolean"}]}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "human-task", "config": {"description": "d", "outputs": [{"name": "ok", "type": "boolean"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "s", "source": "start", "target": "f", "priority": 0, "isDefault": false}, {"id": "fa", "source": "f", "target": "a", "priority": 0, "isDefault": false}, {"id": "fb", "source": "f", "target": "b", "priority": 1, "isDefault": false}, {"id": "t", "source": "f", "target": "a2", "priority": 2, "isDefault": false, "isTimeout": true}, {"id": "a12", "source": "a", "target": "a2", "priority": 0, "isDefault": false}, {"id": "aj", "source": "a2", "target": "j", "priority": 0, "isDefault": false}, {"id": "bj", "source": "b", "target": "j", "priority": 0, "isDefault": false}, {"id": "je", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "CROSSING_PARALLEL_REGIONS", "severity": "error", "nodeId": "f", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.rules.receive-event-fork-timeout-edge-into-its-own-branch",
+            "description": "Following the timeout edge would activate one branch, so the join could never fire.",
+            "requires": ["validation-v1"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "f", "name": "f", "type": "receive-event", "config": {"eventType": "paid", "timeout": "PT1H"}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "a", "type": "human-task", "config": {"description": "d", "outputs": [{"name": "ok", "type": "boolean"}]}, "position": {"x": 0, "y": 0}}, {"id": "a2", "name": "a2", "type": "human-task", "config": {"description": "d", "outputs": [{"name": "ok", "type": "boolean"}]}, "position": {"x": 0, "y": 0}}, {"id": "b", "name": "b", "type": "human-task", "config": {"description": "d", "outputs": [{"name": "ok", "type": "boolean"}]}, "position": {"x": 0, "y": 0}}, {"id": "j", "name": "j", "type": "human-task", "config": {"description": "d", "outputs": [{"name": "ok", "type": "boolean"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "s", "source": "start", "target": "f", "priority": 0, "isDefault": false}, {"id": "fa", "source": "f", "target": "a", "priority": 0, "isDefault": false}, {"id": "fb", "source": "f", "target": "b", "priority": 1, "isDefault": false}, {"id": "t", "source": "f", "target": "a2", "priority": 2, "isDefault": false, "isTimeout": true}, {"id": "a12", "source": "a", "target": "a2", "priority": 0, "isDefault": false}, {"id": "aj", "source": "a2", "target": "j", "priority": 0, "isDefault": false}, {"id": "bj", "source": "b", "target": "j", "priority": 0, "isDefault": false}, {"id": "je", "source": "j", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}, {"code": "CROSSING_PARALLEL_REGIONS", "severity": "error", "nodeId": "f", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
             "id": "validation.rules.edge-reference-errors-skip-parallel-analysis",
             "requires": ["validation-v1"],
             "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > parallel structure > skips parallel analysis when there are edge-reference errors"],

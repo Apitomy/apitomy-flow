@@ -14,10 +14,12 @@ def n(nodeId, type_, **config):
     return {"id": nodeId, "name": nodeId, "type": type_, "config": config, "position": POS}
 
 
-def e(edgeId, source, target, condition=None, priority=0, isDefault=False):
+def e(edgeId, source, target, condition=None, priority=0, isDefault=False, isTimeout=False):
     out = {"id": edgeId, "source": source, "target": target, "priority": priority, "isDefault": isDefault}
     if condition is not None:
         out["condition"] = condition
+    if isTimeout:
+        out["isTimeout"] = True
     return out
 
 
@@ -28,6 +30,49 @@ def act(nodeId):
 def topo(slug, workflow, assertions, sources, description=None):
     return case(f"topology.regions.{slug}", PAR, [{"id": "analyze", "op": "topology", "workflow": workflow}],
                 assertions, description=description, provenance=sources)
+
+
+TIMED = {"human-task": {"timeout": "PT1H"}, "receive-event": {"eventType": "paid", "timeout": "PT1H"}}
+
+
+def fork_timeout(forkType, target, extra=(), extraEdges=(), **timeoutEdge):
+    """start → f → (a → a2, b) → j → after → end, with a timeout edge from the fork f to ``target``."""
+    return wf([start(), n("f", forkType, **TIMED[forkType]), *(n(i, "human-task") for i in ("a", "a2", "b", "j", "after")),
+               *(n(i, "human-task") for i in extra), end(), end("expired")],
+              [e("s", "start", "f"), e("fa", "f", "a"), e("fb", "f", "b", priority=1), e("a12", "a", "a2"),
+               e("aj", "a2", "j"), e("bj", "b", "j"), e("ja", "j", "after"), e("ae", "after", "end"),
+               *extraEdges, e("t", "f", target, isTimeout=True, **timeoutEdge)])
+
+
+def fork_timeout_cases():
+    crosses = [{"code": "CROSSING_PARALLEL_REGIONS", "nodeId": "f"}]
+    into = [J + "forkTimeoutEdgeIntoItsOwnRegionCrosses",
+            U + "reports a fork timeout edge into its own region or join"]
+    outside = [J + "forkTimeoutEdgeOutsideItsRegionIsAccepted",
+               U + "accepts a fork timeout edge that stays outside its region"]
+    detour = {"extra": ["late"], "extraEdges": [e("lx", "late", "a2")]}
+    toJoin = {"extra": ["late"], "extraEdges": [e("lx", "late", "j")]}
+    pastJoin = {"extra": ["late"], "extraEdges": [e("lx", "late", "after")]}
+    human, event = "human-task", "receive-event"
+    rows = [
+        ("human-task-fork-timeout-to-first-branch-node", fork_timeout(human, "a"), crosses, into),
+        ("receive-event-fork-timeout-to-first-branch-node", fork_timeout(event, "a"), crosses, into),
+        ("human-task-fork-timeout-to-branch-interior", fork_timeout(human, "a2"), crosses, into),
+        ("receive-event-fork-timeout-to-branch-interior", fork_timeout(event, "a2"), crosses, into),
+        ("fork-timeout-to-join", fork_timeout(human, "j"), crosses, into),
+        ("conditional-fork-timeout-into-branch", fork_timeout(human, "a", condition="context.x == 1"), crosses, []),
+        ("default-fork-timeout-into-branch", fork_timeout(human, "a", isDefault=True), crosses, []),
+        ("fork-timeout-path-into-branch", fork_timeout(human, "late", **detour), crosses, []),
+        ("fork-timeout-path-to-join", fork_timeout(human, "late", **toJoin), crosses, []),
+        ("human-task-fork-timeout-past-join", fork_timeout(human, "after"), [], outside),
+        ("receive-event-fork-timeout-past-join", fork_timeout(event, "after"), [], outside),
+        ("fork-timeout-path-past-join", fork_timeout(human, "late", **pastJoin), [], []),
+        ("fork-timeout-to-separate-end", fork_timeout(human, "expired"), [], outside),
+        ("fork-timeout-back-to-fork", fork_timeout(human, "f"), [], outside),
+    ]
+    return [topo(slug, workflow, [eq("analyze", "/topology/forks", [{"nodeId": "f", "joinNodeId": "j"}]),
+                                  eq("analyze", "/topology/problems", problems)], sources)
+            for slug, workflow, problems, sources in rows]
 
 
 def cases():
@@ -93,4 +138,4 @@ def cases():
                     eq("analyze", "/topology/joinArrivals", {"join": ["aj", "bj"]}),
                     eq("analyze", "/topology/problems", [])],
                    [U + "finds correct join when fork edges are declared in reverse priority order"]))
-    return cs
+    return cs + fork_timeout_cases()

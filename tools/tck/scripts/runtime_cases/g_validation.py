@@ -425,6 +425,14 @@ def definitions():
         w([s(), a("a", "x"), a("b", "y"), n("j", "wait"), end("end1"), end("end2")],
           [e("fa", "start", "a"), e("fb", "start", "b"), e("aj", "a", "j"), e("be", "b", "end2"), e("je", "j", "end1")]),
         [P + "PARALLEL_BRANCH_REACHES_END when a branch can hit END before the join"])
+    told = {"description": "d", "outputs": [{"name": "ok", "type": "boolean"}]}
+    for slug, fork in (("human-task", ht("f", timeout="PT1H", **told)),
+                       ("receive-event", recv("f", eventType="paid", timeout="PT1H"))):
+        add(f"{slug}-fork-timeout-edge-into-its-own-branch",
+            w([s(), fork, *(ht(i, **told) for i in ("a", "a2", "b", "j")), end()],
+              [e("s", "start", "f"), e("fa", "f", "a"), e("fb", "f", "b", priority=1), e("t", "f", "a2", priority=2, isTimeout=True),
+               e("a12", "a", "a2"), e("aj", "a2", "j"), e("bj", "b", "j"), e("je", "j", "end")]), [],
+            "Following the timeout edge would activate one branch, so the join could never fire.")
     add("edge-reference-errors-skip-parallel-analysis",
         w([s(), a("a", "x"), end()], [e("fa", "start", "a"), e("fb", "start", "nonexistent"), e("ae", "a", "end")]),
         [P + "skips parallel analysis when there are edge-reference errors"])

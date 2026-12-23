@@ -188,5 +188,7 @@ EXPECT = {
     'mixed-fork-edges-to-ends': [(None, None, [p('NO_DEFAULT_EDGE', 'warning', 'start'), p('DUPLICATE_EDGE_PRIORITY', 'warning', 'start'), p('MISSING_START_INPUTS', 'warning', 'start'), p('MIXED_FORK_EDGES', 'error', 'start')])],
     'fork-branches-reaching-separate-ends': [(None, None, [p('MISSING_ACTION_INPUTS', 'warning', 'a1'), p('MISSING_ACTION_INPUTS', 'warning', 'a2'), p('DUPLICATE_EDGE_PRIORITY', 'warning', 'start'), p('MISSING_START_INPUTS', 'warning', 'start'), p('PARALLEL_BRANCH_REACHES_END', 'error', 'start')])],
     'fork-branch-reaching-end-before-join': [(None, None, [p('MISSING_ACTION_INPUTS', 'warning', 'a'), p('MISSING_ACTION_INPUTS', 'warning', 'b'), p('DUPLICATE_EDGE_PRIORITY', 'warning', 'start'), p('MISSING_WAIT_DURATION', 'warning', 'j'), p('MISSING_START_INPUTS', 'warning', 'start'), p('PARALLEL_BRANCH_REACHES_END', 'error', 'start')])],
+    'human-task-fork-timeout-edge-into-its-own-branch': [(None, None, [p('MISSING_START_INPUTS', 'warning', 'start'), p('CROSSING_PARALLEL_REGIONS', 'error', 'f')])],
+    'receive-event-fork-timeout-edge-into-its-own-branch': [(None, None, [p('MISSING_START_INPUTS', 'warning', 'start'), p('CROSSING_PARALLEL_REGIONS', 'error', 'f')])],
     'edge-reference-errors-skip-parallel-analysis': [(None, None, [p('INVALID_EDGE_TARGET', 'error', None, 'fb'), p('MISSING_ACTION_INPUTS', 'warning', 'a'), p('DUPLICATE_EDGE_PRIORITY', 'warning', 'start'), p('MISSING_START_INPUTS', 'warning', 'start')])],
 }

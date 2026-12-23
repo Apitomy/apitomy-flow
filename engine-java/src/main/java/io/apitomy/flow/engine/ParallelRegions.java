@@ -136,8 +136,9 @@ public final class ParallelRegions {
             if (edge.target().equals(join) && !arrivalEdges.contains(edge.id())) {
                 crossing = true;
             }
-            if (regionNodes.contains(edge.target())
-                && !edge.source().equals(forkId) && !regionNodes.contains(edge.source())) {
+            // Only branch edges may enter the region: the fork's timeout edge would activate a single branch.
+            boolean branch = edge.source().equals(forkId) && !edge.isTimeout();
+            if (regionNodes.contains(edge.target()) && !branch && !regionNodes.contains(edge.source())) {
                 crossing = true;
             }
         }

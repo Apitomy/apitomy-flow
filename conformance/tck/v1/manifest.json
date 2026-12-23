@@ -282,6 +282,8 @@
                 "validation.rules.mixed-fork-edges-to-ends",
                 "validation.rules.fork-branches-reaching-separate-ends",
                 "validation.rules.fork-branch-reaching-end-before-join",
+                "validation.rules.human-task-fork-timeout-edge-into-its-own-branch",
+                "validation.rules.receive-event-fork-timeout-edge-into-its-own-branch",
                 "validation.rules.edge-reference-errors-skip-parallel-analysis",
                 "validation.boundary.null-workflow",
                 "validation.boundary.null-node-entry",
@@ -592,7 +594,21 @@
                 "topology.regions.mixed-fork-edges-to-ends",
                 "topology.regions.branches-to-separate-ends",
                 "topology.regions.branch-reaches-end-before-join",
-                "topology.regions.reverse-priority-fork-finds-its-join"
+                "topology.regions.reverse-priority-fork-finds-its-join",
+                "topology.regions.human-task-fork-timeout-to-first-branch-node",
+                "topology.regions.receive-event-fork-timeout-to-first-branch-node",
+                "topology.regions.human-task-fork-timeout-to-branch-interior",
+                "topology.regions.receive-event-fork-timeout-to-branch-interior",
+                "topology.regions.fork-timeout-to-join",
+                "topology.regions.conditional-fork-timeout-into-branch",
+                "topology.regions.default-fork-timeout-into-branch",
+                "topology.regions.fork-timeout-path-into-branch",
+                "topology.regions.fork-timeout-path-to-join",
+                "topology.regions.human-task-fork-timeout-past-join",
+                "topology.regions.receive-event-fork-timeout-past-join",
+                "topology.regions.fork-timeout-path-past-join",
+                "topology.regions.fork-timeout-to-separate-end",
+                "topology.regions.fork-timeout-back-to-fork"
             ]
         },
         {
@@ -853,7 +869,11 @@
                 "events.human-timeout.validation-missing-normal-edge",
                 "events.human-timeout.validation-timeout-edge-without-timeout",
                 "events.human-timeout.human-task-with-timeout-is-not-a-fork",
-                "events.human-timeout.timeout-round-trips"
+                "events.human-timeout.timeout-round-trips",
+                "events.fork-timeout.human-task-timeout-past-the-join-completes",
+                "events.fork-timeout.nested-human-task-timeout-into-the-outer-branch-completes",
+                "events.fork-timeout.receive-event-timeout-past-the-join-completes",
+                "events.fork-timeout.nested-receive-event-timeout-into-the-outer-branch-completes"
             ]
         },
         {
