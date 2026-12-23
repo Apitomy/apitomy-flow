@@ -14411,6 +14411,36 @@
                 "validation.rules.task-assignee-expressions"
             ],
             "disposition": "shared"
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.readsJacksonScalarsAndDropsJacksonNullsAndJavaArrays",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java",
+            "sourceSymbol": "WorkflowEngineHumanTaskAssigneesTest.readsJacksonScalarsAndDropsJacksonNullsAndJavaArrays",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Puts Jackson nodes and a Java array in the context; JSON adapters cannot construct either."
+        },
+        {
+            "sourceId": "ui/src/utils/assignees.test.ts#assignee entries > shows literals with escapes Jakarta EL rejects as expressions",
+            "sourceFile": "ui/src/utils/assignees.test.ts",
+            "sourceSymbol": "assignee entries > shows literals with escapes Jakarta EL rejects as expressions",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Browser editor or presentation helper (migration matrix section 4); not shared engine semantics."
+        },
+        {
+            "sourceId": "ui/src/utils/assignees.test.ts#loadAssigneeSuggestions > skips malformed suggestions",
+            "sourceFile": "ui/src/utils/assignees.test.ts",
+            "sourceSymbol": "loadAssigneeSuggestions > skips malformed suggestions",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Browser editor or presentation helper (migration matrix section 4); not shared engine semantics."
         }
     ]
 }

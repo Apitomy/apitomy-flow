@@ -103,6 +103,31 @@
             ]
         },
         {
+            "id": "history.assignees.scalar-results-become-text",
+            "description": "Assignee expressions resolve at entry in authored order; entries without a scalar value are dropped, and nothing is recorded without configured assignees.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java (taskAssignees: other values are converted to text)"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.flag", "!context.flag", "context.ratio", "context.minus"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"flag": true, "ratio": 2.5, "minus": -3}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": ["true", "false", "2.5", "-3"]}
+            ]
+        },
+        {
+            "id": "history.assignees.scalar-results-become-text.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java (taskAssignees: other values are converted to text)"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.flag", "!context.flag", "context.ratio", "context.minus"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"flag": true, "ratio": 2.5, "minus": -3}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/assignees", "op": "equals", "value": ["true", "false", "2.5", "-3"]}
+            ]
+        },
+        {
             "id": "history.assignees.all-entries-dropped",
             "description": "Assignee expressions resolve at entry in authored order; entries without a scalar value are dropped, and nothing is recorded without configured assignees.",
             "requires": ["routing-pending-v1"],
@@ -175,6 +200,22 @@
             ],
             "assertions": [
                 {"at": "info", "path": "/info/assignees", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "history.assignees.float-valued-text",
+            "description": "Float-valued assignees use each runtime's scalar text, like titles: 7.0 and 1.0E20 in Java, 7 and 100000000000000000000 in Python and the browser.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java (taskAssignees String.valueOf)"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.n", "context.big"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"n": 7.0, "big": 1e+20}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "java-float-scalar-text", "assertions": [{"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": ["7.0", "1.0E20"]}]},
+                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "java-float-scalar-text", "assertions": [{"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": ["7", "100000000000000000000"]}]}
             ]
         },
         {

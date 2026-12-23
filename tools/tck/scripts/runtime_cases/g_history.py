@@ -3,6 +3,7 @@ from lib import *
 T = "WorkflowEngineHumanTaskTitleTest"
 B = "WorkflowEngineHumanTaskBodyTest"
 A = "WorkflowEngineHumanTaskAssigneesTest"
+E = "engine-java/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java"
 SIM = "ui/src/simulation/simulate.test.ts#recorded assignees > "
 HI = "WorkflowEngineHistoryInputTest"
 RP = ["routing-pending-v1"]
@@ -50,6 +51,9 @@ ASSIGNEES = [  # slug, assignees, context, expected, provenance
      [src(A, "dropsFailingNullAndBlankEntries"), SIM + "resolves entries in order and drops the unusable ones"]),
     ("container-results-are-dropped", ["context.list", "context.map", "'bob'"], {"list": ["a"], "map": {"a": 1}}, ["bob"],
      [src(A, "dropsObjectAndListResults"), SIM + "resolves entries in order and drops the unusable ones"]),
+    ("scalar-results-become-text", ["context.flag", "!context.flag", "context.ratio", "context.minus"],
+     {"flag": True, "ratio": 2.5, "minus": -3}, ["true", "false", "2.5", "-3"],
+     [E + " (taskAssignees: other values are converted to text)"]),
     ("all-entries-dropped", ["context.missing"], {}, [], [src(A, "dropsFailingNullAndBlankEntries")]),
     ("absent", None, {}, None, [src(A, "absentOrEmptyAssigneesAreEmptyAndNotRecorded"),
                                 SIM + "records nothing when no assignees are configured"]),
@@ -74,6 +78,17 @@ def cases():
             f"history.assignees.{slug}.info",
             H, program + [cmd_info("info", "human-task")], [eq("info", "/info/assignees", expected or [])],
             provenance=[p for p in provenance if not p.startswith(SIM)]))
+    cs.append(case(
+        "history.assignees.float-valued-text",
+        RP, [cmd_start(task_wf(description="d", assignees=["context.n", "context.big"]), {"n": 7.0, "big": 1e20})],
+        [status("start", "waiting")],
+        description="Float-valued assignees use each runtime's scalar text, like titles: 7.0 and 1.0E20 in Java, "
+                    "7 and 100000000000000000000 in Python and the browser.",
+        variants=[variant(["java-runtime-v1"], "java-float-scalar-text",
+                          [eq("start", "/state/history/1/assignees", ["7.0", "1.0E20"])]),
+                  variant(["python-runtime-v1", "browser-simulation-v1"], "java-float-scalar-text",
+                          [eq("start", "/state/history/1/assignees", ["7", "100000000000000000000"])])],
+        provenance=[E + " (taskAssignees String.valueOf)"]))
     assigned = task_wf(description="d", assignees=["context.owner"])
     cs.append(case(
         "history.assignees.preserved-through-wire-round-trip",

@@ -57,6 +57,8 @@ NATIVE = {
         "Exercises Java HumanTaskInfo convenience constructors, not engine behavior.",
     sid("WorkflowEngineHumanTaskAssigneesTest", "legacyConstructorsHaveNoAssignees"):
         "Exercises Java HumanTaskInfo/HistoryEntry convenience constructors, not engine behavior.",
+    sid("WorkflowEngineHumanTaskAssigneesTest", "readsJacksonScalarsAndDropsJacksonNullsAndJavaArrays"):
+        "Puts Jackson nodes and a Java array in the context; JSON adapters cannot construct either.",
     sid("WorkflowEngineHumanTaskAssigneesTest", "recordsOwnTheirAssignees"):
         "Mutates a caller-owned list after construction; aliasing/ownership is a native object guarantee.",
 }

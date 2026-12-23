@@ -21,6 +21,11 @@ describe('assignee entries', () => {
 
   it('reads double-quoted literals', () => {
     expect(entryToName('"alice"')).toBe('alice');
+    expect(entryToName('"say \\"hi\\""')).toBe('say "hi"');
+  });
+
+  it('shows literals with escapes Jakarta EL rejects as expressions', () => {
+    for (const entry of [String.raw`'say \"hi\"'`, String.raw`"o\'brien"`, String.raw`'a\nb'`]) expect(entryToName(entry)).toBeNull();
   });
 
   it('shows names without quotes and expressions as authored', () => {
@@ -40,6 +45,11 @@ describe('loadAssigneeSuggestions', () => {
     expect(await loadAssigneeSuggestions(list)).toEqual(list);
     expect(await loadAssigneeSuggestions(async () => list)).toEqual(list);
     expect(await loadAssigneeSuggestions(undefined)).toEqual([]);
+  });
+
+  it('skips malformed suggestions', async () => {
+    expect(await loadAssigneeSuggestions([null, 'bob', { label: 'No value' }, { value: 'alice' }] as never))
+      .toEqual([{ value: 'alice' }]);
   });
 
   it('yields no suggestions when the provider fails', async () => {

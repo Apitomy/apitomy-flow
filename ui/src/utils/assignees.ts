@@ -16,7 +16,8 @@ export function nameToEntry(name: string): string {
 }
 
 /**
- * Decodes an entry that is exactly one string literal.
+ * Decodes an entry that is exactly one string literal. Only `\\` and the literal's own quote count as escapes:
+ * Jakarta EL rejects any other, so the Java engine would drop the entry although the browser can evaluate it.
  *
  * @param entry the stored entry
  * @return the plain name (empty for a blank entry), or `null` when the entry is any other expression
@@ -24,7 +25,7 @@ export function nameToEntry(name: string): string {
 export function entryToName(entry: string): string | null {
   const text = entry.trim();
   if (text === '') return '';
-  const literal = /^'((?:[^'\\]|\\['"\\])*)'$/.exec(text) ?? /^"((?:[^"\\]|\\['"\\])*)"$/.exec(text);
+  const literal = /^'((?:[^'\\]|\\['\\])*)'$/.exec(text) ?? /^"((?:[^"\\]|\\["\\])*)"$/.exec(text);
   return literal ? literal[1].replace(/\\(.)/g, '$1') : null;
 }
 
@@ -33,11 +34,11 @@ export function assigneeText(entry: string): string {
   return entryToName(entry) || entry;
 }
 
-/** Loads a provider's suggestions; a failing or malformed provider yields none, since free text always works. */
+/** Loads a provider's suggestions; a failing provider or malformed item yields none, since free text always works. */
 export async function loadAssigneeSuggestions(provider: AssigneeSuggestionProvider | undefined): Promise<AssigneeSuggestion[]> {
   try {
     const suggestions = typeof provider === 'function' ? await provider() : provider;
-    return Array.isArray(suggestions) ? suggestions : [];
+    return Array.isArray(suggestions) ? suggestions.filter(item => typeof item?.value === 'string') : [];
   } catch {
     return [];
   }

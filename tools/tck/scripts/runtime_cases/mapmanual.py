@@ -272,9 +272,11 @@ MANUAL_NATIVE.update({
     **{U + "utils/assignees.test.ts#" + t: UI_PRESENTATION for t in [
         "assignee entries > round-trips the name %s through a valid literal", "assignee entries > keeps an empty name blank",
         "assignee entries > does not treat other expressions as names", "assignee entries > reads double-quoted literals",
+        "assignee entries > shows literals with escapes Jakarta EL rejects as expressions",
         "assignee entries > shows names without quotes and expressions as authored",
         "assignee entries > ignores malformed configuration",
         "loadAssigneeSuggestions > accepts lists, functions and promises",
+        "loadAssigneeSuggestions > skips malformed suggestions",
         "loadAssigneeSuggestions > yields no suggestions when the provider fails"]},
     **{U + "utils/lookback.test.ts#lookback helpers > " + t: "UI lookback choices/labels (matrix section 4)." for t in [
         "classifies values into modes", "applies modes to config", "describes the default"]},

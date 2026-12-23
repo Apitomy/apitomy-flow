@@ -178,7 +178,7 @@ a non-finite value. Persisted context must contain finite JSON numbers. The engi
 values enter; `dump_instance` raises `TypeError` for a non-finite number, so keep division by zero out of
 output mappings and executor results. Integers beyond 2^53 and opaque host objects are outside the
 cross-engine guarantee. Float-valued numbers render as `7` and `100000000000000000000` where Java renders
-`7.0` and `1.0E20`; do not rely on float-valued correlation keys when mixing engines.
+`7.0` and `1.0E20`; do not rely on float-valued correlation keys or assignees when mixing engines.
 
 **Differences from the browser simulator.** Python shares the browser's expression semantics and renders
 template containers as compact JSON (Java uses map/list text). It differs where the browser is a simulator:

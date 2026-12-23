@@ -4,6 +4,7 @@ import io.apitomy.flow.model.*;
 import io.apitomy.flow.spi.*;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -56,6 +57,15 @@ class WorkflowEngineHumanTaskAssigneesTest {
     void dropsObjectAndListResults() {
         assertEquals(List.of("bob"), assignees(List.of("context.list", "context.map", "'bob'"),
             Map.of("list", List.of("a"), "map", Map.of("a", 1))));
+    }
+
+    @Test
+    void readsJacksonScalarsAndDropsJacksonNullsAndJavaArrays() {
+        JsonNodeFactory json = JsonNodeFactory.instance;
+        assertEquals(List.of("alice", "42", "true"),
+            assignees(List.of("context.text", "context.number", "context.flag", "context.none", "context.array"),
+                Map.of("text", json.stringNode("alice"), "number", json.numberNode(42), "flag", json.booleanNode(true),
+                    "none", json.nullNode(), "array", new String[] {"bob"})));
     }
 
     @Test
