@@ -313,11 +313,11 @@ def test_precedence() -> None:
 
 
 def test_lazy_evaluation() -> None:
-    assert res("true ? 1 : context.missing.deep") == 1
-    assert res("false && context.missing.deep") is False
-    assert res("true || context.missing.deep") is True
+    assert res("true ? 1 : context.s.deep", {"s": "x"}) == 1
+    assert res("false && context.s.deep", {"s": "x"}) is False
+    assert res("true || context.s.deep", {"s": "x"}) is True
     with pytest.raises(ExpressionError):
-        res("false ? 1 : context.missing.deep")
+        res("false ? 1 : context.s.deep", {"s": "x"})
 
 
 @pytest.mark.parametrize("source", ["true ? 1 : (", "false && (1 +", "true || ]", "true ? 1 : 'open"])
@@ -335,7 +335,7 @@ def test_index_coercion() -> None:
     ctx = {"l": [10, 20], "o": {"1": "one", "true": "t", "null": "n"}, "s": "abc"}
     assert res("context.l['1']", ctx) == 20
     assert res("context.l[true]", ctx) == 20
-    assert res("context.l[null]", ctx) == 10
+    assert res("context.l[null]", ctx) is None
     assert res("context.l[1.5]", ctx) is None
     assert res("context.l[-1]", ctx) is None
     assert res("context.l[5]", ctx) is None
@@ -344,12 +344,33 @@ def test_index_coercion() -> None:
     assert res("context.o[1]", ctx) == "one"
     assert res("context.o[1.0]", ctx) == "one"
     assert res("context.o[true]", ctx) == "t"
-    assert res("context.o[null]", ctx) == "n"
+    assert res("context.o[null]", ctx) is None
+    assert res("context.s[null]", ctx) is None
     assert res("context.map['a-b']", {"map": {"a-b": "hit"}}) == "hit"
-    for source in ["context.s[0]", "context.s.length", "context.missing.x", "context.missing[0]", "context.n.x"]:
+    for source in ["context.s[0]", "context.s.length", "context.n.x", "context.n[0]"]:
         with pytest.raises(ExpressionError) as info:
             res(source, {**ctx, "n": 1})
         assert info.value.category == "evaluation"
+
+
+def test_reading_from_null_yields_null() -> None:
+    ctx = {"none": None, "l": [1]}
+    deep = ["context.missing.a", "context.missing.a.b", "context.missing[0]", "context.missing['k']"]
+    for source in [*deep, "context.none.a", "context.l[9].x", "null.a", "event.type", "event['type']"]:
+        assert res(source, ctx) is None, source
+    assert res("context.missing[1 == true]", ctx) is None  # the index of a null base is not evaluated
+    assert cond("context.missing.a == true", ctx) is False
+    assert cond("context.missing.a != true", ctx) is True
+    with pytest.raises(ExpressionError):
+        res("'a' += context.missing.a", ctx)
+
+
+def test_event_is_unknown_without_an_event_argument() -> None:
+    for source in ["event", "event.type", "event.type != 'x'"]:
+        with pytest.raises(ExpressionError) as info:
+            resolve_expression(source, {})
+        assert info.value.category == "evaluation"
+    assert resolve_expression("event == null", {}, None) is True
 
 
 def test_unicode_bracket_keys_and_strings() -> None:
@@ -451,8 +472,8 @@ def test_unsupported(source: str) -> None:
 
 def test_error_message_names_expression() -> None:
     with pytest.raises(ExpressionError) as info:
-        res("context.missing.x")
-    assert str(info.value).startswith('Failed to evaluate expression "context.missing.x": ')
+        res("context.n.x", {"n": 1})
+    assert str(info.value).startswith('Failed to evaluate expression "context.n.x": ')
 
 
 # --- review fixes: negative zero, overflow, nesting depth ---------------------------------------------------

@@ -69,4 +69,4 @@ def test_render_with_expression_evaluator() -> None:
 
 def test_render_propagates_evaluator_errors() -> None:
     with pytest.raises(ExpressionError):
-        render_template("A ${context.missing.deep}", lambda e: resolve_expression(e, {}))
+        render_template("A ${context.s.deep}", lambda e: resolve_expression(e, {"s": "x"}))

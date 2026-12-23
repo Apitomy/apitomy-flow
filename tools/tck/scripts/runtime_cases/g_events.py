@@ -203,6 +203,24 @@ def cases():
         description="The event type must be a string equal to the configured type; no coercion is applied.",
         provenance=[src(EC, "matchesEventByType")]))
     cs.append(case(
+        "events.match.absent-object-reads-as-null",
+        EV, [cmd_start(recv_wf("pr", ["event.pull_request.merged != true"]), {}), cmd_match("absent", {"type": "pr"}),
+             cmd_match("null", {"type": "pr", "pull_request": None}),
+             cmd_match("open", {"type": "pr", "pull_request": {"merged": False}}),
+             cmd_match("merged", {"type": "pr", "pull_request": {"merged": True}})],
+        [eq("absent", "/matched", True), eq("null", "/matched", True), eq("open", "/matched", True),
+         eq("merged", "/matched", False)],
+        description="A match expression reading a field of an absent or null event object compares null.",
+        provenance=[src(EC, "matchesEventWithELExpressions")]))
+    cs.append(case(
+        "events.mapping.absent-object-reads-as-null",
+        ["routing-pending-v1"],
+        [cmd_start(mapping_wf([{"contextKey": "city", "expression": "event.address.city"}]), {}),
+         cmd_complete("complete", None, output={"type": "order.created"})],
+        [status("complete", "completed"), eq("complete", "/state/context", {"city": None})],
+        description="An output mapping reading a field of an absent event object writes null.",
+        provenance=["engine-java/src/main/java/io/apitomy/flow/engine/NodeValueResolver.java:135 (output mappings)"]))
+    cs.append(case(
         "events.match.failing-match-expression-is-no-match",
         EV, [cmd_start(recv_wf("t", ["('a' += event.missing) == 'a'"]), {}), cmd_match("match", {"type": "t"})],
         [eq("match", "/matched", False)],

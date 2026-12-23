@@ -130,6 +130,38 @@ def cases():
                    [eq("import", "/document/nodes/0/config", {}), eq("import", "/document/nodes/1/config", {})],
                    provenance=[M + "model/WorkflowSerializationTest.java#WorkflowSerializationTest.nullConfigRoundTrips",
                                M + "model/WorkflowSerializationTest.java#WorkflowSerializationTest.nullConfigDefaultsToEmptyMap"]))
+    # ------------------------------------------------------------------ reading through null
+    EL = "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > "
+
+    def review_wf(condition):
+        return wf([start(), human("approved", description="d"), human("fallback", description="d"), end()],
+                  [edge("yes", "start", "approved", condition), edge("no", "start", "fallback", default=True),
+                   edge("e1", "approved", "end"), edge("e2", "fallback", "end")])
+    cs.append(case("routing.condition.absent-object-reads-as-null", ROUTE,
+                   [cmd_start(review_wf("context.review.approved == true"), {}, "absent"),
+                    cmd_start(review_wf("context.review.approved == true"), {"review": None}, "null"),
+                    cmd_start(review_wf("context.review.approved == true"), {"review": {"approved": True}}, "approved"),
+                    cmd_start(review_wf("context.review.approved != true"), {}, "negated")],
+                   [branches("absent", [("root", "fallback")]), branches("null", [("root", "fallback")]),
+                    branches("approved", [("root", "approved")]), branches("negated", [("root", "approved")])]
+                   + [status(c, "waiting") for c in ("absent", "null", "approved", "negated")],
+                   description="A condition reading a field of an absent or null object compares null instead of failing.",
+                   provenance=[EL + "reading a property or index of null yields null"]))
+    cs.append(case("routing.condition.event-is-not-available", ROUTE,
+                   [cmd_start(review_wf("event.type != 'x'"), {})], [status("start", "failed")],
+                   description="Edge conditions have no event root: reading it fails instead of reading a field of null.",
+                   provenance=[EL + "event is unknown when the scope has none"]))
+    reads = wf([start(), human("task", name="Review", description="d", inputs={"by": "context.review.by", "n": "context.n"},
+                               title="context.review.title", body="By: ${context.review.by}.",
+                               assignees=["context.review.owner", "'bob'"]), end()],
+               [e("e1", "start", "task"), e("e2", "task", "end")])
+    cs.append(case("history.input.absent-object-reads-as-null", ROUTE, [cmd_start(reads, {"n": 1})],
+                   [status("start", "waiting"), eq("start", "/state/history/1/input", {"by": None, "n": 1}),
+                    eq("start", "/state/history/1/title", "Review"), eq("start", "/state/history/1/body", "By: ."),
+                    eq("start", "/state/history/1/assignees", ["bob"])],
+                   description="Inputs reading a field of an absent object resolve to null and the task parks normally; "
+                               "title, body and assignees treat the null like any other null result.",
+                   provenance=[EL + "reading a property or index of null yields null"]))
     # ------------------------------------------------------------------ float scalar text (java-float-scalar-text)
     titled = wf([start(), {"id": "task", "name": "Task", "type": "human-task",
                            "config": {"description": "d", "title": "context.n"}, "position": POS},

@@ -153,7 +153,8 @@ Host exception handling catches `Exception`, never `BaseException`.
 Conditions, inputs, titles and correlation keys use the EL subset shared with the browser simulator:
 
 - Root beans `context` and `event`; property access (`context.order.id`), indexes (`context.items[0]`,
-  `context['key with spaces']`) and array `length`.
+  `context['key with spaces']`) and array `length`. Reading a property or index of `null`, or with
+  a `null` index, yields `null`, so `context.review.approved == true` is `false` when `review` is missing.
 - Literals: strings in single or double quotes, numbers, `true`, `false`, `null`.
 - Operators by increasing precedence: `?:`, `||`/`or`, `&&`/`and`, `==`/`eq` `!=`/`ne`, `<` `>` `<=` `>=`
   (`lt` `gt` `le` `ge`), string concatenation `+=`, `+` `-`, `*` `/` `div` `%` `mod`, unary `-` `!` `not`
@@ -212,7 +213,9 @@ These functions run the engine's own evaluator, so the text behaves as it does i
 | `UNSUPPORTED_EXPRESSION_DIALECT` | `unsupported` | Syntax outside the subset, as described above. Evaluating it in Python always fails. |
 
 Evaluation raises `ExpressionError`, whose `category` is `syntax`, `unsupported` or `evaluation`. An omitted
-`context` is empty, so its keys resolve to `null`; an omitted `event` is `null`, so `event.type` raises. Parsing
+`context` is empty and an omitted `event` is `null`, so anything read from either resolves to `null`:
+`event.type == 'x'` is then `false`, and `event.type != 'x'` is `true`. Inside a workflow, only receive-event
+matches, event keys and output mappings can read `event`; elsewhere it is an unknown name and raises. Parsing
 cannot find failures that depend on the data, or a root name other than `context` and `event`; those raise
 category `evaluation`. The functions never modify `context` or `event`.
 

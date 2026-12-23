@@ -36,6 +36,14 @@ INVALID_OUTPUTS = {"omitted": {"unrelated": "must-not-merge"}, "null": {"answer"
 
 def cases():
     cs = []
+    cs.append(case(
+        "actions.input.absent-object-reads-as-null",
+        HR, [cmd_start(simple(inputs={"by": "context.review.by", "first": "context.items[0].id"}), {})],
+        flat(status("start", "completed"), calls("start", 1), no_recovery("start"),
+             eq("start", "/executorCalls/0/inputs", {"by": None, "first": None})),
+        description="Action inputs reading a field of an absent object resolve to null instead of entering recovery.",
+        host={"executors": {"test": script(result("completed", {}))}},
+        provenance=["engine-java/src/main/java/io/apitomy/flow/engine/NodeValueResolver.java:30 (resolveInputs)"]))
     # ------------------------------------------------------------------ pending/async results
     cs.append(case(
         "actions.pending.parks-and-merges-partial-output",

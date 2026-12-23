@@ -10,6 +10,7 @@ COMMON = ["expression-common-v1"]
 SUBSET_CAP = ["expression-subset-v1"]
 SUBSET = ["browser-simulation-v1", "python-runtime-v1"]
 JAVA = ["java-runtime-v1"]
+NULLS = {"present": None, "items": [1], "review": {}, "name": "Alice"}
 
 
 def expr(cid, source, context=None):
@@ -77,6 +78,41 @@ def cases():
                description="Strings order by UTF-16 code units (U+FFFF sorts after a surrogate pair)."),
         values("expression.common.integer-division-yields-fraction", COMMON,
                [("10 / 4", 2.5), ("7 div 2", 3.5)]),
+        values("expression.common.null-base-access", COMMON,
+               [(source, None, NULLS) for source in
+                ("context.missing.a", "context.missing.a.b", "context.missing[0]", "context.missing['k']",
+                 "context.present.a", "context.present[0]", "context.items[9].x", "context.review.missing.a",
+                 "null.a", "context.missing[1 == true]")],
+               description="Reading a property or index of null (a missing key, a JSON null, an index past the end) "
+                           "yields null at any depth; the index expression of a null base is not evaluated.",
+               provenance=[E + "evaluateCondition — parity with ConditionEvaluatorTest > reading a property or index of null yields null"]),
+        values("expression.common.null-base-access-in-operators", COMMON,
+               [(source, value, NULLS) for source, value in
+                (("context.missing.a == true", False), ("context.missing.a != true", True),
+                 ("context.missing.a == null", True), ("context.missing.a == false", False),
+                 ("empty context.missing.a", True), ("!context.missing.a", True),
+                 ("context.missing.a ? 'y' : 'n'", "n"), ("context.missing.a || true", True),
+                 ("context.missing.a && true", False), ("context.missing.a + 1", 1), ("context.missing.a * 2", 0),
+                 ("context.missing.a < 1", False), ("context.missing.a > 1", False),
+                 ("context.missing.a <= 1", False), ("context.missing.a >= 1", False))],
+               description="A null read through a null base behaves like any other null operand."),
+        values("expression.common.null-index", COMMON,
+               [(source, value, {"items": [1], "keys": {"null": "n"}, "name": "Alice"}) for source, value in
+                (("context.items[null]", None), ("context.items[context.missing.at]", None),
+                 ("context.items[context.missing.at] == 1", False), ("context.keys[null]", None),
+                 ("context.keys['null']", "n"), ("context.name[null]", None))],
+               description="A null index or key reads as null, not as element 0 or the key 'null'."),
+        values("expression.common.null-ordering", COMMON,
+               [(source, value, NULLS) for source, value in
+                (("context.missing.a <= context.review.b", True), ("context.present >= context.missing", True),
+                 ("context.missing.a < context.review.b", False), ("context.present > context.missing", False),
+                 ("null <= null", True), ("null >= 0", False), ("0 <= null", False))],
+               description="Two nulls order as equal; a null and any other value are never ordered."),
+        case("expression.common.null-base-access-limits", COMMON,
+             [expr("left", "context.missing.a += 'x'", NULLS), expr("right", "'x' += context.missing.a", NULLS),
+              expr("scalarProperty", "context.name.a", NULLS), expr("scalarIndex", "context.name[0]", NULLS)],
+             failure("left") + failure("right") + failure("scalarProperty") + failure("scalarIndex"),
+             description="Concatenating the null still fails, and so does reading a member of a string."),
         # ---- browser/Python subset semantics that Java does not share --------------------------------------
         values("expression.subset.numeric-string-forms", SUBSET_CAP,
                [("'0x10' + 0", 16), ("' 12 ' + 0", 12), ("'1e3' + 0", 1000), ("'' + 1", 1)],

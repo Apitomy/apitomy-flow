@@ -130,7 +130,7 @@ def test_unresolvable_inputs_raise_without_mutation() -> None:
     engine = WorkflowEngine(Provider(), [recorder])
     instance = engine.start_workflow(flow, {"n": {"a": {"b": 1}}})
     assert engine.get_action_info(flow, instance) == ActionInfo("call", "call", "p", {"x": 1}, ())
-    broken = replace(instance, context=freeze_map({"n": None}))
+    broken = replace(instance, context=freeze_map({"n": "text"}))
     before = instance_to_dict(broken)
     recorder.events.clear()
     with pytest.raises(WorkflowError) as raised:

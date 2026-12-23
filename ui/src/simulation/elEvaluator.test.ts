@@ -59,6 +59,28 @@ describe('evaluateCondition — parity with ConditionEvaluatorTest', () => {
         expect(evaluateCondition('context.missing != null', s)).toBe(false);
     });
 
+    it('reading a property or index of null yields null', () => {
+        const s = scope({ present: null, items: [1] }, {});
+        for (const source of ['context.missing.a', 'context.missing.a.b', 'context.missing[0]', "context.missing['k']",
+            'context.present.a', 'context.items[9].x', 'null.a', 'event.pull_request.merged']) {
+            expect(resolveExpression(source, s), source).toBeNull();
+        }
+        // A null index reads nothing, not the first element or a "null" key.
+        expect(resolveExpression('context.items[context.missing.at]', s)).toBeNull();
+        expect(evaluateCondition('context.missing.a <= context.missing.b && null >= null', s)).toBe(true);
+        // The index of a null base is not evaluated.
+        expect(resolveExpression('context.missing[1 == true]', s)).toBeNull();
+        expect(evaluateCondition('context.missing.a == true', s)).toBe(false);
+        expect(evaluateCondition('event.pull_request.merged != true', s)).toBe(true);
+        expect(() => resolveExpression("'a' += context.missing.a", s)).toThrow(ElEvaluationError);
+        expect(() => resolveExpression("'text'.a", s)).toThrow(ElEvaluationError);
+    });
+
+    it('event is unknown when the scope has none', () => {
+        expect(() => evaluateCondition("event.type != 'x'", scope({}))).toThrow(/Unknown identifier 'event'/);
+        expect(() => resolveExpression('event', scope({}))).toThrow(ElEvaluationError);
+    });
+
     it('invalid expression throws', () => {
         expect(() => evaluateCondition('this is not valid EL !!!', scope({}))).toThrow(ElEvaluationError);
     });
