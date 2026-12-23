@@ -226,7 +226,7 @@ evaluates the [EL subset](python-engine.md#expression-dialect) over mappings and
 
 Returns `HumanTaskInfo` for an eligible parked human-task node, null (Python: `None`) otherwise. The record
 contains the fields below; Python spells them in snake_case (`node_id`, `node_name`, ...) and returns
-`outputs` as a tuple.
+`outputs` and `assignees` as tuples.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -235,6 +235,7 @@ contains the fields below; Python spells them in snake_case (`node_id`, `node_na
 | `title` | String | The task title (e.g. an inbox subject): the node's `title` expression resolved, else the node name |
 | `description` | String | Instructions for the person completing the task |
 | `body` | String | Rich task content as raw markdown: the node's `body` template rendered, else the `description` |
+| `assignees` | List<String> | Who should complete the task, resolved from the node's `assignees`; empty means the host default |
 | `inputs` | Map<String, Object> | Display labels as keys, resolved context values as values |
 | `outputs` | List<OutputDefinition> | The form fields to complete the task (see below) |
 
@@ -251,6 +252,11 @@ body still renders. When the node has no body, or the template cannot be parsed,
 `description` (possibly `null`), so hosts can always render `body` as the main task content. The value is
 **raw, unescaped markdown**: context values are inserted verbatim and may contain markdown, HTML, or links
 from external data, so hosts must sanitize it when rendering.
+
+`assignees` is resolved each time the info is read, in authored order. Entries that fail or yield `null`, an
+object or a list are dropped and logged as a warning, so check for an empty list even when the node
+configures assignees. The strings are opaque to the engine: the host maps them to its users or groups. The
+list resolved when the task was entered is kept on its history entry.
 
 ### Output field metadata
 

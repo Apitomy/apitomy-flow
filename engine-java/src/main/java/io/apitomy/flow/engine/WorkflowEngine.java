@@ -7,6 +7,7 @@ import io.apitomy.flow.validation.ValidationProblem;
 import io.apitomy.flow.validation.WorkflowValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -319,7 +320,40 @@ public class WorkflowEngine {
 
         return new HumanTaskInfo(node.id(), node.name(), description,
             Collections.unmodifiableMap(resolvedInputs), outputs, taskTitle(node, config, instance.context()),
-            taskBody(node, config, instance.context()));
+            taskBody(node, config, instance.context()), taskAssignees(node, config, instance.context()));
+    }
+
+    /**
+     * Resolves a human task's assignee expressions against the context, in authored order. An entry that fails
+     * or yields {@code null}, an object or a list is dropped and logged, never raised, so a bad assignee cannot
+     * block a task; other values are converted to text and are not interpreted.
+     *
+     * @param node    the human-task node
+     * @param config  the node's typed configuration
+     * @param context the instance context
+     * @return the resolved assignees, possibly empty
+     */
+    private List<String> taskAssignees(WorkflowNode node, NodeConfig.HumanTask config, Map<String, Object> context) {
+        List<String> resolved = new ArrayList<>();
+        for (String expression : config.assignees()) {
+            try {
+                Object value = conditionEvaluator.resolve(expression, context);
+                if (value instanceof JsonNode tree) {
+                    value = JsonNodeELResolver.unwrap(tree); // else text renders quoted and JSON null as "null"
+                }
+                if (value == null || value instanceof Map || value instanceof Collection || value.getClass().isArray()
+                        || (value instanceof JsonNode tree && tree.isContainer())) {
+                    log.warn("Assignee expression for human task {} yielded no scalar value; dropping it: {}",
+                        node.id(), expression);
+                    continue;
+                }
+                resolved.add(String.valueOf(value));
+            } catch (Exception error) {
+                log.warn("Assignee expression failed for human task {}; dropping it: {}",
+                    node.id(), error.getMessage());
+            }
+        }
+        return resolved;
     }
 
     /**
@@ -987,13 +1021,15 @@ public class WorkflowEngine {
             ? (NodeConfig.HumanTask) node.typedConfig() : null;
         String taskBody = taskConfig != null && taskConfig.body() != null && !taskConfig.body().isBlank()
             ? taskBody(node, taskConfig, instance.context()) : null;
+        List<String> taskAssignees = taskConfig != null && !taskConfig.assignees().isEmpty()
+            ? taskAssignees(node, taskConfig, instance.context()) : null;
         instance = instance.toBuilder()
             .addHistory(new HistoryEntry(node.id(), node.name(),
                 viaEdge != null ? viaEdge.id() : null,
                 viaEdge != null ? viaEdge.condition() : null,
                 now, null, null, branchId, values.recordedInputs(node, instance.context()),
                 taskConfig != null ? taskTitle(node, taskConfig, instance.context()) : null,
-                taskBody))
+                taskBody, taskAssignees))
             .updatedOn(now)
             .build();
         WorkflowInstance enteredInstance = instance;
@@ -1279,7 +1315,8 @@ public class WorkflowEngine {
             boolean sameBranch = Objects.equals(h.branchId(), branchId);
             if (sameBranch && h.nodeId().equals(nodeId) && h.completedOn() == null) {
                 history.set(i, new HistoryEntry(h.nodeId(), h.nodeName(), h.edgeId(), h.edgeCondition(),
-                    h.enteredOn(), completedOn, output != null ? output : h.output(), h.branchId(), h.input(), h.title(), h.body()));
+                    h.enteredOn(), completedOn, output != null ? output : h.output(), h.branchId(), h.input(), h.title(), h.body(),
+                    h.assignees()));
                 break;
             }
         }

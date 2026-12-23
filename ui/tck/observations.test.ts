@@ -13,7 +13,7 @@ const blocked: SimState = {
     history: [
         { nodeId: 'start', nodeName: 'Start', enteredOn: 't', completedOn: 't', output: { x: 1 } },
         { nodeId: 'a', nodeName: 'A', edgeId: 'e1', enteredOn: 't', branchId: 'b1', input: { y: 2 }, title: 'T',
-            body: 'B' },
+            body: 'B', assignees: ['alice'] },
     ],
     edgeEvaluations: {},
     blockedOn: { nodeId: 'a', kind: 'action' },
@@ -32,7 +32,7 @@ describe('normalizeSimulation', () => {
             history: [
                 { nodeId: 'start', branchId: null, edgeId: null, completed: true, output: { x: 1 } },
                 { nodeId: 'a', branchId: 'b1', edgeId: 'e1', completed: false, output: null, input: { y: 2 },
-                    title: 'T', body: 'B' },
+                    title: 'T', body: 'B', assignees: ['alice'] },
             ],
         });
     });

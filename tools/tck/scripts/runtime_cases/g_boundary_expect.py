@@ -33,6 +33,8 @@ EXPECT = {
     'nested-human-task-object-description': [(None, None, [p('INVALID_TASK_DESCRIPTION', 'error', 'a')])],
     'nested-human-task-numeric-title': [(None, None, [p('INVALID_TASK_TITLE', 'error', 'a')])],
     'nested-human-task-numeric-body': [(None, None, [p('INVALID_TASK_BODY', 'error', 'a')])],
+    'nested-human-task-assignees-string': [(None, None, [p('INVALID_TASK_ASSIGNEES', 'error', 'a')])],
+    'nested-human-task-assignees-numeric-entry': [(None, None, [p('INVALID_TASK_ASSIGNEES', 'error', 'a')])],
     'nested-human-task-options-map': [(None, None, [p('INVALID_OUTPUT_DEFINITION', 'error', 'a')])],
     'nested-human-task-null-option': [(None, None, [p('MALFORMED_OUTPUT_OPTION', 'error', 'a')])],
     'nested-receive-event-match-map': [(None, None, [p('INVALID_MATCH_TYPE', 'error', 'a')])],

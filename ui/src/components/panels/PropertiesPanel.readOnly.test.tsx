@@ -29,6 +29,18 @@ describe('read-only properties panel', () => {
         expect(markup).toContain('${ok}');
     });
 
+    it('shows assignee names unquoted, expressions as authored, and host suggestions', () => {
+        const [task] = toReactFlowNodes([{ id: 't', name: 'T', type: 'human-task',
+            config: { assignees: ["'alice'", 'context.owner'] } }]);
+        const markup = renderToStaticMarkup(<PropertiesPanel selectedNode={task}
+            assigneeSuggestions={[{ value: 'bob', label: 'Bob B.' }]}
+            onNodeChange={() => {}} onNodeIdChange={() => {}} onEdgeChange={() => {}} />);
+        expect(markup).toContain('value="alice"');
+        expect(markup).toContain('value="context.owner"');
+        expect(markup).toContain('<option value="bob">Bob B.</option>');
+        expect(markup.split(' list=')).toHaveLength(2); // only the name row is offered suggestions
+    });
+
     it('stays editable by default', () => {
         const markup = renderToStaticMarkup(<PropertiesPanel selectedNode={startNode}
             onNodeChange={() => {}} onNodeIdChange={() => {}} onEdgeChange={() => {}} />);

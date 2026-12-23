@@ -67,6 +67,13 @@ public sealed interface NodeConfig permits NodeConfig.Start, NodeConfig.End, Nod
         public String description() { return text(wire, "description"); }
         /** Returns the markdown body template with embedded {@code ${...}} expressions, or null. */
         public String body() { return text(wire, "body"); }
+        /** Returns the EL expressions computing the assignees (a literal is quoted); absent/null means none. */
+        public List<String> assignees() {
+            return list(wire, "assignees").stream().map(value -> {
+                if (value instanceof String text) return text;
+                throw new IllegalArgumentException("config.assignees entries must be strings");
+            }).toList();
+        }
         /** Returns literal or expression-valued inputs; absent/null means empty. */
         public Map<String, Object> inputs() { return object(wire.get("inputs")); }
         /** Returns output declarations including presentation metadata. */

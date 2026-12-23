@@ -31,6 +31,11 @@ export interface HistoryEntry {
    */
   body?: string;
   /**
+   * The assignees resolved when a human-task node with configured `assignees` was entered; empty when no
+   * entry resolved. Absent for other node types and for human tasks without assignees.
+   */
+  assignees?: string[];
+  /**
    * The branch this visit belongs to. The root (non-parallel) branch uses `"root"`; a missing value
    * also denotes the root, preserving back-compat for existing linear histories.
    */

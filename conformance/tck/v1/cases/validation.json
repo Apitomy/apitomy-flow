@@ -1280,6 +1280,17 @@
             ]
         },
         {
+            "id": "validation.rules.task-assignee-expressions",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/validation/WorkflowValidatorTest.java#WorkflowValidatorTest.invalidOrBlankTaskAssigneesAreWarnings", "ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > warns about malformed and blank assignees only"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "t", "name": "t", "type": "human-task", "config": {"assignees": ["'alice'", "context.owner", "'a' +=", " "], "description": "d", "outputs": [{"name": "x", "type": "string", "required": true}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "end", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "t", "priority": 0, "isDefault": false}, {"id": "e2", "source": "t", "target": "end", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TASK_ASSIGNEE_EXPRESSION", "severity": "warning", "nodeId": "t", "edgeId": null, "field": null}, {"code": "EMPTY_TASK_ASSIGNEE", "severity": "warning", "nodeId": "t", "edgeId": null, "field": null}, {"code": "MISSING_START_INPUTS", "severity": "warning", "nodeId": "start", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
             "id": "validation.rules.object-match-configs-are-rejected",
             "requires": ["validation-v1"],
             "provenance": ["ui/src/validation/validateWorkflow.test.ts#validateWorkflow > semantic rules > rejects object match configs before checking duplicate receivers"],
@@ -2077,6 +2088,28 @@
             ],
             "assertions": [
                 {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_WAIT_DURATION", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-human-task-assignees-string",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/validation/WorkflowShape.java"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "human-task", "config": {"assignees": "alice"}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TASK_ASSIGNEES", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
+            ]
+        },
+        {
+            "id": "validation.boundary.nested-human-task-assignees-numeric-entry",
+            "requires": ["validation-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/validation/WorkflowShape.java"],
+            "program": [
+                {"id": "validate", "op": "validate", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "s", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "a", "name": "A", "type": "human-task", "config": {"assignees": ["'alice'", 42]}}, {"id": "e", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "sa", "source": "s", "target": "a", "priority": 0, "isDefault": false}, {"id": "ae", "source": "a", "target": "e", "priority": 0, "isDefault": false}]}}
+            ],
+            "assertions": [
+                {"at": "validate", "path": "/problems", "op": "equals", "value": [{"code": "INVALID_TASK_ASSIGNEES", "severity": "error", "nodeId": "a", "edgeId": null, "field": null}]}
             ]
         },
         {

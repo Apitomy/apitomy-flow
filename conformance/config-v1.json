@@ -19,6 +19,7 @@
             } },
             { "id": "human", "type": "human-task", "name": "Human", "config": {
                 "title": "'Answer ' += context.id", "description": null, "body": "## Answer ${context.id}", "inputs": null,
+                "assignees": ["'alice'", "context.id"],
                 "outputs": [{ "name": "answer", "type": "string", "required": false,
                     "label": null, "description": null, "widget": "select", "defaultValue": null,
                     "options": [{ "label": "Yes", "value": "yes", "x-option": 1 }], "contextKey": null }]

@@ -164,6 +164,8 @@ def test_model_missing_kind_and_id_stop_before_traversal() -> None:
         ("human-task", {"description": {}}, "INVALID_TASK_DESCRIPTION"),
         ("human-task", {"title": 42}, "INVALID_TASK_TITLE"),
         ("human-task", {"body": 42}, "INVALID_TASK_BODY"),
+        ("human-task", {"assignees": "alice"}, "INVALID_TASK_ASSIGNEES"),
+        ("human-task", {"assignees": ["'alice'", 42]}, "INVALID_TASK_ASSIGNEES"),
         ("human-task", {"outputs": [{"name": "x", "options": {}}]}, "INVALID_OUTPUT_DEFINITION"),
         ("human-task", {"outputs": [{"name": "x", "options": [None]}]}, "MALFORMED_OUTPUT_OPTION"),
         ("receive-event", {"match": {}}, "INVALID_MATCH_TYPE"),
@@ -544,6 +546,16 @@ def test_human_task_semantics_and_output_metadata() -> None:
         ("SELECT_MISSING_OPTIONS", "warning", "h", None),
         ("MALFORMED_OUTPUT_OPTION", "warning", "h", None),
         ("DEFAULT_VALUE_TYPE_MISMATCH", "warning", "h", None),
+    ]
+
+
+def test_human_task_assignee_expressions() -> None:
+    assignees = ["'alice'", "context.owner", "'a' +=", " ", "x -> x"]
+    task = node("h", "human-task", {"description": "d", "outputs": [], "assignees": assignees})
+    assert triples(validate_workflow(with_node(task))) == [
+        ("INVALID_TASK_ASSIGNEE_EXPRESSION", "warning", "h", None),
+        ("EMPTY_TASK_ASSIGNEE", "warning", "h", None),
+        ("UNSUPPORTED_EXPRESSION_DIALECT", "warning", "h", None),
     ]
 
 

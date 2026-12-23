@@ -150,6 +150,7 @@ class HistoryEntry:
     input: OwnedMap | None
     title: str | None
     body: str | None
+    assignees: tuple[str, ...] | None
 
     def __init__(
         self,
@@ -164,8 +165,9 @@ class HistoryEntry:
         input: Mapping[str, Any] | None = None,
         title: str | None = None,
         body: str | None = None,
+        assignees: Iterable[str] | None = None,
     ) -> None:
-        """Create a history entry, snapshotting ``output`` and ``input``."""
+        """Create a history entry, snapshotting ``output``, ``input`` and ``assignees``."""
         _set(self, "node_id", node_id)
         _set(self, "node_name", node_name)
         _set(self, "edge_id", edge_id)
@@ -177,6 +179,7 @@ class HistoryEntry:
         _set(self, "input", freeze_map(input))
         _set(self, "title", title)
         _set(self, "body", body)
+        _set(self, "assignees", None if assignees is None else tuple(assignees))
 
 
 @dataclass(frozen=True, slots=True)

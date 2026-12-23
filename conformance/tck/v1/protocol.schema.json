@@ -781,7 +781,7 @@
             }
         },
         "historyVisit": {
-            "description": "input, title and body are present only when the engine recorded them.",
+            "description": "input, title, body and assignees are present only when the engine recorded them.",
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -824,6 +824,12 @@
                 },
                 "body": {
                     "type": "string"
+                },
+                "assignees": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -1159,7 +1165,8 @@
                         "inputs",
                         "outputs",
                         "title",
-                        "body"
+                        "body",
+                        "assignees"
                     ],
                     "properties": {
                         "nodeId": {
@@ -1197,6 +1204,12 @@
                                 "string",
                                 "null"
                             ]
+                        },
+                        "assignees": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
                         }
                     }
                 },

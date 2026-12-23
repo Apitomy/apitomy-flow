@@ -3,6 +3,254 @@
     "description": "History inputs, human-task titles and bodies captured per visit (Java-backed scenarios).",
     "cases": [
         {
+            "id": "history.assignees.literal",
+            "description": "Assignee expressions resolve at entry in authored order; entries without a scalar value are dropped, and nothing is recorded without configured assignees.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.resolvesLiteralsAndExpressionsInOrder"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["'alice'", "'o\\'brien'"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": ["alice", "o'brien"]}
+            ]
+        },
+        {
+            "id": "history.assignees.literal.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.resolvesLiteralsAndExpressionsInOrder"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["'alice'", "'o\\'brien'"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/assignees", "op": "equals", "value": ["alice", "o'brien"]}
+            ]
+        },
+        {
+            "id": "history.assignees.expression",
+            "description": "Assignee expressions resolve at entry in authored order; entries without a scalar value are dropped, and nothing is recorded without configured assignees.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.resolvesLiteralsAndExpressionsInOrder"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.event.owner", "'team-' += context.team", "context.id"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"event": {"owner": "bob"}, "team": "red", "id": 42}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": ["bob", "team-red", "42"]}
+            ]
+        },
+        {
+            "id": "history.assignees.expression.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.resolvesLiteralsAndExpressionsInOrder"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.event.owner", "'team-' += context.team", "context.id"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"event": {"owner": "bob"}, "team": "red", "id": 42}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/assignees", "op": "equals", "value": ["bob", "team-red", "42"]}
+            ]
+        },
+        {
+            "id": "history.assignees.failing-and-null-entries-are-dropped",
+            "description": "Assignee expressions resolve at entry in authored order; entries without a scalar value are dropped, and nothing is recorded without configured assignees.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.dropsFailingNullAndBlankEntries", "ui/src/simulation/simulate.test.ts#recorded assignees > resolves entries in order and drops the unusable ones"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.missing", "'unterminated", "alice", " ", "'bob'"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": ["bob"]}
+            ]
+        },
+        {
+            "id": "history.assignees.failing-and-null-entries-are-dropped.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.dropsFailingNullAndBlankEntries"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.missing", "'unterminated", "alice", " ", "'bob'"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/assignees", "op": "equals", "value": ["bob"]}
+            ]
+        },
+        {
+            "id": "history.assignees.container-results-are-dropped",
+            "description": "Assignee expressions resolve at entry in authored order; entries without a scalar value are dropped, and nothing is recorded without configured assignees.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.dropsObjectAndListResults", "ui/src/simulation/simulate.test.ts#recorded assignees > resolves entries in order and drops the unusable ones"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.list", "context.map", "'bob'"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"list": ["a"], "map": {"a": 1}}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": ["bob"]}
+            ]
+        },
+        {
+            "id": "history.assignees.container-results-are-dropped.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.dropsObjectAndListResults"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.list", "context.map", "'bob'"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"list": ["a"], "map": {"a": 1}}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/assignees", "op": "equals", "value": ["bob"]}
+            ]
+        },
+        {
+            "id": "history.assignees.scalar-results-become-text",
+            "description": "Assignee expressions resolve at entry in authored order; entries without a scalar value are dropped, and nothing is recorded without configured assignees.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java (taskAssignees: other values are converted to text)"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.flag", "!context.flag", "context.ratio", "context.minus"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"flag": true, "ratio": 2.5, "minus": -3}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": ["true", "false", "2.5", "-3"]}
+            ]
+        },
+        {
+            "id": "history.assignees.scalar-results-become-text.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java (taskAssignees: other values are converted to text)"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.flag", "!context.flag", "context.ratio", "context.minus"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"flag": true, "ratio": 2.5, "minus": -3}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/assignees", "op": "equals", "value": ["true", "false", "2.5", "-3"]}
+            ]
+        },
+        {
+            "id": "history.assignees.all-entries-dropped",
+            "description": "Assignee expressions resolve at entry in authored order; entries without a scalar value are dropped, and nothing is recorded without configured assignees.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.dropsFailingNullAndBlankEntries"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.missing"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "history.assignees.all-entries-dropped.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.dropsFailingNullAndBlankEntries"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.missing"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/assignees", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "history.assignees.absent",
+            "description": "Assignee expressions resolve at entry in authored order; entries without a scalar value are dropped, and nothing is recorded without configured assignees.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.absentOrEmptyAssigneesAreEmptyAndNotRecorded", "ui/src/simulation/simulate.test.ts#recorded assignees > records nothing when no assignees are configured"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/assignees", "op": "absent"}
+            ]
+        },
+        {
+            "id": "history.assignees.absent.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.absentOrEmptyAssigneesAreEmptyAndNotRecorded"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/assignees", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "history.assignees.empty",
+            "description": "Assignee expressions resolve at entry in authored order; entries without a scalar value are dropped, and nothing is recorded without configured assignees.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.absentOrEmptyAssigneesAreEmptyAndNotRecorded", "ui/src/simulation/simulate.test.ts#recorded assignees > records nothing when no assignees are configured"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/assignees", "op": "absent"}
+            ]
+        },
+        {
+            "id": "history.assignees.empty.info",
+            "requires": ["runtime-host-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.absentOrEmptyAssigneesAreEmptyAndNotRecorded"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": []}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "info", "op": "info", "kind": "human-task"}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/assignees", "op": "equals", "value": []}
+            ]
+        },
+        {
+            "id": "history.assignees.float-valued-text",
+            "description": "Float-valued assignees use each runtime's scalar text, like titles: 7.0 and 1.0E20 in Java, 7 and 100000000000000000000 in Python and the browser.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java (taskAssignees String.valueOf)"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.n", "context.big"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"n": 7.0, "big": 1e+20}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"}
+            ],
+            "variants": [
+                {"profiles": ["java-runtime-v1"], "deviationId": "java-float-scalar-text", "assertions": [{"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": ["7.0", "1.0E20"]}]},
+                {"profiles": ["python-runtime-v1", "browser-simulation-v1"], "deviationId": "java-float-scalar-text", "assertions": [{"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": ["7", "100000000000000000000"]}]}
+            ]
+        },
+        {
+            "id": "history.assignees.preserved-through-wire-round-trip",
+            "description": "Assignees recorded at entry survive the wire and are not rewritten by later context changes.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineHumanTaskAssigneesTest.java#WorkflowEngineHumanTaskAssigneesTest.recordsAssigneesAtEntryAndPreservesThemOnCompletion"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review Task", "type": "human-task", "config": {"description": "d", "assignees": ["context.owner"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "task", "target": "end", "priority": 0}]}, "context": {"owner": "alice"}},
+                {"id": "persist", "op": "roundTrip"},
+                {"id": "done", "op": "complete", "result": {"status": "completed", "output": {"owner": "bob"}}}
+            ],
+            "assertions": [
+                {"at": "persist", "path": "/state/history/1/assignees", "op": "equals", "value": ["alice"]},
+                {"at": "done", "path": "/state/history/1/assignees", "op": "equals", "value": ["alice"]},
+                {"at": "done", "path": "/state/history/0/assignees", "op": "absent"},
+                {"at": "done", "path": "/state/history/2/assignees", "op": "absent"},
+                {"at": "done", "path": "/state/context", "op": "equals", "value": {"owner": "bob"}}
+            ]
+        },
+        {
+            "id": "history.assignees.info-reflects-current-context",
+            "description": "Info re-resolves assignees against the current context while the visit keeps its entry-time value.",
+            "requires": ["runtime-host-v1", "parallel-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Task", "type": "human-task", "config": {"assignees": ["context.owner"]}, "position": {"x": 0, "y": 0}}, {"id": "other", "name": "Other", "type": "human-task", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0}, {"id": "e2", "source": "start", "target": "other", "priority": 0}, {"id": "e3", "source": "task", "target": "end", "priority": 0}, {"id": "e4", "source": "other", "target": "end", "priority": 0}]}, "context": {"owner": "alice"}},
+                {"id": "drift", "op": "complete", "result": {"status": "completed", "output": {"owner": "bob"}}, "nodeId": "other"},
+                {"id": "info", "op": "info", "kind": "human-task", "nodeId": "task"}
+            ],
+            "assertions": [
+                {"at": "drift", "path": "/state/history/1/assignees", "op": "equals", "value": ["alice"]},
+                {"at": "info", "path": "/info/assignees", "op": "equals", "value": ["bob"]}
+            ]
+        },
+        {
             "id": "history.title.expression",
             "description": "The human-task title is resolved at entry and recorded on the visit; absent, blank, failing or null titles fall back to the node name.",
             "requires": ["routing-pending-v1"],

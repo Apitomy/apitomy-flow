@@ -72,6 +72,7 @@ export function normalizeSimulation(state: SimState): JsonObject {
             if (entry.input !== undefined) visit.input = entry.input;
             if (entry.title !== undefined) visit.title = entry.title;
             if (entry.body !== undefined) visit.body = entry.body;
+            if (entry.assignees !== undefined) visit.assignees = entry.assignees;
             return visit;
         }),
     };

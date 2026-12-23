@@ -501,6 +501,20 @@ class _Run:
                 ),
                 "Human task body",
             )
+        for assignee in config.assignees():
+            if assignee.strip() == "":
+                self.warning("EMPTY_TASK_ASSIGNEE", "Human task has a blank assignee", node.id)
+                continue
+            self._expression(
+                classify_expression(assignee),
+                _problem(
+                    _WARNING,
+                    "INVALID_TASK_ASSIGNEE_EXPRESSION",
+                    f"Human task assignee is not valid EL: {assignee}",
+                    node.id,
+                ),
+                "Human task assignee",
+            )
         if "description" not in node.config:
             self.warning("MISSING_TASK_DESCRIPTION", "Human task node has no description", node.id)
         for name, expr in config.inputs().items():

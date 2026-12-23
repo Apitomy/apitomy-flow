@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -26,6 +27,9 @@ import java.util.Map;
  * @param body          the task body rendered when a human-task node with a configured {@code body} was
  *                      entered (raw markdown); {@code null} for other node types and for human tasks
  *                      without a body, whose description is static on the node
+ * @param assignees     the assignees resolved when a human-task node with configured {@code assignees} was
+ *                      entered (possibly empty when no entry resolved); {@code null} for other node types
+ *                      and for human tasks without assignees
  */
 public record HistoryEntry(
     String nodeId,
@@ -38,12 +42,25 @@ public record HistoryEntry(
     String branchId,
     @JsonInclude(JsonInclude.Include.NON_NULL) Map<String, Object> input,
     @JsonInclude(JsonInclude.Include.NON_NULL) String title,
-    @JsonInclude(JsonInclude.Include.NON_NULL) String body
+    @JsonInclude(JsonInclude.Include.NON_NULL) String body,
+    @JsonInclude(JsonInclude.Include.NON_NULL) List<String> assignees
 ) {
-    /** Owns output and input data while preserving null for an entry without them. */
+    /** Owns output, input and assignee data while preserving null for an entry without them. */
     public HistoryEntry {
         output = JsonSnapshots.map(output);
         input = JsonSnapshots.map(input);
+        assignees = JsonSnapshots.list(assignees);
+    }
+
+    /**
+     * Back-compat constructor for callers that predate assignee recording; sets {@code assignees} to
+     * {@code null}.
+     */
+    public HistoryEntry(String nodeId, String nodeName, String edgeId, String edgeCondition,
+                        Instant enteredOn, Instant completedOn, Map<String, Object> output, String branchId,
+                        Map<String, Object> input, String title, String body) {
+        this(nodeId, nodeName, edgeId, edgeCondition, enteredOn, completedOn, output, branchId, input, title, body,
+            null);
     }
 
     /**

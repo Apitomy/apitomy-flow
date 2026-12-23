@@ -15,6 +15,7 @@ from typing import Any
 
 from .config import ActionConfig, Field, HumanTaskConfig, ReceiveEventConfig, WaitConfig
 from .expressions import parse_template, resolve_expression
+from .expressions.coercion import is_array
 from .expressions.templates import render_value
 from .model import WorkflowNode
 from .snapshots import OwnedMap, freeze, freeze_map, thaw
@@ -111,7 +112,10 @@ class ActionInfo:
 
 @dataclass(frozen=True, slots=True)
 class HumanTaskInfo:
-    """A parked human task: inputs, effective output metadata, and resolved title/body."""
+    """A parked human task: inputs, effective output metadata, and resolved title/body/assignees.
+
+    Empty ``assignees`` means the host default; the engine does not interpret the values.
+    """
 
     node_id: str | None
     node_name: str | None
@@ -120,6 +124,7 @@ class HumanTaskInfo:
     outputs: tuple[OutputDefinition, ...]
     title: str | None
     body: str | None
+    assignees: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """Observation shape."""
@@ -131,6 +136,7 @@ class HumanTaskInfo:
             "outputs": [o.to_dict() for o in self.outputs],
             "title": self.title,
             "body": self.body,
+            "assignees": list(self.assignees),
         }
 
 
@@ -229,6 +235,35 @@ def history_body(node: WorkflowNode, config: HumanTaskConfig, context: Mapping[s
     return None if _blank(config.body()) else task_body(node, config, context)
 
 
+def task_assignees(node: WorkflowNode, config: HumanTaskConfig, context: Mapping[str, object]) -> tuple[str, ...]:
+    """Resolve assignee expressions to text, in authored order.
+
+    An entry that fails or yields ``None``, an object or an array is dropped and logged.
+    """
+    resolved: list[str] = []
+    for expression in config.assignees():
+        try:
+            value = resolve_expression(expression, context)
+            if value is None or isinstance(value, Mapping) or is_array(value):
+                log.warning(
+                    "Assignee expression for human task %s yielded no scalar value; dropping it: %s",
+                    node.id,
+                    expression,
+                )
+                continue
+            resolved.append(render_value(value))
+        except Exception as error:
+            log.warning("Assignee expression failed for human task %s; dropping it: %s", node.id, error)
+    return tuple(resolved)
+
+
+def history_assignees(
+    node: WorkflowNode, config: HumanTaskConfig, context: Mapping[str, object]
+) -> tuple[str, ...] | None:
+    """Assignees captured in history at entry: only configured (non-empty) lists are recorded."""
+    return task_assignees(node, config, context) if config.assignees() else None
+
+
 # --------------------------------------------------------------------------------------------- info builders
 
 
@@ -280,6 +315,7 @@ def human_task_info(
         tuple(human_task_output(o) for o in config.outputs()),
         task_title(node, config, context),
         task_body(node, config, context),
+        task_assignees(node, config, context),
     )
 
 

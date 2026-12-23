@@ -144,6 +144,14 @@ def _config(out: _Collector, nodeId: str | None, kind: NodeType | None, config: 
         _optional_string(out, config, "title", "INVALID_TASK_TITLE", nodeId)
         _optional_string(out, config, "description", "INVALID_TASK_DESCRIPTION", nodeId)
         _optional_string(out, config, "body", "INVALID_TASK_BODY", nodeId)
+        assignees = config.get("assignees")
+        out.check(
+            assignees is None or (_is_list(assignees) and all(isinstance(a, str) for a in assignees)),
+            "INVALID_TASK_ASSIGNEES",
+            "config.assignees",
+            "a list of strings",
+            nodeId,
+        )
     if kind is NodeType.WAIT:
         _optional_string(out, config, "duration", "INVALID_WAIT_DURATION", nodeId)
     if kind is NodeType.RECEIVE_EVENT:

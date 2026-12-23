@@ -131,6 +131,7 @@ EXPECT = {
     ],
     'invalid-task-body-malformed': [(None, None, [p('INVALID_TASK_BODY_EXPRESSION', 'warning', 't'), p('MISSING_START_INPUTS', 'warning', 'start')])],
     'invalid-task-body-unterminated': [(None, None, [p('INVALID_TASK_BODY_EXPRESSION', 'warning', 't'), p('MISSING_START_INPUTS', 'warning', 'start')])],
+    'task-assignee-expressions': [(None, None, [p('INVALID_TASK_ASSIGNEE_EXPRESSION', 'warning', 't'), p('EMPTY_TASK_ASSIGNEE', 'warning', 't'), p('MISSING_START_INPUTS', 'warning', 'start')])],
     'valid-markdown-task-body': [(None, None, [p('MISSING_START_INPUTS', 'warning', 'start')])],
     'object-match-configs-are-rejected': [(None, None, [p('INVALID_MATCH_TYPE', 'error', 'r1'), p('INVALID_MATCH_TYPE', 'error', 'r2')])],
     'missing-wait-duration': [(None, None, [p('MISSING_WAIT_DURATION', 'warning', 'w'), p('MISSING_START_INPUTS', 'warning', 'start')])],

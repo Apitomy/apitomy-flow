@@ -76,7 +76,8 @@ are independent of this built-in inspection.
 
 The State view shows each visit's recorded **Inputs** and **Outputs**. For human-task nodes it also shows
 the task **Title** computed for that visit (the node name for history recorded before titles existed) and
-the task **Description**. Long values are shortened; use the expand button to open the full value in a
+the task **Description** and, when the node configures them, the **Assignees** resolved for that visit. A
+parked human-task node also shows its assignees on the canvas. Long values are shortened; use the expand button to open the full value in a
 dialog, where JSON is formatted and highlighted.
 
 The viewer responds to new `workflow` and `instance` props. Replace changed objects/arrays rather than

@@ -18,6 +18,10 @@ import java.util.Map;
  *                    {@code ${...}} expressions resolved against the instance context, or the description
  *                    when no body is configured or the template cannot be parsed; may be {@code null}.
  *                    The value is not escaped or sanitized — hosts are responsible for rendering it safely
+ * @param assignees   who should complete the task: the node's {@code assignees} expressions resolved against
+ *                    the instance context, in authored order, without the entries that failed or yielded no
+ *                    scalar value; empty (never {@code null}) means the host default. The engine does not
+ *                    interpret the values — hosts map them to their own users or groups
  */
 public record HumanTaskInfo(
     String nodeId,
@@ -26,8 +30,30 @@ public record HumanTaskInfo(
     Map<String, Object> inputs,
     List<OutputDefinition> outputs,
     String title,
-    String body
+    String body,
+    List<String> assignees
 ) {
+    /** Owns the assignees; {@code null} becomes an empty list. */
+    public HumanTaskInfo {
+        assignees = assignees == null ? List.of() : JsonSnapshots.list(assignees);
+    }
+
+    /**
+     * Back-compat constructor for callers that predate assignees; there are none.
+     *
+     * @param nodeId      the human-task node id
+     * @param nodeName    the human-task node name
+     * @param description the task instructions, or {@code null}
+     * @param inputs      the resolved input values
+     * @param outputs     the form fields
+     * @param title       the task title
+     * @param body        the task body
+     */
+    public HumanTaskInfo(String nodeId, String nodeName, String description, Map<String, Object> inputs,
+                         List<OutputDefinition> outputs, String title, String body) {
+        this(nodeId, nodeName, description, inputs, outputs, title, body, List.of());
+    }
+
     /**
      * Back-compat constructor for callers that predate task titles; the title is the node name and the body
      * is the description.

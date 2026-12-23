@@ -36,7 +36,7 @@ WIRE_CAPABILITY: str = "runtime-wire-v1"
 #: RFC 3339 UTC instant with up to nanosecond precision, as written by both runtime codecs.
 INSTANT_PATTERN: re.Pattern[str] = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z")
 _IDENTITY_FIELDS: tuple[str, ...] = ("id", "workflowId", "createdOn")
-_VISIT_FIELDS: tuple[str, ...] = ("nodeId", "branchId", "edgeId", "enteredOn", "input", "title", "body")
+_VISIT_FIELDS: tuple[str, ...] = ("nodeId", "branchId", "edgeId", "enteredOn", "input", "title", "body", "assignees")
 
 
 @dataclass

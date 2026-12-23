@@ -60,7 +60,8 @@ public class JsonNodeELResolver extends ELResolver {
         return null;
     }
 
-    private Object unwrap(JsonNode node) {
+    /** Converts a JSON null or scalar to its plain Java value; containers and other nodes are returned as is. */
+    static Object unwrap(JsonNode node) {
         if (node == null || node.isNull()) return null;
         if (node.isString()) return node.asString();
         if (node.isInt()) return node.asInt();
