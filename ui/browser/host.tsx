@@ -3,16 +3,18 @@ import { createRoot } from 'react-dom/client';
 import { WorkflowEditor, WorkflowViewer, WorkflowDiffViewer,
     type Workflow, type EditorSpi, type ActionTypeDescriptor, type ValidationProblem,
     type WorkflowEditorHandle, type ChangeSet, type FlowContext, type ContextAction } from '../src/index.ts';
-import { workflow, configuredWorkflow, importedWorkflow, instance } from './fixtures.ts';
+import { workflow, bareWorkflow, configuredWorkflow, importedWorkflow, instance } from './fixtures.ts';
 import '@patternfly/patternfly/patternfly.css';
 import '@xyflow/react/dist/style.css';
 import './host.css';
 
 const params = new URLSearchParams(location.search);
+// `?bare=missing` or `?bare=null` supplies nodes without config or name.
+const bare = params.get('bare') as 'missing' | 'null' | null;
 
 function EditorHost({ id }: { id: string }) {
-    const [document, setDocument] = useState(() => params.has('configured')
-        ? configuredWorkflow() : workflow(!params.has('positionless')));
+    const [document, setDocument] = useState(() => bare ? bareWorkflow(bare, !params.has('positionless'))
+        : params.has('configured') ? configuredWorkflow() : workflow(!params.has('positionless')));
     // `?features=import,simulate` lists features to switch off.
     const [disabledFeatures, setDisabledFeatures] = useState(() => (params.get('features') ?? '').split(',').filter(Boolean));
     const [changes, setChanges] = useState<Workflow[]>([]);
@@ -102,6 +104,8 @@ function EditorHost({ id }: { id: string }) {
                 Add noop to catalog</button>}
             {params.has('features') && <button onClick={() => setDisabledFeatures(previous => [...previous, 'simulate'])}>
                 Turn off simulate</button>}
+            {params.has('replace') && <button onClick={() => editorRef.current!.replace(
+                bareWorkflow(params.get('replace') as 'missing' | 'null'))}>Replace through handle</button>}
             {params.has('ai') && <>
                 <button onClick={() => record(editorRef.current!.propose(insertWait('cs-1')))}>Propose change</button>
                 <button onClick={() => record(editorRef.current!.apply(insertWait('cs-2')))}>Apply change</button>
@@ -134,6 +138,7 @@ const ASSIGNEES = [{ value: 'alice', label: 'Alice' }];
 function Viewers() {
     const [updated, setUpdated] = useState(false);
     const base = useMemo(() => {
+        if (bare) return bareWorkflow(bare, false);
         const definition = workflow(false);
         definition.edges.push({ id: 'loop', source: 'h', target: 'a', condition: 'context.retry',
             priority: 1, isDefault: false });
@@ -141,12 +146,14 @@ function Viewers() {
     }, []);
     const compare = useMemo(() => {
         const next = structuredClone(base);
+        // The two sides represent the same absence differently.
+        if (bare) next.nodes.forEach(node => Object.assign(node, { name: '', config: {} }));
         if (updated) next.nodes[1].name = 'Updated action';
         return next;
     }, [base, updated]);
     return <>
         <button onClick={() => setUpdated(value => !value)}>Update viewers</button>
-        <div className="surface" data-testid="viewer"><WorkflowViewer workflow={compare} instance={instance(updated)} /></div>
+        <div className="surface" data-testid="viewer"><WorkflowViewer workflow={bare ? base : compare} instance={instance(updated)} /></div>
         <div className="surface" data-testid="diff"><WorkflowDiffViewer baseWorkflow={base} compareWorkflow={compare} /></div>
     </>;
 }

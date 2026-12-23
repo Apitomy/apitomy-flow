@@ -14803,6 +14803,66 @@
             "caseIds": [],
             "disposition": "native",
             "reason": "Browser editor or presentation helper (migration matrix section 4); not shared engine semantics."
+        },
+        {
+            "sourceId": "ui/src/utils/nodeDefaults.test.ts#missing node fields > fills name and config only, keeping identity when there is nothing to fill",
+            "sourceFile": "ui/src/utils/nodeDefaults.test.ts",
+            "sourceSymbol": "missing node fields > fills name and config only, keeping identity when there is nothing to fill",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "UI component boundary for nodes without a name or config; the shared adapters normalize definitions before running them."
+        },
+        {
+            "sourceId": "ui/src/utils/nodeDefaults.test.ts#missing node fields > gives every canvas node a name and config while retaining the authored definition",
+            "sourceFile": "ui/src/utils/nodeDefaults.test.ts",
+            "sourceSymbol": "missing node fields > gives every canvas node a name and config while retaining the authored definition",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "UI component boundary for nodes without a name or config; the shared adapters normalize definitions before running them."
+        },
+        {
+            "sourceId": "ui/src/utils/nodeDefaults.test.ts#missing node fields > mounts without an edit and keeps untouched nodes and the content revision as authored",
+            "sourceFile": "ui/src/utils/nodeDefaults.test.ts",
+            "sourceSymbol": "missing node fields > mounts without an edit and keeps untouched nodes and the content revision as authored",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "UI component boundary for nodes without a name or config; the shared adapters normalize definitions before running them."
+        },
+        {
+            "sourceId": "ui/src/utils/nodeDefaults.test.ts#missing node fields > replaces and applies change sets against the revision a host computed on its own document",
+            "sourceFile": "ui/src/utils/nodeDefaults.test.ts",
+            "sourceSymbol": "missing node fields > replaces and applies change sets against the revision a host computed on its own document",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "UI component boundary for nodes without a name or config; the shared adapters normalize definitions before running them."
+        },
+        {
+            "sourceId": "ui/src/utils/nodeDefaults.test.ts#missing node fields > clones a nameless node without inventing a name",
+            "sourceFile": "ui/src/utils/nodeDefaults.test.ts",
+            "sourceSymbol": "missing node fields > clones a nameless node without inventing a name",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "UI component boundary for nodes without a name or config; the shared adapters normalize definitions before running them."
+        },
+        {
+            "sourceId": "ui/src/utils/nodeDefaults.test.ts#missing node fields > simulates and validates exactly like empty configs",
+            "sourceFile": "ui/src/utils/nodeDefaults.test.ts",
+            "sourceSymbol": "missing node fields > simulates and validates exactly like empty configs",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "UI component boundary for nodes without a name or config; the shared adapters normalize definitions before running them."
         }
     ]
 }

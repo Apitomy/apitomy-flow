@@ -5,6 +5,7 @@ import { type FlowTheme } from './WorkflowEditor.tsx';
 import { nodeTypes } from './nodes/nodeTypes.ts';
 import { edgeTypes } from './edges/edgeTypes.ts';
 import { toReactFlowNodes, toReactFlowEdges } from '../utils/conversion.ts';
+import { withWorkflowDefaults } from '../utils/nodeDefaults.ts';
 import { needsLayout, layoutWorkflow } from '../layout/layoutWorkflow.ts';
 import { diffWorkflows, resolveWorkflowLabel } from '../diff/workflowDiff.ts';
 import { buildDiffRenderModel } from '../diff/buildDiffRenderModel.ts';
@@ -40,14 +41,18 @@ function formatDiffValue(value: unknown): string {
 }
 
 function WorkflowDiffViewerInner({
-  baseWorkflow,
-  compareWorkflow,
+  baseWorkflow: authoredBase,
+  compareWorkflow: authoredCompare,
   theme = 'light',
 }: WorkflowDiffViewerProps): JSX.Element {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [panelWidth, setPanelWidth] = useState(320);
   const isResizing = useRef(false);
+
+  // Omitted, null and empty names/configs mean the same thing, so they are neither a crash nor a change.
+  const baseWorkflow = useMemo(() => withWorkflowDefaults(authoredBase), [authoredBase]);
+  const compareWorkflow = useMemo(() => withWorkflowDefaults(authoredCompare), [authoredCompare]);
 
   const diff = useMemo(() => diffWorkflows(baseWorkflow, compareWorkflow), [baseWorkflow, compareWorkflow]);
 

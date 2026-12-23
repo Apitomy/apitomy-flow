@@ -23,6 +23,7 @@ import { generateNodeId, generateEdgeId } from '../utils/id.ts';
 import { parseWorkflow, downloadWorkflowJson, workflowFileName } from '../utils/workflowIo.ts';
 import { exportCanvasImage } from '../utils/exportImage.ts';
 import { simNodeClass, activeNodeIds, parallelRole } from '../utils/parallelView.ts';
+import { withWorkflowDefaults } from '../utils/nodeDefaults.ts';
 import { validateWorkflow } from '../validation/validateWorkflow.ts';
 import { analyzeParallelRegions } from '../simulation/parallelRegions.ts';
 import { useHostValidation } from '../hooks/useHostValidation.ts';
@@ -277,10 +278,12 @@ function WorkflowEditorInner({
     reveal: (target, center) => revealRef.current?.(target, center),
   }), [readOnly, rawDispatch, appliedChangeLayout, highlightApplied]);
 
-  const unresolvedIds = useMemo(() => unresolvedActionTypeIds(semanticWorkflow, actionTypeCatalog),
-    [semanticWorkflow, actionTypeCatalog]);
-  const appearances = useMemo(() => actionAppearanceByNodeId(semanticWorkflow.nodes, actionTypeCatalog),
-    [semanticWorkflow, actionTypeCatalog]);
+  // The document stays as authored (it is emitted and hashed); only this view fills in missing names and configs.
+  const readableWorkflow = useMemo(() => withWorkflowDefaults(semanticWorkflow), [semanticWorkflow]);
+  const unresolvedIds = useMemo(() => unresolvedActionTypeIds(readableWorkflow, actionTypeCatalog),
+    [readableWorkflow, actionTypeCatalog]);
+  const appearances = useMemo(() => actionAppearanceByNodeId(readableWorkflow.nodes, actionTypeCatalog),
+    [readableWorkflow, actionTypeCatalog]);
 
   const nodesWithValidation = useMemo(() => {
     if (!validationProblems?.length && !parallelAnalysis && !unresolvedIds.size && !appearances.size) return nodes;
@@ -696,7 +699,7 @@ function WorkflowEditorInner({
   const dialogNode = dialogNodeId ? nodes.find(node => node.id === dialogNodeId) : undefined;
   const dialogEdge = dialogTarget?.kind === 'edge' ? edges.find(edge => edge.id === dialogTarget.edgeId) : undefined;
   if (dialogTarget && (!dialogMode || simActive || (!dialogNode && !dialogEdge))) setDialogTarget(null);
-  const nodeName = (id: string) => nodes.find(node => node.id === id)?.data.name ?? id;
+  const nodeName = (id: string) => nodes.find(node => node.id === id)?.data.name || id;
   const dialogTitle = dialogNode
     ? `${dialogNode.data.nodeType.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')}: ${dialogNode.data.name}`
     : dialogEdge ? `Edge from ${nodeName(dialogEdge.source)} to ${nodeName(dialogEdge.target)}` : '';
