@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { WorkflowEditor, WorkflowViewer, WorkflowDiffViewer,
     type Workflow, type EditorSpi, type ActionTypeDescriptor, type ValidationProblem,
     type WorkflowEditorHandle, type ChangeSet, type FlowContext, type ContextAction } from '../src/index.ts';
-import { workflow, importedWorkflow, instance } from './fixtures.ts';
+import { workflow, configuredWorkflow, importedWorkflow, instance } from './fixtures.ts';
 import '@patternfly/patternfly/patternfly.css';
 import '@xyflow/react/dist/style.css';
 import './host.css';
@@ -11,14 +11,16 @@ import './host.css';
 const params = new URLSearchParams(location.search);
 
 function EditorHost({ id }: { id: string }) {
-    const [document, setDocument] = useState(() => workflow(!params.has('positionless')));
+    const [document, setDocument] = useState(() => params.has('configured')
+        ? configuredWorkflow() : workflow(!params.has('positionless')));
     // `?features=import,simulate` lists features to switch off.
     const [disabledFeatures, setDisabledFeatures] = useState(() => (params.get('features') ?? '').split(',').filter(Boolean));
     const [changes, setChanges] = useState<Workflow[]>([]);
     const [mount, setMount] = useState(0);
     const [provider, setProvider] = useState(0);
     const [validationCount, setValidationCount] = useState(0);
-    const [catalog, setCatalog] = useState<ActionTypeDescriptor[]>([{ value: 'http', label: 'HTTP' }]);
+    const [catalog, setCatalog] = useState<ActionTypeDescriptor[]>(() => [{ value: 'http', label: 'HTTP' },
+        ...(params.has('configured') ? [CONFIGURED_ACTION] : [])]);
     const [openRequests, setOpenRequests] = useState<Parameters<NonNullable<EditorSpi['openActionType']>>[0][]>([]);
     const [pending] = useState(() => ({
         actions: [] as { generation: number; resolve: (value: ActionTypeDescriptor[]) => void; reject: () => void }[],
@@ -125,6 +127,8 @@ function EditorHost({ id }: { id: string }) {
     </section>;
 }
 
+const CONFIGURED_ACTION: ActionTypeDescriptor = { value: 'noop', label: 'No-op',
+    inputs: [{ name: 'first', type: 'string' }], outputs: [{ name: 'result', type: 'string' }] };
 const ASSIGNEES = [{ value: 'alice', label: 'Alice' }];
 
 function Viewers() {
