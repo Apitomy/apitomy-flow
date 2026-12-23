@@ -29,3 +29,13 @@ export function filterActionTypeOptions(actionTypes: ActionTypeDescriptor[], fil
             || at.value.toLowerCase().includes(lower) || at.description?.toLowerCase().includes(lower)),
     };
 }
+
+/** Marks the picker option that uses the typed text as a custom action type. */
+export const CUSTOM_ACTION_TYPE_PREFIX = '__create__:';
+
+/** The action type a picker option stands for, or undefined when it is already the `current` one. */
+export function changedActionType(option: string, current: string): string | undefined {
+    const selected = option.startsWith(CUSTOM_ACTION_TYPE_PREFIX)
+        ? option.slice(CUSTOM_ACTION_TYPE_PREFIX.length) : option;
+    return selected === current ? undefined : selected;
+}

@@ -5,7 +5,7 @@ import {
 } from '@patternfly/react-core';
 import { TimesIcon } from '@patternfly/react-icons';
 import type { ActionTypeDescriptor } from '../../types/spi.ts';
-import { filterActionTypeOptions } from '../../utils/actionTypeFilter.ts';
+import { changedActionType, CUSTOM_ACTION_TYPE_PREFIX, filterActionTypeOptions } from '../../utils/actionTypeFilter.ts';
 
 /** Owns action-menu filtering, custom values, clear/open state and focus restoration. */
 export function ActionTypeSelect({ value, actionTypes, loading, disabled = false, onSelect, onClear }: {
@@ -14,7 +14,9 @@ export function ActionTypeSelect({ value, actionTypes, loading, disabled = false
     disabled?: boolean;
     actionTypes: ActionTypeDescriptor[];
     loading: boolean;
+    /** Called only when the chosen type differs from `value`. */
     onSelect: (value: string) => void;
+    /** Called only when there is a type to clear. */
     onClear: () => void;
 }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -35,15 +37,15 @@ export function ActionTypeSelect({ value, actionTypes, loading, disabled = false
         if (!isOpen) setIsOpen(true);
     };
     const onOptionSelect = (_event: React.MouseEvent | undefined, option: string | number | undefined) => {
-        const selected = String(option);
-        onSelect(selected.startsWith('__create__:') ? selected.slice('__create__:'.length) : selected);
+        const selected = changedActionType(String(option), value);
+        if (selected !== undefined) onSelect(selected);
         setFilterText('');
         setIsOpen(false);
         textInputRef.current?.focus();
     };
     const handleClear = () => {
         setFilterText('');
-        onClear();
+        if (value) onClear();
         textInputRef.current?.focus();
     };
     const handleOpenChange = (open: boolean) => {
@@ -75,7 +77,7 @@ export function ActionTypeSelect({ value, actionTypes, loading, disabled = false
                         {action.label}
                     </SelectOption>
                 ))}
-                {isCustom && <SelectOption value={`__create__:${inputValue}`}>
+                {isCustom && <SelectOption value={`${CUSTOM_ACTION_TYPE_PREFIX}${inputValue}`}>
                     {`Use custom type "${inputValue}"`}
                 </SelectOption>}
                 {filteredOptions.length === 0 && !isCustom && <SelectOption isDisabled>

@@ -10763,6 +10763,26 @@
             "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
         },
         {
+            "sourceId": "ui/src/utils/actionTypeFilter.test.ts#changedActionType > returns the type of a different catalog or custom option",
+            "sourceFile": "ui/src/utils/actionTypeFilter.test.ts",
+            "sourceSymbol": "changedActionType > returns the type of a different catalog or custom option",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/utils/actionTypeFilter.test.ts#changedActionType > returns undefined when the option is the current type",
+            "sourceFile": "ui/src/utils/actionTypeFilter.test.ts",
+            "sourceSymbol": "changedActionType > returns undefined when the option is the current type",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
             "sourceId": "ui/src/utils/correlationKey.test.ts#withCorrelationKeyField > adds a correlation key when a field is set",
             "sourceFile": "ui/src/utils/correlationKey.test.ts",
             "sourceSymbol": "withCorrelationKeyField > adds a correlation key when a field is set",

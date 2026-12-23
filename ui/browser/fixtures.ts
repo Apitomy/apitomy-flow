@@ -24,6 +24,16 @@ export function workflow(positioned = true): Workflow {
     return result;
 }
 
+/** Action node with everything a type reset would drop: extra inputs, a context key and host extension fields. */
+export function configuredWorkflow(): Workflow {
+    const result = workflow();
+    const config = result.nodes.find(node => node.id === 'a')!.config;
+    config.outputs = [{ name: 'result', type: 'string', required: false, contextKey: 'saved', 'x-host': { keep: true } },
+    ] as typeof config.outputs;
+    (config as Record<string, unknown>)['x-config'] = 'keep';
+    return result;
+}
+
 /** Positionless import deliberately reuses IDs and carries new metadata and extensions. */
 export function importedWorkflow(): Workflow {
     return { ...workflow(false), id: 'imported', name: 'Imported', description: 'Imported description', version: 7 };

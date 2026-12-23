@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ACTION_TYPE_FILTER_THRESHOLD, filterActionTypeOptions } from './actionTypeFilter.ts';
+import { ACTION_TYPE_FILTER_THRESHOLD, changedActionType, filterActionTypeOptions } from './actionTypeFilter.ts';
 import { type ActionTypeDescriptor } from '../types/spi.ts';
 
 function types(count: number): ActionTypeDescriptor[] {
@@ -51,5 +51,18 @@ describe('filterActionTypeOptions', () => {
         const result = filterActionTypeOptions(actionTypes, 'no-such-type');
         expect(result.filterEnabled).toBe(false);
         expect(result.options).toEqual(actionTypes);
+    });
+});
+
+describe('changedActionType', () => {
+    it('returns the type of a different catalog or custom option', () => {
+        expect(changedActionType('http', 'noop')).toBe('http');
+        expect(changedActionType('__create__:host.custom', 'noop')).toBe('host.custom');
+        expect(changedActionType('NOOP', 'noop')).toBe('NOOP');
+    });
+
+    it('returns undefined when the option is the current type', () => {
+        expect(changedActionType('noop', 'noop')).toBeUndefined();
+        expect(changedActionType('__create__:host.custom', 'host.custom')).toBeUndefined();
     });
 });
