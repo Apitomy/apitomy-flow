@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any, Literal, cast
 
 from . import expressions
+from .expressions import ExpressionError
 from .expressions.coercion import JS_WHITESPACE, is_array, is_object
 from .expressions.lexer import SyntaxFailure
 from .expressions.parser import parse
@@ -45,7 +46,10 @@ def evaluate_condition(
     Raises:
         ExpressionError: with category ``syntax``, ``unsupported`` or ``evaluation``.
     """
-    return expressions.evaluate_condition(expression, {} if context is None else context, event)
+    try:
+        return expressions.evaluate_condition(expression, {} if context is None else context, event)
+    except RecursionError:
+        raise _too_deep(expression) from None
 
 
 def resolve_expression(
@@ -62,10 +66,14 @@ def resolve_expression(
     :func:`evaluate_condition`.
 
     Raises:
-        ExpressionError: with category ``syntax``, ``unsupported`` or ``evaluation``.
+        ExpressionError: with category ``syntax``, ``unsupported`` or ``evaluation``; a cyclic value, which cannot
+            be copied, is an ``evaluation`` failure.
     """
-    value = expressions.resolve_expression(expression, {} if context is None else context, event)
-    return cast(JsonValue, _detach(value))
+    try:
+        value = expressions.resolve_expression(expression, {} if context is None else context, event)
+        return cast(JsonValue, _detach(value))
+    except RecursionError:
+        raise _too_deep(expression) from None
 
 
 def validate_expression(expression: str | None) -> tuple[ExpressionProblem, ...]:
@@ -85,6 +93,10 @@ def validate_expression(expression: str | None) -> tuple[ExpressionProblem, ...]
             return (ExpressionProblem("UNSUPPORTED_EXPRESSION_DIALECT", "unsupported", expression, str(failure)),)
         return (ExpressionProblem("INVALID_EXPRESSION", "syntax", expression, str(failure)),)
     return ()
+
+
+def _too_deep(expression: str | None) -> ExpressionError:
+    return ExpressionError(expression or "", "evaluation", "Recursion limit exceeded: a value is cyclic or too deep")
 
 
 def _detach(value: Any) -> Any:

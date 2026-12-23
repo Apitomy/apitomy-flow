@@ -96,6 +96,30 @@ def test_non_finite_and_opaque_values_pass_through() -> None:
     assert nested["host"] is host
 
 
+def _cyclic() -> list[Any]:
+    value: list[Any] = []
+    value.append(value)
+    return value
+
+
+def _deep() -> list[Any]:
+    value: list[Any] = []
+    for _ in range(100_000):
+        value = [value]
+    return value
+
+
+@pytest.mark.parametrize("value", [_cyclic(), _deep()], ids=["cyclic", "deep"])
+def test_cyclic_or_too_deep_values_raise_the_categorized_error(value: list[Any]) -> None:
+    context = {"value": value}
+    calls = [(resolve_expression, "context.value"), (resolve_expression, "context.value == 'a'")]
+    for call, expression in [*calls, (evaluate_condition, "context.value == 'a'")]:
+        with pytest.raises(ExpressionError) as info:
+            call(expression, context=context)
+        assert (info.value.category, info.value.expression) == ("evaluation", expression)
+    assert resolve_expression("context.value.length", context=context) == 1
+
+
 def test_validation_distinguishes_malformed_from_unsupported() -> None:
     (malformed,) = validate_expression("context.a ==")
     assert isinstance(malformed, ExpressionProblem)

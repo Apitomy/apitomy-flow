@@ -13,7 +13,7 @@ import pytest
 from tck_support import applicable_cases, check, pointer, profile_assertions
 
 from apitomy_flow import ExpressionError, evaluate_condition, resolve_expression, validate_expression
-from apitomy_flow.expressions import classify_template, parse_template, render_template
+from apitomy_flow.expressions import classify_expression, classify_template, parse_template, render_template
 
 
 def _applicable_cases() -> list[Any]:
@@ -35,6 +35,7 @@ def _observe(command: dict[str, Any]) -> dict[str, Any]:
     if command["op"] == "expression":
         found = validate_expression(source)
         classification = {"syntax": "invalid"}.get(found[0].category, found[0].category) if found else "supported"
+        assert classify_expression(source) == classification  # the workflow validator's classifier must agree
         observation: dict[str, Any] = {"classification": classification}
         try:
             value = resolve_expression(source, context=context, event=command.get("event"))
