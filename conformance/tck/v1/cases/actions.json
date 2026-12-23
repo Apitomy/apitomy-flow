@@ -3,6 +3,22 @@
     "description": "Action execution, results, retries, context keys and host extension failures (Java-backed scripted-host scenarios).",
     "cases": [
         {
+            "id": "actions.input.absent-object-reads-as-null",
+            "description": "Action inputs reading a field of an absent object resolve to null instead of entering recovery.",
+            "requires": ["runtime-host-v1", "runtime-recovery-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/NodeValueResolver.java:30 (resolveInputs)"],
+            "host": {"executors": {"test": {"responses": [{"kind": "result", "status": "completed", "output": {}}]}}},
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf-1", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "action", "name": "action", "type": "action", "config": {"actionType": "test", "inputs": {"by": "context.review.by", "first": "context.items[0].id"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "action", "priority": 0}, {"id": "e2", "source": "action", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "start", "path": "/executorCalls", "op": "length", "value": 1},
+                {"at": "start", "path": "/recoveryCalls", "op": "equals", "value": []},
+                {"at": "start", "path": "/executorCalls/0/inputs", "op": "equals", "value": {"by": null, "first": null}}
+            ]
+        },
+        {
             "id": "actions.pending.parks-and-merges-partial-output",
             "requires": ["runtime-host-v1"],
             "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.pendingResultPausesAtActionNode", "engine-java/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java#AsyncActionNodeTest.pendingResultMergesOutputIntoContext"],

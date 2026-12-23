@@ -69,6 +69,11 @@
                 "expression.common.division-by-negative-zero",
                 "expression.common.utf16-string-ordering",
                 "expression.common.integer-division-yields-fraction",
+                "expression.common.null-base-access",
+                "expression.common.null-base-access-in-operators",
+                "expression.common.null-index",
+                "expression.common.null-ordering",
+                "expression.common.null-base-access-limits",
                 "expression.subset.numeric-string-forms",
                 "expression.subset.rejected-numeric-strings",
                 "expression.subset.nan-comparisons",
@@ -529,6 +534,9 @@
                 "parallel.routing.priority-ties-keep-declaration-order",
                 "definition.wire.round-trip-keeps-nodes-edges-and-kebab-case-kinds",
                 "definition.boundary.null-config-round-trips-as-empty",
+                "routing.condition.absent-object-reads-as-null",
+                "routing.condition.event-is-not-available",
+                "history.input.absent-object-reads-as-null",
                 "history.title.float-valued-text",
                 "events.key.float-valued-keys"
             ]
@@ -633,6 +641,7 @@
             "path": "cases/actions.json",
             "category": "actions",
             "caseIds": [
+                "actions.input.absent-object-reads-as-null",
                 "actions.pending.parks-and-merges-partial-output",
                 "actions.pending.empty-output-parks",
                 "actions.pending.external-completion-resumes-to-end",
@@ -777,6 +786,8 @@
                 "events.key.integer-keys-normalize-to-text",
                 "events.key.event-key-cannot-read-context",
                 "events.match.non-string-event-type-never-matches",
+                "events.match.absent-object-reads-as-null",
+                "events.mapping.absent-object-reads-as-null",
                 "events.match.failing-match-expression-is-no-match",
                 "events.validation.correlation-key-missing-event-expression",
                 "events.validation.correlation-key-unparseable-expression",

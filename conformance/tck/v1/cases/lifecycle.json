@@ -1012,6 +1012,56 @@
             ]
         },
         {
+            "id": "routing.condition.absent-object-reads-as-null",
+            "description": "A condition reading a field of an absent or null object compares null instead of failing.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > reading a property or index of null yields null"],
+            "program": [
+                {"id": "absent", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "approved", "name": "approved", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "fallback", "name": "fallback", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "yes", "source": "start", "target": "approved", "priority": 0, "condition": "context.review.approved == true"}, {"id": "no", "source": "start", "target": "fallback", "priority": 2147483647, "isDefault": true}, {"id": "e1", "source": "approved", "target": "end", "priority": 0}, {"id": "e2", "source": "fallback", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "null", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "approved", "name": "approved", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "fallback", "name": "fallback", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "yes", "source": "start", "target": "approved", "priority": 0, "condition": "context.review.approved == true"}, {"id": "no", "source": "start", "target": "fallback", "priority": 2147483647, "isDefault": true}, {"id": "e1", "source": "approved", "target": "end", "priority": 0}, {"id": "e2", "source": "fallback", "target": "end", "priority": 0}]}, "context": {"review": null}},
+                {"id": "approved", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "approved", "name": "approved", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "fallback", "name": "fallback", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "yes", "source": "start", "target": "approved", "priority": 0, "condition": "context.review.approved == true"}, {"id": "no", "source": "start", "target": "fallback", "priority": 2147483647, "isDefault": true}, {"id": "e1", "source": "approved", "target": "end", "priority": 0}, {"id": "e2", "source": "fallback", "target": "end", "priority": 0}]}, "context": {"review": {"approved": true}}},
+                {"id": "negated", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "approved", "name": "approved", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "fallback", "name": "fallback", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "yes", "source": "start", "target": "approved", "priority": 0, "condition": "context.review.approved != true"}, {"id": "no", "source": "start", "target": "fallback", "priority": 2147483647, "isDefault": true}, {"id": "e1", "source": "approved", "target": "end", "priority": 0}, {"id": "e2", "source": "fallback", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "absent", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "fallback"}]},
+                {"at": "null", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "fallback"}]},
+                {"at": "approved", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "approved"}]},
+                {"at": "negated", "path": "/state/activeBranches", "op": "equals", "value": [{"branchId": "root", "nodeId": "approved"}]},
+                {"at": "absent", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "null", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "approved", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "negated", "path": "/state/status", "op": "equals", "value": "waiting"}
+            ]
+        },
+        {
+            "id": "routing.condition.event-is-not-available",
+            "description": "Edge conditions have no event root: reading it fails instead of reading a field of null.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > event is unknown when the scope has none"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "approved", "name": "approved", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "fallback", "name": "fallback", "type": "human-task", "config": {"description": "d"}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "yes", "source": "start", "target": "approved", "priority": 0, "condition": "event.type != 'x'"}, {"id": "no", "source": "start", "target": "fallback", "priority": 2147483647, "isDefault": true}, {"id": "e1", "source": "approved", "target": "end", "priority": 0}, {"id": "e2", "source": "fallback", "target": "end", "priority": 0}]}, "context": {}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "failed"}
+            ]
+        },
+        {
+            "id": "history.input.absent-object-reads-as-null",
+            "description": "Inputs reading a field of an absent object resolve to null and the task parks normally; title, body and assignees treat the null like any other null result.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > reading a property or index of null yields null"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "task", "name": "Review", "type": "human-task", "config": {"description": "d", "inputs": {"by": "context.review.by", "n": "context.n"}, "title": "context.review.title", "body": "By: ${context.review.by}.", "assignees": ["context.review.owner", "'bob'"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "task", "priority": 0, "isDefault": false}, {"id": "e2", "source": "task", "target": "end", "priority": 0, "isDefault": false}]}, "context": {"n": 1}}
+            ],
+            "assertions": [
+                {"at": "start", "path": "/state/status", "op": "equals", "value": "waiting"},
+                {"at": "start", "path": "/state/history/1/input", "op": "equals", "value": {"by": null, "n": 1}},
+                {"at": "start", "path": "/state/history/1/title", "op": "equals", "value": "Review"},
+                {"at": "start", "path": "/state/history/1/body", "op": "equals", "value": "By: ."},
+                {"at": "start", "path": "/state/history/1/assignees", "op": "equals", "value": ["bob"]}
+            ]
+        },
+        {
             "id": "history.title.float-valued-text",
             "description": "Float-valued titles render with each runtime's scalar text: Java String.valueOf keeps the binary64 form (7.0, 1.0E20); Python and the browser use the shortest integral JSON-style text (7, 100000000000000000000).",
             "requires": ["routing-pending-v1"],

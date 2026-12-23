@@ -90,6 +90,9 @@ variables are available:
 
 If `match` is absent or empty, any event of the correct type matches.
 
+Reading a field of an absent object yields `null`, so `event.pull_request.merged != true` matches an event
+without a `pull_request`. Add `event.pull_request != null` to require the object.
+
 ### Timeouts
 
 `timeout` is an optional positive ISO 8601 duration. When it is set, the node needs exactly one outgoing

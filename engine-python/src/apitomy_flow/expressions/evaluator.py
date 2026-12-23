@@ -1,13 +1,16 @@
 """Lazy evaluation of a parsed expression over the ``context``/``event`` JSON scope.
 
 Only JSON navigation is available: mappings by string key, sequences by numeric position (plus ``length``).
+Reading a property or index of ``null`` yields ``null``.
 Host objects are opaque values; their attributes, methods, and items are never accessed.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from enum import Enum
 from typing import Any
+from typing import Literal as Only
 
 from apitomy_flow.expressions import coercion as c
 from apitomy_flow.expressions.coercion import CoercionError
@@ -25,12 +28,21 @@ from apitomy_flow.expressions.parser import (
 )
 
 
+class _Unbound(Enum):
+    EVENT = "event"
+
+
+#: Marks a scope without an ``event`` bean: reading it raises, whereas a ``null`` event is read as ``null``.
+_NO_EVENT: Only[_Unbound.EVENT] = _Unbound.EVENT
+Event = Mapping[str, object] | None | Only[_Unbound.EVENT]
+
+
 class Scope:
     """The root beans visible to an expression."""
 
     __slots__ = ("context", "event")
 
-    def __init__(self, context: Mapping[str, object] | None, event: Mapping[str, object] | None) -> None:
+    def __init__(self, context: Mapping[str, object] | None, event: Event) -> None:
         """Bind ``context`` and the optional ``event`` payload."""
         self.context = context
         self.event = event
@@ -44,13 +56,16 @@ def evaluate(node: Node, scope: Scope) -> object:
         case Identifier(name):
             if name == "context":
                 return scope.context
-            if name == "event":
+            if name == "event" and scope.event is not _NO_EVENT:
                 return scope.event
-            raise CoercionError(f"Unknown identifier '{name}' (only 'context' and 'event' are available)")
+            available = "only 'context' is" if scope.event is _NO_EVENT else "only 'context' and 'event' are"
+            raise CoercionError(f"Unknown identifier '{name}' ({available} available)")
         case Property(base, name):
             return _property(evaluate(base, scope), name)
         case Index(base, index):
-            return _index(evaluate(base, scope), evaluate(index, scope))
+            target = evaluate(base, scope)
+            # As in Jakarta EL, the index of a null base is not evaluated
+            return None if target is None else _index(target, evaluate(index, scope))
         case Unary(op, operand):
             value = evaluate(operand, scope)
             if op == "empty":
@@ -67,7 +82,7 @@ def evaluate(node: Node, scope: Scope) -> object:
 
 def _property(base: object, name: str) -> object:
     if base is None:
-        raise CoercionError(f"Cannot read property '{name}' of null")
+        return None
     if c.is_object(base):
         return _lookup(base, name)  # type: ignore[arg-type]
     if c.is_array(base):
@@ -76,8 +91,8 @@ def _property(base: object, name: str) -> object:
 
 
 def _index(base: object, index: object) -> object:
-    if base is None:
-        raise CoercionError("Cannot index null")
+    if index is None:
+        return None
     if c.is_array(base):
         position = c.array_position(index)
         items: Sequence[Any] = base  # type: ignore[assignment]
@@ -113,9 +128,9 @@ def _binary(op: str, leftNode: Node, rightNode: Node, scope: Scope) -> object:
     if op == ">":
         return c.el_compare(left, right) > 0
     if op == "<=":
-        return left is not None and right is not None and c.el_compare(left, right) <= 0
+        return left is right if left is None or right is None else c.el_compare(left, right) <= 0
     if op == ">=":
-        return left is not None and right is not None and c.el_compare(left, right) >= 0
+        return left is right if left is None or right is None else c.el_compare(left, right) >= 0
     if op == "+=":
         return c.concat_operand(left) + c.concat_operand(right)
     a, b = c.to_number(left), c.to_number(right)
@@ -152,12 +167,11 @@ def classify_expression(source: str | None) -> ExpressionSyntax:
     return "supported"
 
 
-def resolve_expression(
-    source: str | None, context: Mapping[str, object], event: Mapping[str, object] | None = None
-) -> object:
+def resolve_expression(source: str | None, context: Mapping[str, object], event: Event = _NO_EVENT) -> object:
     """Resolve ``source`` to its raw value; blank or ``None`` resolves to ``None``.
 
-    The entire expression is parsed first; only the branches selected at run time are evaluated.
+    The entire expression is parsed first; only the branches selected at run time are evaluated. Without an
+    ``event`` argument the expression has no ``event`` root, as in edge conditions, inputs and titles.
 
     :raises ExpressionError: with category ``syntax``, ``unsupported`` or ``evaluation``
     """
@@ -170,9 +184,7 @@ def resolve_expression(
         raise ExpressionError(source, "evaluation", str(error)) from None
 
 
-def evaluate_condition(
-    source: str | None, context: Mapping[str, object], event: Mapping[str, object] | None = None
-) -> bool:
+def evaluate_condition(source: str | None, context: Mapping[str, object], event: Event = _NO_EVENT) -> bool:
     """Evaluate a routing condition: blank is ``True``; otherwise only a genuine boolean ``True`` result is true.
 
     :raises ExpressionError: when the expression cannot be parsed or evaluated

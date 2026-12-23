@@ -2589,10 +2589,12 @@
             "category": "test",
             "behaviorIds": [
                 "events.match.expressions-compare-event-and-context",
+                "events.match.absent-object-reads-as-null",
                 "events.match.failing-match-expression-is-no-match"
             ],
             "caseIds": [
                 "events.match.expressions-compare-event-and-context",
+                "events.match.absent-object-reads-as-null",
                 "events.match.failing-match-expression-is-no-match"
             ],
             "disposition": "shared"
@@ -14803,6 +14805,36 @@
             "caseIds": [],
             "disposition": "native",
             "reason": "Browser editor or presentation helper (migration matrix section 4); not shared engine semantics."
+        },
+        {
+            "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > reading a property or index of null yields null",
+            "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
+            "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > reading a property or index of null yields null",
+            "category": "test",
+            "behaviorIds": [
+                "expression.common.null-base-access",
+                "routing.condition.absent-object-reads-as-null",
+                "history.input.absent-object-reads-as-null"
+            ],
+            "caseIds": [
+                "expression.common.null-base-access",
+                "routing.condition.absent-object-reads-as-null",
+                "history.input.absent-object-reads-as-null"
+            ],
+            "disposition": "shared"
+        },
+        {
+            "sourceId": "ui/src/simulation/elEvaluator.test.ts#evaluateCondition — parity with ConditionEvaluatorTest > event is unknown when the scope has none",
+            "sourceFile": "ui/src/simulation/elEvaluator.test.ts",
+            "sourceSymbol": "evaluateCondition — parity with ConditionEvaluatorTest > event is unknown when the scope has none",
+            "category": "test",
+            "behaviorIds": [
+                "routing.condition.event-is-not-available"
+            ],
+            "caseIds": [
+                "routing.condition.event-is-not-available"
+            ],
+            "disposition": "shared"
         },
         {
             "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/JacksonScalarExpressionTest.java#JacksonScalarExpressionTest.conditionsSeePlainValues",

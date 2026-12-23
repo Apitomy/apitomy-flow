@@ -41,7 +41,7 @@ def evaluate_condition(
 
     A blank or ``None`` expression is ``True`` (no condition). Otherwise only a boolean ``true`` result is
     ``True``; other values, such as ``1`` or ``'true'``, are not coerced. An omitted ``context`` is empty and an
-    omitted ``event`` is ``null``, so reading a property of it raises.
+    omitted ``event`` is ``null``. Reading a property or index of ``null`` yields ``null``.
 
     Raises:
         ExpressionError: with category ``syntax``, ``unsupported`` or ``evaluation``.

@@ -288,6 +288,39 @@
             ]
         },
         {
+            "id": "events.match.absent-object-reads-as-null",
+            "description": "A match expression reading a field of an absent or null event object compares null.",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventWithELExpressions"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "pr", "match": ["event.pull_request.merged != true"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "absent", "op": "matchesEvent", "event": {"type": "pr"}},
+                {"id": "null", "op": "matchesEvent", "event": {"type": "pr", "pull_request": null}},
+                {"id": "open", "op": "matchesEvent", "event": {"type": "pr", "pull_request": {"merged": false}}},
+                {"id": "merged", "op": "matchesEvent", "event": {"type": "pr", "pull_request": {"merged": true}}}
+            ],
+            "assertions": [
+                {"at": "absent", "path": "/matched", "op": "equals", "value": true},
+                {"at": "null", "path": "/matched", "op": "equals", "value": true},
+                {"at": "open", "path": "/matched", "op": "equals", "value": true},
+                {"at": "merged", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.mapping.absent-object-reads-as-null",
+            "description": "An output mapping reading a field of an absent event object writes null.",
+            "requires": ["routing-pending-v1"],
+            "provenance": ["engine-java/src/main/java/io/apitomy/flow/engine/NodeValueResolver.java:135 (output mappings)"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "wf", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order.created", "match": [], "outputs": [{"contextKey": "city", "expression": "event.address.city"}]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "complete", "op": "complete", "result": {"status": "completed", "output": {"type": "order.created"}}}
+            ],
+            "assertions": [
+                {"at": "complete", "path": "/state/status", "op": "equals", "value": "completed"},
+                {"at": "complete", "path": "/state/context", "op": "equals", "value": {"city": null}}
+            ]
+        },
+        {
             "id": "events.match.failing-match-expression-is-no-match",
             "description": "A match expression that fails at evaluation makes the event a non-match.",
             "requires": ["runtime-events-v1"],

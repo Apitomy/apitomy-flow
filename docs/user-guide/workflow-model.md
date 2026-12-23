@@ -163,7 +163,9 @@ index access, literals, and arithmetic, comparison, logical, ternary and `+=` (c
 no lambdas, method calls, assignment or collection literals. Definitions that stay within the subset route and
 evaluate the same in every engine, although rendered text can differ (Java renders `7.0` where Python renders
 `7`, and formats maps and lists differently); see [Expression dialect](python-engine.md#expression-dialect)
-for the details. Examples:
+for the details. In every engine, reading a property or index of `null` or of a missing value yields `null`,
+as does reading with a `null` index: with no `context.review`, `context.review.approved == true` is `false` and `context.review.approved != true`
+is `true`. Examples:
 
 ```
 context.result.status == 'affected'

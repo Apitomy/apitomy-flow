@@ -54,14 +54,14 @@ def test_condition_is_true_only_for_a_boolean_true(expression: str) -> None:
 def test_omitted_context_is_empty_and_omitted_event_is_null() -> None:
     assert resolve_expression("context.missing") is None
     assert resolve_expression("event == null") is True
-    with pytest.raises(ExpressionError) as info:
-        evaluate_condition("event.type == 'x'")
-    assert info.value.category == "evaluation"
+    assert resolve_expression("event.type") is None
+    assert evaluate_condition("event.type == 'x'") is False
+    assert evaluate_condition("event.type != 'x'") is True
 
 
 @pytest.mark.parametrize(
     ("expression", "category"),
-    [("context.a ==", "syntax"), ("[1, 2]", "unsupported"), ("x -> x", "unsupported"), ("null.a", "evaluation")],
+    [("context.a ==", "syntax"), ("[1, 2]", "unsupported"), ("x -> x", "unsupported"), ("'a'.b", "evaluation")],
 )
 def test_both_functions_raise_the_categorized_error(expression: str, category: str) -> None:
     for call in (evaluate_condition, resolve_expression):

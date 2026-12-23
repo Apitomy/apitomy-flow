@@ -6,7 +6,8 @@
  * {@code ELProcessor}). Shared fixtures in `conformance/` pin the supported examples and differences.
  *
  * Supported grammar:
- *  - property access (`a.b.c`) and bracket access (`a[0]`, `a['k']`) over plain JS objects/arrays;
+ *  - property access (`a.b.c`) and bracket access (`a[0]`, `a['k']`) over plain JS objects/arrays
+ *    (reading a property or index of null yields null, as in the engine);
  *  - comparison `== != < > <= >=` and their EL keyword aliases `eq ne lt gt le ge`;
  *  - logical `&& || !` and aliases `and or not`;
  *  - arithmetic `+ - * / %` and aliases `div mod`, plus unary minus;
@@ -24,7 +25,7 @@
 export interface ElScope {
     /** The workflow instance context. Referenced as `context` in expressions. */
     context: Record<string, unknown>;
-    /** An optional event payload. Referenced as `event` in expressions. */
+    /** An optional event payload. Referenced as `event` in expressions; when omitted, `event` is an unknown identifier. */
     event?: Record<string, unknown>;
 }
 
@@ -478,8 +479,11 @@ function evaluate(node: Node, scope: ElScope): unknown {
             return resolveIdentifier(node.name, scope);
         case 'property':
             return getProperty(evaluate(node.object, scope), node.name);
-        case 'index':
-            return getIndex(evaluate(node.object, scope), evaluate(node.index, scope));
+        case 'index': {
+            const base = evaluate(node.object, scope);
+            // As in Jakarta EL, the index of a null base is not evaluated.
+            return isNullish(base) ? null : getIndex(base, evaluate(node.index, scope));
+        }
         case 'unary':
             return evalUnary(node.op, node.operand, scope);
         case 'binary':
@@ -491,14 +495,13 @@ function evaluate(node: Node, scope: ElScope): unknown {
 
 function resolveIdentifier(name: string, scope: ElScope): unknown {
     if (name === 'context') return scope.context ?? null;
-    if (name === 'event') return scope.event ?? null;
-    throw new Error(`Unknown identifier '${name}' (only 'context' and 'event' are available)`);
+    if (name === 'event' && scope.event !== undefined) return scope.event;
+    const available = scope.event === undefined ? "only 'context' is" : "only 'context' and 'event' are";
+    throw new Error(`Unknown identifier '${name}' (${available} available)`);
 }
 
 function getProperty(base: unknown, name: string): unknown {
-    if (base === null || base === undefined) {
-        throw new Error(`Cannot read property '${name}' of ${base}`);
-    }
+    if (isNullish(base)) return null;
     if (typeof base !== 'object') {
         throw new Error(`Cannot read property '${name}' of a ${typeof base}`);
     }
@@ -507,9 +510,7 @@ function getProperty(base: unknown, name: string): unknown {
 }
 
 function getIndex(base: unknown, index: unknown): unknown {
-    if (base === null || base === undefined) {
-        throw new Error(`Cannot index ${base}`);
-    }
+    if (isNullish(index)) return null;
     if (Array.isArray(base)) {
         const i = typeof index === 'number' ? index : Number(index);
         const value = base[i];
@@ -612,12 +613,12 @@ function elCompare(a: unknown, b: unknown): number {
 }
 
 function elLessOrEqual(a: unknown, b: unknown): boolean {
-    if (isNullish(a) || isNullish(b)) return false;
+    if (isNullish(a) || isNullish(b)) return isNullish(a) && isNullish(b);
     return elCompare(a, b) <= 0;
 }
 
 function elGreaterOrEqual(a: unknown, b: unknown): boolean {
-    if (isNullish(a) || isNullish(b)) return false;
+    if (isNullish(a) || isNullish(b)) return isNullish(a) && isNullish(b);
     return elCompare(a, b) >= 0;
 }
 
