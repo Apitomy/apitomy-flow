@@ -208,7 +208,7 @@ identify the node to finish.
 Evaluates an expression against workflow context and returns the resolved value. This is useful for resolving
 human-task display values. Java evaluates Jakarta EL and also navigates Jackson `JsonNode` values; Python
 evaluates the [EL subset](python-engine.md#expression-dialect) over mappings and lists and raises
-`ExpressionError` (from `apitomy_flow.expressions`) when an expression cannot be parsed or evaluated.
+`ExpressionError` (from `apitomy_flow`) when an expression cannot be parsed or evaluated.
 
 ## Getting Human Task Info
 

@@ -10,6 +10,7 @@ from collections.abc import Callable
 from typing import Any
 
 from apitomy_flow import (
+    ExpressionError,
     Instant,
     NodeResult,
     Workflow,
@@ -18,20 +19,15 @@ from apitomy_flow import (
     WorkflowValidationError,
     dump_instance,
     dump_workflow,
+    evaluate_condition,
     load_instance,
     load_workflow,
+    resolve_expression,
     system_instant,
+    validate_expression,
     workflow_from_dict,
 )
-from apitomy_flow.expressions import (
-    ExpressionError,
-    classify_expression,
-    classify_template,
-    evaluate_condition,
-    parse_template,
-    render_template,
-    resolve_expression,
-)
+from apitomy_flow.expressions import classify_template, parse_template, render_template
 from apitomy_flow.topology import analyze_parallel_regions
 from apitomy_flow.validation import validate_shape, validate_workflow
 from tck_adapter import document_ops
@@ -39,6 +35,7 @@ from tck_adapter.host import ScriptedHost, parse_status
 from tck_adapter.observations import checkpoint, is_mapped, normalized_error, problems, typed_value
 
 _RUNTIME_OPS = frozenset({"start", "complete", "cancel", "timeout", "matchesEvent", "eventKey", "info", "roundTrip"})
+_CLASSIFICATION = {"syntax": "invalid", "unsupported": "unsupported"}
 
 
 class Session:
@@ -116,9 +113,10 @@ class Session:
         source: str = command["source"]
         context = command.get("context") or {}
         event = command.get("event")
-        observation["classification"] = classify_expression(source)
+        found = validate_expression(source)
+        observation["classification"] = _CLASSIFICATION[found[0].category] if found else "supported"
         try:
-            value = resolve_expression(source, context, event)
+            value = resolve_expression(source, context=context, event=event)
             typed = typed_value(value)
             if typed is None:
                 self._host.harness_error(
@@ -126,7 +124,7 @@ class Session:
                 )
             else:
                 observation["value"] = typed
-            observation["condition"] = evaluate_condition(source, context, event)
+            observation["condition"] = evaluate_condition(source, context=context, event=event)
         except Exception as error:
             self._observe_error(observation, error)
 
@@ -144,7 +142,9 @@ class Session:
             {"kind": "expression" if segment.expression else "literal", "text": segment.text} for segment in segments
         ]
         try:
-            observation["text"] = render_template(source, lambda expression: resolve_expression(expression, context))
+            observation["text"] = render_template(
+                source, lambda expression: resolve_expression(expression, context=context)
+            )
         except ExpressionError as error:
             observation["text"] = None
             self._observe_error(observation, error)

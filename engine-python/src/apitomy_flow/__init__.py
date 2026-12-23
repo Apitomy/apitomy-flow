@@ -2,6 +2,8 @@
 
 from .engine import WorkflowEngine
 from .errors import WorkflowError, WorkflowErrorPhase, WorkflowStateError, WorkflowValidationError
+from .expression_api import ExpressionProblem, evaluate_condition, resolve_expression, validate_expression
+from .expressions import ExpressionError
 from .info import (
     ActionInfo,
     EventOutputMapping,
@@ -57,6 +59,8 @@ __all__ = [
     "EventLookback",
     "EventOutputMapping",
     "ExecutorProvider",
+    "ExpressionError",
+    "ExpressionProblem",
     "HistoryEntry",
     "HumanTaskInfo",
     "InstanceStatus",
@@ -86,13 +90,16 @@ __all__ = [
     "WorkflowValidationError",
     "dump_instance",
     "dump_workflow",
+    "evaluate_condition",
     "freeze",
     "instance_from_dict",
     "instance_to_dict",
     "load_instance",
     "load_workflow",
+    "resolve_expression",
     "system_instant",
     "thaw",
+    "validate_expression",
     "workflow_from_dict",
     "workflow_to_dict",
 ]
