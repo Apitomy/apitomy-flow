@@ -20,7 +20,7 @@ public class ConditionEvaluator {
         try {
             ELProcessor processor = createProcessor();
             processor.defineBean("context", context);
-            Object result = processor.eval(expression);
+            Object result = JsonNodeELResolver.unwrap(processor.eval(expression));
             return Boolean.TRUE.equals(result);
         } catch (Exception e) {
             throw new ConditionEvaluationException(expression, e);
@@ -35,7 +35,7 @@ public class ConditionEvaluator {
             ELProcessor processor = createProcessor();
             processor.defineBean("context", context);
             processor.defineBean("event", event);
-            Object result = processor.eval(expression);
+            Object result = JsonNodeELResolver.unwrap(processor.eval(expression));
             return Boolean.TRUE.equals(result);
         } catch (Exception e) {
             throw new ConditionEvaluationException(expression, e);
@@ -49,7 +49,7 @@ public class ConditionEvaluator {
         try {
             ELProcessor processor = createProcessor();
             processor.defineBean("context", context);
-            return processor.eval(expression);
+            return JsonNodeELResolver.unwrap(processor.eval(expression));
         } catch (Exception e) {
             throw new ConditionEvaluationException(expression, e);
         }
@@ -63,7 +63,7 @@ public class ConditionEvaluator {
             ELProcessor processor = createProcessor();
             processor.defineBean("context", context);
             processor.defineBean("event", event);
-            return processor.eval(expression);
+            return JsonNodeELResolver.unwrap(processor.eval(expression));
         } catch (Exception e) {
             throw new ConditionEvaluationException(expression, e);
         }
