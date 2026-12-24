@@ -72,6 +72,7 @@
                 "expression.common.numeric-text",
                 "expression.common.null-base-access",
                 "expression.common.null-base-access-in-operators",
+                "expression.common.object-key-text",
                 "expression.common.null-index",
                 "expression.common.null-ordering",
                 "expression.common.null-base-access-limits",

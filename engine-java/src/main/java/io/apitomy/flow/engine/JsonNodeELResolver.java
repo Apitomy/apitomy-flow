@@ -11,14 +11,19 @@ import jakarta.el.ListELResolver;
 import jakarta.el.MapELResolver;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 /**
  * Jakarta EL resolver that enables property access on Jackson JsonNode objects,
  * allowing EL expressions like {@code context.payload.pull_request.author.login}
  * to navigate a parsed JSON tree. Scalar nodes are read as plain Java values, whether they are held by a
  * tree or directly by a map, list or array, so this resolver must precede EL's own map, list and array resolvers.
+ * A number or boolean used as an object key finds the entry with the same text, because JSON object keys are text.
  */
 public class JsonNodeELResolver extends ELResolver {
+
+    /** The largest number up to which every whole double is exact, 2^53 - 1. */
+    private static final long MAX_SAFE_INTEGER = (1L << 53) - 1;
 
     /** EL's standard container lookups, whose results may be Jackson scalars. */
     private final CompositeELResolver containers = new CompositeELResolver();
@@ -38,10 +43,39 @@ public class JsonNodeELResolver extends ELResolver {
                 JsonNode element = node.get(index.intValue());
                 return unwrap(element);
             }
-            JsonNode child = node.get(property.toString());
+            JsonNode child = node.get(keyText(property));
             return unwrap(child);
         }
+        if (base instanceof Map<?, ?> map && property != null && !(property instanceof String)) {
+            context.setPropertyResolved(true);
+            return unwrap(entry(map, property));
+        }
         return unwrap(containers.getValue(context, base, property));
+    }
+
+    /** Looks up a key that is not text: a host's map may hold the key itself, but JSON object keys are text. */
+    private static Object entry(Map<?, ?> map, Object key) {
+        Object value = get(map, key);
+        return value != null ? value : get(map, keyText(key));
+    }
+
+    private static Object get(Map<?, ?> map, Object key) {
+        try {
+            return map.get(key);
+        } catch (ClassCastException e) {
+            return null; // a sorted map cannot hold a key of this type
+        }
+    }
+
+    /** The text of a key as the other engines write it: 42.0 is "42". */
+    private static String keyText(Object key) {
+        if (key instanceof Double || key instanceof Float || key instanceof BigDecimal) {
+            double number = ((Number) key).doubleValue();
+            if (number == Math.rint(number) && Math.abs(number) <= MAX_SAFE_INTEGER) {
+                return Long.toString((long) number);
+            }
+        }
+        return key.toString();
     }
 
     @Override

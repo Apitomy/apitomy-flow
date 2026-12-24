@@ -107,6 +107,14 @@ def cases():
                  ("context.missing.a < 1", False), ("context.missing.a > 1", False),
                  ("context.missing.a <= 1", False), ("context.missing.a >= 1", False))],
                description="A null read through a null base behaves like any other null operand."),
+        values("expression.common.object-key-text", COMMON,
+               [(source, value, {"approvals": {"42": True, "1.5": "half", "true": "yes"}, "id": 42, "half": 1.5,
+                                 "flag": True}) for source, value in
+                (("context.approvals[context.id] == true", True), ("context.approvals[42]", True),
+                 ("context.approvals[40 + 2]", True), ("context.approvals[84 / 2]", True),
+                 ("context.approvals[context.half]", "half"), ("context.approvals[context.flag]", "yes"),
+                 ("context.approvals[7]", None))],
+               description="A number or boolean used to index an object finds the entry with the same text."),
         values("expression.common.null-index", COMMON,
                [(source, value, {"items": [1], "keys": {"null": "n"}, "name": "Alice"}) for source, value in
                 (("context.items[null]", None), ("context.items[context.missing.at]", None),
