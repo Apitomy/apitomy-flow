@@ -236,6 +236,11 @@ select (and highlight) its affected node or edge and center the view on it. Some
 built-in quick fix from the row's context menu or "⋯" button: for example, `REDUNDANT_DEFAULT_EDGE` offers
 **Remove default flag**, which clears the edge's default flag in one undoable step.
 
+**Malformed values:** A value with the wrong shape, such as an object where text is expected or a map where a
+list is expected, is shown as JSON and listed in the Problems panel. It stays in the document until you edit that
+field or remove the value; editing other list entries does not affect it. If `nodes` or `edges` is not a list of
+objects, the editor shows what it can and becomes read-only until the host replaces the document.
+
 ### Fork/Join Hint
 
 The editor tags nodes with a small corner badge showing their role in a parallel region: **Fork** on a

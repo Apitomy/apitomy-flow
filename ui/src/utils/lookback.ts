@@ -1,4 +1,5 @@
 import { type ReceiveEventConfig } from '../types/workflow.ts';
+import { fieldText } from './malformed.ts';
 
 /** Editor-facing look-back mode for a receive-event node. */
 export type LookbackMode = 'run-start' | 'none' | 'duration';
@@ -35,5 +36,5 @@ export function withLookback(config: ReceiveEventConfig, mode: LookbackMode, dur
 
 /** Formats a look-back for display, marking the default when the property is absent. */
 export function describeLookback(value: string | null | undefined): string {
-  return value == null ? `${DEFAULT_LOOKBACK} (default)` : value;
+  return value == null ? `${DEFAULT_LOOKBACK} (default)` : fieldText(value);
 }

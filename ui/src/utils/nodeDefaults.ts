@@ -1,17 +1,19 @@
 import type { Workflow, WorkflowNode } from '../types/workflow.ts';
+import { fieldText } from './malformed.ts';
 
 /** Shared so repeated conversions of the same node give the same config object. */
 const EMPTY_CONFIG = Object.freeze({});
 
 /**
- * Returns a readable view of a node whose wire definition may omit (or set to null) `name` and `config`.
+ * Returns a readable view of a node whose wire definition may omit (or set to null) `name` and `config`. A name
+ * that is not a string is shown as JSON.
  *
  * @param node the authored node; never mutated
- * @returns the same object when both fields are present, otherwise a copy with `''` and `{}` filled in
+ * @returns the same object when both fields are present, otherwise a copy with a name and config
  */
 export function withNodeDefault(node: WorkflowNode): WorkflowNode {
-    return node.name != null && node.config != null ? node
-        : { ...node, name: node.name ?? '', config: node.config ?? EMPTY_CONFIG } as WorkflowNode;
+    return typeof node.name === 'string' && node.config != null ? node
+        : { ...node, name: fieldText(node.name), config: node.config ?? EMPTY_CONFIG } as WorkflowNode;
 }
 
 /**

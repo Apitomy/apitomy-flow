@@ -1,4 +1,7 @@
 import type { HumanTaskOutput, JsonValue, OutputOption } from '../../types/workflow.ts';
+import { fieldText, objectsOf } from '../../utils/malformed.ts';
+import { isObject } from '../../validation/workflowShape.ts';
+import { MalformedValue } from './MalformedValue.tsx';
 
 /** Edits select options without discarding host extension fields on existing declarations. */
 export function OptionsEditor({ options, onChange }: {
@@ -9,11 +12,14 @@ export function OptionsEditor({ options, onChange }: {
         <div className="properties-panel__output-field">
             <label>Options</label>
             <div className="properties-panel__options-list">
-                {options.map((opt, i) => (
+                {options.map((opt, i) => !isObject(opt) ? (
+                    <MalformedValue key={i} value={opt} expected="an option"
+                        onRemove={() => onChange(options.filter((_, j) => j !== i))} />
+                ) : (
                     <div key={i} className="properties-panel__option-row">
-                        <input type="text" value={opt.label ?? ''} placeholder="Label"
+                        <input type="text" value={fieldText(opt.label)} placeholder="Label"
                             onChange={(e) => onChange(options.map((o, j) => j === i ? { ...o, label: e.target.value } : o))} />
-                        <input type="text" value={opt.value ?? ''} placeholder="Value"
+                        <input type="text" value={fieldText(opt.value)} placeholder="Value"
                             onChange={(e) => onChange(options.map((o, j) => j === i ? { ...o, value: e.target.value } : o))} />
                         <button className="properties-panel__match-remove" title="Remove option"
                             onClick={() => onChange(options.filter((_, j) => j !== i))}>&times;</button>
@@ -52,8 +58,8 @@ export function DefaultValueEditor({ output, onChange }: {
         return <select value={typeof output.defaultValue === 'string' ? output.defaultValue : ''}
             onChange={(e) => onChange(e.target.value || undefined)}>
             <option value="">(none)</option>
-            {(output.options ?? []).map((o, i) => (
-                <option key={i} value={o.value ?? ''}>{o.label || o.value}</option>
+            {objectsOf(output.options).map((o, i) => (
+                <option key={i} value={fieldText(o.value)}>{fieldText(o.label || o.value)}</option>
             ))}
         </select>;
     }

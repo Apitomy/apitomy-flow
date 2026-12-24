@@ -24,6 +24,7 @@ import { parseWorkflow, downloadWorkflowJson, workflowFileName } from '../utils/
 import { exportCanvasImage } from '../utils/exportImage.ts';
 import { simNodeClass, activeNodeIds, parallelRole } from '../utils/parallelView.ts';
 import { withWorkflowDefaults } from '../utils/nodeDefaults.ts';
+import { drawableWorkflow, fieldText } from '../utils/malformed.ts';
 import { validateWorkflow } from '../validation/validateWorkflow.ts';
 import { analyzeParallelRegions } from '../simulation/parallelRegions.ts';
 import { useHostValidation } from '../hooks/useHostValidation.ts';
@@ -175,14 +176,17 @@ export interface WorkflowEditorProps {
 }
 
 function WorkflowEditorInner({
-  workflow, onChange, readOnly = false, onValidationChange, theme = 'light', spi, ref, onProposalResolved, onSelectionChange,
+  workflow, onChange, readOnly: hostReadOnly = false, onValidationChange, theme = 'light', spi, ref, onProposalResolved, onSelectionChange,
   highlightApplied = true,
   appliedChangeLayout = 'place',
   propertiesDisplay = 'panel',
   features,
 }: WorkflowEditorProps) {
-  const { state, dispatch: rawDispatch } = useEditorState(workflow, readOnly ? ignoreChange : onChange ?? ignoreChange,
+  const { state, dispatch: rawDispatch } = useEditorState(workflow, hostReadOnly ? ignoreChange : onChange ?? ignoreChange,
     { onProposalResolved, onSelectionChange });
+  // Without lists of node and edge objects there is no graph to edit safely: show what can be drawn, read-only,
+  // and keep the document as supplied until the host replaces it. The Problems panel lists what is wrong.
+  const readOnly = hostReadOnly || drawableWorkflow(state.document) !== state.document;
   // In read-only mode every mutating command is dropped before it reaches the reducer.
   const dispatch = useCallback((command: EditorCommand) => {
     const allowed = readOnly ? readOnlyCommand(command) : command;
@@ -224,10 +228,10 @@ function WorkflowEditorInner({
     [semanticWorkflow],
   );
 
-  const parallelAnalysis = useMemo(
-    () => analyzeParallelRegions(semanticWorkflow),
-    [semanticWorkflow],
-  );
+  // The document stays as authored (it is emitted and hashed); only this view fills in missing names and configs
+  // and leaves out malformed elements.
+  const readableWorkflow = useMemo(() => withWorkflowDefaults(drawableWorkflow(semanticWorkflow)), [semanticWorkflow]);
+  const parallelAnalysis = useMemo(() => analyzeParallelRegions(readableWorkflow), [readableWorkflow]);
 
   const hostProblems = useHostValidation(semanticWorkflow, spi?.validate);
   const actionTypeCatalog = useActionTypeCatalog(spi?.actionTypes);
@@ -266,20 +270,18 @@ function WorkflowEditorInner({
     state: () => stateRef.current,
     dispatch: (command) => {
       // Host document replacement bypasses the read-only filter; everything else obeys it.
-      const allowed = command.type === 'import' ? command : readOnly ? readOnlyCommand(command) : command;
+      const allowed = command.type === 'import' ? command : hostReadOnly ? readOnlyCommand(command) : command;
       if (!allowed) return;
       stateRef.current = editorReducer(stateRef.current, allowed);
       rawDispatch(allowed);
     },
-    readOnly: () => readOnly,
+    readOnly: () => hostReadOnly,
     problems: () => problemsRef.current,
     layout: () => appliedChangeLayout,
     selectApplied: () => highlightApplied,
     reveal: (target, center) => revealRef.current?.(target, center),
-  }), [readOnly, rawDispatch, appliedChangeLayout, highlightApplied]);
+  }), [hostReadOnly, rawDispatch, appliedChangeLayout, highlightApplied]);
 
-  // The document stays as authored (it is emitted and hashed); only this view fills in missing names and configs.
-  const readableWorkflow = useMemo(() => withWorkflowDefaults(semanticWorkflow), [semanticWorkflow]);
   const unresolvedIds = useMemo(() => unresolvedActionTypeIds(readableWorkflow, actionTypeCatalog),
     [readableWorkflow, actionTypeCatalog]);
   const appearances = useMemo(() => actionAppearanceByNodeId(readableWorkflow.nodes, actionTypeCatalog),
@@ -701,7 +703,7 @@ function WorkflowEditorInner({
   if (dialogTarget && (!dialogMode || simActive || (!dialogNode && !dialogEdge))) setDialogTarget(null);
   const nodeName = (id: string) => nodes.find(node => node.id === id)?.data.name || id;
   const dialogTitle = dialogNode
-    ? `${dialogNode.data.nodeType.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')}: ${dialogNode.data.name}`
+    ? `${fieldText(dialogNode.data.nodeType).split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')}: ${dialogNode.data.name}`
     : dialogEdge ? `Edge from ${nodeName(dialogEdge.source)} to ${nodeName(dialogEdge.target)}` : '';
 
   const focusNode = useCallback((nodeId: string) => {
@@ -943,7 +945,7 @@ function WorkflowEditorInner({
         </div>
         {simActive ? (
           <SimulationPanel
-            workflow={currentWorkflow}
+            workflow={readableWorkflow}
             simState={simState}
             contextText={simContextText}
             onContextTextChange={setSimContextText}

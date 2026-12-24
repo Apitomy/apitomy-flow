@@ -2,18 +2,20 @@ import { useId, useState } from 'react';
 import { type Node, type Edge } from '@xyflow/react';
 import { ActionTypeSelect } from './ActionTypeSelect.tsx';
 import { type FlowNodeData } from '../../utils/conversion.ts';
-import type { WorkflowInput, ReceiveEventConfig } from '../../types/workflow.ts';
+import type { ActionConfig, WorkflowInput } from '../../types/workflow.ts';
 import { type EditorSpi } from '../../types/spi.ts';
 import { type ActionTypeDescriptor, type AssigneeSuggestion } from '../../types/spi.ts';
 import { type ActionTypeCatalog, type CatalogStatus } from '../../hooks/actionTypeCatalogState.ts';
 import { isUnresolvedActionType } from '../../utils/unresolvedActionTypes.ts';
-import { type HumanTaskOutput, type OutputWidget, type ActionOutputConfig, type EventOutputMapping } from '../../types/workflow.ts';
+import { type HumanTaskOutput, type OutputWidget, type ActionOutputConfig } from '../../types/workflow.ts';
 import { type ValidationProblem } from '../../types/validation.ts';
 import { inputValueText } from '../../utils/mapInputs.ts';
 import { lookbackMode, withLookback, type LookbackMode } from '../../utils/lookback.ts';
 import { withCorrelationKeyField } from '../../utils/correlationKey.ts';
-import { assigneeEntries } from '../../utils/assignees.ts';
+import { fieldText, listOf } from '../../utils/malformed.ts';
+import { isObject } from '../../validation/workflowShape.ts';
 import { AssigneesEditor } from './AssigneesEditor.tsx';
+import { MalformedValue, ShapedField } from './MalformedValue.tsx';
 import { MapInputsEditor } from './MapInputsEditor.tsx';
 import { DefaultValueEditor, OptionsEditor } from './HumanTaskOutputFields.tsx';
 import { evaluateCondition, ElEvaluationError } from '../../simulation/elEvaluator.ts';
@@ -52,20 +54,6 @@ interface PropertiesPanelProps {
 const ignore = (): void => {};
 
 /**
- * Reads a node's `config.outputs` as a list of receive-event output mappings, defensively:
- * a missing/non-array `outputs` yields an empty list, and any non-object entry (e.g. `null`
- * from a malformed imported definition) is dropped rather than crashing the editor. Missing
- * `contextKey`/`expression` fields on an otherwise-valid entry default to `''` for editing.
- */
-function getOutputMappings(config: ReceiveEventConfig): EventOutputMapping[] {
-  const outputs = config.outputs;
-  if (!Array.isArray(outputs)) return [];
-  return outputs
-    .filter(o => typeof o === 'object' && o !== null)
-    .map(o => ({ ...o, contextKey: o.contextKey ?? '', expression: o.expression ?? '' }));
-}
-
-/**
  * Lists the validation problems for the selected node (errors first) at the top
  * of the properties panel, so the reader can see exactly what is wrong with the
  * node they are editing.
@@ -99,20 +87,21 @@ function NodeProblems({ problems }: { problems: ValidationProblem[] }) {
 const OUTPUT_WIDGETS: OutputWidget[] = ['text', 'textarea', 'select'];
 
 /** Timeout duration input of a blocking node, with a reminder to connect the timeout port once it is set. */
-function TimeoutField({ timeout, elapsedHint, onChange }: {
+function TimeoutField({ timeout: authoredTimeout, elapsedHint, onChange }: {
   timeout: string | null | undefined;
   /** When the timeout path is taken, e.g. "when no event arrives in time". */
   elapsedHint: string;
   onChange: (timeout: string | undefined) => void;
 }) {
   const id = useId(); // unique when several editors on a page show the same node
+  const timeout = fieldText(authoredTimeout);
   return (
     <div className="properties-panel__field">
       <label htmlFor={id}>Timeout (ISO 8601, optional)</label>
       <input
         id={id}
         type="text"
-        value={timeout || ''}
+        value={timeout}
         placeholder="e.g. PT1H — leave blank to wait indefinitely"
         onChange={(e) => onChange(e.target.value === '' ? undefined : e.target.value)}
       />
@@ -141,8 +130,12 @@ function HumanTaskOutputsEditor({ outputs, onChange }: {
     onChange(outputs.map((o, j) => (j === i ? { ...o, ...patch } : o)));
 
   return (
-    <div className="properties-panel__inputs-list">
+    <>
       {outputs.map((output, i) => {
+        if (!isObject(output)) {
+          return <MalformedValue key={i} value={output} expected="an output"
+            onRemove={() => onChange(outputs.filter((_, j) => j !== i))} />;
+        }
         const type = output.type ?? 'string';
         const isOpen = !!expanded[i];
         return (
@@ -150,7 +143,7 @@ function HumanTaskOutputsEditor({ outputs, onChange }: {
             <div className="properties-panel__input-row">
               <input
                 type="text"
-                value={output.name}
+                value={fieldText(output.name)}
                 placeholder="Name"
                 onChange={(e) => update(i, { name: e.target.value })}
               />
@@ -201,8 +194,8 @@ function HumanTaskOutputsEditor({ outputs, onChange }: {
                   <label>Label</label>
                   <input
                     type="text"
-                    value={output.label ?? ''}
-                    placeholder={output.name || 'Field label'}
+                    value={fieldText(output.label)}
+                    placeholder={fieldText(output.name) || 'Field label'}
                     onChange={(e) => update(i, { label: e.target.value || undefined })}
                   />
                 </div>
@@ -210,7 +203,7 @@ function HumanTaskOutputsEditor({ outputs, onChange }: {
                   <label>Description</label>
                   <textarea
                     rows={2}
-                    value={output.description ?? ''}
+                    value={fieldText(output.description)}
                     placeholder="Help text shown under the field"
                     onChange={(e) => update(i, { description: e.target.value || undefined })}
                   />
@@ -227,10 +220,13 @@ function HumanTaskOutputsEditor({ outputs, onChange }: {
                   </div>
                 )}
                 {type === 'string' && output.widget === 'select' && (
-                  <OptionsEditor
-                    options={output.options ?? []}
-                    onChange={(options) => update(i, { options })}
-                  />
+                  <ShapedField value={output.options} isValid={Array.isArray} expected="a list of options"
+                    onRemove={() => update(i, { options: undefined })}>
+                    <OptionsEditor
+                      options={listOf(output.options)}
+                      onChange={(options) => update(i, { options })}
+                    />
+                  </ShapedField>
                 )}
                 <div className="properties-panel__output-field">
                   <label>Default value</label>
@@ -243,8 +239,8 @@ function HumanTaskOutputsEditor({ outputs, onChange }: {
                   <label>Context key</label>
                   <input
                     type="text"
-                    value={output.contextKey ?? ''}
-                    placeholder={output.name || 'Defaults to name'}
+                    value={fieldText(output.contextKey)}
+                    placeholder={fieldText(output.name) || 'Defaults to name'}
                     onChange={(e) => update(i, { contextKey: e.target.value || undefined })}
                   />
                   <div className="properties-panel__field-hint">
@@ -263,7 +259,7 @@ function HumanTaskOutputsEditor({ outputs, onChange }: {
       >
         + Add output
       </button>
-    </div>
+    </>
   );
 }
 
@@ -303,19 +299,25 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
 
   if (selectedNode) {
     // Capture narrowed configs for callbacks; narrowing mutable nested properties is not retained in closures.
-    const startInputs = selectedNode.data.nodeType === 'start' ? selectedNode.data.config.inputs ?? [] : [];
+    // Lists keep malformed entries at their index, so editing one entry never drops or moves another.
+    const startInputs = selectedNode.data.nodeType === 'start' ? listOf(selectedNode.data.config.inputs) : [];
     const eventConfig = selectedNode.data.nodeType === 'receive-event' ? selectedNode.data.config : {};
-    return wrap(
+    const eventMatch = listOf(eventConfig.match);
+    const eventOutputs = listOf(eventConfig.outputs);
+    const setConfig = (patch: Record<string, unknown>) => onNodeChange(selectedNode.id, {
+      config: { ...selectedNode.data.config, ...patch } as FlowNodeData['config'],
+    });
+    const identity = (
       <>
         <div className="properties-panel__header">
-          {selectedNode.data.nodeType} Node
+          {fieldText(selectedNode.data.nodeType)} Node
         </div>
         <NodeProblems problems={nodeProblems} />
         <div className="properties-panel__field">
           <label>Node ID</label>
           <input
             type="text"
-            value={selectedNode.id}
+            value={fieldText(selectedNode.id)}
             onChange={(e) => onNodeIdChange(selectedNode.id, e.target.value)}
           />
         </div>
@@ -327,16 +329,37 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
             onChange={(e) => onNodeChange(selectedNode.id, { name: e.target.value })}
           />
         </div>
+      </>
+    );
+    if (!isObject(selectedNode.data.config)) {
+      return wrap(
+        <>
+          {identity}
+          <div className="properties-panel__field">
+            <label>Config</label>
+            <MalformedValue value={selectedNode.data.config} expected="an object"
+              onRemove={() => onNodeChange(selectedNode.id, { config: {} })} />
+          </div>
+        </>,
+      );
+    }
+    return wrap(
+      <>
+        {identity}
         {selectedNode.data.nodeType === 'start' && (
           <div className="properties-panel__field">
             <label>Inputs</label>
-            <div className="properties-panel__inputs-list">
-              {startInputs.map((input, i) => (
+            <ShapedField className="properties-panel__inputs-list" value={selectedNode.data.config.inputs}
+              isValid={Array.isArray} expected="a list of inputs" onRemove={() => setConfig({ inputs: undefined })}>
+              {startInputs.map((input, i) => !isObject(input) ? (
+                <MalformedValue key={i} value={input} expected="an input"
+                  onRemove={() => setConfig({ inputs: startInputs.filter((_, j) => j !== i) })} />
+              ) : (
                 <div key={i} className="properties-panel__input-item">
                   <div className="properties-panel__input-row">
                     <input
                       type="text"
-                      value={input.name}
+                      value={fieldText(input.name)}
                       placeholder="Name"
                       onChange={(e) => {
                         const inputs = [...startInputs];
@@ -414,7 +437,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
               >
                 + Add input
               </button>
-            </div>
+            </ShapedField>
           </div>
         )}
         {selectedNode.data.nodeType === 'human-task' && (
@@ -424,7 +447,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
               <input
                 id={`task-title-${selectedNode.id}`}
                 type="text"
-                value={(selectedNode.data.config.title as string) || ''}
+                value={fieldText(selectedNode.data.config.title)}
                 placeholder="e.g. 'Review ' += context.cveId"
                 onChange={(e) => onNodeChange(selectedNode.id, {
                   config: { ...selectedNode.data.config, title: e.target.value },
@@ -438,7 +461,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
               <label>Description</label>
               <textarea
                 rows={3}
-                value={(selectedNode.data.config.description as string) || ''}
+                value={fieldText(selectedNode.data.config.description)}
                 placeholder="Instructions for the person completing this task"
                 onChange={(e) => onNodeChange(selectedNode.id, {
                   config: { ...selectedNode.data.config, description: e.target.value },
@@ -450,7 +473,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
               <textarea
                 id={`task-body-${selectedNode.id}`}
                 rows={6}
-                value={(selectedNode.data.config.body as string) || ''}
+                value={fieldText(selectedNode.data.config.body)}
                 placeholder={'e.g. ## Review ${context.cveId}\n\nSeverity: **${context.severity}**'}
                 onChange={(e) => onNodeChange(selectedNode.id, {
                   config: { ...selectedNode.data.config, body: e.target.value },
@@ -463,38 +486,41 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
             </div>
             <div className="properties-panel__field">
               <label>Assignees (optional)</label>
-              <AssigneesEditor
-                key={draftIdentity ?? selectedNode.id}
-                entries={assigneeEntries(selectedNode.data.config.assignees)}
-                suggestions={props.assigneeSuggestions}
-                onChange={(assignees) => onNodeChange(selectedNode.id, {
-                  config: { ...selectedNode.data.config, assignees: assignees.length > 0 ? assignees : undefined },
-                })}
-              />
+              <ShapedField value={selectedNode.data.config.assignees} isValid={Array.isArray}
+                expected="a list of assignees" onRemove={() => setConfig({ assignees: undefined })}>
+                <AssigneesEditor
+                  key={draftIdentity ?? selectedNode.id}
+                  entries={listOf(selectedNode.data.config.assignees)}
+                  suggestions={props.assigneeSuggestions}
+                  onChange={(assignees) => setConfig({ assignees: assignees.length > 0 ? assignees : undefined })}
+                />
+              </ShapedField>
               <div className="properties-panel__hint">
                 Who should complete the task. Leave empty to use the host&apos;s default.
               </div>
             </div>
             <div className="properties-panel__field">
               <label>Inputs (values to display)</label>
-              <MapInputsEditor
-                map={selectedNode.data.config.inputs}
-                draftIdentity={draftIdentity ?? selectedNode.id}
-                keyPlaceholder="Label"
-                valuePlaceholder="e.g. context.creditScore"
-                onChange={(inputs) => onNodeChange(selectedNode.id, {
-                  config: { ...selectedNode.data.config, inputs },
-                })}
-              />
+              <ShapedField value={selectedNode.data.config.inputs} isValid={isObject}
+                expected="named inputs" onRemove={() => setConfig({ inputs: undefined })}>
+                <MapInputsEditor
+                  map={selectedNode.data.config.inputs}
+                  draftIdentity={draftIdentity ?? selectedNode.id}
+                  keyPlaceholder="Label"
+                  valuePlaceholder="e.g. context.creditScore"
+                  onChange={(inputs) => setConfig({ inputs })}
+                />
+              </ShapedField>
             </div>
             <div className="properties-panel__field">
               <label>Outputs (form fields for completion)</label>
-              <HumanTaskOutputsEditor
-                outputs={selectedNode.data.config.outputs || []}
-                onChange={(outputs) => onNodeChange(selectedNode.id, {
-                  config: { ...selectedNode.data.config, outputs },
-                })}
-              />
+              <ShapedField className="properties-panel__inputs-list" value={selectedNode.data.config.outputs}
+                isValid={Array.isArray} expected="a list of outputs" onRemove={() => setConfig({ outputs: undefined })}>
+                <HumanTaskOutputsEditor
+                  outputs={listOf(selectedNode.data.config.outputs)}
+                  onChange={(outputs) => setConfig({ outputs })}
+                />
+              </ShapedField>
             </div>
             <TimeoutField
               timeout={selectedNode.data.config.timeout}
@@ -510,7 +536,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
             <label>Duration (ISO 8601)</label>
             <input
               type="text"
-              value={(selectedNode.data.config.duration as string) || ''}
+              value={fieldText(selectedNode.data.config.duration)}
               placeholder="e.g. PT30M, PT2H, P1D"
               onChange={(e) => onNodeChange(selectedNode.id, {
                 config: { ...selectedNode.data.config, duration: e.target.value },
@@ -536,7 +562,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
               <label>Event Type</label>
               <input
                 type="text"
-                value={(selectedNode.data.config.eventType as string) || ''}
+                value={fieldText(selectedNode.data.config.eventType)}
                 onChange={(e) => onNodeChange(selectedNode.id, {
                   config: { ...selectedNode.data.config, eventType: e.target.value },
                 })}
@@ -551,15 +577,19 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
             />
             <div className="properties-panel__field">
               <label>Match Expressions (EL)</label>
-              <div className="properties-panel__match-list">
-                {(eventConfig.match || []).map((expr, i) => (
+              <ShapedField className="properties-panel__match-list" value={eventConfig.match}
+                isValid={Array.isArray} expected="a list of expressions" onRemove={() => setConfig({ match: undefined })}>
+                {eventMatch.map((expr, i) => typeof expr !== 'string' ? (
+                  <MalformedValue key={i} value={expr} expected="an expression"
+                    onRemove={() => setConfig({ match: eventMatch.filter((_, j) => j !== i) })} />
+                ) : (
                   <div key={i} className="properties-panel__match-item">
                     <input
                       type="text"
                       value={expr}
                       placeholder="e.g. event.repo == context.repo"
                       onChange={(e) => {
-                        const match = [...(eventConfig.match || [])];
+                        const match = [...eventMatch];
                         match[i] = e.target.value;
                         onNodeChange(selectedNode.id, {
                           config: { ...selectedNode.data.config, match },
@@ -570,7 +600,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
                       className="properties-panel__match-remove"
                       title="Remove expression"
                       onClick={() => {
-                        const match = (eventConfig.match || []).filter((_, j) => j !== i);
+                        const match = eventMatch.filter((_, j) => j !== i);
                         onNodeChange(selectedNode.id, {
                           config: { ...selectedNode.data.config, match },
                         });
@@ -583,7 +613,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
                 <button
                   className="properties-panel__match-add"
                   onClick={() => {
-                    const match = [...(eventConfig.match || []), ''];
+                    const match = [...eventMatch, ''];
                     onNodeChange(selectedNode.id, {
                       config: { ...selectedNode.data.config, match },
                     });
@@ -591,7 +621,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
                 >
                   + Add expression
                 </button>
-              </div>
+              </ShapedField>
             </div>
             <div className="properties-panel__field">
               <label>Lookback</label>
@@ -610,7 +640,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
                 <input
                   type="text"
                   aria-label="Lookback duration"
-                  value={eventConfig.lookback ?? ''}
+                  value={fieldText(eventConfig.lookback)}
                   placeholder="e.g. PT10M"
                   onChange={(e) => onNodeChange(selectedNode.id, {
                     config: withLookback(eventConfig, 'duration', e.target.value),
@@ -618,44 +648,51 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
                 />
               )}
             </div>
-            <div className="properties-panel__field">
-              <label>Correlation Key: Subscription Key (EL, context)</label>
-              <input
-                type="text"
-                value={eventConfig.correlationKey?.subscriptionKey ?? ''}
-                placeholder="e.g. context.orderId"
-                onChange={(e) => onNodeChange(selectedNode.id, {
-                  config: withCorrelationKeyField(selectedNode.data.config, 'subscriptionKey', e.target.value),
-                })}
-              />
-            </div>
-            <div className="properties-panel__field">
-              <label>Correlation Key: Event Key (EL, event)</label>
-              <input
-                type="text"
-                value={eventConfig.correlationKey?.eventKey ?? ''}
-                placeholder="e.g. event.data.orderId"
-                onChange={(e) => onNodeChange(selectedNode.id, {
-                  config: withCorrelationKeyField(selectedNode.data.config, 'eventKey', e.target.value),
-                })}
-              />
-            </div>
+            <ShapedField value={eventConfig.correlationKey} isValid={isObject} expected="a correlation key"
+              onRemove={() => setConfig({ correlationKey: undefined })}>
+              <div className="properties-panel__field">
+                <label>Correlation Key: Subscription Key (EL, context)</label>
+                <input
+                  type="text"
+                  value={fieldText(eventConfig.correlationKey?.subscriptionKey)}
+                  placeholder="e.g. context.orderId"
+                  onChange={(e) => onNodeChange(selectedNode.id, {
+                    config: withCorrelationKeyField(selectedNode.data.config, 'subscriptionKey', e.target.value),
+                  })}
+                />
+              </div>
+              <div className="properties-panel__field">
+                <label>Correlation Key: Event Key (EL, event)</label>
+                <input
+                  type="text"
+                  value={fieldText(eventConfig.correlationKey?.eventKey)}
+                  placeholder="e.g. event.data.orderId"
+                  onChange={(e) => onNodeChange(selectedNode.id, {
+                    config: withCorrelationKeyField(selectedNode.data.config, 'eventKey', e.target.value),
+                  })}
+                />
+              </div>
+            </ShapedField>
             <div className="properties-panel__field">
               <label>Outputs</label>
               <div className="properties-panel__hint">
                 Each output writes the value of an expression over the received <code>event</code> to the
                 named context key. With no outputs, nothing is written to the context.
               </div>
-              <div className="properties-panel__inputs-list">
-                {getOutputMappings(eventConfig).map((mapping, i) => (
+              <ShapedField className="properties-panel__inputs-list" value={eventConfig.outputs}
+                isValid={Array.isArray} expected="a list of outputs" onRemove={() => setConfig({ outputs: undefined })}>
+                {eventOutputs.map((mapping, i) => !isObject(mapping) ? (
+                  <MalformedValue key={i} value={mapping} expected="an output"
+                    onRemove={() => setConfig({ outputs: eventOutputs.filter((_, j) => j !== i) })} />
+                ) : (
                   <div key={i} className="properties-panel__input-item">
                     <div className="properties-panel__input-row">
                       <input
                         type="text"
-                        value={mapping.contextKey ?? ''}
+                        value={fieldText(mapping.contextKey)}
                         placeholder="Name"
                         onChange={(e) => {
-                          const outputs = getOutputMappings(eventConfig);
+                          const outputs = [...eventOutputs];
                           outputs[i] = { ...outputs[i], contextKey: e.target.value };
                           onNodeChange(selectedNode.id, {
                             config: { ...selectedNode.data.config, outputs },
@@ -664,10 +701,10 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
                       />
                       <input
                         type="text"
-                        value={mapping.expression ?? ''}
+                        value={fieldText(mapping.expression)}
                         placeholder="e.g. event.payload.id"
                         onChange={(e) => {
-                          const outputs = getOutputMappings(eventConfig);
+                          const outputs = [...eventOutputs];
                           outputs[i] = { ...outputs[i], expression: e.target.value };
                           onNodeChange(selectedNode.id, {
                             config: { ...selectedNode.data.config, outputs },
@@ -678,7 +715,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
                         className="properties-panel__match-remove"
                         title="Remove output"
                         onClick={() => {
-                          const outputs = getOutputMappings(eventConfig).filter((_, j) => j !== i);
+                          const outputs = eventOutputs.filter((_, j) => j !== i);
                           onNodeChange(selectedNode.id, {
                             config: { ...selectedNode.data.config, outputs },
                           });
@@ -693,7 +730,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
                   className="properties-panel__match-add"
                   onClick={() => {
                     const outputs = [
-                      ...getOutputMappings(eventConfig),
+                      ...eventOutputs,
                       { contextKey: '', expression: '' },
                     ];
                     onNodeChange(selectedNode.id, {
@@ -703,7 +740,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
                 >
                   + Add output
                 </button>
-              </div>
+              </ShapedField>
             </div>
           </>
         )}
@@ -724,7 +761,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
           <label>Label</label>
           <input
             type="text"
-            value={(selectedEdge.data?.label as string) || ''}
+            value={fieldText(selectedEdge.data?.label)}
             onChange={(e) => onEdgeChange(selectedEdge.id, { label: e.target.value })}
           />
         </div>
@@ -732,11 +769,11 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
           <label>Condition (EL expression)</label>
           <textarea
             rows={3}
-            value={(selectedEdge.data?.condition as string) || ''}
+            value={fieldText(selectedEdge.data?.condition)}
             onChange={(e) => onEdgeChange(selectedEdge.id, { condition: e.target.value })}
           />
           <ConditionTester
-            condition={(selectedEdge.data?.condition as string) || ''}
+            condition={fieldText(selectedEdge.data?.condition)}
             sampleContext={sampleContext}
           />
         </div>
@@ -744,7 +781,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
           <label>Priority</label>
           <input
             type="number"
-            value={(selectedEdge.data?.priority as number) ?? 0}
+            value={fieldText(selectedEdge.data?.priority ?? 0)}
             onChange={(e) => onEdgeChange(selectedEdge.id, { priority: parseInt(e.target.value) || 0 })}
           />
         </div>
@@ -752,7 +789,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
           <label>
             <input
               type="checkbox"
-              checked={(selectedEdge.data?.isDefault as boolean) || false}
+              checked={Boolean(selectedEdge.data?.isDefault)}
               onChange={(e) => onEdgeChange(selectedEdge.id, { isDefault: e.target.checked })}
             />
             Default edge (fallback when no conditions match)
@@ -760,7 +797,7 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
         </div>
         <div className="properties-panel__field">
           <label>Edge ID</label>
-          <input type="text" value={selectedEdge.id} disabled />
+          <input type="text" value={fieldText(selectedEdge.id)} disabled />
         </div>
       </>,
     );
@@ -847,6 +884,8 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
 }) {
   if (node.data.nodeType !== 'action') return null;
   const config = node.data.config;
+  const outputList = listOf(config.outputs);
+  const setConfig = (patch: Partial<ActionConfig>) => onNodeChange(node.id, { config: { ...config, ...patch } });
   const rawActionType: unknown = config.actionType;
   const currentActionType = typeof rawActionType === 'string' ? rawActionType : '';
   const descriptor = actionTypes.find(at => at.value === currentActionType);
@@ -945,7 +984,8 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
           {descriptor.inputs && descriptor.inputs.length > 0 && (
             <div className="properties-panel__field">
               <label>Inputs</label>
-              <div className="properties-panel__inputs-list">
+              <ShapedField className="properties-panel__inputs-list" value={config.inputs} isValid={isObject}
+                expected="named inputs" onRemove={() => setConfig({ inputs: undefined })}>
                 {descriptor.inputs.map((field) => {
                   const inputs = config.inputs || {};
                   return (
@@ -974,16 +1014,17 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
                     </div>
                   );
                 })}
-              </div>
+              </ShapedField>
             </div>
           )}
           {descriptor.outputs && descriptor.outputs.length > 0 && (
             <div className="properties-panel__field">
               <label>Outputs</label>
-              <div className="properties-panel__inputs-list">
+              <ShapedField className="properties-panel__inputs-list" value={config.outputs} isValid={Array.isArray}
+                expected="a list of outputs" onRemove={() => setConfig({ outputs: undefined })}>
                 {descriptor.outputs.map((field) => {
-                  const configOutputs = config.outputs || [];
-                  const configOutput = configOutputs.find(o => o.name === field.name);
+                  // Entries may be malformed (even null); those are kept as they are.
+                  const configOutput = outputList.find(o => o?.name === field.name);
                   return (
                     <div key={field.name} className="properties-panel__input-item">
                       <div className="properties-panel__spi-field-header">
@@ -997,13 +1038,13 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
                       )}
                       <input
                         type="text"
-                        value={configOutput?.contextKey ?? ''}
+                        value={fieldText(configOutput?.contextKey)}
                         placeholder={`Context key (defaults to "${field.name}")`}
                         onChange={(e) => {
                           const contextKey = e.target.value || undefined;
-                          const nextOutputs = configOutputs.some(o => o.name === field.name)
-                            ? configOutputs.map(o => (o.name === field.name ? { ...o, contextKey } : o))
-                            : [...configOutputs, {
+                          const nextOutputs = outputList.some(o => o?.name === field.name)
+                            ? outputList.map(o => (o?.name === field.name ? { ...o, contextKey } : o))
+                            : [...outputList, {
                               name: field.name, type: field.type, required: field.required ?? false, contextKey,
                             }];
                           onNodeChange(node.id, {
@@ -1014,7 +1055,7 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
                     </div>
                   );
                 })}
-              </div>
+              </ShapedField>
             </div>
           )}
         </>
@@ -1022,28 +1063,33 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
         <>
           <div className="properties-panel__field">
             <label>Inputs (values to pass to executor)</label>
-            <MapInputsEditor
-              map={config.inputs}
-              draftIdentity={draftIdentity ?? node.id}
-              keyPlaceholder="Label"
-              valuePlaceholder="e.g. context.loanAmount"
-              onChange={(inputs) => onNodeChange(node.id, {
-                config: { ...node.data.config, inputs },
-              })}
-            />
+            <ShapedField value={config.inputs} isValid={isObject} expected="named inputs"
+              onRemove={() => setConfig({ inputs: undefined })}>
+              <MapInputsEditor
+                map={config.inputs}
+                draftIdentity={draftIdentity ?? node.id}
+                keyPlaceholder="Label"
+                valuePlaceholder="e.g. context.loanAmount"
+                onChange={(inputs) => setConfig({ inputs })}
+              />
+            </ShapedField>
           </div>
           <div className="properties-panel__field">
             <label>Outputs (expected results)</label>
-            <div className="properties-panel__inputs-list">
-              {(config.outputs || []).map((output, i) => (
+            <ShapedField className="properties-panel__inputs-list" value={config.outputs} isValid={Array.isArray}
+              expected="a list of outputs" onRemove={() => setConfig({ outputs: undefined })}>
+              {outputList.map((output, i) => !isObject(output) ? (
+                <MalformedValue key={i} value={output} expected="an output"
+                  onRemove={() => setConfig({ outputs: outputList.filter((_, j) => j !== i) })} />
+              ) : (
                 <div key={i} className="properties-panel__input-item">
                   <div className="properties-panel__input-row">
                     <input
                       type="text"
-                      value={output.name}
+                      value={fieldText(output.name)}
                       placeholder="Name"
                       onChange={(e) => {
-                        const outputs = [...(config.outputs || [])];
+                        const outputs = [...outputList];
                         outputs[i] = { ...outputs[i], name: e.target.value };
                         onNodeChange(node.id, {
                           config: { ...node.data.config, outputs },
@@ -1053,7 +1099,7 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
                     <select
                       value={output.type ?? 'string'}
                       onChange={(e) => {
-                        const outputs = [...(config.outputs || [])];
+                        const outputs = [...outputList];
                         outputs[i] = { ...outputs[i], type: e.target.value as ActionOutputConfig['type'] };
                         onNodeChange(node.id, {
                           config: { ...node.data.config, outputs },
@@ -1069,7 +1115,7 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
                       className="properties-panel__match-remove"
                       title="Remove output"
                       onClick={() => {
-                        const outputs = (config.outputs || []).filter((_, j) => j !== i);
+                        const outputs = outputList.filter((_, j) => j !== i);
                         onNodeChange(node.id, {
                           config: { ...node.data.config, outputs },
                         });
@@ -1083,7 +1129,7 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
                       type="checkbox"
                       checked={output.required ?? false}
                       onChange={(e) => {
-                        const outputs = [...(config.outputs || [])];
+                        const outputs = [...outputList];
                         outputs[i] = { ...outputs[i], required: e.target.checked };
                         onNodeChange(node.id, {
                           config: { ...node.data.config, outputs },
@@ -1096,10 +1142,10 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
                     <label>Context key</label>
                     <input
                       type="text"
-                      value={output.contextKey ?? ''}
-                      placeholder={output.name || 'Defaults to name'}
+                      value={fieldText(output.contextKey)}
+                      placeholder={fieldText(output.name) || 'Defaults to name'}
                       onChange={(e) => {
-                        const outputs = [...(config.outputs || [])];
+                        const outputs = [...outputList];
                         outputs[i] = { ...outputs[i], contextKey: e.target.value || undefined };
                         onNodeChange(node.id, {
                           config: { ...node.data.config, outputs },
@@ -1112,7 +1158,7 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
               <button
                 className="properties-panel__match-add"
                 onClick={() => {
-                  const outputs: ActionOutputConfig[] = [...(config.outputs || []), { name: '', type: 'string', required: true }];
+                  const outputs: ActionOutputConfig[] = [...outputList, { name: '', type: 'string', required: true }];
                   onNodeChange(node.id, {
                     config: { ...node.data.config, outputs },
                   });
@@ -1120,7 +1166,7 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
               >
                 + Add output
               </button>
-            </div>
+            </ShapedField>
           </div>
         </>
       )}

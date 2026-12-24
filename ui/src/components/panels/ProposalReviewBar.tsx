@@ -1,6 +1,7 @@
 import { Button } from '@patternfly/react-core';
 import type { StagedProposal } from '../../changeset/types.ts';
 import type { ProposalDetails } from '../../changeset/proposalOverlay.ts';
+import { fieldText } from '../../utils/malformed.ts';
 
 /** Props for {@link ProposalReviewBar}. */
 export interface ProposalReviewBarProps {
@@ -19,8 +20,8 @@ export function ProposalReviewBar({ proposal, counts, validation, details, onAcc
   return (
     <div className="flow-proposal-bar" role="region" aria-label="Proposed changes">
       <div className="flow-proposal-bar__summary">
-        <strong>{proposal.changeSet.summary}</strong>
-        <span className="flow-proposal-bar__author">{proposal.changeSet.author}</span>
+        <strong>{fieldText(proposal.changeSet.summary)}</strong>
+        <span className="flow-proposal-bar__author">{fieldText(proposal.changeSet.author)}</span>
         <span className="flow-proposal-bar__counts">{counts}</span>
         {proposal.stale
           ? <span className="flow-proposal-bar__stale" role="status">Out of date</span>

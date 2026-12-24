@@ -1,6 +1,8 @@
 import { type WorkflowNode, type ActionConfig, type HumanTaskConfig, type StartConfig,
   type ReceiveEventConfig, type NodeConfig } from '../types/workflow.ts';
 import { assigneeEntries, assigneeText } from './assignees.ts';
+import { isObject } from '../validation/workflowShape.ts';
+import { fieldText, objectsOf } from './malformed.ts';
 import { inputValueText } from './mapInputs.ts';
 import { describeLookback } from './lookback.ts';
 
@@ -63,18 +65,18 @@ function mapInputsSection(config: ActionConfig | HumanTaskConfig): DefinitionSec
 }
 
 function startInputsSection(config: StartConfig): DefinitionSection | null {
-  const inputs = config.inputs;
-  if (!Array.isArray(inputs) || inputs.length === 0) return null;
+  const inputs = objectsOf(config.inputs);
+  if (inputs.length === 0) return null;
   return {
     label: 'Inputs',
     fields: inputs.map(input => {
       const parts = [
-        input.description || undefined,
+        fieldText(input.description) || undefined,
         input.defaultValue !== undefined ? `default: ${JSON.stringify(input.defaultValue)}` : undefined,
       ].filter((p): p is string => p !== undefined);
       return {
-        label: input.name,
-        badge: `${input.type ?? 'string'}${input.required ? '' : '?'}`,
+        label: fieldText(input.name),
+        badge: `${fieldText(input.type ?? 'string')}${input.required ? '' : '?'}`,
         value: parts.length > 0 ? parts.join(' — ') : undefined,
       };
     }),
@@ -88,13 +90,13 @@ function assigneesSection(config: HumanTaskConfig): DefinitionSection | null {
 }
 
 function humanTaskOutputsSection(config: HumanTaskConfig): DefinitionSection | null {
-  const outputs = config.outputs;
-  if (!Array.isArray(outputs) || outputs.length === 0) return null;
+  const outputs = objectsOf(config.outputs);
+  if (outputs.length === 0) return null;
   return {
     label: 'Outputs',
     fields: outputs.map(output => ({
-      label: output.label ?? output.name,
-      badge: output.type ?? 'string',
+      label: fieldText(output.label ?? output.name),
+      badge: fieldText(output.type ?? 'string'),
       value: describeOutputValue(output.description, output.contextKey),
     })),
   };
@@ -107,9 +109,9 @@ function humanTaskOutputsSection(config: HumanTaskConfig): DefinitionSection | n
  * neither is present.
  */
 function describeOutputValue(description: string | null | undefined, contextKey: string | null | undefined): string | undefined {
-  const storedAs = contextKey ? `stored as context.${contextKey}` : undefined;
-  if (description && storedAs) return `${description} — ${storedAs}`;
-  return description ?? storedAs;
+  const storedAs = contextKey ? `stored as context.${fieldText(contextKey)}` : undefined;
+  if (description && storedAs) return `${fieldText(description)} — ${storedAs}`;
+  return description == null ? storedAs : fieldText(description);
 }
 
 function actionSections(config: ActionConfig): DefinitionSection[] {
@@ -118,20 +120,20 @@ function actionSections(config: ActionConfig): DefinitionSection[] {
   if (config.actionType !== undefined) {
     sections.push({
       label: 'Config',
-      fields: [{ label: 'actionType', value: String(config.actionType) }],
+      fields: [{ label: 'actionType', value: inputValueText(config.actionType) }],
     });
   }
 
   const inputs = mapInputsSection(config);
   if (inputs) sections.push(inputs);
 
-  const outputs = config.outputs;
-  if (Array.isArray(outputs) && outputs.length > 0) {
+  const outputs = objectsOf(config.outputs);
+  if (outputs.length > 0) {
     sections.push({
       label: 'Outputs',
       fields: outputs.map(output => ({
-        label: output.name,
-        badge: output.type ?? 'string',
+        label: fieldText(output.name),
+        badge: fieldText(output.type ?? 'string'),
         value: describeOutputValue(undefined, output.contextKey),
       })),
     });
@@ -153,15 +155,10 @@ function receiveEventCorrelationKeySection(config: ReceiveEventConfig): Definiti
 }
 
 function receiveEventOutputsSection(config: ReceiveEventConfig): DefinitionSection | null {
-  const outputs = config.outputs;
-  if (!Array.isArray(outputs) || outputs.length === 0) return null;
-  const fields = outputs
-    .filter(output =>
-      typeof output === 'object' && output !== null)
-    .map(output => ({
-      label: output.contextKey ?? '(missing contextKey)',
-      value: output.expression ?? undefined,
-    }));
+  const fields = objectsOf(config.outputs).map(output => ({
+    label: fieldText(output.contextKey ?? '(missing contextKey)'),
+    value: output.expression == null ? undefined : fieldText(output.expression),
+  }));
   if (fields.length === 0) return null;
   return {
     label: 'Output mappings',
@@ -170,6 +167,7 @@ function receiveEventOutputsSection(config: ReceiveEventConfig): DefinitionSecti
 }
 
 function genericConfigSection(config: NodeConfig, handledKeys: Set<string>): DefinitionSection | null {
+  if (!isObject(config)) return { label: 'Config', fields: [{ label: 'config', value: formatConfigValue(config) }] };
   const entries = Object.entries(config).filter(([key]) => !handledKeys.has(key));
   if (entries.length === 0) return null;
   return {

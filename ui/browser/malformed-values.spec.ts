@@ -1,0 +1,44 @@
+import { test, expect, changes, field, ready } from './test.ts';
+import { malformedWorkflow } from './fixtures.ts';
+
+test('the editor shows malformed values and keeps them when a neighbour is edited', async ({ page }) => {
+    await page.goto('/?malformed');
+    const editor = page.getByTestId('one');
+    await ready(editor);
+    await expect(editor.locator('.react-flow__node[data-id="h"]')).toContainText('{"duration":"PT1H"}');
+    await expect(editor.locator('.edge-condition-badge')).toHaveText('{"text":"next"}');
+    await expect(editor.locator('.problems-panel')).toContainText('config.timeout must be a string');
+    for (const id of ['s', 'h', 'a']) {
+        await editor.locator(`.react-flow__node[data-id="${id}"]`).click();
+        await expect(field(editor, 'Node ID')).toHaveValue(id);
+    }
+    expect(await changes(editor)).toEqual([]);
+
+    await editor.locator('.properties-panel__inputs-list input[value="kept"]').fill('renamed');
+    const expected = malformedWorkflow();
+    Object.assign(expected.nodes[1].config, { outputs: [null, { name: 'renamed' }] });
+    await expect.poll(async () => (await changes(editor)).at(-1)).toEqual(expected);
+});
+
+test('a change set that introduces a malformed value is rejected', async ({ page }) => {
+    await page.goto('/?ai');
+    const editor = page.getByTestId('one');
+    await ready(editor);
+    await editor.getByRole('button', { name: 'Apply malformed change' }).click();
+    await expect(editor.getByTestId('handle-results')).toContainText('config.timeout must be a string');
+    await ready(editor);
+    expect(await changes(editor)).toEqual([]);
+});
+
+test('the viewers show malformed values', async ({ page }) => {
+    await page.goto('/?viewers&malformed');
+    for (const id of ['viewer', 'diff']) {
+        const viewer = page.getByTestId(id);
+        await expect(viewer.locator('.react-flow__node')).toHaveCount(4);
+        await expect(viewer.locator('.react-flow__node[data-id="h"]')).toContainText('{"duration":"PT1H"}');
+    }
+    const viewer = page.getByTestId('viewer');
+    await viewer.locator('.react-flow__node[data-id="a"]').click();
+    await viewer.getByRole('button', { name: 'Definition', exact: true }).click();
+    await expect(viewer.locator('.workflow-viewer__context')).toContainText('kept');
+});

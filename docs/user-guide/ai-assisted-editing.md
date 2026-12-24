@@ -113,7 +113,7 @@ is stable and suitable for mapping to agent prompt hints.
 | `target-missing` | The op references a node or edge that does not exist. |
 | `duplicate-id` | An added or renamed element's id already exists. |
 | `edge-endpoint-missing` | An edge's `source` or `target` does not exist. |
-| `malformed` | The op is structurally invalid, for example a key in both `patch` and `unset`. |
+| `malformed` | The op is structurally invalid, for example a key in both `patch` and `unset`. The editor handle also returns it, without `opIndex`, for a change set that introduces a wrongly shaped value; see [The editor handle](#the-editor-handle). |
 | `read-only` | The editor is read-only (editor handle only). |
 | `stale` | `baseRevision` does not match the current content revision. Has no `opIndex`. |
 
@@ -150,10 +150,15 @@ Inputs must be structured-cloneable plain JSON data; a change set that cannot be
 | `propose(cs)` | `{ status: 'staged' }` or `{ status: 'rejected', error }`. Exits simulation first. On a read-only editor it returns `'staged'` but shows no review bar. |
 | `apply(cs)` | `{ status: 'applied' }` or `{ status: 'rejected', error }`. Exits simulation first. |
 | `withdraw(id)` | Removes the staged proposal if its id matches. |
-| `replace(workflow, origin?)` | Replaces the whole document as one undo step. Exits simulation first. `origin` defaults to `'host'`. |
+| `replace(workflow, origin?)` | Replaces the whole document as one undo step. Exits simulation first. `origin` defaults to `'host'`. Wrongly shaped values are kept and listed as problems. |
 | `clearHighlights()` | **Deprecated.** Clears the canvas selection. Applied changes are now selected rather than highlighted. Works when read-only. |
 | `getSnapshot()` | `{ workflow, contentRevision, selection, problems }` (a detached copy). |
 | `select(target, options?)` | Selects `{ nodeId }` or `{ edgeId }` and highlights it on the canvas; `{ center: true }` also pans to it like clicking a Problems row (default `false`). `null` or an unknown id clears the selection. Given both ids, both are selected and the node is highlighted and centered. Works when read-only. |
+
+`propose` and `apply` reject a change set that introduces a [shape error](validation.md) as `malformed`, with a
+`reason` such as `Node "review": config.timeout must be a string`. Shape errors the document already has do not
+count, so a change set can still repair or edit such a document. Warnings and semantic errors never cause a
+rejection. The pure `applyChangeSet` functions and the Java and Python engines do not make this check.
 
 `apply` produces exactly one undo step tagged with `origin = cs.author`. The `workflow` prop remains
 seed-only; use `replace` to push a new document from the host.
