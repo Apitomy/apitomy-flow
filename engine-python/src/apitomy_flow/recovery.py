@@ -10,7 +10,7 @@ from .errors import WorkflowError, WorkflowErrorPhase, describe_exception
 from .graph import WorkflowGraphIndex
 from .model import NodeType, Workflow, WorkflowInstance, WorkflowNode
 from .spi import DefaultErrorHandler, ErrorAction, ErrorResolution, NodeResult, WorkflowErrorHandler
-from .topology import ParallelRegion, analyze_parallel_regions
+from .topology import analyze_parallel_regions, region_arms
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,33 +57,32 @@ def is_allowed_target(workflow: Workflow, node_id: str | None, target_id: str, o
         return True  # no unfinished region
     index = WorkflowGraphIndex(workflow)
     analysis = analyze_parallel_regions(workflow)
-    enclosing = analysis.enclosing(node_id)
-    if not enclosing:
-        # Moving forward cannot reach anything the branch could not already reach.
-        if target_id in _reachable(index, node_id):
-            return True
-    elif enclosing[0].arm_of(target_id) == enclosing[0].arm_of(node_id):
-        return True
-
-    # The branch abandons every enclosing region, so none of their joins can fire without it. It must never
-    # come back; every interior node leads to its join, so the fork and join cover the arms too.
     path = _reachable(index, target_id)
-    for region in enclosing:
-        if region.fork in path or region.join in path or region.arm_of(target_id) is not None:
-            return False
-    # Branches in sibling arms are now confined to those regions. Any other branch has left its region too:
-    # the paths must stay apart, and a repeated join would reuse the ids of its earlier branches.
-    for other in occupied:
-        if any(_is_sibling(region, node_id, other) for region in enclosing):
+    confined: set[str | None] = set()
+    enclosed = False
+    for region in analysis.regions:
+        arms = region_arms(index, region)
+        arm = arms.get(node_id)
+        if arm is None:
             continue
+        if not enclosed and arms.get(target_id) == arm:
+            return True  # stays in its arm of the innermost region
+        enclosed = True
+        # The branch abandons every enclosing region, so none of their joins can fire without it. It must never
+        # come back; every interior node leads to its join, so the fork and join cover the arms too.
+        if region.fork in path or region.join in path or target_id in arms:
+            return False
+        # Branches in sibling arms are now confined to this region.
+        confined.update(other for other in occupied if other == region.join or arms.get(other, arm) != arm)
+    # Moving forward cannot reach anything the branch could not already reach.
+    if not enclosed and target_id in _reachable(index, node_id):
+        return True
+    # Any other branch has left its region too: the paths must stay apart, and a repeated join would reuse the
+    # ids of its earlier branches.
+    for other in occupied - confined:
         if any(analysis.is_join(n) for n in path) or not path.isdisjoint(_reachable(index, other)):
             return False
     return True
-
-
-def _is_sibling(region: ParallelRegion, nodeId: str | None, other: str | None) -> bool:
-    arm = region.arm_of(other)
-    return other == region.join or (arm is not None and arm != region.arm_of(nodeId))
 
 
 def _reachable(index: WorkflowGraphIndex, start: str | None) -> set[str | None]:

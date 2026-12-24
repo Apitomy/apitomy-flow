@@ -31,19 +31,16 @@ public final class ParallelRegions {
     public record Problem(String code, String nodeId) {}
 
     /**
-     * A paired fork and join with the arm (fork branch index) of each interior node. For a well-formed workflow
-     * the arms are disjoint, exclude the fork and join, and contain any nested region completely; otherwise a node
-     * shared by several arms belongs to the first.
+     * A paired fork and join.
      *
-     * @param size the total size of the arms, counting a shared node once for each arm
+     * @param size the total size of the arms, counting a node shared by several arms once for each; a region is
+     *             larger than the regions nested in it
      */
-    record Region(String fork, String join, Map<String, Integer> arms, long size) {
-        /** @return the index of the arm containing the node, or -1 if the node is not inside this region. */
-        int armOf(String nodeId) { return arms.getOrDefault(nodeId, -1); }
-    }
+    record Region(String fork, String join, long size) {}
 
     /** The definition with nodes as indexes, so that traversals reuse two arrays instead of building sets of ids. */
-    private static final class Graph {
+    static final class Graph {
+        private final Workflow workflow;
         private final Map<String, Integer> indexes = new HashMap<>();
         private final List<String> ids = new ArrayList<>();
         private final List<List<WorkflowEdge>> outgoing = new ArrayList<>();
@@ -56,7 +53,8 @@ public final class ParallelRegions {
         private final int[] reached;
         private int count;
 
-        private Graph(Workflow workflow) {
+        Graph(Workflow workflow) {
+            this.workflow = workflow;
             workflow.nodes().forEach(node -> index(node.id()));
             for (int i = 0; i < ids.size(); i++) { // targets that are not nodes are appended while iterating
                 List<WorkflowEdge> edges = workflow.getOutgoingEdges(ids.get(i));
@@ -108,6 +106,23 @@ public final class ParallelRegions {
                     reached[count++] = node;
                 }
             }
+        }
+
+        /**
+         * Returns the arm (fork branch index) of each node strictly between a region's fork and join. For a
+         * well-formed workflow the arms are disjoint and contain any nested region completely; otherwise a node
+         * shared by several arms belongs to the first. Not kept with the region: nested regions repeat nodes.
+         */
+        Map<String, Integer> arms(Region region) {
+            Map<String, Integer> arms = new HashMap<>();
+            List<WorkflowEdge> branches = forkBranches(workflow, region.fork());
+            for (int arm = 0; arm < branches.size(); arm++) {
+                traverse(new int[] {index(branches.get(arm).target())}, index(region.join()), index(region.fork()));
+                for (int i = 0; i < count; i++) {
+                    arms.putIfAbsent(ids.get(reached[i]), arm);
+                }
+            }
+            return arms;
         }
 
         private boolean isReached(int node) { return reachedBy[node] == traversal; }
@@ -187,6 +202,7 @@ public final class ParallelRegions {
             }
         }
 
+        regions.sort(Comparator.comparingLong(Region::size));
         return new ParallelRegions(forks, forkToJoin, joins, joinIncoming, regions, problems);
     }
 
@@ -199,22 +215,20 @@ public final class ParallelRegions {
      * @return the region
      */
     private static Region region(Workflow workflow, Graph graph, String forkId, String join, List<Problem> problems) {
-        Map<String, Integer> arms = new HashMap<>();
+        Set<String> interior = new HashSet<>();
         long size = 0;
         Set<String> arrivalEdges = new HashSet<>();
         boolean unbalanced = false;
         boolean crossing = false;
         boolean reentry = false;
-        List<WorkflowEdge> branches = forkBranches(workflow, forkId);
-        for (int arm = 0; arm < branches.size(); arm++) {
-            WorkflowEdge branch = branches.get(arm);
+        for (WorkflowEdge branch : forkBranches(workflow, forkId)) {
             Set<String> branchArrivals = new HashSet<>();
             graph.traverse(new int[] {graph.index(branch.target())}, graph.index(join), graph.index(forkId));
             size += graph.count;
             reentry |= classify(branch, forkId, join, branchArrivals);
             for (int i = 0; i < graph.count; i++) {
                 int node = graph.reached[i];
-                crossing |= arms.putIfAbsent(graph.ids.get(node), arm) != null;
+                crossing |= !interior.add(graph.ids.get(node));
                 for (WorkflowEdge edge : graph.outgoing.get(node)) {
                     reentry |= classify(edge, forkId, join, branchArrivals);
                 }
@@ -229,7 +243,7 @@ public final class ParallelRegions {
             }
             // Only branch edges may enter the region: the fork's timeout edge would activate a single branch.
             boolean branch = edge.source().equals(forkId) && !edge.isTimeout();
-            if (arms.containsKey(edge.target()) && !branch && !arms.containsKey(edge.source())) {
+            if (interior.contains(edge.target()) && !branch && !interior.contains(edge.source())) {
                 crossing = true;
             }
         }
@@ -242,7 +256,7 @@ public final class ParallelRegions {
         if (crossing) {
             problems.add(new Problem("CROSSING_PARALLEL_REGIONS", forkId));
         }
-        return new Region(forkId, join, arms, size);
+        return new Region(forkId, join, size);
     }
 
     /** Records an edge that arrives at the join. Returns true if the edge re-enters the fork instead. */
@@ -311,13 +325,8 @@ public final class ParallelRegions {
         return Set.copyOf(joinIncomingEdgeIds.getOrDefault(joinNodeId, Set.of()));
     }
 
-    /** @return the regions containing the node strictly between fork and join, innermost first. */
-    List<Region> enclosing(String nodeId) {
-        return regions.stream()
-            .filter(region -> region.armOf(nodeId) >= 0)
-            .sorted(Comparator.comparingLong(Region::size))
-            .toList();
-    }
+    /** @return all regions, smallest first, so that a nested region precedes those that enclose it. */
+    List<Region> regions() { return List.copyOf(regions); }
 
     /** @return the structural problems discovered during analysis. */
     public List<Problem> problems() { return List.copyOf(problems); }

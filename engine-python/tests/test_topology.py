@@ -1,9 +1,14 @@
 """Parallel-region analysis ported from Java ``ParallelRegionsTest`` plus closed-region edge cases."""
 
+from typing import Any
+
 import pytest
 from workflows import action, diamond, edge, end, node, start, workflow
 
-from apitomy_flow.topology import ParallelProblem, analyze_parallel_regions
+from apitomy_flow import Workflow
+from apitomy_flow.graph import WorkflowGraphIndex
+from apitomy_flow.recovery import is_allowed_target
+from apitomy_flow.topology import ParallelProblem, ParallelRegion, analyze_parallel_regions, region_arms
 
 
 def codes(problems: tuple[ParallelProblem, ...]) -> list[tuple[str, str | None]]:
@@ -233,3 +238,60 @@ def test_analysis_results_are_immutable_and_unknown_joins_are_empty() -> None:
         analysis.problems.append(ParallelProblem("FAKE", "x"))  # type: ignore[attr-defined]
     assert isinstance(analysis.incoming_edge_ids("j"), frozenset)
     assert analysis.incoming_edge_ids("nope") == frozenset()
+
+
+def nested(depth: int) -> Workflow:
+    """Forks f0 to f(depth-1), each inside the first arm of the previous one; its second arm is the node b(i)."""
+    nodes: list[Any] = [start(), action("inner"), end()]
+    edges: list[Any] = [edge("s", "start", "f0"), edge("e", "j0", "end")]
+    for i in range(depth):
+        last = i == depth - 1
+        nodes += [action(f"f{i}"), action(f"b{i}"), action(f"j{i}")]
+        edges += [
+            edge(f"a{i}", f"f{i}", "inner" if last else f"f{i + 1}"),
+            edge(f"b{i}", f"f{i}", f"b{i}"),
+            edge(f"c{i}", "inner" if last else f"j{i + 1}", f"j{i}"),
+            edge(f"d{i}", f"b{i}", f"j{i}"),
+        ]
+    return workflow(nodes, edges)
+
+
+def test_nested_regions_precede_enclosing_ones() -> None:
+    analysis = analyze_parallel_regions(nested(3))
+    assert analysis.problems == ()
+    assert analysis.regions == (
+        ParallelRegion("f2", "j2", 2),
+        ParallelRegion("f1", "j1", 5),
+        ParallelRegion("f0", "j0", 8),
+    )
+
+
+def test_a_node_shared_by_arms_belongs_to_the_first_and_counts_for_each() -> None:
+    flow = workflow(
+        [start(), action("a"), action("b"), action("shared"), action("c"), action("j"), end()],
+        [
+            edge("e1", "start", "a"),
+            edge("e2", "start", "b"),
+            edge("e3", "a", "j", condition="context.x"),
+            edge("e4", "a", "shared", priority=1, isDefault=True),
+            edge("e5", "b", "j", condition="context.x"),
+            edge("e6", "b", "shared", priority=1, isDefault=True),
+            edge("e7", "shared", "j"),
+            edge("e8", "j", "end"),
+        ],
+    )
+    analysis = analyze_parallel_regions(flow)
+    assert ("CROSSING_PARALLEL_REGIONS", "start") in codes(analysis.problems)
+    (region,) = analysis.regions
+    assert region_arms(WorkflowGraphIndex(flow), region) == {"a": 0, "shared": 0, "b": 1}
+    assert region.size == 4
+
+
+def test_recovery_respects_every_enclosing_region() -> None:
+    flow = nested(100)
+    assert is_allowed_target(flow, "inner", "inner", {"b99", "b0"})
+    assert not is_allowed_target(flow, "inner", "b99", {"b99", "b0"})
+    assert not is_allowed_target(flow, "inner", "b0", {"b0"})
+    assert not is_allowed_target(flow, "inner", "j0", {"b0"})
+    assert is_allowed_target(flow, "inner", "end", {"b99", "b0"})
+    assert is_allowed_target(flow, "b0", "b0", {"inner"})

@@ -8,7 +8,7 @@ import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashSet;
-import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -32,41 +32,45 @@ final class RecoveryTargets {
             return true; // no unfinished region
         }
         ParallelRegions regions = ParallelRegions.analyze(workflow);
-        List<ParallelRegions.Region> enclosing = regions.enclosing(nodeId);
-        if (enclosing.isEmpty()) {
-            // Moving forward cannot reach anything the branch could not already reach.
-            if (reachable(workflow, nodeId).contains(targetId)) {
-                return true;
-            }
-        } else if (enclosing.getFirst().armOf(targetId) == enclosing.getFirst().armOf(nodeId)) {
-            return true;
-        }
-
-        // The branch abandons every enclosing region, so none of their joins can fire without it. It must
-        // never come back; every interior node leads to its join, so the fork and join cover the arms too.
+        ParallelRegions.Graph graph = new ParallelRegions.Graph(workflow);
         Set<String> path = reachable(workflow, targetId);
-        for (ParallelRegions.Region region : enclosing) {
-            if (path.contains(region.fork()) || path.contains(region.join()) || region.armOf(targetId) >= 0) {
-                return false;
-            }
-        }
-        // Branches in sibling arms are now confined to those regions. Any other branch has left its region
-        // too: the paths must stay apart, and a repeated join would reuse the ids of its earlier branches.
-        for (String other : occupied) {
-            if (enclosing.stream().anyMatch(region -> isSibling(region, nodeId, other))) {
+        Set<String> confined = new HashSet<>();
+        boolean enclosed = false;
+        for (ParallelRegions.Region region : regions.regions()) {
+            Map<String, Integer> arms = graph.arms(region);
+            Integer arm = arms.get(nodeId);
+            if (arm == null) {
                 continue;
             }
-            if (path.stream().anyMatch(regions::isJoin)
-                    || !Collections.disjoint(path, reachable(workflow, other))) {
+            if (!enclosed && arm.equals(arms.get(targetId))) {
+                return true; // stays in its arm of the innermost region
+            }
+            enclosed = true;
+            // The branch abandons every enclosing region, so none of their joins can fire without it. It must
+            // never come back; every interior node leads to its join, so the fork and join cover the arms too.
+            if (path.contains(region.fork()) || path.contains(region.join()) || arms.containsKey(targetId)) {
+                return false;
+            }
+            // Branches in sibling arms are now confined to this region.
+            for (String other : occupied) {
+                if (other.equals(region.join()) || !arm.equals(arms.getOrDefault(other, arm))) {
+                    confined.add(other);
+                }
+            }
+        }
+        // Moving forward cannot reach anything the branch could not already reach.
+        if (!enclosed && reachable(workflow, nodeId).contains(targetId)) {
+            return true;
+        }
+        // Any other branch has left its region too: the paths must stay apart, and a repeated join would reuse
+        // the ids of its earlier branches.
+        for (String other : occupied) {
+            if (!confined.contains(other) && (path.stream().anyMatch(regions::isJoin)
+                    || !Collections.disjoint(path, reachable(workflow, other)))) {
                 return false;
             }
         }
         return true;
-    }
-
-    private static boolean isSibling(ParallelRegions.Region region, String nodeId, String other) {
-        int arm = region.armOf(other);
-        return other.equals(region.join()) || arm >= 0 && arm != region.armOf(nodeId);
     }
 
     /** The start node and everything reachable from it, without END nodes: entering one ends the instance. */

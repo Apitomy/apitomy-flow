@@ -186,7 +186,6 @@ public class WorkflowValidator {
 
     private void validateConnectivity(Workflow workflow, List<ValidationProblem> problems) {
         List<WorkflowNode> nodes = workflow.nodes();
-        List<WorkflowEdge> edges = workflow.edges();
 
         for (WorkflowNode node : nodes) {
             List<WorkflowEdge> incoming = workflow.getIncomingEdges(node.id());
