@@ -94,7 +94,7 @@ final class Operators {
         }
         if (isNumber(left) || isNumber(right)) {
             Kind kind = commonKind(left, right);
-            return convert(left, kind).equals(convert(right, kind));
+            return comparable(left, kind).equals(comparable(right, kind));
         }
         if (left instanceof Boolean || right instanceof Boolean) {
             return toBoolean(left) == toBoolean(right);
@@ -115,7 +115,7 @@ final class Operators {
     private static int compare(Object left, Object right) {
         if (isNumber(left) || isNumber(right)) {
             Kind kind = commonKind(left, right);
-            return ((Comparable) convert(left, kind)).compareTo(convert(right, kind));
+            return ((Comparable) comparable(left, kind)).compareTo(comparable(right, kind));
         }
         if (left instanceof String || right instanceof String) {
             return text(left).compareTo(text(right));
@@ -128,6 +128,12 @@ final class Operators {
         }
         throw new IllegalArgumentException("Cannot compare " + left.getClass().getName() + " with "
             + right.getClass().getName());
+    }
+
+    /** Converts an operand to a kind for a comparison, where Java orders -0.0 before 0.0. */
+    private static Number comparable(Object value, Kind kind) {
+        Number number = convert(value, kind);
+        return number instanceof Double real ? (Number) (real + 0.0) : number;
     }
 
     /** The other side of a comparison with an enum constant: text is a constant's name. */
@@ -293,7 +299,8 @@ final class Operators {
                 case BigInteger integer -> new BigDecimal(integer);
                 case Double real -> new BigDecimal(real);
                 case Float real -> new BigDecimal(real.doubleValue());
-                default -> BigDecimal.valueOf(number.longValue());
+                default -> number.longValue() == number.doubleValue()
+                    ? BigDecimal.valueOf(number.longValue()) : new BigDecimal(number.doubleValue());
             };
         };
     }

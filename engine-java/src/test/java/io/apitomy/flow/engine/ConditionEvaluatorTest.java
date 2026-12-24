@@ -13,6 +13,8 @@ import java.time.DayOfWeek;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.DoubleAdder;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -332,6 +334,25 @@ class ConditionEvaluatorTest {
         expected.put("null + null", 0L);
         expected.put("context.i += 'x'", "5x");
         expected.forEach((expression, value) -> assertEquals(value, evaluator.resolve(expression, context), expression));
+    }
+
+    @Test
+    void otherNumberTypesKeepTheirFraction() {
+        DoubleAdder adder = new DoubleAdder();
+        adder.add(2.5);
+        Map<String, Object> context = Map.of("adder", adder, "count", new AtomicLong(Long.MAX_VALUE),
+            "price", new BigDecimal("10.5"));
+        assertEquals(new BigDecimal("13.0"), evaluator.resolve("context.adder + context.price", context));
+        assertEquals(new BigDecimal("9223372036854775817.5"), evaluator.resolve("context.count + context.price", context));
+    }
+
+    @Test
+    void negativeZeroEqualsZero() {
+        Map<String, Object> context = Map.of("text", "-0.00", "number", -0.0);
+        for (String condition : List.of("context.text == 0", "context.number == 0", "context.number >= 0",
+                "0 <= context.text", "!(context.text < 0)", "0 * -1.5 == 0")) {
+            assertEquals(true, evaluator.resolve(condition, context), condition);
+        }
     }
 
     @Test

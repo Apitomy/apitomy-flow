@@ -15614,6 +15614,27 @@
             "caseIds": [],
             "disposition": "native",
             "reason": "Observes laziness through Java-only failures such as an integer literal beyond the long range."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.otherNumberTypesKeepTheirFraction",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.otherNumberTypesKeepTheirFraction",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Uses Java number types that JSON adapters cannot construct."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.negativeZeroEqualsZero",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.negativeZeroEqualsZero",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [
+                "expression.common.numeric-text"
+            ],
+            "disposition": "shared"
         }
     ]
 }
