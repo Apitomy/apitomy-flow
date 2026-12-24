@@ -186,7 +186,6 @@ public class WorkflowValidator {
 
     private void validateConnectivity(Workflow workflow, List<ValidationProblem> problems) {
         List<WorkflowNode> nodes = workflow.nodes();
-        List<WorkflowEdge> edges = workflow.edges();
 
         for (WorkflowNode node : nodes) {
             List<WorkflowEdge> incoming = workflow.getIncomingEdges(node.id());
@@ -221,8 +220,7 @@ public class WorkflowValidator {
             while (!queue.isEmpty()) {
                 String current = queue.poll();
                 if (reachable.add(current)) {
-                    edges.stream()
-                        .filter(e -> e.source() != null && e.source().equals(current))
+                    workflow.getOutgoingEdges(current).stream()
                         .map(WorkflowEdge::target).filter(Objects::nonNull).forEach(queue::add);
                 }
             }
@@ -240,8 +238,7 @@ public class WorkflowValidator {
                 .map(WorkflowNode::id).forEach(id -> { reverseQueue.add(id); canReachEnd.add(id); });
             while (!reverseQueue.isEmpty()) {
                 String current = reverseQueue.poll();
-                edges.stream()
-                    .filter(e -> e.target() != null && e.target().equals(current))
+                workflow.getIncomingEdges(current).stream()
                     .map(WorkflowEdge::source).filter(Objects::nonNull)
                     .filter(canReachEnd::add)
                     .forEach(reverseQueue::add);

@@ -6,16 +6,17 @@ import io.apitomy.flow.model.WorkflowEdge;
 import io.apitomy.flow.model.WorkflowNode;
 import io.apitomy.flow.model.WeakIdentityCache;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
-import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 /**
  * Static structural analysis of a workflow's parallel regions. Classifies fork nodes (all-unconditional
@@ -30,21 +31,103 @@ public final class ParallelRegions {
     public record Problem(String code, String nodeId) {}
 
     /**
-     * A paired fork and join with the interior nodes of each fork branch. For a well-formed workflow the
-     * arms are disjoint, exclude the fork and join, and contain any nested region completely.
+     * A paired fork and join.
+     *
+     * @param size the total size of the arms, counting a node shared by several arms once for each; a region is
+     *             larger than the regions nested in it
      */
-    record Region(String fork, String join, List<Set<String>> arms) {
-        /** @return the index of the arm containing the node, or -1 if the node is not inside this region. */
-        int armOf(String nodeId) {
-            for (int i = 0; i < arms.size(); i++) {
-                if (arms.get(i).contains(nodeId)) {
-                    return i;
-                }
+    record Region(String fork, String join, long size) {}
+
+    /** The definition with nodes as indexes, so that traversals reuse two arrays instead of building sets of ids. */
+    static final class Graph {
+        private final Workflow workflow;
+        private final Map<String, Integer> indexes = new HashMap<>();
+        private final List<String> ids = new ArrayList<>();
+        private final List<List<WorkflowEdge>> outgoing = new ArrayList<>();
+        private final int[][] targets;
+        private final boolean[] ends;
+        /** The number of the traversal that last reached each node. */
+        private final int[] reachedBy;
+        private int traversal;
+        /** The nodes reached by the last traversal, in breadth-first order. */
+        private final int[] reached;
+        private int count;
+
+        Graph(Workflow workflow) {
+            this.workflow = workflow;
+            workflow.nodes().forEach(node -> index(node.id()));
+            for (int i = 0; i < ids.size(); i++) { // targets that are not nodes are appended while iterating
+                List<WorkflowEdge> edges = workflow.getOutgoingEdges(ids.get(i));
+                edges.forEach(edge -> index(edge.target()));
+                outgoing.add(edges);
             }
-            return -1;
+            targets = outgoing.stream().map(this::targets).toArray(int[][]::new);
+            ends = new boolean[ids.size()];
+            for (int i = 0; i < ends.length; i++) {
+                ends[i] = workflow.findNodeById(ids.get(i)).filter(node -> node.type() == NodeType.END).isPresent();
+            }
+            reachedBy = new int[ids.size()];
+            reached = new int[ids.size()];
         }
 
-        int size() { return arms.stream().mapToInt(Set::size).sum(); }
+        private int index(String id) {
+            Integer index = indexes.putIfAbsent(id, ids.size());
+            if (index == null) {
+                ids.add(id);
+                return ids.size() - 1;
+            }
+            return index;
+        }
+
+        private int[] targets(List<WorkflowEdge> edges) {
+            return edges.stream().mapToInt(edge -> index(edge.target())).toArray();
+        }
+
+        /** Reaches every node on a path from the starts, including them, that does not pass a barrier. */
+        private void traverse(int[] starts, int... barriers) {
+            traversal++;
+            count = 0;
+            for (int barrier : barriers) {
+                reachedBy[barrier] = traversal;
+            }
+            reach(starts);
+            for (int next = 0; next < count; next++) {
+                reach(targets[reached[next]]);
+            }
+            for (int barrier : barriers) {
+                reachedBy[barrier] = 0;
+            }
+        }
+
+        private void reach(int[] nodes) {
+            for (int node : nodes) {
+                if (reachedBy[node] != traversal) {
+                    reachedBy[node] = traversal;
+                    reached[count++] = node;
+                }
+            }
+        }
+
+        /**
+         * Returns the arm (fork branch index) of each node strictly between a region's fork and join. For a
+         * well-formed workflow the arms are disjoint and contain any nested region completely; otherwise a node
+         * shared by several arms belongs to the first. Not kept with the region: nested regions repeat nodes.
+         */
+        Map<String, Integer> arms(Region region) {
+            Map<String, Integer> arms = new HashMap<>();
+            List<WorkflowEdge> branches = forkBranches(workflow, region.fork());
+            for (int arm = 0; arm < branches.size(); arm++) {
+                traverse(new int[] {index(branches.get(arm).target())}, index(region.join()), index(region.fork()));
+                for (int i = 0; i < count; i++) {
+                    arms.putIfAbsent(ids.get(reached[i]), arm);
+                }
+            }
+            return arms;
+        }
+
+        private boolean isReached(int node) { return reachedBy[node] == traversal; }
+
+        private boolean isEndReached() { return IntStream.range(0, count).anyMatch(i -> ends[reached[i]]); }
     }
 
     private final Set<String> forks;
@@ -104,10 +187,11 @@ public final class ParallelRegions {
             }
         }
 
+        Graph graph = forks.isEmpty() ? null : new Graph(workflow);
         for (String forkId : forks) {
-            String join = findJoin(workflow, forkId, problems);
+            String join = findJoin(workflow, graph, forkId, problems);
             if (join != null) {
-                regions.add(new Region(forkId, join, validateRegion(workflow, forkId, join, problems)));
+                regions.add(region(workflow, graph, forkId, join, problems));
                 forkToJoin.put(forkId, join);
                 joins.add(join);
                 Set<String> incoming = new LinkedHashSet<>();
@@ -118,6 +202,7 @@ public final class ParallelRegions {
             }
         }
 
+        regions.sort(Comparator.comparingLong(Region::size));
         return new ParallelRegions(forks, forkToJoin, joins, joinIncoming, regions, problems);
     }
 
@@ -127,38 +212,30 @@ public final class ParallelRegions {
      * to outside arrivals. Exclusive paths may merge before that edge. Nested forks are checked
      * independently and must finish at their own join before reaching the enclosing join.
      *
-     * @return the interior nodes of each fork branch, in branch order
+     * @return the region
      */
-    private static List<Set<String>> validateRegion(Workflow workflow, String forkId, String join,
-                                                    List<Problem> problems) {
-        List<Set<String>> arms = new ArrayList<>();
-        Set<String> regionNodes = new LinkedHashSet<>();
-        Set<String> arrivalEdges = new LinkedHashSet<>();
+    private static Region region(Workflow workflow, Graph graph, String forkId, String join, List<Problem> problems) {
+        Set<String> interior = new HashSet<>();
+        long size = 0;
+        Set<String> arrivalEdges = new HashSet<>();
         boolean unbalanced = false;
         boolean crossing = false;
         boolean reentry = false;
         for (WorkflowEdge branch : forkBranches(workflow, forkId)) {
-            Set<String> branchNodes = new LinkedHashSet<>();
-            Set<String> branchArrivals = new LinkedHashSet<>();
-            Deque<WorkflowEdge> queue = new ArrayDeque<>();
-            queue.add(branch);
-            while (!queue.isEmpty()) {
-                WorkflowEdge edge = queue.poll();
-                String target = edge.target();
-                if (target.equals(join)) {
-                    branchArrivals.add(edge.id());
-                } else if (target.equals(forkId)) {
-                    reentry = true;
-                } else if (branchNodes.add(target)) {
-                    queue.addAll(workflow.getOutgoingEdges(target));
+            Set<String> branchArrivals = new HashSet<>();
+            graph.traverse(new int[] {graph.index(branch.target())}, graph.index(join), graph.index(forkId));
+            size += graph.count;
+            reentry |= classify(branch, forkId, join, branchArrivals);
+            for (int i = 0; i < graph.count; i++) {
+                int node = graph.reached[i];
+                crossing |= !interior.add(graph.ids.get(node));
+                for (WorkflowEdge edge : graph.outgoing.get(node)) {
+                    reentry |= classify(edge, forkId, join, branchArrivals);
                 }
             }
             unbalanced |= branchArrivals.size() != 1
                 || branchArrivals.stream().anyMatch(arrivalEdges::contains);
-            crossing |= branchNodes.stream().anyMatch(regionNodes::contains);
             arrivalEdges.addAll(branchArrivals);
-            regionNodes.addAll(branchNodes);
-            arms.add(branchNodes);
         }
         for (WorkflowEdge edge : workflow.edges()) {
             if (edge.target().equals(join) && !arrivalEdges.contains(edge.id())) {
@@ -166,7 +243,7 @@ public final class ParallelRegions {
             }
             // Only branch edges may enter the region: the fork's timeout edge would activate a single branch.
             boolean branch = edge.source().equals(forkId) && !edge.isTimeout();
-            if (regionNodes.contains(edge.target()) && !branch && !regionNodes.contains(edge.source())) {
+            if (interior.contains(edge.target()) && !branch && !interior.contains(edge.source())) {
                 crossing = true;
             }
         }
@@ -179,7 +256,16 @@ public final class ParallelRegions {
         if (crossing) {
             problems.add(new Problem("CROSSING_PARALLEL_REGIONS", forkId));
         }
-        return arms;
+        return new Region(forkId, join, size);
+    }
+
+    /** Records an edge that arrives at the join. Returns true if the edge re-enters the fork instead. */
+    private static boolean classify(WorkflowEdge edge, String forkId, String join, Set<String> arrivals) {
+        if (edge.target().equals(join)) {
+            arrivals.add(edge.id());
+            return false;
+        }
+        return edge.target().equals(forkId);
     }
 
     /** Returns a fork's branch edges, excluding any timeout edge. */
@@ -196,87 +282,33 @@ public final class ParallelRegions {
      * re-converges. Adds a {@code FORK_WITHOUT_JOIN} / {@code PARALLEL_BRANCH_REACHES_END}
      * problem when no single balanced convergence node exists.
      */
-    private static String findJoin(Workflow workflow, String forkId, List<Problem> problems) {
-        List<WorkflowEdge> branches = forkBranches(workflow, forkId);
-        List<Set<String>> reachablePerBranch = new ArrayList<>();
-        boolean anyBranchReachesEnd = false;
+    private static String findJoin(Workflow workflow, Graph graph, String forkId, List<Problem> problems) {
+        int fork = graph.index(forkId);
+        int[] starts = forkBranches(workflow, forkId).stream().mapToInt(e -> graph.index(e.target())).distinct().toArray();
 
-        for (WorkflowEdge branch : branches) {
-            Set<String> reachable = new LinkedHashSet<>();
-            Deque<String> queue = new ArrayDeque<>();
-            queue.add(branch.target());
-            while (!queue.isEmpty()) {
-                String current = queue.poll();
-                // A later activation of this fork is not part of this region. Traversing through it
-                // would make sibling branch nodes look like joins on a balanced loop-back.
-                if (current.equals(forkId) || !reachable.add(current)) {
-                    continue;
-                }
-                WorkflowNode node = workflow.findNodeById(current).orElse(null);
-                if (node != null && node.type() == NodeType.END) {
-                    anyBranchReachesEnd = true;
-                }
-                for (WorkflowEdge out : workflow.getOutgoingEdges(current)) {
-                    queue.add(out.target());
-                }
-            }
-            reachablePerBranch.add(reachable);
+        // The join is the earliest node reachable from ALL branches, in the first branch's breadth-first order.
+        // A later activation of this fork is not part of this region. Traversing through it would make
+        // sibling branch nodes look like joins on a balanced loop-back.
+        graph.traverse(new int[] {starts[0]}, fork);
+        int[] common = Arrays.copyOf(graph.reached, graph.count);
+        for (int i = 1; i < starts.length && common.length > 0; i++) {
+            graph.traverse(new int[] {starts[i]}, fork);
+            common = Arrays.stream(common).filter(graph::isReached).toArray();
         }
-
-        // The join is the earliest node reachable from ALL branches.
-        Set<String> common = new LinkedHashSet<>(reachablePerBranch.get(0));
-        for (int i = 1; i < reachablePerBranch.size(); i++) {
-            common.retainAll(reachablePerBranch.get(i));
-        }
-        if (common.isEmpty()) {
-            problems.add(new Problem(anyBranchReachesEnd ? "PARALLEL_BRANCH_REACHES_END"
+        if (common.length == 0) {
+            graph.traverse(starts, fork);
+            problems.add(new Problem(graph.isEndReached() ? "PARALLEL_BRANCH_REACHES_END"
                 : "FORK_WITHOUT_JOIN", forkId));
             return null;
         }
 
-        // Earliest common node = the one whose incoming edges come from every branch. Choose the common
-        // node reachable in the fewest steps from the fork along any branch (BFS order preserved above).
-        String join = firstCommon(reachablePerBranch, common);
-
         // Balance check: every branch must reach the join without first hitting END.
-        for (WorkflowEdge branch : branches) {
-            if (reachesEndBeforeJoin(workflow, branch.target(), join)) {
-                problems.add(new Problem("PARALLEL_BRANCH_REACHES_END", forkId));
-                return null;
-            }
+        graph.traverse(starts, common[0]);
+        if (graph.isEndReached()) {
+            problems.add(new Problem("PARALLEL_BRANCH_REACHES_END", forkId));
+            return null;
         }
-        return join;
-    }
-
-    private static String firstCommon(List<Set<String>> reachablePerBranch, Set<String> common) {
-        // Use the first branch's insertion order (BFS) as the canonical ordering and return the first
-        // element that is common to all branches.
-        for (String candidate : reachablePerBranch.get(0)) {
-            if (common.contains(candidate)) {
-                return candidate;
-            }
-        }
-        return common.iterator().next();
-    }
-
-    private static boolean reachesEndBeforeJoin(Workflow workflow, String start, String join) {
-        Set<String> visited = new HashSet<>();
-        Deque<String> queue = new ArrayDeque<>();
-        queue.add(start);
-        while (!queue.isEmpty()) {
-            String current = queue.poll();
-            if (current.equals(join) || !visited.add(current)) {
-                continue;
-            }
-            WorkflowNode node = workflow.findNodeById(current).orElse(null);
-            if (node != null && node.type() == NodeType.END) {
-                return true;
-            }
-            for (WorkflowEdge out : workflow.getOutgoingEdges(current)) {
-                queue.add(out.target());
-            }
-        }
-        return false;
+        return graph.ids.get(common[0]);
     }
 
     /** @return true if the node is a fork (all-unconditional, ≥2 outgoing edges). */
@@ -293,13 +325,8 @@ public final class ParallelRegions {
         return Set.copyOf(joinIncomingEdgeIds.getOrDefault(joinNodeId, Set.of()));
     }
 
-    /** @return the regions containing the node strictly between fork and join, innermost first. */
-    List<Region> enclosing(String nodeId) {
-        return regions.stream()
-            .filter(region -> region.armOf(nodeId) >= 0)
-            .sorted(Comparator.comparingInt(Region::size))
-            .toList();
-    }
+    /** @return all regions, smallest first, so that a nested region precedes those that enclose it. */
+    List<Region> regions() { return List.copyOf(regions); }
 
     /** @return the structural problems discovered during analysis. */
     public List<Problem> problems() { return List.copyOf(problems); }

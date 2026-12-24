@@ -10,6 +10,7 @@ are never fork branches. Pure and side-effect free; shared by validation and (la
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Iterable
 from dataclasses import dataclass
 from types import MappingProxyType
 
@@ -27,19 +28,15 @@ class ParallelProblem:
 
 @dataclass(frozen=True, slots=True)
 class ParallelRegion:
-    """A paired fork and join with the interior nodes of each fork branch.
+    """A paired fork and join.
 
-    For a well-formed workflow the arms are disjoint, exclude the fork and join, and contain any nested region
-    completely.
+    ``size`` is the total size of the arms, counting a node shared by several arms once for each. A region is
+    larger than the regions nested in it.
     """
 
     fork: str
     join: str
-    arms: tuple[frozenset[str | None], ...]
-
-    def arm_of(self, node_id: str | None) -> int | None:
-        """The index of the arm containing ``node_id``, or ``None`` if it is not inside this region."""
-        return next((i for i, arm in enumerate(self.arms) if node_id in arm), None)
+    size: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,7 +44,7 @@ class ParallelAnalysis:
     """Forks in declaration order, their joins, join arrival edges, and problems.
 
     ``arrival_edges`` maps each join to every incoming edge ID in declaration order; a join fires once all of
-    them have arrived.
+    them have arrived. ``regions`` are ordered smallest first, so a nested region precedes those that enclose it.
     """
 
     forks: tuple[str, ...]
@@ -74,11 +71,6 @@ class ParallelAnalysis:
         if join_node_id is None:
             return frozenset()
         return frozenset(self.arrival_edges.get(join_node_id, ()))
-
-    def enclosing(self, node_id: str | None) -> list[ParallelRegion]:
-        """The regions containing ``node_id`` strictly between fork and join, innermost first."""
-        containing = [region for region in self.regions if region.arm_of(node_id) is not None]
-        return sorted(containing, key=lambda region: sum(map(len, region.arms)))
 
 
 def analyze_parallel_regions(workflow: Workflow) -> ParallelAnalysis:
@@ -118,8 +110,21 @@ def analyze_parallel_regions(workflow: Workflow) -> ParallelAnalysis:
         tuple(joins),
         MappingProxyType(arrivals),
         tuple(problems),
-        tuple(regions),
+        tuple(sorted(regions, key=lambda region: region.size)),
     )
+
+
+def region_arms(index: WorkflowGraphIndex, region: ParallelRegion) -> dict[str | None, int]:
+    """The arm (fork branch index) of each node strictly between ``region``'s fork and join.
+
+    In a well-formed workflow the arms are disjoint and contain any nested region completely; otherwise a node
+    shared by several arms belongs to the first. Not kept with the region: nested regions repeat nodes.
+    """
+    arms: dict[str | None, int] = {}
+    for arm, branch in enumerate(_branches(index, region.fork)):
+        for nodeId in _reachable(index, [branch.target], region.fork, region.join):
+            arms.setdefault(nodeId, arm)
+    return arms
 
 
 def _unconditional(edge: WorkflowEdge) -> bool:
@@ -132,9 +137,9 @@ def _branches(index: WorkflowGraphIndex, nodeId: str | None) -> list[WorkflowEdg
 
 def _validate_region(
     workflow: Workflow, index: WorkflowGraphIndex, forkId: str, join: str, problems: list[ParallelProblem]
-) -> tuple[frozenset[str | None], ...]:
-    """Report structural problems and return the interior nodes of each fork branch, in branch order."""
-    arms: list[frozenset[str | None]] = []
+) -> int:
+    """Report structural problems and return the region's size."""
+    size = 0
     regionNodes: set[str | None] = set()
     arrivalEdges: set[str | None] = set()
     unbalanced = crossing = reentry = False
@@ -155,8 +160,8 @@ def _validate_region(
         unbalanced |= len(branchArrivals) != 1 or not branchArrivals.isdisjoint(arrivalEdges)
         crossing |= not branchNodes.isdisjoint(regionNodes)
         arrivalEdges |= branchArrivals
+        size += len(branchNodes)
         regionNodes |= branchNodes
-        arms.append(frozenset(branchNodes))
     for candidate in workflow.edges:
         if candidate is None:
             continue
@@ -173,7 +178,7 @@ def _validate_region(
         problems.append(ParallelProblem("UNBALANCED_PARALLEL", forkId))
     if crossing:
         problems.append(ParallelProblem("CROSSING_PARALLEL_REGIONS", forkId))
-    return tuple(arms)
+    return size
 
 
 def _is_end(index: WorkflowGraphIndex, nodeId: str | None) -> bool:
@@ -182,49 +187,35 @@ def _is_end(index: WorkflowGraphIndex, nodeId: str | None) -> bool:
 
 
 def _find_join(index: WorkflowGraphIndex, forkId: str, problems: list[ParallelProblem]) -> str | None:
-    branches = _branches(index, forkId)
-    reachablePerBranch: list[dict[str, None]] = []
-    anyBranchReachesEnd = False
-    for branch in branches:
-        reachable: dict[str, None] = {}
-        queue: deque[str | None] = deque([branch.target])
-        while queue:
-            current = queue.popleft()
-            # A later activation of this fork is outside the region; traversing it would fake a join.
-            if current is None or current == forkId or current in reachable:
-                continue
-            reachable[current] = None
-            if _is_end(index, current):
-                anyBranchReachesEnd = True
-            queue.extend(e.target for e in index.outgoing(current))
-        reachablePerBranch.append(reachable)
-
-    common = set(reachablePerBranch[0])
-    for reachable in reachablePerBranch[1:]:
-        common &= reachable.keys()
+    # Branches with the same target reach the same nodes.
+    starts = list(dict.fromkeys(branch.target for branch in _branches(index, forkId)))
+    # A later activation of this fork is outside the region; traversing it would fake a join.
+    first = _reachable(index, starts[:1], forkId)
+    common = set(first)
+    for start in starts[1:]:
+        if not common:
+            break
+        common &= _reachable(index, [start], forkId).keys()
     if not common:
-        problems.append(
-            ParallelProblem("PARALLEL_BRANCH_REACHES_END" if anyBranchReachesEnd else "FORK_WITHOUT_JOIN", forkId)
-        )
+        reachesEnd = any(_is_end(index, nodeId) for nodeId in _reachable(index, starts, forkId))
+        problems.append(ParallelProblem("PARALLEL_BRANCH_REACHES_END" if reachesEnd else "FORK_WITHOUT_JOIN", forkId))
         return None
     # The earliest common node in the first branch's BFS order is the join.
-    join = next(candidate for candidate in reachablePerBranch[0] if candidate in common)
-    for branch in branches:
-        if _reaches_end_before_join(index, branch.target, join):
-            problems.append(ParallelProblem("PARALLEL_BRANCH_REACHES_END", forkId))
-            return None
+    join = next(candidate for candidate in first if candidate in common)
+    if any(_is_end(index, nodeId) for nodeId in _reachable(index, starts, join)):
+        problems.append(ParallelProblem("PARALLEL_BRANCH_REACHES_END", forkId))
+        return None
     return join
 
 
-def _reaches_end_before_join(index: WorkflowGraphIndex, start: str | None, join: str) -> bool:
-    visited: set[str | None] = set()
-    queue: deque[str | None] = deque([start])
+def _reachable(index: WorkflowGraphIndex, starts: Iterable[str | None], *barriers: str) -> dict[str, None]:
+    """Nodes on a path from ``starts``, including them, that does not pass a barrier, in BFS order."""
+    reached: dict[str, None] = {}
+    queue: deque[str | None] = deque(starts)
     while queue:
         current = queue.popleft()
-        if current == join or current in visited:
+        if current is None or current in barriers or current in reached:
             continue
-        visited.add(current)
-        if _is_end(index, current):
-            return True
+        reached[current] = None
         queue.extend(e.target for e in index.outgoing(current))
-    return False
+    return reached

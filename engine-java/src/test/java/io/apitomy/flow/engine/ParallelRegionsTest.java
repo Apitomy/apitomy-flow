@@ -1,10 +1,13 @@
 package io.apitomy.flow.engine;
 
 import io.apitomy.flow.model.Workflow;
+import io.apitomy.flow.model.WorkflowEdge;
 import io.apitomy.flow.model.WorkflowNode;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static io.apitomy.flow.TestWorkflows.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -117,5 +120,37 @@ class ParallelRegionsTest {
         ParallelRegions regions = ParallelRegions.analyze(diamond());
         assertThrows(UnsupportedOperationException.class,
             () -> regions.incomingEdgeIds("j").add("fake"));
+    }
+
+    /** Forks f0 to f(depth-1), each inside the first arm of the previous one; its second arm is the node b(i). */
+    private Workflow nested(int depth) {
+        List<WorkflowNode> nodes = new ArrayList<>(List.of(startNode("start"), actionNode("inner", "t"), endNode("end")));
+        List<WorkflowEdge> edges = new ArrayList<>(List.of(edge("s", "start", "f0"), edge("e", "j0", "end")));
+        for (int i = 0; i < depth; i++) {
+            nodes.addAll(List.of(actionNode("f" + i, "t"), actionNode("b" + i, "t"), actionNode("j" + i, "t")));
+            boolean last = i == depth - 1;
+            edges.addAll(List.of(edge("a" + i, "f" + i, last ? "inner" : "f" + (i + 1)), edge("b" + i, "f" + i, "b" + i),
+                edge("c" + i, last ? "inner" : "j" + (i + 1), "j" + i), edge("d" + i, "b" + i, "j" + i)));
+        }
+        return new Workflow("w", "W", null, null, nodes, edges);
+    }
+
+    @Test
+    void nestedRegionsPrecedeEnclosingOnes() {
+        ParallelRegions regions = ParallelRegions.analyze(nested(3));
+        assertTrue(regions.problems().isEmpty());
+        assertEquals(List.of(new ParallelRegions.Region("f2", "j2", 2), new ParallelRegions.Region("f1", "j1", 5),
+            new ParallelRegions.Region("f0", "j0", 8)), regions.regions());
+    }
+
+    @Test
+    void recoveryRespectsEveryEnclosingRegion() {
+        Workflow workflow = nested(200);
+        assertTrue(RecoveryTargets.isAllowed(workflow, "inner", "inner", Set.of("b199", "b0")));
+        assertFalse(RecoveryTargets.isAllowed(workflow, "inner", "b199", Set.of("b199", "b0")));
+        assertFalse(RecoveryTargets.isAllowed(workflow, "inner", "b0", Set.of("b0")));
+        assertFalse(RecoveryTargets.isAllowed(workflow, "inner", "j0", Set.of("b0")));
+        assertTrue(RecoveryTargets.isAllowed(workflow, "inner", "end", Set.of("b199", "b0")));
+        assertTrue(RecoveryTargets.isAllowed(workflow, "b0", "b0", Set.of("inner")));
     }
 }
