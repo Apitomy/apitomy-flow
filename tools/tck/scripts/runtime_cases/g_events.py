@@ -203,6 +203,14 @@ def cases():
         description="The event type must be a string equal to the configured type; no coercion is applied.",
         provenance=[src(EC, "matchesEventByType")]))
     cs.append(case(
+        "events.match.numeric-text",
+        EV, [cmd_start(recv_wf("order", ["event.amount >= 100"]), {}),
+             cmd_match("over", {"type": "order", "amount": "149.95"}),
+             cmd_match("under", {"type": "order", "amount": "99.95"})],
+        [eq("over", "/matched", True), eq("under", "/matched", False)],
+        description="A match expression compares decimal text with a whole number as numbers.",
+        provenance=[src(EC, "matchesEventWithELExpressions")]))
+    cs.append(case(
         "events.match.absent-object-reads-as-null",
         EV, [cmd_start(recv_wf("pr", ["event.pull_request.merged != true"]), {}), cmd_match("absent", {"type": "pr"}),
              cmd_match("null", {"type": "pr", "pull_request": None}),

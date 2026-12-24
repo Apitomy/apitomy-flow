@@ -1,15 +1,5 @@
 package io.apitomy.flow.engine;
 
-import jakarta.el.CompositeELResolver;
-import jakarta.el.ELContext;
-import jakarta.el.ELManager;
-import jakarta.el.ELResolver;
-import jakarta.el.ExpressionFactory;
-import jakarta.el.FunctionMapper;
-import jakarta.el.ImportHandler;
-import jakarta.el.PropertyNotFoundException;
-import jakarta.el.VariableMapper;
-
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -22,14 +12,13 @@ import java.util.Set;
  * <p>Expressions use the EL subset shared with the Python engine and the browser simulator: property and index
  * access starting from the {@code context} and {@code event} roots, literals, and arithmetic, comparison, logical,
  * {@code empty}, conditional and {@code +=} operators. An expression outside the subset fails with a
- * {@link ConditionEvaluationException}. Operators and coercions follow Jakarta EL.
+ * {@link ConditionEvaluationException}. Operators follow Jakarta EL, except that any numeric text can be compared
+ * with a number or used in arithmetic.
  *
  * <p>Maps, lists, arrays and Jackson {@code JsonNode} values can be navigated. Any other host object is an opaque
  * value: it can be returned and compared, but reading a property of it fails.
  */
 public class ConditionEvaluator {
-
-    private static final ELResolver VALUES = new JsonNodeELResolver();
 
     public boolean evaluate(String expression, Map<String, Object> context) {
         return ParsedExpression.isBlank(expression) || Boolean.TRUE.equals(resolve(expression, context));
@@ -55,12 +44,7 @@ public class ConditionEvaluator {
             return null;
         }
         try {
-            ParsedExpression parsed = ParsedExpression.parse(expression);
-            ExpressionFactory factory = ELManager.getExpressionFactory();
-            ELContext context = new ExpressionContext(parsed, roots);
-            context.putContext(ExpressionFactory.class, factory);
-            return JsonNodeELResolver.unwrap(
-                factory.createValueExpression(context, "${" + parsed.source() + "}", Object.class).getValue(context));
+            return new ExpressionEvaluator(roots).evaluate(ParsedExpression.parse(expression));
         } catch (ParsedExpression.SyntaxException e) {
             throw new ConditionEvaluationException(expression, e);
         } catch (Exception e) {
@@ -130,83 +114,5 @@ public class ConditionEvaluator {
      */
     public boolean isValidTemplate(String template) {
         return classifyTemplate(template) == ExpressionSyntax.SUPPORTED;
-    }
-
-    /** Resolves the names of one parsed expression; functions, variables and imports do not exist in the subset. */
-    private static final class ExpressionContext extends ELContext {
-        private final CompositeELResolver resolver = new CompositeELResolver();
-
-        ExpressionContext(ParsedExpression parsed, Map<String, Object> roots) {
-            resolver.add(new OperandResolver(parsed, roots));
-            resolver.add(VALUES);
-        }
-
-        @Override
-        public ELResolver getELResolver() {
-            return resolver;
-        }
-
-        @Override
-        public FunctionMapper getFunctionMapper() {
-            return null;
-        }
-
-        @Override
-        public VariableMapper getVariableMapper() {
-            return null;
-        }
-
-        @Override
-        public ImportHandler getImportHandler() {
-            return null;
-        }
-    }
-
-    /** Resolves base-less names to the operands of a parsed expression. */
-    private static final class OperandResolver extends ELResolver {
-        private final ParsedExpression parsed;
-        private final Map<String, Object> roots;
-
-        OperandResolver(ParsedExpression parsed, Map<String, Object> roots) {
-            this.parsed = parsed;
-            this.roots = roots;
-        }
-
-        @Override
-        public Object getValue(ELContext context, Object base, Object property) {
-            if (base != null) {
-                return null;
-            }
-            context.setPropertyResolved(true);
-            return switch (parsed.operand(property.toString())) {
-                case ParsedExpression.Text text -> text.value();
-                case ParsedExpression.Root root -> {
-                    if (!roots.containsKey(root.name())) {
-                        throw new PropertyNotFoundException("Unknown identifier '" + root.name()
-                            + "' (available here: " + String.join(", ", roots.keySet().stream().sorted().toList()) + ")");
-                    }
-                    yield roots.get(root.name());
-                }
-            };
-        }
-
-        @Override
-        public Class<?> getType(ELContext context, Object base, Object property) {
-            return null;
-        }
-
-        @Override
-        public void setValue(ELContext context, Object base, Object property, Object value) {
-        }
-
-        @Override
-        public boolean isReadOnly(ELContext context, Object base, Object property) {
-            return true;
-        }
-
-        @Override
-        public Class<?> getCommonPropertyType(ELContext context, Object base) {
-            return String.class;
-        }
     }
 }

@@ -288,6 +288,21 @@
             ]
         },
         {
+            "id": "events.match.numeric-text",
+            "description": "A match expression compares decimal text with a whole number as numbers.",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventWithELExpressions"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order", "match": ["event.amount >= 100"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "over", "op": "matchesEvent", "event": {"type": "order", "amount": "149.95"}},
+                {"id": "under", "op": "matchesEvent", "event": {"type": "order", "amount": "99.95"}}
+            ],
+            "assertions": [
+                {"at": "over", "path": "/matched", "op": "equals", "value": true},
+                {"at": "under", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
             "id": "events.match.absent-object-reads-as-null",
             "description": "A match expression reading a field of an absent or null event object compares null.",
             "requires": ["runtime-events-v1"],

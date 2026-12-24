@@ -71,7 +71,8 @@ Java binds `context` for routing/input resolution and both `context` and `event`
 output mappings. Blank conditions are unconditional; a conditional edge selects only boolean `true`.
 Python binds the same roots. All three implementations classify expressions as supported, malformed subset
 syntax, or unsupported dialect. Java parses each expression with the subset grammar (`ParsedExpression`) and
-evaluates accepted ones with Jakarta EL operators over maps, lists, arrays and Jackson trees.
+evaluates accepted ones (`ExpressionEvaluator`, `Operators`) with Jakarta EL semantics over maps, lists, arrays and
+Jackson trees. Text next to a number is read as a number, as in Python and the browser.
 
 ## Python engine
 

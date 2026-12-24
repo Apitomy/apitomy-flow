@@ -1,25 +1,21 @@
 package io.apitomy.flow.engine;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * An expression accepted by the grammar of the expression subset shared with the Python engine
- * ({@code apitomy_flow/expressions}) and the browser simulator ({@code elEvaluator.ts}).
+ * Parser for the expression subset shared with the Python engine ({@code apitomy_flow/expressions}) and the browser
+ * simulator ({@code elEvaluator.ts}).
  *
  * <p>The whole input is parsed before evaluation, so malformed text in a branch that would never be evaluated is
  * still rejected. Precedence (loosest first): conditional, {@code ||}, {@code &&}, equality, relational,
  * {@code +=}, additive, multiplicative, unary, postfix.
- *
- * <p>{@link #source()} is the Jakarta EL text to evaluate. It is rebuilt from the parsed tokens, and every name and
- * string in it is replaced by a reference ({@code v0}, {@code v1}, ...) into {@link #operands()}, so names and string
- * escapes follow this grammar where Jakarta EL's differ (reserved words, {@code \n}).
- *
- * @param source   the Jakarta EL expression, without delimiters
- * @param operands the values referenced from {@code source}, by position
  */
-record ParsedExpression(String source, List<Operand> operands) {
+final class ParsedExpression {
 
     static final String UNSUPPORTED_MESSAGE =
         "Unsupported expression dialect; compute the value in an action or host code and store it in the context";
@@ -30,18 +26,39 @@ record ParsedExpression(String source, List<Operand> operands) {
     /** Maximum depth of the parsed tree; long operator chains nest left-deep. */
     static final int MAX_TREE_DEPTH = 200;
 
-    private static final String OPERAND_PREFIX = "v";
-
-    /** A value referenced from the rebuilt source. */
-    sealed interface Operand {
+    private ParsedExpression() {
     }
 
-    /** A string literal or property name. */
-    record Text(String value) implements Operand {
+    /** A node of a parsed expression. Operators are in symbol form: {@code and} is {@code &&}. */
+    sealed interface Node {
+    }
+
+    /** A string, {@code true}, {@code false} or {@code null}. */
+    record Literal(Object value) implements Node {
+    }
+
+    /** A number, kept as text because one that is out of range fails only when evaluated. */
+    record NumberLiteral(String text) implements Node {
     }
 
     /** A root name, such as {@code context}; unknown names fail only when evaluated. */
-    record Root(String name) implements Operand {
+    record Root(String name) implements Node {
+    }
+
+    /** Property ({@code base.name}) or index ({@code base[key]}) access. */
+    record Access(Node base, Node key) implements Node {
+    }
+
+    /** {@code !}, {@code -} or {@code empty}. */
+    record Unary(String operator, Node operand) implements Node {
+    }
+
+    /** A binary operator. */
+    record Binary(String operator, Node left, Node right) implements Node {
+    }
+
+    /** {@code condition ? yes : no}. */
+    record Conditional(Node condition, Node yes, Node no) implements Node {
     }
 
     /** Text outside the subset grammar: malformed, or recognized as unsupported syntax. */
@@ -63,13 +80,11 @@ record ParsedExpression(String source, List<Operand> operands) {
      * Parses an expression.
      *
      * @param expression the non-blank expression text
-     * @return the accepted expression
+     * @return the root of the parsed tree
      * @throws SyntaxException if the text is malformed or outside the subset
      */
-    static ParsedExpression parse(String expression) {
-        List<Token> tokens = tokenize(expression);
-        new Parser(tokens).parse();
-        return rebuild(tokens);
+    static Node parse(String expression) {
+        return new Parser(tokenize(expression)).parse();
     }
 
     /** Whether an expression is absent; includes JavaScript whitespace that {@link String#isBlank()} does not. */
@@ -90,47 +105,6 @@ record ParsedExpression(String source, List<Operand> operands) {
         return text.substring(start, end);
     }
 
-    /**
-     * Looks up the operand a rebuilt name refers to.
-     *
-     * @param name a name from {@link #source()}
-     * @return the operand
-     */
-    Operand operand(String name) {
-        return operands.get(Integer.parseInt(name.substring(OPERAND_PREFIX.length())));
-    }
-
-    private static ParsedExpression rebuild(List<Token> tokens) {
-        StringBuilder source = new StringBuilder();
-        List<Operand> operands = new ArrayList<>();
-        boolean member = false;
-        for (Token token : tokens) {
-            switch (token.type()) {
-                case DOT -> { /* written as bracket access with the member name */ }
-                case STRING -> reference(source, operands, new Text(token.value()));
-                case IDENTIFIER -> {
-                    if (member) {
-                        source.append("[ ");
-                        reference(source, operands, new Text(token.value()));
-                        source.append("] ");
-                    } else if (KEYWORD_LITERALS.contains(token.value())) {
-                        source.append(token.value()).append(' ');
-                    } else {
-                        reference(source, operands, new Root(token.value()));
-                    }
-                }
-                default -> source.append(token.value()).append(' ');
-            }
-            member = token.type() == TokenType.DOT;
-        }
-        return new ParsedExpression(source.toString(), List.copyOf(operands));
-    }
-
-    private static void reference(StringBuilder source, List<Operand> operands, Operand operand) {
-        source.append(OPERAND_PREFIX).append(operands.size()).append(' ');
-        operands.add(operand);
-    }
-
     // -- lexer --------------------------------------------------------------------------------------------
 
     private enum TokenType { NUMBER, STRING, IDENTIFIER, OPERATOR, LPAREN, RPAREN, LBRACKET, RBRACKET, DOT, EOF }
@@ -139,10 +113,12 @@ record ParsedExpression(String source, List<Operand> operands) {
     private record Token(TokenType type, String value, int position) {
     }
 
-    private static final Set<String> KEYWORD_LITERALS = Set.of("true", "false", "null");
     private static final Set<String> SYMBOL_OPERATORS = Set.of("==", "!=", "<=", ">=", "&&", "||", "+=");
-    private static final Set<String> KEYWORD_OPERATORS = Set.of("and", "or", "not", "eq", "ne", "lt", "gt", "le",
-        "ge", "div", "mod", "empty");
+    /** Word operators and their symbols. */
+    private static final Map<String, String> KEYWORD_OPERATORS = Map.ofEntries(Map.entry("and", "&&"),
+        Map.entry("or", "||"), Map.entry("not", "!"), Map.entry("eq", "=="), Map.entry("ne", "!="),
+        Map.entry("lt", "<"), Map.entry("gt", ">"), Map.entry("le", "<="), Map.entry("ge", ">="),
+        Map.entry("div", "/"), Map.entry("mod", "%"), Map.entry("empty", "empty"));
 
     private static List<Token> tokenize(String source) {
         List<Token> tokens = new ArrayList<>();
@@ -161,7 +137,7 @@ record ParsedExpression(String source, List<Operand> operands) {
                     end++;
                 }
                 String word = source.substring(i, end);
-                tokens.add(new Token(KEYWORD_OPERATORS.contains(word) ? TokenType.OPERATOR : TokenType.IDENTIFIER,
+                tokens.add(new Token(KEYWORD_OPERATORS.containsKey(word) ? TokenType.OPERATOR : TokenType.IDENTIFIER,
                     word, i));
                 i = end;
             } else {
@@ -279,17 +255,16 @@ record ParsedExpression(String source, List<Operand> operands) {
 
     // -- parser -------------------------------------------------------------------------------------------
 
-    /** Full-input recursive-descent recognizer; each rule returns the depth of the tree it matched. */
+    /** A parsed node and the depth of its tree. */
+    private record Tree(Node node, int depth) {
+    }
+
+    /** Full-input recursive-descent parser. */
     private static final class Parser {
         private static final List<Set<String>> LEVELS = List.of(
-            Set.of("||", "or"),
-            Set.of("&&", "and"),
-            Set.of("==", "!=", "eq", "ne"),
-            Set.of("<", ">", "<=", ">=", "lt", "gt", "le", "ge"),
-            Set.of("+="),
-            Set.of("+", "-"),
-            Set.of("*", "/", "div", "%", "mod"));
-        private static final Set<String> UNARY = Set.of("!", "not", "-", "empty");
+            Set.of("||"), Set.of("&&"), Set.of("==", "!="), Set.of("<", ">", "<=", ">="), Set.of("+="),
+            Set.of("+", "-"), Set.of("*", "/", "%"));
+        private static final Set<String> UNARY = Set.of("!", "-", "empty");
         private static final Set<String> QUESTION = Set.of("?");
         private static final Set<String> COLON = Set.of(":");
 
@@ -301,8 +276,8 @@ record ParsedExpression(String source, List<Operand> operands) {
             this.tokens = tokens;
         }
 
-        private void parse() {
-            int depth = conditional();
+        private Node parse() {
+            Tree tree = conditional();
             Token token = peek();
             if (token.type() != TokenType.EOF) {
                 if (token.type() == TokenType.OPERATOR && token.value().equals(":")) {
@@ -310,50 +285,63 @@ record ParsedExpression(String source, List<Operand> operands) {
                 }
                 throw unexpected(token);
             }
-            if (depth > MAX_TREE_DEPTH) {
+            if (tree.depth() > MAX_TREE_DEPTH) {
                 throw tooDeep(MAX_TREE_DEPTH);
             }
+            return tree.node();
         }
 
-        private int conditional() {
+        private Tree conditional() {
             if (++nesting > MAX_DEPTH) {
                 throw tooDeep(MAX_DEPTH);
             }
-            int depth = binary(0);
-            if (match(QUESTION)) {
-                int yes = conditional();
-                if (!match(COLON)) {
+            Tree tree = binary(0);
+            if (match(QUESTION) != null) {
+                Tree yes = conditional();
+                if (match(COLON) == null) {
                     throw invalid("Expected ':' at position " + peek().position());
                 }
-                depth = 1 + Math.max(depth, Math.max(yes, conditional()));
+                Tree no = conditional();
+                tree = new Tree(new Conditional(tree.node(), yes.node(), no.node()),
+                    1 + Math.max(tree.depth(), Math.max(yes.depth(), no.depth())));
             }
             nesting--;
-            return depth;
+            return tree;
         }
 
-        private int binary(int level) {
+        private Tree binary(int level) {
             if (level == LEVELS.size()) {
                 return unary();
             }
-            int depth = binary(level + 1);
-            while (match(LEVELS.get(level))) {
-                depth = 1 + Math.max(depth, binary(level + 1));
+            Tree tree = binary(level + 1);
+            String operator;
+            while ((operator = match(LEVELS.get(level))) != null) {
+                Tree right = binary(level + 1);
+                tree = new Tree(new Binary(operator, tree.node(), right.node()),
+                    1 + Math.max(tree.depth(), right.depth()));
             }
-            return depth;
+            return tree;
         }
 
-        private int unary() {
-            int operators = 0;
-            while (match(UNARY)) {
-                if (++operators > MAX_DEPTH) {
+        private Tree unary() {
+            Deque<String> operators = new ArrayDeque<>();
+            String operator;
+            while ((operator = match(UNARY)) != null) {
+                operators.push(operator);
+                if (operators.size() > MAX_DEPTH) {
                     throw tooDeep(MAX_DEPTH);
                 }
             }
-            return operators + postfix();
+            Tree operand = postfix();
+            Node node = operand.node();
+            for (String innermostFirst : operators) {
+                node = new Unary(innermostFirst, node);
+            }
+            return new Tree(node, operators.size() + operand.depth());
         }
 
-        private int postfix() {
-            int depth = primary();
+        private Tree postfix() {
+            Tree tree = primary();
             while (true) {
                 switch (peek().type()) {
                     case DOT -> {
@@ -362,29 +350,37 @@ record ParsedExpression(String source, List<Operand> operands) {
                         if (name.type() != TokenType.IDENTIFIER) {
                             throw invalid("Expected property name after '.' at position " + name.position());
                         }
-                        depth++;
+                        tree = new Tree(new Access(tree.node(), new Literal(name.value())), 1 + tree.depth());
                     }
                     case LBRACKET -> {
                         next();
-                        depth = 1 + Math.max(depth, conditional());
+                        Tree key = conditional();
+                        tree = new Tree(new Access(tree.node(), key.node()), 1 + Math.max(tree.depth(), key.depth()));
                         expect(TokenType.RBRACKET, "]");
                     }
                     case LPAREN -> throw unsupported();
                     default -> {
-                        return depth;
+                        return tree;
                     }
                 }
             }
         }
 
-        private int primary() {
+        private Tree primary() {
             Token token = next();
             return switch (token.type()) {
-                case NUMBER, STRING, IDENTIFIER -> 1;
+                case NUMBER -> new Tree(new NumberLiteral(token.value()), 1);
+                case STRING -> new Tree(new Literal(token.value()), 1);
+                case IDENTIFIER -> new Tree(switch (token.value()) {
+                    case "true" -> new Literal(true);
+                    case "false" -> new Literal(false);
+                    case "null" -> new Literal(null);
+                    default -> new Root(token.value());
+                }, 1);
                 case LPAREN -> {
-                    int depth = conditional();
+                    Tree tree = conditional();
                     expect(TokenType.RPAREN, ")");
-                    yield depth;
+                    yield tree;
                 }
                 case LBRACKET -> throw unsupported();
                 default -> throw unexpected(token);
@@ -403,13 +399,15 @@ record ParsedExpression(String source, List<Operand> operands) {
             return token;
         }
 
-        private boolean match(Set<String> operators) {
+        /** Consumes the next token if it is one of the operators, returning its symbol, or {@code null}. */
+        private String match(Set<String> operators) {
             Token token = peek();
-            if (token.type() != TokenType.OPERATOR || !operators.contains(token.value())) {
-                return false;
+            String symbol = KEYWORD_OPERATORS.getOrDefault(token.value(), token.value());
+            if (token.type() != TokenType.OPERATOR || !operators.contains(symbol)) {
+                return null;
             }
             position++;
-            return true;
+            return symbol;
         }
 
         private void expect(TokenType type, String text) {

@@ -7,6 +7,8 @@ import tools.jackson.databind.node.POJONode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.DayOfWeek;
 import java.util.HashMap;
 import java.util.List;
@@ -288,6 +290,59 @@ class ConditionEvaluatorTest {
         assertEquals("a\nb\\", evaluator.resolve("'a\\nb\\\\'", context));
         assertEquals("u0041", evaluator.resolve("'\\u0041'", context));
         assertEquals("word", evaluator.resolve("context.true", context));
+    }
+
+    @Test
+    void numericTextIsANumberNextToOne() {
+        Map<String, Object> context = Map.of("total", "149.95", "whole", "10.00", "padded", " 5 ", "blank", "",
+            "long", "99999999999999999999", "big", new BigInteger("99999999999999999999"),
+            "price", new BigDecimal("19.90"));
+        for (String condition : List.of("context.total > 100", "100 < context.total", "context.total <= 150",
+                "context.whole == 10", "!(context.whole != 10)", "context.padded == 5", "context.padded * 2 == 10",
+                "context.blank == 0", "context.blank + 1 == 1", "context.total + 1 == 150.95", "-context.total < 0",
+                "context.long > 1", "context.big == context.long", "context.big > context.total",
+                "context.price > context.padded", "'0x1F' == 31", "'1e3' == 1000")) {
+            assertEquals(true, evaluator.resolve(condition, context), condition);
+        }
+        assertEquals(6L, evaluator.resolve("context.padded + 1", context));
+        for (String expression : List.of("'abc' > 1", "'1d' > 1", "'NaN' > 1", "'5 5' + 1", "true + 1", "true == 1")) {
+            assertThrows(ConditionEvaluationException.class, () -> evaluator.resolve(expression, context), expression);
+        }
+    }
+
+    @Test
+    void textComparedWithTextIsNotANumber() {
+        assertEquals(false, evaluator.resolve("'10.00' == '10'", Map.of()));
+        assertEquals(true, evaluator.resolve("'10' < '9'", Map.of()));
+    }
+
+    @Test
+    void operatorsKeepJavaNumberTypes() {
+        BigInteger big = new BigInteger("123456789012345678901234567890");
+        Map<String, Object> context = Map.of("i", 5, "big", big, "price", new BigDecimal("19.90"));
+        Map<String, Object> expected = new HashMap<>();
+        expected.put("context.i + 1", 6L);
+        expected.put("-context.i", -5);
+        expected.put("context.i / 2", 2.5);
+        expected.put("context.i % 3", 2L);
+        expected.put("context.i * 1.5", 7.5);
+        expected.put("context.big + 1", big.add(BigInteger.ONE));
+        expected.put("context.big / 10", new BigDecimal("12345678901234567890123456789"));
+        expected.put("context.price * 2", new BigDecimal("39.80"));
+        expected.put("null + null", 0L);
+        expected.put("context.i += 'x'", "5x");
+        expected.forEach((expression, value) -> assertEquals(value, evaluator.resolve(expression, context), expression));
+    }
+
+    @Test
+    void onlyNeededOperandsAreEvaluated() {
+        for (String condition : List.of("true || customer", "!(false && customer)", "null[customer] == null",
+                "true or 9223372036854775808 > 0", "not empty 'a' and 1 le 2")) {
+            assertEquals(true, evaluator.resolve(condition, Map.of()), condition);
+        }
+        for (String expression : List.of("9223372036854775808", "1 % 0", "null += 'a'", "context < context.a.b.c + 1")) {
+            assertThrows(ConditionEvaluationException.class, () -> evaluator.resolve(expression, Map.of()), expression);
+        }
     }
 
     @Test

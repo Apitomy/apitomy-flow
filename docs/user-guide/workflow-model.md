@@ -165,7 +165,8 @@ evaluate the same in every engine, although rendered text can differ (Java rende
 `7`, and formats maps and lists differently); see [Expression dialect](python-engine.md#expression-dialect)
 for the details. In every engine, reading a property or index of `null` or of a missing value yields `null`,
 as does reading with a `null` index: with no `context.review`, `context.review.approved == true` is `false` and `context.review.approved != true`
-is `true`. Examples:
+is `true`. Text next to a number is read as a number, so `context.total > 100` works when `total` is `"149.95"`;
+blank text is 0, and other text that is not a number is an error. Examples:
 
 ```
 context.result.status == 'affected'
