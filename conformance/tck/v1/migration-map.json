@@ -2683,11 +2683,13 @@
             "category": "test",
             "behaviorIds": [
                 "events.match.expressions-compare-event-and-context",
+                "events.match.numeric-text",
                 "events.match.absent-object-reads-as-null",
                 "events.match.failing-match-expression-is-no-match"
             ],
             "caseIds": [
                 "events.match.expressions-compare-event-and-context",
+                "events.match.numeric-text",
                 "events.match.absent-object-reads-as-null",
                 "events.match.failing-match-expression-is-no-match"
             ],
@@ -15570,6 +15572,69 @@
             "caseIds": [],
             "disposition": "native",
             "reason": "Tests the browser download file name; there is no engine behavior."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.numericTextIsANumberNextToOne",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.numericTextIsANumberNextToOne",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [
+                "expression.common.numeric-text"
+            ],
+            "disposition": "shared"
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.textComparedWithTextIsNotANumber",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.textComparedWithTextIsNotANumber",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [
+                "expression.common.numeric-text"
+            ],
+            "disposition": "shared"
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.operatorsKeepJavaNumberTypes",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.operatorsKeepJavaNumberTypes",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Checks the Java number types of results (Long, BigInteger, BigDecimal), which JSON does not distinguish."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.onlyNeededOperandsAreEvaluated",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.onlyNeededOperandsAreEvaluated",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Observes laziness through Java-only failures such as an integer literal beyond the long range."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.otherNumberTypesKeepTheirFraction",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.otherNumberTypesKeepTheirFraction",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Uses Java number types that JSON adapters cannot construct."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.negativeZeroEqualsZero",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.negativeZeroEqualsZero",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [
+                "expression.common.numeric-text"
+            ],
+            "disposition": "shared"
         }
     ]
 }

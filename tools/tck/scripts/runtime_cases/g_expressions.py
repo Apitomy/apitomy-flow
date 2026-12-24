@@ -79,6 +79,16 @@ def cases():
                description="Strings order by UTF-16 code units (U+FFFF sorts after a surrogate pair)."),
         values("expression.common.integer-division-yields-fraction", COMMON,
                [("10 / 4", 2.5), ("7 div 2", 3.5)]),
+        values("expression.common.numeric-text", COMMON,
+               [(source, value, {"total": "149.95", "whole": "10.00", "padded": " 5 ", "blank": "",
+                                 "zero": "-0.00"}) for source, value in
+                (("context.total > 100", True), ("100 > context.total", False), ("context.total < 200", True),
+                 ("context.whole == 10", True), ("context.whole != 10", False), ("context.whole >= 11", False),
+                 ("context.padded == 5", True), ("context.padded + 1", 6), ("context.blank + 1", 1),
+                 ("context.blank == 0", True), ("context.zero == 0", True), ("context.zero < 0", False),
+                 ("context.zero >= 0", True), ("context.total + 0.05", 150), ("context.whole == '10'", False))],
+               description="Text next to a number is read as a number: decimals are accepted, surrounding whitespace is "
+                           "ignored and blank text is 0. Two texts are compared as text."),
         values("expression.common.null-base-access", COMMON,
                [(source, None, NULLS) for source in
                 ("context.missing.a", "context.missing.a.b", "context.missing[0]", "context.missing['k']",
