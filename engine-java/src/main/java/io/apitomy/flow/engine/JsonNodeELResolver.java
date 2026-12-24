@@ -82,7 +82,7 @@ public class JsonNodeELResolver extends ELResolver {
     public Class<?> getType(ELContext context, Object base, Object property) {
         if (base instanceof JsonNode node && property != null) {
             context.setPropertyResolved(true);
-            JsonNode child = node.get(property.toString());
+            JsonNode child = node.get(keyText(property));
             if (child == null || child.isNull()) return null;
             if (child.isString()) return String.class;
             if (child.isInt() || child.isLong()) return Long.class;
