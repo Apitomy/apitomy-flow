@@ -73,7 +73,7 @@ function nodeDiff(baseNode?: WorkflowNode, compareNode?: WorkflowNode): NodeDiff
   }
 
   const changes: string[] = [];
-  if (baseNode!.type !== compareNode!.type) {
+  if (!jsonEqual(baseNode!.type, compareNode!.type)) {
     changes.push('type');
   }
   if (!jsonEqual(baseNode!.name, compareNode!.name)) {
@@ -111,10 +111,10 @@ function edgeDiff(baseEdge?: WorkflowEdge, compareEdge?: WorkflowEdge): EdgeDiff
   }
 
   const changes: string[] = [];
-  if (baseEdge!.source !== compareEdge!.source) {
+  if (!jsonEqual(baseEdge!.source, compareEdge!.source)) {
     changes.push('source');
   }
-  if (baseEdge!.target !== compareEdge!.target) {
+  if (!jsonEqual(baseEdge!.target, compareEdge!.target)) {
     changes.push('target');
   }
   if (!jsonEqual(baseEdge!.condition, compareEdge!.condition)) {

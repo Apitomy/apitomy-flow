@@ -114,6 +114,8 @@ function EditorHost({ id }: { id: string }) {
                 <button onClick={() => record(editorRef.current!.apply({ ...insertWait('cs-4'), ops: [
                     { op: 'updateNode', id: 'h', patch: { config: { timeout: { duration: 'PT1H' } } } }] }))}>
                     Apply malformed change</button>
+                <button onClick={() => { const broken = workflow(); editorRef.current!.replace({ ...broken,
+                    nodes: [...broken.nodes, null as never] }); }}>Replace with malformed nodes</button>
                 <button onClick={() => editorRef.current!.withdraw('cs-1')}>Withdraw change</button>
             </>}
         </nav>

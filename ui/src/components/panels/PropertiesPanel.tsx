@@ -931,7 +931,7 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
         <div className="properties-panel__action-type-row">
           {hasSpi ? (
             <ActionTypeSelect
-              value={currentActionType}
+              value={fieldText(rawActionType)}
               actionTypes={actionTypes}
               loading={actionTypesLoading}
               disabled={readOnly}
@@ -950,7 +950,7 @@ function ActionNodeFields({ node, onNodeChange, actionTypes, actionTypesLoading,
           ) : (
             <input
               type="text"
-              value={currentActionType}
+              value={fieldText(rawActionType)}
               onChange={(e) => onNodeChange(node.id, {
                 config: { ...node.data.config, actionType: e.target.value },
               })}

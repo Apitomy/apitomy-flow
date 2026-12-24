@@ -19,7 +19,8 @@ interface TimeoutPortProps {
  */
 export function TimeoutPort({ nodeId, timeout: authoredTimeout, classPrefix }: TimeoutPortProps) {
   const timeout = fieldText(authoredTimeout);
-  const connected = useNodeConnections({ id: nodeId, handleType: 'source', handleId: TIMEOUT_HANDLE }).length > 0;
+  // The hook throws without an id, which malformed nodes may lack; no edge can be connected to those.
+  const connected = useNodeConnections({ id: nodeId || ' ', handleType: 'source', handleId: TIMEOUT_HANDLE }).length > 0;
   if (!timeout && !connected) return null;
   return (
     <>

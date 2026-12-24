@@ -10,6 +10,7 @@ import { diffWorkflows, resolveWorkflowLabel } from '../diff/workflowDiff.ts';
 import { analyzeParallelRegions } from '../simulation/parallelRegions.ts';
 import { ConditionalEdge } from './edges/ConditionalEdge.tsx';
 import { HumanTaskNode } from './nodes/HumanTaskNode.tsx';
+import { ReceiveEventNode } from './nodes/ReceiveEventNode.tsx';
 import { PropertiesPanel } from './panels/PropertiesPanel.tsx';
 import { AssigneesEditor } from './panels/AssigneesEditor.tsx';
 import { OptionsEditor } from './panels/HumanTaskOutputFields.tsx';
@@ -17,7 +18,7 @@ import { WorkflowDiffViewer } from './WorkflowDiffViewer.tsx';
 
 // PatternFly's CommonJS CSS requires cannot run in the project's Node-only Vitest environment.
 vi.mock('@patternfly/react-core', () => ({}));
-vi.mock('@patternfly/react-icons', () => ({ UserIcon: () => null, OutlinedClockIcon: () => null }));
+vi.mock('@patternfly/react-icons', () => ({ UserIcon: () => null, EnvelopeIcon: () => null, OutlinedClockIcon: () => null }));
 // Edge labels render into a portal that needs a mounted canvas.
 vi.mock('@xyflow/react', async importActual => ({ ...await importActual<object>(),
     EdgeLabelRenderer: ({ children }: { children: ReactNode }) => children }));
@@ -114,6 +115,14 @@ describe('malformed values on the canvas and in the viewers', () => {
         const markup = renderToStaticMarkup(<ReactFlowProvider>
             <HumanTaskNode {...{ id: 'n', data, selected: false } as unknown as NodeProps} /></ReactFlowProvider>);
         expect(markup.split(BAD_TEXT)).toHaveLength(4); // the name, the timeout and its tooltip
+    });
+
+    it.each([undefined, null, '', 0])('draws blocking nodes whose id is %s', id => {
+        for (const [kind, Component] of [['human-task', HumanTaskNode], ['receive-event', ReceiveEventNode]] as const) {
+            const [{ data }] = toReactFlowNodes([{ ...node(kind, { timeout: 'PT1H' }), id } as unknown as WorkflowNode]);
+            const props = { id, data, selected: false } as unknown as NodeProps;
+            expect(renderToStaticMarkup(<ReactFlowProvider><Component {...props} /></ReactFlowProvider>)).toContain('PT1H');
+        }
     });
 
     it('describes malformed definitions with text only', () => {

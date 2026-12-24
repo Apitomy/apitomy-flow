@@ -5,6 +5,9 @@ import { normalizeWorkflow } from '../validation/workflowShape.ts';
 import { applyChangeSetChecked } from './applyChangeSet.ts';
 import type { ChangeSet, ChangeSetResult } from './types.ts';
 
+/** The problems that leave part of a workflow out of `drawableWorkflow`. */
+const UNDRAWABLE = new Set(['INVALID_NODES', 'INVALID_EDGES', 'INVALID_NODE', 'INVALID_EDGE']);
+
 /** Maps the result's element ids to their ids before the change set; added elements get a key of their own. */
 function originalIds(changeSet: ChangeSet): { nodes: Map<string, string>; edges: Map<string, string> } {
     const nodes = new Map<string, string>();
@@ -65,8 +68,9 @@ function introducedShapeError(before: Workflow, after: Workflow, changeSet: Chan
 export function applyWellShapedChangeSet(workflow: Workflow, changeSet: ChangeSet,
     currentRevision: string): ChangeSetResult {
     if (drawableWorkflow(workflow) !== workflow) {
-        return { ok: false, error: { code: 'malformed', reason:
-            `The current workflow cannot be edited: ${normalizeWorkflow(workflow).problems[0]?.message}` } };
+        const cause = normalizeWorkflow(workflow).problems.find(problem => UNDRAWABLE.has(problem.code));
+        return { ok: false, error: { code: 'malformed',
+            reason: `The current workflow cannot be edited: ${cause?.message}` } };
     }
     const result = applyChangeSetChecked(workflow, changeSet, currentRevision);
     const reason = result.ok ? introducedShapeError(workflow, result.workflow, changeSet) : null;

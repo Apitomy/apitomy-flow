@@ -50,7 +50,7 @@ import { buildFlowContext, menuTarget, type MenuSubject } from '../contextAction
 import { builtInItems, resolveMenuItems, type BuiltInHandlers, type MenuEntry } from '../contextActions/menuItems.ts';
 import { useEditorState } from '../hooks/useEditorState.ts';
 import { editorShortcut } from '../hooks/editorShortcuts.ts';
-import { readOnlyCommand } from '../hooks/editorReadOnly.ts';
+import { lockedCommand, readOnlyCommand } from '../hooks/editorReadOnly.ts';
 import { editorReducer, type EditorCommand } from '../hooks/editorState.ts';
 import { createEditorHandle, type WorkflowEditorHandle } from '../hooks/editorHandle.ts';
 import { selectionOf, type EditorSelection } from '../hooks/editorNotifications.ts';
@@ -185,19 +185,20 @@ function WorkflowEditorInner({
   const { state, dispatch: rawDispatch } = useEditorState(workflow, hostReadOnly ? ignoreChange : onChange ?? ignoreChange,
     { onProposalResolved, onSelectionChange });
   // Without lists of node and edge objects there is no graph to edit safely: show what can be drawn, read-only,
-  // and keep the document as supplied until the host replaces it. The Problems panel lists what is wrong.
+  // and keep the document as supplied until the host replaces it or the user undoes the change that brought it.
+  // The Problems panel lists what is wrong.
   const readOnly = hostReadOnly || drawableWorkflow(state.document) !== state.document;
   // In read-only mode every mutating command is dropped before it reaches the reducer.
   const dispatch = useCallback((command: EditorCommand) => {
-    const allowed = readOnly ? readOnlyCommand(command) : command;
+    const allowed = hostReadOnly ? readOnlyCommand(command) : readOnly ? lockedCommand(command) : command;
     if (allowed) rawDispatch(allowed);
-  }, [readOnly, rawDispatch]);
+  }, [hostReadOnly, readOnly, rawDispatch]);
   const { nodes, edges, selectedNodeId, selectedEdgeId, simulating: simActive, interactive } = state;
   const currentWorkflow = state.document;
   const semanticWorkflow = state.semanticDocument;
   const { screenToFlowPosition, fitView, getNodes } = useReactFlow();
-  const canUndo = state.past.length > 0 && !simActive && !readOnly;
-  const canRedo = state.future.length > 0 && !simActive && !readOnly;
+  const canUndo = state.past.length > 0 && !simActive && !hostReadOnly;
+  const canRedo = state.future.length > 0 && !simActive && !hostReadOnly;
   const simulateSwitchId = useId();
   const typingSession = useRef(0);
 
@@ -388,7 +389,7 @@ function WorkflowEditorInner({
       if (!key) return;
       dispatch({ type: 'select', nodeId: target.nodeId });
       setDialogTarget({ kind: 'node', key });
-    } else if (current.document.edges.some(edge => edge.id === target.edgeId)) {
+    } else if (current.edges.some(edge => edge.id === target.edgeId)) {
       dispatch({ type: 'select', edgeId: target.edgeId });
       setDialogTarget({ kind: 'edge', edgeId: target.edgeId });
     }
@@ -615,7 +616,7 @@ function WorkflowEditorInner({
     }
     const shortcut = editorShortcut({ key: event.key, ctrlKey: event.ctrlKey, metaKey: event.metaKey,
       shiftKey: event.shiftKey, altKey: event.altKey, defaultPrevented: event.defaultPrevented,
-      isComposing: event.nativeEvent.isComposing }, owned, textEditing, simActive, readOnly);
+      isComposing: event.nativeEvent.isComposing }, owned, textEditing, simActive, hostReadOnly);
     if (!shortcut || (shortcut === 'delete' && !interactivityEnabled)) return;
     event.preventDefault();
     event.stopPropagation();
@@ -627,7 +628,7 @@ function WorkflowEditorInner({
     } else {
       dispatch({ type: shortcut });
     }
-  }, [dispatch, nodes, edges, simActive, interactivityEnabled, state, readOnly, openMenu]);
+  }, [dispatch, nodes, edges, simActive, interactivityEnabled, state, hostReadOnly, openMenu]);
 
   const onResizeStart = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -790,16 +791,18 @@ function WorkflowEditorInner({
     });
   }, [edges, simActive, simState]);
 
+  // A proposal stays staged (and becomes stale) when the document is replaced, even with a malformed one.
+  const proposalBase = useMemo(() => drawableWorkflow(currentWorkflow), [currentWorkflow]);
   const overlay = useMemo(() => {
-    const built = buildProposalOverlay(displayNodes, displayEdges, currentWorkflow, proposal);
+    const built = buildProposalOverlay(displayNodes, displayEdges, proposalBase, proposal);
     const sizes = proposal && ghostSizes?.proposalId === proposal.changeSet.id ? ghostSizes.sizes : {};
     return { ...built, nodes: built.nodes.map(node => built.status?.nodes[node.id] === 'added' && sizes[node.id]
       ? { ...node, measured: sizes[node.id] } : node) };
-  }, [displayNodes, displayEdges, currentWorkflow, proposal, ghostSizes]);
+  }, [displayNodes, displayEdges, proposalBase, proposal, ghostSizes]);
   // Focus is tied to a proposal id so it resets automatically when the proposal changes.
   const [proposalFocus, setProposalFocus] = useState<{ proposalId: string; elementId: string } | null>(null);
   const focusedDetails = proposal && proposalFocus?.proposalId === proposal.changeSet.id
-    ? proposalDetails(currentWorkflow, proposal.preview, proposalFocus.elementId) : null;
+    ? proposalDetails(proposalBase, proposal.preview, proposalFocus.elementId) : null;
   const focusProposalElement = useCallback((id: string, kind: 'nodes' | 'edges') => {
     const changed = overlay.status && overlay.status[kind][id] && overlay.status[kind][id] !== 'unchanged';
     setProposalFocus(changed && proposal ? { proposalId: proposal.changeSet.id, elementId: id } : null);
@@ -874,13 +877,15 @@ function WorkflowEditorInner({
             </Controls>
             <Panel position="top-right">
               <div className="workflow-editor__toolbar">
-                {!readOnly && <>
+                {!hostReadOnly && <>
                 <button title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={handleUndo}>
                   <UndoIcon /> Undo
                 </button>
                 <button title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={handleRedo}>
                   <RedoIcon /> Redo
                 </button>
+                </>}
+                {!readOnly && <>
                 <button title="Tidy up (auto-layout)" disabled={!interactivityEnabled} onClick={handleTidyUp}>
                   Tidy up
                 </button>

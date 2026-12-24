@@ -1,5 +1,5 @@
 import { test, expect, changes, field, ready } from './test.ts';
-import { malformedWorkflow } from './fixtures.ts';
+import { malformedWorkflow, workflow } from './fixtures.ts';
 
 test('the editor shows malformed values and keeps them when a neighbour is edited', async ({ page }) => {
     await page.goto('/?malformed');
@@ -28,6 +28,20 @@ test('a change set that introduces a malformed value is rejected', async ({ page
     await expect(editor.getByTestId('handle-results')).toContainText('config.timeout must be a string');
     await ready(editor);
     expect(await changes(editor)).toEqual([]);
+});
+
+test('a document whose nodes are malformed locks the editor until it is undone', async ({ page }) => {
+    await page.goto('/?ai');
+    const editor = page.getByTestId('one');
+    await ready(editor);
+    await editor.getByRole('button', { name: 'Propose change' }).click();
+    await expect(editor.locator('.flow-proposal-bar')).toBeVisible();
+    await editor.getByRole('button', { name: 'Replace with malformed nodes' }).click();
+    await expect(editor.locator('.workflow-editor--readonly')).toBeVisible();
+    await expect(editor.locator('.react-flow__node[data-id="h"]')).toBeVisible();
+    await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect(editor.locator('.workflow-editor--readonly')).toHaveCount(0);
+    await expect.poll(async () => (await changes(editor)).at(-1)).toEqual(workflow());
 });
 
 test('the viewers show malformed values', async ({ page }) => {

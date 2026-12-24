@@ -2,6 +2,7 @@ import { type Workflow } from '../types/workflow.ts';
 import { type ValidationProblem } from '../types/validation.ts';
 import { validateWorkflow } from '../validation/validateWorkflow.ts';
 import { normalizeWorkflow } from '../validation/workflowShape.ts';
+import { fieldText } from './malformed.ts';
 import { layoutWorkflow } from '../layout/layoutWorkflow.ts';
 
 /** Outcome of importing a workflow definition from JSON text. */
@@ -71,7 +72,7 @@ export function parseWorkflow(text: string): ImportResult {
 
 /** Builds a filesystem-friendly base filename (no extension) from a workflow's id/name. */
 export function workflowFileName(workflow: Workflow): string {
-  const base = (workflow.id || workflow.name || 'workflow')
+  const base = (fieldText(workflow.id) || fieldText(workflow.name) || 'workflow')
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')

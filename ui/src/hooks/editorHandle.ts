@@ -49,7 +49,7 @@ export interface WorkflowEditorHandle {
     /**
      * Replaces the whole document as one undoable step; exits simulation first. `origin` defaults to
      * `'host'`. The workflow must be structured-cloneable (plain JSON data). Wrongly shaped values are kept and
-     * reported as problems; without lists of node and edge objects, the editor is locked until replaced again.
+     * reported as problems; without lists of node and edge objects, only undo and redo work until it is replaced.
      */
     replace(workflow: Workflow, origin?: Origin): void;
     /**

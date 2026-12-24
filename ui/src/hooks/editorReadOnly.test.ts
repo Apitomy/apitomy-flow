@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createEditorState, editorReducer, type EditorCommand, type EditorState } from './editorState.ts';
-import { readOnlyCommand } from './editorReadOnly.ts';
+import { lockedCommand, readOnlyCommand } from './editorReadOnly.ts';
 import { editorShortcut } from './editorShortcuts.ts';
 import { createDocumentPublisher } from './editorNotifications.ts';
 import type { Workflow } from '../types/workflow.ts';
@@ -43,6 +43,10 @@ const mutations: EditorCommand[] = [
 describe('read-only editor', () => {
     it.each(mutations)('drops mutating command $type', command => {
         expect(readOnlyCommand(command)).toBeNull();
+    });
+
+    it.each(mutations)('a malformed document allows only undo and redo: $type', command => {
+        expect(lockedCommand(command)).toBe(command.type === 'undo' || command.type === 'redo' ? command : null);
     });
 
     it('never mutates the document through canvas interactions', () => {

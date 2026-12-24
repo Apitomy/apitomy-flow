@@ -279,6 +279,14 @@ describe('wrongly shaped values', () => {
         expect(state().document).toEqual(task());
     });
 
+    it('names the element that prevents editing, not another problem', () => {
+        const base = workflow();
+        const nodes = [{ ...base.nodes[0], config: { inputs: 'x' } }, ...base.nodes.slice(1), null];
+        const { handle, changeSet } = on(malformed({ ...base, nodes }) as Workflow);
+        expect(handle.apply(changeSet([{ op: 'metadata', patch: { name: 'New' } }]))).toMatchObject(
+            { error: { reason: expect.stringMatching(/cannot be edited: nodes\[2\] must be an object/) } });
+    });
+
     it.each<[string, Record<string, unknown>]>([
         ['null elements', { nodes: [...workflow().nodes, null], edges: [null, ...workflow().edges] }],
         ['nodes that are not a list', { nodes: { a: 1 } }],
