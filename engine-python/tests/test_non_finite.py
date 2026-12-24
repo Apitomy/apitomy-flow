@@ -16,6 +16,7 @@ from apitomy_flow import (
     Workflow,
     WorkflowEngine,
     WorkflowError,
+    WorkflowEventListener,
     WorkflowInstance,
     dump_instance,
     instance_from_dict,
@@ -222,3 +223,19 @@ def test_require_finite_keeps_rejecting_shared_subtrees() -> None:
     clean = freeze({"n": 10**400, "f": -0.0, "t": True, "s": "NaN", "o": object()})
     for _ in range(2):
         require_finite(clean, "c")
+
+
+def test_start_history_ignores_later_changes_to_the_callers_context() -> None:
+    context: dict[str, Any] = {"x": 1}
+
+    class Changing(WorkflowEventListener):
+        def on_workflow_started(self, instance: WorkflowInstance) -> None:
+            context["x"] = math.nan
+
+    flow = workflow(
+        [start(inputs=[{"name": "x"}]), node("task", "human-task"), end()],
+        [edge("e1", "start", "task"), edge("e2", "task", "end")],
+    )
+    result = WorkflowEngine(None, [Changing()]).start_workflow(flow, context)
+    assert result.history[0].input == {"x": 1}
+    assert_saved(result)

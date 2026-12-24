@@ -119,9 +119,9 @@ class WorkflowEngine:
         started = instance
         driver.fire(lambda listener: listener.on_workflow_started(started))
         driver.fire(lambda listener: listener.on_node_entered(started, startNode))
-        entry = HistoryEntry(
-            startNode.id, startNode.name, None, None, now, now, {}, "root", recorded_inputs(startNode, context)
-        )
+        # From the checked snapshot: a listener may have changed the caller's mapping.
+        inputs = recorded_inputs(startNode, instance.context or {})
+        entry = HistoryEntry(startNode.id, startNode.name, None, None, now, now, {}, "root", inputs)
         instance = updated(instance, history=(entry,))
         return driver.advance(workflow, instance)
 
