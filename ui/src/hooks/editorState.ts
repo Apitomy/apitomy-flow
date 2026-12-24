@@ -3,8 +3,9 @@ import type { Workflow, WorkflowNode } from '../types/workflow.ts';
 import { TIMEOUT_HANDLE, toReactFlowEdges, toReactFlowNodes, type FlowNodeData } from '../utils/conversion.ts';
 import { layoutForImport, layoutWorkflow } from '../layout/layoutWorkflow.ts';
 import { jsonEqual } from '../utils/jsonEqual.ts';
-import { computeContentRevision } from '../changeset/contentRevision.ts';
-import { applyChangeSetChecked } from '../changeset/applyChangeSet.ts';
+import { drawableWorkflow, fieldText } from '../utils/malformed.ts';
+import { computeContentRevision, stripLayout } from '../changeset/contentRevision.ts';
+import { applyWellShapedChangeSet } from '../changeset/applyWellShaped.ts';
 import { layoutAppliedChange, type AppliedChangeLayout } from '../changeset/appliedLayout.ts';
 import { appliedChangesOf, changeStatus } from '../changeset/changeStatus.ts';
 import type { ChangeSet, Origin, ProposalEvent, ProposalOutcome, StagedProposal } from '../changeset/types.ts';
@@ -73,14 +74,24 @@ export type EditorCommand =
     | { type: 'edgesChange'; changes: EdgeChange[] }
     | { type: 'undo' | 'redo' };
 
+/**
+ * The nodes and edges shown on the canvas. A document with malformed elements is kept exactly as supplied, so
+ * the rest of its elements are positioned here rather than in the document.
+ */
+function graphOf(document: Workflow): Workflow {
+    const drawable = drawableWorkflow(document);
+    return drawable === document ? document : layoutForImport(drawable);
+}
+
 /** Initializes an owned document and its independent ReactFlow presentation. */
 export function createEditorState(workflow: Workflow): EditorState {
     const placed = layoutForImport(workflow);
     const fallback = placed !== workflow;
     const document = structuredClone(placed);
+    const graph = graphOf(document);
     return {
-        document, semanticDocument: document, nodes: toReactFlowNodes(document.nodes), edges: toReactFlowEdges(document.edges),
-        nodeKeys: Object.fromEntries(document.nodes.map(node => [node.id, `initial:${node.id}`])),
+        document, semanticDocument: document, nodes: toReactFlowNodes(graph.nodes), edges: toReactFlowEdges(graph.edges),
+        nodeKeys: Object.fromEntries(graph.nodes.map(node => [node.id, `initial:${node.id}`])),
         selectedNodeId: null, selectedEdgeId: null, past: [], future: [], revision: fallback ? 1 : 0,
         simulating: false, interactive: true, draftReset: 0,
         contentRevision: computeContentRevision(document), origin: 'user',
@@ -97,10 +108,11 @@ function snapshot(state: EditorState): Snapshot {
 }
 
 function validSelection(document: Workflow, selection: Selection): Selection {
+    const graph = drawableWorkflow(document);
     return {
-        selectedNodeId: document.nodes.some(node => node.id === selection.selectedNodeId)
+        selectedNodeId: graph.nodes.some(node => node.id === selection.selectedNodeId)
             ? selection.selectedNodeId : null,
-        selectedEdgeId: document.edges.some(edge => edge.id === selection.selectedEdgeId)
+        selectedEdgeId: graph.edges.some(edge => edge.id === selection.selectedEdgeId)
             ? selection.selectedEdgeId : null,
     };
 }
@@ -110,10 +122,11 @@ function present(state: EditorState, document: Workflow, nodeKeys = state.nodeKe
     selection?: Pick<Snapshot, 'selectedNodeIds' | 'selectedEdgeIds'>): Pick<EditorState, 'nodes' | 'edges'> {
     const nodes = new Map(state.nodes.map(node => [state.nodeKeys[node.id], node]));
     const edges = new Map(state.edges.map(edge => [edge.id, edge]));
+    const graph = graphOf(document);
     return {
-        nodes: toReactFlowNodes(document.nodes).map(node => ({ ...nodes.get(nodeKeys[node.id]), ...node, dragging: false,
+        nodes: toReactFlowNodes(graph.nodes).map(node => ({ ...nodes.get(nodeKeys[node.id]), ...node, dragging: false,
             ...(selection ? { selected: selection.selectedNodeIds.includes(node.id) } : {}) })),
-        edges: toReactFlowEdges(document.edges).map(edge => ({ ...edges.get(edge.id), ...edge,
+        edges: toReactFlowEdges(graph.edges).map(edge => ({ ...edges.get(edge.id), ...edge,
             ...(selection ? { selected: selection.selectedEdgeIds.includes(edge.id) } : {}) })),
     };
 }
@@ -125,7 +138,7 @@ function commit(state: EditorState, document: Workflow, group?: string, selectio
     const owned = structuredClone(document);
     const semanticDocument = layoutOnly || sameSemantics(state.semanticDocument, owned)
         ? state.semanticDocument : owned;
-    const nodeKeys = Object.fromEntries(owned.nodes.map(node => [node.id, keys[node.id] ?? `${state.revision + 1}:${node.id}`]));
+    const nodeKeys = Object.fromEntries(drawableWorkflow(owned).nodes.map(node => [node.id, keys[node.id] ?? `${state.revision + 1}:${node.id}`]));
     return {
         ...state, document: owned, semanticDocument,
         contentRevision: semanticDocument === state.semanticDocument
@@ -138,10 +151,7 @@ function commit(state: EditorState, document: Workflow, group?: string, selectio
 
 // Ignore only coordinates. Names, metadata and host extension fields may affect host validation.
 function sameSemantics(left: Workflow, right: Workflow): boolean {
-    const withoutLayout = (workflow: Workflow) => ({ ...workflow,
-        nodes: workflow.nodes.map(node => ({ ...node, position: undefined })),
-    });
-    return jsonEqual(withoutLayout(left), withoutLayout(right));
+    return jsonEqual(stripLayout(left), stripLayout(right));
 }
 
 type ProposalCommandType = 'propose' | 'withdraw' | 'applyChangeSet' | 'acceptProposal' | 'rejectProposal' | 'clearHighlights';
@@ -240,7 +250,7 @@ function reduceCommand(state: EditorState, command: Exclude<EditorCommand, { typ
         case 'cloneNode': {
             const node = document.nodes.find(node => node.id === command.id);
             return node ? reduceCommand(state, { type: 'addNode', node: {
-                ...node, id: command.newId, name: `${node.name ?? ''} (copy)`,
+                ...node, id: command.newId, name: `${fieldText(node.name)} (copy)`,
                 position: { x: (node.position?.x ?? 0) + 40, y: (node.position?.y ?? 0) + 40 },
             } }) : state;
         }
@@ -257,9 +267,10 @@ function reduceCommand(state: EditorState, command: Exclude<EditorCommand, { typ
             const imported = command.workflow;
             const next = commit(state, layoutForImport(imported),
             undefined, { selectedNodeId: null, selectedEdgeId: null }, {});
+            const graph = graphOf(next.document);
             return { ...next, draftReset: state.draftReset + 1,
                 selectedNodeId: null, selectedEdgeId: null,
-                nodes: toReactFlowNodes(next.document.nodes), edges: toReactFlowEdges(next.document.edges) };
+                nodes: toReactFlowNodes(graph.nodes), edges: toReactFlowEdges(graph.edges) };
         }
         case 'metadata':
             return commit(state, { ...document, id: command.metadata.id, name: command.metadata.name,
@@ -304,7 +315,7 @@ function leaveSimulation(state: EditorState): EditorState {
  */
 function applyChangeSetCommand(state: EditorState, changeSet: ChangeSet, layout: AppliedChangeLayout = 'place',
     staged?: Workflow, selectApplied = true): EditorState {
-    const result = applyChangeSetChecked(state.document, changeSet, state.contentRevision);
+    const result = applyWellShapedChangeSet(state.document, changeSet, state.contentRevision);
     if (!result.ok) return state;
     // Change sets never land under a running simulation: leave it first, like `replace` (#192).
     state = leaveSimulation(state);

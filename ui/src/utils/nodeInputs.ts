@@ -1,5 +1,6 @@
 import type { HistoryEntry } from '../types/instance.ts';
 import type { WorkflowNode } from '../types/workflow.ts';
+import { fieldText, objectsOf } from './malformed.ts';
 
 /** A single row in the viewer's per-visit "Inputs" section. */
 export interface InputRow {
@@ -26,10 +27,9 @@ export function nodeInputRows(node: WorkflowNode, history: HistoryEntry | null):
   const recorded = history?.input ?? {};
   const has = (name: string) => Object.prototype.hasOwnProperty.call(recorded, name);
   if (node.type === 'start') {
-    const declared = Array.isArray(node.config.inputs) ? node.config.inputs : [];
-    return declared.map(input => ({
-      name: input.name,
-      typeLabel: `${input.type}${input.required ? '' : '?'}`,
+    return objectsOf(node.config.inputs).map(input => ({
+      name: fieldText(input.name),
+      typeLabel: `${fieldText(input.type ?? 'string')}${input.required ? '' : '?'}`,
       hasValue: has(input.name),
       ...(has(input.name) ? { value: recorded[input.name] } : {}),
     }));

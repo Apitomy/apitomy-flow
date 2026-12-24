@@ -1,4 +1,5 @@
 import { type Workflow, type WorkflowEdge } from '../types/workflow.ts';
+import { fieldText } from '../utils/malformed.ts';
 
 /** A structural problem discovered during parallel-region analysis. */
 export interface ParallelProblem {
@@ -26,7 +27,7 @@ export interface ParallelAnalysis {
 }
 
 function isUnconditional(e: WorkflowEdge): boolean {
-    return !e.condition || e.condition.trim() === '';
+    return fieldText(e.condition).trim() === '';
 }
 
 /** A fork's branch edges, excluding any timeout edge. */

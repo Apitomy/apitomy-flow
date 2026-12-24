@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createEditorState, editorReducer, type EditorCommand, type EditorState } from './editorState.ts';
 import { readOnlyCommand } from './editorReadOnly.ts';
 import { createEditorHandle } from './editorHandle.ts';
-import type { ChangeSet } from '../changeset/types.ts';
+import type { ChangeOp, ChangeSet } from '../changeset/types.ts';
 import type { Workflow } from '../types/workflow.ts';
 
 const workflow = (): Workflow => ({ id: 'w', name: 'W', nodes: [
@@ -10,8 +10,8 @@ const workflow = (): Workflow => ({ id: 'w', name: 'W', nodes: [
     { id: 'e', type: 'end', name: 'E', config: {}, position: { x: 300, y: 0 } },
 ], edges: [{ id: 'se', source: 's', target: 'e', priority: 0, isDefault: false }] });
 
-function harness(readOnly = false, layout: 'place' | 'tidy' = 'place', selectApplied?: boolean) {
-    let state: EditorState = createEditorState(workflow());
+function harness(readOnly = false, layout: 'place' | 'tidy' = 'place', selectApplied?: boolean, initial = workflow()) {
+    let state: EditorState = createEditorState(initial);
     const handle = createEditorHandle({
         state: () => state,
         dispatch: (command: EditorCommand) => {
@@ -202,5 +202,108 @@ describe('handle while simulating (#192)', () => {
             handle.select({ nodeId: 'e' });
             expect(state().selectedNodeId).toBe('e');
         });
+    });
+});
+
+/** Wrongly shaped JSON as a host or agent could supply it. */
+const malformed = (value: unknown) => value as never;
+
+describe('wrongly shaped values', () => {
+    const task = (config: Record<string, unknown> = {}, extra: Record<string, unknown> = {}): Workflow => {
+        const result = workflow();
+        result.nodes.splice(1, 0, { id: 'h', type: 'human-task', name: 'H', config: malformed(config), position: { x: 150, y: 0 } });
+        Object.assign(result.edges[0], extra);
+        return result;
+    };
+    const on = (initial: Workflow) => {
+        const { handle, state, dispatch } = harness(false, 'place', undefined, initial);
+        const changeSet = (ops: ChangeOp[]): ChangeSet => ({ id: 'cs', baseRevision: handle.getSnapshot().contentRevision,
+            author: 'agent:t', summary: 'Change', ops });
+        return { handle, state, dispatch, changeSet };
+    };
+    const config = (patch: Record<string, unknown>): ChangeOp => ({ op: 'updateNode', id: 'h', patch: { config: patch } });
+
+    it.each<[string, ChangeOp[], RegExp]>([
+        ['human-task timeout', [config({ timeout: { duration: 'PT1H' } })], /^Node "h": config\.timeout must be a string$/],
+        ['outputs map', [config({ outputs: { approved: 'boolean' } })], /^Node "h": config\.outputs must be an array$/],
+        ['null output', [config({ outputs: [{ name: 'a' }, null] })], /^Node "h": config\.outputs\[1\] must be an object$/],
+        ['edge label', [{ op: 'updateEdge', id: 'se', patch: { label: malformed({ text: 'x' }) } }], /^Edge "se": label must be a string$/],
+        ['edge condition', [{ op: 'updateEdge', id: 'se', patch: { condition: malformed({}) } }], /^Edge "se": condition must be a string$/],
+        ['added node', [{ op: 'addNode', node: { id: 'x', type: 'start', name: 'X', config: malformed({ inputs: {} }) } }],
+            /^Node "x": config\.inputs must be an array$/],
+        ['metadata', [{ op: 'metadata', patch: { version: 1.5 } }], /^version must be a 32-bit integer$/],
+    ])('rejects a change set that introduces a malformed %s', (_, ops, reason) => {
+        for (const method of ['propose', 'apply'] as const) {
+            const { handle, state, changeSet } = on(task());
+            const before = state();
+            const result = handle[method](changeSet(ops));
+            expect(result).toEqual({ status: 'rejected', error: { code: 'malformed', reason: expect.stringMatching(reason) } });
+            expect(state()).toBe(before);
+        }
+    });
+
+    it('still applies change sets with warnings or semantic errors', () => {
+        const { handle, changeSet } = on(task());
+        expect(handle.apply(changeSet([config({ timeout: 'soon', outputs: [{ name: '' }] }),
+            { op: 'removeNode', id: 'e' }]))).toEqual({ status: 'applied' });
+    });
+
+    it.each<[string, ChangeOp[]]>([
+        ['fix the value', [{ op: 'updateNode', id: 'h', unset: ['timeout'] }]],
+        ['touch something else', [{ op: 'metadata', patch: { name: 'New' } }]],
+        ['rename the element', [{ op: 'renameNode', id: 'h', newId: 'h2' }]],
+        ['shift the element', [{ op: 'removeNode', id: 's' }]],
+        ['move a malformed entry', [config({ outputs: [{ name: 'new' }, null] })]],
+    ])('lets a change set %s in a document that is already malformed', (_, ops) => {
+        const { handle, changeSet } = on(task({ timeout: { a: 1 }, outputs: [null] }, { label: { text: 'x' } }));
+        expect(handle.propose(changeSet(ops))).toEqual({ status: 'staged' });
+        expect(handle.apply(changeSet(ops))).toEqual({ status: 'applied' });
+    });
+
+    it('does not excuse new errors by existing ones', () => {
+        const { handle, changeSet } = on(task({ timeout: { a: 1 }, outputs: [null] }));
+        const refused = { status: 'rejected', error: { code: 'malformed' } };
+        expect(handle.apply(changeSet([config({ outputs: [null, null] })]))).toMatchObject(refused);
+        expect(handle.apply(changeSet([config({ title: {} })]))).toMatchObject(refused);
+        const again = { id: 'h', type: 'human-task', name: 'H', config: malformed({ timeout: {} }) } as const;
+        expect(handle.apply(changeSet([{ op: 'renameNode', id: 'h', newId: 'old' }, { op: 'addNode', node: again }])))
+            .toMatchObject(refused);
+    });
+
+    it('cannot be bypassed by accepting a proposal', () => {
+        const { state, dispatch, changeSet } = on(task());
+        const bad = changeSet([config({ timeout: {} })]);
+        // Staged behind the handle's back: the reducer checks again on acceptance.
+        dispatch({ type: 'propose', changeSet: bad, preview: task({ timeout: {} }) });
+        dispatch({ type: 'acceptProposal' });
+        expect(state().document).toEqual(task());
+    });
+
+    it('names the element that prevents editing, not another problem', () => {
+        const base = workflow();
+        const nodes = [{ ...base.nodes[0], config: { inputs: 'x' } }, ...base.nodes.slice(1), null];
+        const { handle, changeSet } = on(malformed({ ...base, nodes }) as Workflow);
+        expect(handle.apply(changeSet([{ op: 'metadata', patch: { name: 'New' } }]))).toMatchObject(
+            { error: { reason: expect.stringMatching(/cannot be edited: nodes\[2\] must be an object/) } });
+    });
+
+    it.each<[string, Record<string, unknown>]>([
+        ['null elements', { nodes: [...workflow().nodes, null], edges: [null, ...workflow().edges] }],
+        ['nodes that are not a list', { nodes: { a: 1 } }],
+        ['edges that are not a list', { edges: 'x' }],
+    ])('replace keeps a document with %s as supplied and does not throw', (_, extra) => {
+        const { handle, state, changeSet, dispatch } = on(workflow());
+        const bad = malformed({ ...workflow(), ...extra }) as Workflow;
+        handle.replace(bad);
+        expect(handle.getSnapshot().workflow).toEqual(bad);
+        expect(state().nodes).toHaveLength(Array.isArray(extra.nodes) || !extra.nodes ? 2 : 0);
+        handle.select({ nodeId: 's' });
+        expect(handle.apply(changeSet([{ op: 'metadata', patch: { name: 'New' } }]))).toMatchObject(
+            { status: 'rejected', error: { code: 'malformed', reason: expect.stringContaining('cannot be edited') } });
+        dispatch({ type: 'undo' });
+        expect(state().document).toEqual(workflow());
+        handle.replace(bad);
+        handle.replace(workflow());
+        expect(handle.apply(changeSet([{ op: 'metadata', patch: { name: 'New' } }]))).toEqual({ status: 'applied' });
     });
 });

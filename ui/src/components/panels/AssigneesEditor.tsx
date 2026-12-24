@@ -1,12 +1,13 @@
 import { useId, useState } from 'react';
 import type { AssigneeSuggestion } from '../../types/spi.ts';
 import { entryToName, nameToEntry } from '../../utils/assignees.ts';
+import { MalformedValue } from './MalformedValue.tsx';
 
 /**
  * Editor for a human-task node's `assignees`. Each row is a plain name (stored as a quoted EL literal) or an
  * EL expression. Rows the author switched to "Expression" stay so even while their text happens to be a
  * literal, so typing `'team-' += context.team` does not flip the row midway. Give it a `key` that changes
- * with the edited node to reset that local state.
+ * with the edited node to reset that local state. Malformed entries keep their place until removed.
  */
 export function AssigneesEditor({ entries, suggestions = [], onChange }: {
   entries: string[];
@@ -25,6 +26,13 @@ export function AssigneesEditor({ entries, suggestions = [], onChange }: {
         </datalist>
       )}
       {entries.map((entry, i) => {
+        const remove = () => {
+          setExpressionRows(rows => rows.filter(row => row !== i).map(row => (row > i ? row - 1 : row)));
+          onChange(entries.filter((_, j) => j !== i));
+        };
+        if (typeof entry !== 'string') {
+          return <MalformedValue key={i} value={entry} expected="a string" onRemove={remove} />;
+        }
         const name = expressionRows.includes(i) ? null : entryToName(entry);
         const isName = name !== null;
         return (
@@ -53,10 +61,7 @@ export function AssigneesEditor({ entries, suggestions = [], onChange }: {
             <button
               className="properties-panel__match-remove"
               title="Remove assignee"
-              onClick={() => {
-                setExpressionRows(rows => rows.filter(row => row !== i).map(row => (row > i ? row - 1 : row)));
-                onChange(entries.filter((_, j) => j !== i));
-              }}
+              onClick={remove}
             >
               &times;
             </button>

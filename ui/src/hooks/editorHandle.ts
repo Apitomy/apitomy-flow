@@ -1,4 +1,4 @@
-import { applyChangeSetChecked } from '../changeset/applyChangeSet.ts';
+import { applyWellShapedChangeSet } from '../changeset/applyWellShaped.ts';
 import { layoutAppliedChange, type AppliedChangeLayout } from '../changeset/appliedLayout.ts';
 import type { ChangeSet, ChangeSetError, Origin } from '../changeset/types.ts';
 import type { ValidationProblem } from '../types/validation.ts';
@@ -34,15 +34,22 @@ export interface SelectOptions {
 
 /** Imperative API exposed through the `ref` prop of `WorkflowEditor`. No method throws. */
 export interface WorkflowEditorHandle {
-    /** Stages a change set for review, replacing (and withdrawing) any staged proposal. Exits simulation first. */
+    /**
+     * Stages a change set for review, replacing (and withdrawing) any staged proposal. Exits simulation first.
+     * One that introduces wrongly shaped values is rejected as `malformed`.
+     */
     propose(changeSet: ChangeSet): ProposeResult;
-    /** Applies a change set immediately as one undoable step tagged with its author. Exits simulation first. */
+    /**
+     * Applies a change set immediately as one undoable step tagged with its author. Exits simulation first.
+     * One that introduces wrongly shaped values is rejected as `malformed`.
+     */
     apply(changeSet: ChangeSet): ApplyResult;
     /** Removes the staged proposal if its id matches. */
     withdraw(id: string): void;
     /**
      * Replaces the whole document as one undoable step; exits simulation first. `origin` defaults to
-     * `'host'`. The workflow must be structured-cloneable (plain JSON data).
+     * `'host'`. The workflow must be structured-cloneable (plain JSON data). Wrongly shaped values are kept and
+     * reported as problems; without lists of node and edge objects, only undo and redo work until it is replaced.
      */
     replace(workflow: Workflow, origin?: Origin): void;
     /**
@@ -97,8 +104,9 @@ type CheckedChangeSet =
     | { ok: false; error: ChangeSetError };
 
 /**
- * Detaches the host's change set and checks it against the current document. Any thrown error (for
- * example a value that cannot be structured-cloned) is reported as a malformed change set.
+ * Detaches the host's change set and checks it, including the shapes it introduces, against the current
+ * document. Any thrown error (for example a value that cannot be structured-cloned) is reported as a malformed
+ * change set.
  *
  * @param state the current editor state
  * @param changeSet the host-supplied change set
@@ -107,7 +115,7 @@ type CheckedChangeSet =
 function cloneAndCheck(state: EditorState, changeSet: ChangeSet): CheckedChangeSet {
     try {
         const copy = structuredClone(changeSet);
-        const result = applyChangeSetChecked(state.document, copy, state.contentRevision);
+        const result = applyWellShapedChangeSet(state.document, copy, state.contentRevision);
         return result.ok ? { ok: true, changeSet: copy, workflow: result.workflow } : result;
     } catch (e) {
         return { ok: false, error: { code: 'malformed', reason: `Invalid change set: ${String(e)}` } };

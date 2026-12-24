@@ -45,6 +45,16 @@ export function bareWorkflow(kind: 'missing' | 'null', positioned = true): Workf
     } as unknown as Workflow; // The TypeScript model requires both fields; host JSON may not have them.
 }
 
+/** Wrongly shaped values, as hand-written or agent-made JSON could contain them. */
+export function malformedWorkflow(): Workflow {
+    const result = workflow();
+    Object.assign(result.nodes[0].config, { inputs: { id: 'string' } });
+    Object.assign(result.nodes[1].config, { outputs: [null, { name: 'kept' }] });
+    Object.assign(result.nodes[2].config, { timeout: { duration: 'PT1H' } });
+    Object.assign(result.edges[1], { label: { text: 'next' } });
+    return result;
+}
+
 /** Positionless import deliberately reuses IDs and carries new metadata and extensions. */
 export function importedWorkflow(): Workflow {
     return { ...workflow(false), id: 'imported', name: 'Imported', description: 'Imported description', version: 7 };

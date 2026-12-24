@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { WorkflowEditor, WorkflowViewer, WorkflowDiffViewer,
     type Workflow, type EditorSpi, type ActionTypeDescriptor, type ValidationProblem,
     type WorkflowEditorHandle, type ChangeSet, type FlowContext, type ContextAction } from '../src/index.ts';
-import { workflow, bareWorkflow, configuredWorkflow, importedWorkflow, instance } from './fixtures.ts';
+import { workflow, bareWorkflow, configuredWorkflow, importedWorkflow, malformedWorkflow, instance } from './fixtures.ts';
 import '@patternfly/patternfly/patternfly.css';
 import '@xyflow/react/dist/style.css';
 import './host.css';
@@ -14,7 +14,7 @@ const bare = params.get('bare') as 'missing' | 'null' | null;
 
 function EditorHost({ id }: { id: string }) {
     const [document, setDocument] = useState(() => bare ? bareWorkflow(bare, !params.has('positionless'))
-        : params.has('configured') ? configuredWorkflow() : workflow(!params.has('positionless')));
+        : params.has('malformed') ? malformedWorkflow() : params.has('configured') ? configuredWorkflow() : workflow(!params.has('positionless')));
     // `?features=import,simulate` lists features to switch off.
     const [disabledFeatures, setDisabledFeatures] = useState(() => (params.get('features') ?? '').split(',').filter(Boolean));
     const [changes, setChanges] = useState<Workflow[]>([]);
@@ -111,6 +111,11 @@ function EditorHost({ id }: { id: string }) {
                 <button onClick={() => record(editorRef.current!.apply(insertWait('cs-2')))}>Apply change</button>
                 <button onClick={() => record(editorRef.current!.propose({ ...insertWait('cs-3'), baseRevision: 'sha256:old' }))}>
                     Propose stale change</button>
+                <button onClick={() => record(editorRef.current!.apply({ ...insertWait('cs-4'), ops: [
+                    { op: 'updateNode', id: 'h', patch: { config: { timeout: { duration: 'PT1H' } } } }] }))}>
+                    Apply malformed change</button>
+                <button onClick={() => { const broken = workflow(); editorRef.current!.replace({ ...broken,
+                    nodes: [...broken.nodes, null as never] }); }}>Replace with malformed nodes</button>
                 <button onClick={() => editorRef.current!.withdraw('cs-1')}>Withdraw change</button>
             </>}
         </nav>
@@ -139,6 +144,7 @@ function Viewers() {
     const [updated, setUpdated] = useState(false);
     const base = useMemo(() => {
         if (bare) return bareWorkflow(bare, false);
+        if (params.has('malformed')) return malformedWorkflow();
         const definition = workflow(false);
         definition.edges.push({ id: 'loop', source: 'h', target: 'a', condition: 'context.retry',
             priority: 1, isDefault: false });

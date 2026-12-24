@@ -9,6 +9,7 @@ import { actionAppearanceByNodeId } from '../utils/actionAppearance.ts';
 import { type WorkflowInstance } from '../types/instance.ts';
 import { toReactFlowNodes, toReactFlowEdges } from '../utils/conversion.ts';
 import { withNodeDefaults } from '../utils/nodeDefaults.ts';
+import { fieldText, objectsOf } from '../utils/malformed.ts';
 import { nodeVisits, nodeVisitsByBranch, type NodeBranchVisits } from '../utils/nodeHistory.ts';
 import { getNodeDefinition } from '../utils/nodeDefinition.ts';
 import { nodeInputRows } from '../utils/nodeInputs.ts';
@@ -68,9 +69,17 @@ function WorkflowViewerInner({ workflow, instance, theme = 'light', nodeContextM
     [instance.history],
   );
 
+  // Hosts may pass nodes without a name or config, or malformed elements, which are left out. Keyed on the node
+  // and edge arrays so their identity stays stable.
+  const workflowNodes = useMemo(() => withNodeDefaults(objectsOf(workflow.nodes)), [workflow.nodes]);
+  const workflowEdges = useMemo(() => objectsOf(workflow.edges), [workflow.edges]);
+
   // Static fork/join structure, used for the Fork/Join badges and to fill in join arrival edges that a
   // single-edge history entry cannot record.
-  const parallelAnalysis = useMemo(() => analyzeParallelRegions(workflow), [workflow]);
+  const parallelAnalysis = useMemo(
+    () => analyzeParallelRegions({ ...workflow, nodes: workflowNodes, edges: workflowEdges }),
+    [workflow, workflowNodes, workflowEdges],
+  );
 
   const visitedEdgeIds = useMemo(
     () => traversedEdgeIds(instance.history, instance.joinArrivals, parallelAnalysis),
@@ -79,16 +88,13 @@ function WorkflowViewerInner({ workflow, instance, theme = 'light', nodeContextM
 
   const isTerminal = instance.status === 'completed' || instance.status === 'failed' || instance.status === 'cancelled';
 
-  // Hosts may pass nodes without a name or config. Keyed on the node array so its identity stays stable.
-  const workflowNodes = useMemo(() => withNodeDefaults(workflow.nodes), [workflow.nodes]);
-
   // Compute layout only when topology changes, not on every instance/status
   // update, so live-updating viewers don't re-run dagre on each poll.
   const laidOutNodes = useMemo(
     () => (needsLayout(workflowNodes)
-      ? layoutWorkflow(workflowNodes, workflow.edges)
+      ? layoutWorkflow(workflowNodes, workflowEdges)
       : workflowNodes),
-    [workflowNodes, workflow.edges],
+    [workflowNodes, workflowEdges],
   );
 
   // Nodes where branches currently sit. At a terminal state the branch set is empty, so fall back to
@@ -160,7 +166,7 @@ function WorkflowViewerInner({ workflow, instance, theme = 'light', nodeContextM
   }, [laidOutNodes, activeIds, instance.status, isTerminal, visitedNodeIds, selectedNodeId, appearances, assignees, parallelAnalysis]);
 
   const edges = useMemo(() => {
-    return toReactFlowEdges(workflow.edges).map(edge => {
+    return toReactFlowEdges(workflowEdges).map(edge => {
       const isVisited = visitedEdgeIds.has(edge.id);
       return {
         ...edge,
@@ -174,7 +180,7 @@ function WorkflowViewerInner({ workflow, instance, theme = 'light', nodeContextM
         animated: !isTerminal && activeEdges.has(edge.id),
       };
     });
-  }, [workflow.edges, visitedEdgeIds, activeEdges, isTerminal]);
+  }, [workflowEdges, visitedEdgeIds, activeEdges, isTerminal]);
 
   const resolveMenuItems = useCallback((nodeId: string): WorkflowViewerNodeMenuItem[] => {
     if (!nodeContextMenuItems) return [];
@@ -288,7 +294,7 @@ function WorkflowViewerInner({ workflow, instance, theme = 'light', nodeContextM
         <div className="workflow-viewer__context" style={{ width: panelWidth }}>
           <div className="workflow-viewer__resize-handle" onMouseDown={onResizeStart} />
           <div className="workflow-viewer__context-header">
-            {selectedNodeId ? (selectedWorkflowNode?.name || selectedNodeId) : 'Instance Context'}
+            {selectedNodeId ? (selectedWorkflowNode?.name || fieldText(selectedNodeId)) : 'Instance Context'}
             <div className="workflow-viewer__context-actions">
               {!selectedNodeId && (
                 <span className={`workflow-viewer__status workflow-viewer__status--${instance.status}`}>
@@ -414,11 +420,11 @@ function NodeDetail({ node, history, visits, visitsByBranch, visitIndex, onSelec
       )}
       <div className="workflow-viewer__context-entry">
         <span className="workflow-viewer__context-key">Type</span>
-        <span className="workflow-viewer__context-value">{node.type}</span>
+        <span className="workflow-viewer__context-value">{fieldText(node.type)}</span>
       </div>
       <div className="workflow-viewer__context-entry">
         <span className="workflow-viewer__context-key">Node ID</span>
-        <span className="workflow-viewer__context-value">{node.id}</span>
+        <span className="workflow-viewer__context-value">{fieldText(node.id)}</span>
       </div>
       {viewMode === 'definition' ? (
         <NodeDefinitionDetail node={node} />

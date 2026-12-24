@@ -1,5 +1,6 @@
 import { type Workflow, type WorkflowEdge, type WorkflowNode } from '../types/workflow.ts';
 import { jsonEqual } from '../utils/jsonEqual.ts';
+import { fieldText } from '../utils/malformed.ts';
 import {
   type DiffStatus,
   type DiffWarning,
@@ -72,10 +73,10 @@ function nodeDiff(baseNode?: WorkflowNode, compareNode?: WorkflowNode): NodeDiff
   }
 
   const changes: string[] = [];
-  if (baseNode!.type !== compareNode!.type) {
+  if (!jsonEqual(baseNode!.type, compareNode!.type)) {
     changes.push('type');
   }
-  if (baseNode!.name !== compareNode!.name) {
+  if (!jsonEqual(baseNode!.name, compareNode!.name)) {
     changes.push('name');
   }
   if (!jsonEqual(baseNode!.config, compareNode!.config)) {
@@ -110,25 +111,25 @@ function edgeDiff(baseEdge?: WorkflowEdge, compareEdge?: WorkflowEdge): EdgeDiff
   }
 
   const changes: string[] = [];
-  if (baseEdge!.source !== compareEdge!.source) {
+  if (!jsonEqual(baseEdge!.source, compareEdge!.source)) {
     changes.push('source');
   }
-  if (baseEdge!.target !== compareEdge!.target) {
+  if (!jsonEqual(baseEdge!.target, compareEdge!.target)) {
     changes.push('target');
   }
-  if (baseEdge!.condition !== compareEdge!.condition) {
+  if (!jsonEqual(baseEdge!.condition, compareEdge!.condition)) {
     changes.push('condition');
   }
-  if (baseEdge!.priority !== compareEdge!.priority) {
+  if (!jsonEqual(baseEdge!.priority, compareEdge!.priority)) {
     changes.push('priority');
   }
-  if (baseEdge!.isDefault !== compareEdge!.isDefault) {
+  if (!jsonEqual(baseEdge!.isDefault, compareEdge!.isDefault)) {
     changes.push('isDefault');
   }
-  if ((baseEdge!.isTimeout ?? false) !== (compareEdge!.isTimeout ?? false)) {
+  if (!jsonEqual(baseEdge!.isTimeout ?? false, compareEdge!.isTimeout ?? false)) {
     changes.push('isTimeout');
   }
-  if (baseEdge!.label !== compareEdge!.label) {
+  if (!jsonEqual(baseEdge!.label, compareEdge!.label)) {
     changes.push('label');
   }
 
@@ -197,12 +198,12 @@ export function diffWorkflows(baseWorkflow: Workflow, compareWorkflow: Workflow)
 
 /** Resolve a human-readable workflow label for headers and summaries. */
 export function resolveWorkflowLabel(workflow: Pick<Workflow, 'id' | 'name' | 'version'>): string {
-  const trimmedName = workflow.name?.trim();
+  const trimmedName = fieldText(workflow.name).trim();
   if (trimmedName && workflow.version !== undefined) {
-    return `${trimmedName} (v${workflow.version})`;
+    return `${trimmedName} (v${fieldText(workflow.version)})`;
   }
   if (trimmedName) {
     return trimmedName;
   }
-  return workflow.id;
+  return fieldText(workflow.id);
 }

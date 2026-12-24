@@ -15297,6 +15297,279 @@
             "caseIds": [],
             "disposition": "native",
             "reason": "Calls the internal recovery check directly; recovery decisions are covered by shared cases."
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values in the properties panel > shows a wrongly shaped %s %s instead of its editor",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values in the properties panel > shows a wrongly shaped %s %s instead of its editor",
+            "category": "parameterized-family",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4).",
+            "family": {
+                "fixtureSource": "inline",
+                "selection": "[...LISTS, ['receive-event', 'correlationKey'], ['action', 'inputs'], ['human-task', 'inputs']]",
+                "fixtureIds": [
+                    "...LISTS",
+                    "receive-event",
+                    "action",
+                    "human-task"
+                ]
+            }
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values in the properties panel > shows malformed entries of %s %s in place",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values in the properties panel > shows malformed entries of %s %s in place",
+            "category": "parameterized-family",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4).",
+            "family": {
+                "fixtureSource": "inline",
+                "selection": "LISTS = [['start', 'inputs'], ['action', 'outputs'], ['human-task', 'outputs'],\n    ['human-task', 'assignees'], ['receive-event', 'match'], ['receive-event', 'outputs']]",
+                "fixtureIds": [
+                    "start",
+                    "action",
+                    "human-task",
+                    "human-task",
+                    "receive-event",
+                    "receive-event"
+                ]
+            }
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values in the properties panel > shows %s text fields as JSON",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values in the properties panel > shows %s text fields as JSON",
+            "category": "parameterized-family",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4).",
+            "family": {
+                "fixtureSource": "inline",
+                "selection": "[['human-task', ['title', 'description', 'body', 'timeout']], ['wait', ['duration']],\n        ['receive-event', ['eventType', 'timeout', 'lookback']]] as const",
+                "fixtureIds": [
+                    "human-task",
+                    "wait",
+                    "receive-event"
+                ]
+            }
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values in the properties panel > shows malformed names, entry fields, edges and whole configs",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values in the properties panel > shows malformed names, entry fields, edges and whole configs",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values in the properties panel > keeps malformed neighbours when an entry is edited, added or removed",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values in the properties panel > keeps malformed neighbours when an entry is edited, added or removed",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values in the properties panel > offers the assignees editor malformed entries, so they are not dropped by an edit",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values in the properties panel > offers the assignees editor malformed entries, so they are not dropped by an edit",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values on the canvas and in the viewers > shows edge labels and conditions as JSON",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values on the canvas and in the viewers > shows edge labels and conditions as JSON",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values on the canvas and in the viewers > shows node names and timeouts as JSON without changing the definition",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values on the canvas and in the viewers > shows node names and timeouts as JSON without changing the definition",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values on the canvas and in the viewers > describes malformed definitions with text only",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values on the canvas and in the viewers > describes malformed definitions with text only",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values on the canvas and in the viewers > diffs malformed values by content",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values on the canvas and in the viewers > diffs malformed values by content",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values on the canvas and in the viewers > renders the diff viewer for %j",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values on the canvas and in the viewers > renders the diff viewer for %j",
+            "category": "parameterized-family",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4).",
+            "family": {
+                "fixtureSource": "inline",
+                "selection": "[{ nodes: [null] }, { nodes: BAD }, { edges: [null] }, { edges: 'x' }, { name: BAD }]",
+                "fixtureIds": [
+                    "{ nodes: [null] }",
+                    "{ nodes: BAD }",
+                    "{ edges: [null] }",
+                    "{ edges: 'x' }",
+                    "{ name: BAD }"
+                ]
+            }
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values on the canvas and in the viewers > treats a malformed condition as a condition when looking for forks",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values on the canvas and in the viewers > treats a malformed condition as a condition when looking for forks",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorHandle.test.ts#wrongly shaped values > still applies change sets with warnings or semantic errors",
+            "sourceFile": "ui/src/hooks/editorHandle.test.ts",
+            "sourceSymbol": "wrongly shaped values > still applies change sets with warnings or semantic errors",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorHandle.test.ts#wrongly shaped values > does not excuse new errors by existing ones",
+            "sourceFile": "ui/src/hooks/editorHandle.test.ts",
+            "sourceSymbol": "wrongly shaped values > does not excuse new errors by existing ones",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorHandle.test.ts#wrongly shaped values > cannot be bypassed by accepting a proposal",
+            "sourceFile": "ui/src/hooks/editorHandle.test.ts",
+            "sourceSymbol": "wrongly shaped values > cannot be bypassed by accepting a proposal",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values on the canvas and in the viewers > draws blocking nodes whose id is %s",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values on the canvas and in the viewers > draws blocking nodes whose id is %s",
+            "category": "parameterized-family",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4).",
+            "family": {
+                "fixtureSource": "inline",
+                "selection": "[undefined, null, '', 0]",
+                "fixtureIds": [
+                    "undefined",
+                    "null",
+                    "",
+                    "0"
+                ]
+            }
+        },
+        {
+            "sourceId": "ui/src/diff/workflowDiff.test.ts#diffWorkflows with malformed values > compares node types and edge endpoints by content",
+            "sourceFile": "ui/src/diff/workflowDiff.test.ts",
+            "sourceSymbol": "diffWorkflows with malformed values > compares node types and edge endpoints by content",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorHandle.test.ts#wrongly shaped values > names the element that prevents editing, not another problem",
+            "sourceFile": "ui/src/hooks/editorHandle.test.ts",
+            "sourceSymbol": "wrongly shaped values > names the element that prevents editing, not another problem",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorReadOnly.test.ts#read-only editor > a malformed document allows only undo and redo: $type",
+            "sourceFile": "ui/src/hooks/editorReadOnly.test.ts",
+            "sourceSymbol": "read-only editor > a malformed document allows only undo and redo: $type",
+            "category": "parameterized-family",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4).",
+            "family": {
+                "fixtureSource": "inline",
+                "selection": "mutations = [\n    { type: 'addNode', node: { ...workflow.nodes[1], id: 'added' } },\n    { type: 'cloneNode', id: 'end', newId: 'copy' },\n    { type: 'delete', nodeIds: ['end'], edgeIds: ['edge'] },\n    { type: 'connect', id: 'e2', connection: { source: 'end', target: 'start', sourceHandle: null, targetHandle: null } },\n    { type: 'nodeData', id: 'start', data: { name: 'Renamed' } },\n    { type: 'edgeData', id: 'edge', data: { condition: 'x' } },\n    { type: 'renameNode', id: 'start', newId: 'begin' },\n    { type: 'import', workflow: { ...workflow, nodes: [] } },\n    { type: 'tidy' },\n    { type: 'positions', positions: { start: { x: 50, y: 50 } } },\n    { type: 'commitPositions' },\n    { type: 'undo' },\n    { type: 'redo' },\n    { type: 'mode', interactive: false },\n    { type: 'mode', simulating: true },\n]",
+                "fixtureIds": [
+                    "addNode",
+                    "cloneNode",
+                    "delete",
+                    "connect",
+                    "nodeData",
+                    "edgeData",
+                    "renameNode",
+                    "import",
+                    "tidy",
+                    "positions",
+                    "commitPositions",
+                    "undo",
+                    "redo",
+                    "mode",
+                    "mode"
+                ]
+            }
+        },
+        {
+            "sourceId": "ui/src/utils/workflowIo.test.ts#workflowFileName > accepts an id or name that is not a string",
+            "sourceFile": "ui/src/utils/workflowIo.test.ts",
+            "sourceSymbol": "workflowFileName > accepts an id or name that is not a string",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Tests the browser download file name; there is no engine behavior."
         }
     ]
 }

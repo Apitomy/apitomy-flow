@@ -247,6 +247,18 @@ describe('diffWorkflows', () => {
   });
 });
 
+describe('diffWorkflows with malformed values', () => {
+  it('compares node types and edge endpoints by content', () => {
+    const malformed = () => ({
+      id: 'w', name: 'W',
+      nodes: [{ id: 'a', type: { x: 1 }, name: 'A', config: {}, position: { x: 0, y: 0 } }],
+      edges: [{ id: 'e', source: { x: 1 }, target: { x: 2 }, priority: 0, isDefault: false }],
+    }) as unknown as Workflow;
+    const result = diffWorkflows(malformed(), malformed());
+    expect([result.nodes.a.changes, result.edges.e.changes]).toEqual([[], []]);
+  });
+});
+
 describe('resolveWorkflowLabel', () => {
   it('formats name and version when present', () => {
     expect(resolveWorkflowLabel({ id: 'id-1', name: 'Flow', version: 7 })).toBe('Flow (v7)');

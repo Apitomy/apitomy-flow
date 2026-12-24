@@ -6,6 +6,7 @@ import { nodeTypes } from './nodes/nodeTypes.ts';
 import { edgeTypes } from './edges/edgeTypes.ts';
 import { toReactFlowNodes, toReactFlowEdges } from '../utils/conversion.ts';
 import { withWorkflowDefaults } from '../utils/nodeDefaults.ts';
+import { drawableWorkflow, fieldText } from '../utils/malformed.ts';
 import { needsLayout, layoutWorkflow } from '../layout/layoutWorkflow.ts';
 import { diffWorkflows, resolveWorkflowLabel } from '../diff/workflowDiff.ts';
 import { buildDiffRenderModel } from '../diff/buildDiffRenderModel.ts';
@@ -51,8 +52,9 @@ function WorkflowDiffViewerInner({
   const isResizing = useRef(false);
 
   // Omitted, null and empty names/configs mean the same thing, so they are neither a crash nor a change.
-  const baseWorkflow = useMemo(() => withWorkflowDefaults(authoredBase), [authoredBase]);
-  const compareWorkflow = useMemo(() => withWorkflowDefaults(authoredCompare), [authoredCompare]);
+  // Malformed elements are left out.
+  const baseWorkflow = useMemo(() => withWorkflowDefaults(drawableWorkflow(authoredBase)), [authoredBase]);
+  const compareWorkflow = useMemo(() => withWorkflowDefaults(drawableWorkflow(authoredCompare)), [authoredCompare]);
 
   const diff = useMemo(() => diffWorkflows(baseWorkflow, compareWorkflow), [baseWorkflow, compareWorkflow]);
 
@@ -220,7 +222,7 @@ function DiffDetail(props: {
 }): JSX.Element {
   return (
     <div>
-      <div className="workflow-diff-viewer__detail-title">{props.kind} {props.id}</div>
+      <div className="workflow-diff-viewer__detail-title">{props.kind} {fieldText(props.id)}</div>
       <div className={`workflow-diff-viewer__status workflow-diff-viewer__status--${props.status}`}>
         {props.status}
       </div>

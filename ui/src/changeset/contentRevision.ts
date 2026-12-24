@@ -1,18 +1,22 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 import type { Workflow, WorkflowNode } from '../types/workflow.ts';
+import { isObject } from '../validation/workflowShape.ts';
 import { canonicalJson } from './canonicalJson.ts';
 
 /**
- * Returns a shallow copy of the workflow whose nodes carry no `position` (layout is not content).
+ * Returns a shallow copy of the workflow whose nodes carry no `position` (layout is not content). Malformed
+ * nodes are kept as they are.
  *
  * @param workflow the workflow to strip
  * @returns a copy without node positions; the input is not mutated
  */
 export function stripLayout(workflow: Workflow): Workflow {
+    if (!Array.isArray(workflow?.nodes)) return workflow;
     return {
         ...workflow,
         nodes: workflow.nodes.map(node => {
+            if (!isObject(node)) return node;
             const copy: WorkflowNode = { ...node };
             delete copy.position;
             return copy;

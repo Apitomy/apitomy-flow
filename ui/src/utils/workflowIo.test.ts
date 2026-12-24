@@ -138,6 +138,11 @@ describe('workflowFileName', () => {
     expect(workflowFileName({ id: 'CVE Triage!', name: 'x', nodes: [], edges: [] })).toBe('cve-triage');
   });
 
+  it('accepts an id or name that is not a string', () => {
+    expect(workflowFileName({ id: 42, nodes: [], edges: [] } as unknown as Workflow)).toBe('42');
+    expect(workflowFileName({ name: { en: 'x' }, nodes: [], edges: [] } as unknown as Workflow)).toBe('en-x');
+  });
+
   it('falls back to a default when id and name are empty', () => {
     expect(workflowFileName({ id: '', name: '', nodes: [], edges: [] })).toBe('workflow');
   });

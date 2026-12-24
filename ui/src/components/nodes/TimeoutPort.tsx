@@ -1,6 +1,7 @@
 import { Handle, Position, useNodeConnections } from '@xyflow/react';
 import { OutlinedClockIcon } from '@patternfly/react-icons';
 import { TIMEOUT_HANDLE } from '../../utils/conversion.ts';
+import { fieldText } from '../../utils/malformed.ts';
 
 interface TimeoutPortProps {
   /** The canvas id of the node that owns the port. */
@@ -16,12 +17,14 @@ interface TimeoutPortProps {
  * timeout edge (`isTimeout: true`). A connected port stays when the timeout is cleared: ReactFlow does not
  * draw an edge whose port is missing, and the author must still be able to select and delete that edge.
  */
-export function TimeoutPort({ nodeId, timeout, classPrefix }: TimeoutPortProps) {
-  const connected = useNodeConnections({ id: nodeId, handleType: 'source', handleId: TIMEOUT_HANDLE }).length > 0;
+export function TimeoutPort({ nodeId, timeout: authoredTimeout, classPrefix }: TimeoutPortProps) {
+  const timeout = fieldText(authoredTimeout);
+  // The hook throws without an id, which malformed nodes may lack; no edge can be connected to those.
+  const connected = useNodeConnections({ id: nodeId || ' ', handleType: 'source', handleId: TIMEOUT_HANDLE }).length > 0;
   if (!timeout && !connected) return null;
   return (
     <>
-      {timeout && <span className={`${classPrefix}__timeout`} title="Timeout"><OutlinedClockIcon /> {timeout}</span>}
+      {timeout && <span className={`${classPrefix}__timeout`} title={`Timeout: ${timeout}`}><OutlinedClockIcon /> {timeout}</span>}
       <Handle
         type="source"
         id={TIMEOUT_HANDLE}

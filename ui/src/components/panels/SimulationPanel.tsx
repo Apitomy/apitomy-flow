@@ -4,6 +4,7 @@ import { type Workflow, type WorkflowNode } from '../../types/workflow.ts';
 import { type SimState, type SimMock, type SimStatus } from '../../simulation/simulate.ts';
 import { JsonCodeEditor } from '../common/JsonCodeEditor.tsx';
 import { activeNodeIds, parkedNodes, branchPaths, type ParkedNode } from '../../utils/parallelView.ts';
+import { fieldText } from '../../utils/malformed.ts';
 import './SimulationPanel.css';
 
 interface SimulationPanelProps {
@@ -222,7 +223,7 @@ export function SimulationPanel({
                 className="simulation-panel__link"
                 onClick={() => onFocusNode(nodeId)}
               >
-                {workflow.nodes.find(n => n.id === nodeId)?.name || nodeId}
+                {workflow.nodes.find(n => n.id === nodeId)?.name || fieldText(nodeId)}
               </button>
             ))}
           </div>
@@ -239,7 +240,7 @@ export function SimulationPanel({
               >
                 {parked.map(p => (
                   <option key={p.branchId} value={p.nodeId}>
-                    {(workflow.nodes.find(n => n.id === p.nodeId)?.name || p.nodeId)} ({p.kind})
+                    {(workflow.nodes.find(n => n.id === p.nodeId)?.name || fieldText(p.nodeId))} ({p.kind})
                     {p.branchId !== 'root' ? ` — ${p.branchId}` : ''}
                   </option>
                 ))}
@@ -248,7 +249,7 @@ export function SimulationPanel({
             <div className="simulation-panel__block-title">
               Blocked at{' '}
               <button className="simulation-panel__link" onClick={() => onFocusNode(selectedParked.nodeId)}>
-                {selectedParkedNode?.name || selectedParked.nodeId}
+                {selectedParkedNode?.name || fieldText(selectedParked.nodeId)}
               </button>{' '}
               <span className="simulation-panel__kind">({selectedParked.kind})</span>
             </div>
@@ -297,7 +298,7 @@ export function SimulationPanel({
                   {bp.nodeIds.map((nodeId, i) => (
                     <li key={`${nodeId}-${i}`}>
                       <button className="simulation-panel__link" onClick={() => onFocusNode(nodeId)}>
-                        {workflow.nodes.find(n => n.id === nodeId)?.name || nodeId}
+                        {workflow.nodes.find(n => n.id === nodeId)?.name || fieldText(nodeId)}
                       </button>
                     </li>
                   ))}

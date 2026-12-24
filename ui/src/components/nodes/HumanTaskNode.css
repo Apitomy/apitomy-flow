@@ -14,5 +14,5 @@
 .flow-node-human-task.selected { box-shadow: 0 0 0 2px var(--flow-brand, #06c); }
 .flow-node-human-task__assignees { font-size: 11px; opacity: 0.8; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .flow-node-human-task { position: relative; }
-.flow-node-human-task__timeout { font-size: 11px; opacity: 0.8; white-space: nowrap; }
+.flow-node-human-task__timeout { font-size: 11px; opacity: 0.8; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .flow-node-human-task__timeout-handle { background: var(--flow-status-warning, #f0ab00); }

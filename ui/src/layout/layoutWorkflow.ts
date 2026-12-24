@@ -1,5 +1,6 @@
 import dagre from '@dagrejs/dagre';
 import { type WorkflowNode, type WorkflowEdge, type NodeType, type Workflow } from '../types/workflow.ts';
+import { drawableWorkflow } from '../utils/malformed.ts';
 
 export const DEFAULT_NODE_DIMENSION = { width: 180, height: 50 };
 
@@ -251,12 +252,14 @@ export function placeNewNodes(workflow: Workflow): Workflow {
 
 /**
  * Chooses the layout for an imported or replaced document: a full layout only for a fully positioned graph
- * whose nodes are stacked on one point (see {@link needsLayout}); otherwise {@link placeNewNodes}.
+ * whose nodes are stacked on one point (see {@link needsLayout}); otherwise {@link placeNewNodes}. A document with
+ * malformed elements is left as it is, so nothing is lost.
  *
  * @param workflow the incoming workflow
  * @returns the workflow with every node positioned
  */
 export function layoutForImport(workflow: Workflow): Workflow {
+  if (drawableWorkflow(workflow) !== workflow) return workflow;
   if (workflow.nodes.length >= 2 && workflow.nodes.every(hasPosition) && needsLayout(workflow.nodes)) {
     return { ...workflow, nodes: layoutWorkflow(workflow.nodes, workflow.edges) };
   }

@@ -5,6 +5,7 @@ import {
 } from '@xyflow/react';
 import { isLoopBack, loopBackPath } from './loopBackRouting.ts';
 import { computeLaneY, edgeTopology, parseEdgeTopology } from './loopBackLane.ts';
+import { fieldText } from '../../utils/malformed.ts';
 import { resolveEdgeStyle, type SimEdgeStyle } from './edgeStyle.ts';
 import './ConditionalEdge.css';
 
@@ -43,10 +44,10 @@ export function ConditionalEdge({
       targetX, targetY, targetPosition,
     });
 
-  const condition = data?.condition as string | undefined;
+  const condition = fieldText(data?.condition);
   const isDefault = data?.isDefault as boolean | undefined;
   const isTimeout = data?.isTimeout as boolean | undefined;
-  const label = data?.label as string | undefined;
+  const label = fieldText(data?.label);
   // Transient routing outcome written by the editor during a simulation run. It is never
   // persisted (toWorkflowEdges only saves condition/priority/isDefault/label).
   const simState = data?.simState as

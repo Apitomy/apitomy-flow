@@ -3,7 +3,8 @@ import { type ValidationProblem } from '../types/validation.ts';
 
 const nodeTypes = new Set(['start', 'end', 'action', 'human-task', 'receive-event', 'wait']);
 
-function isObject(value: unknown): value is Record<string, unknown> {
+/** Whether a value is a plain JSON object (not null, not an array). */
+export function isObject(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
