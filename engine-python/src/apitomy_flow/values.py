@@ -10,7 +10,7 @@ from .config import ActionConfig, Field, HumanTaskConfig, ReceiveEventConfig, St
 from .errors import WorkflowError, WorkflowErrorPhase
 from .expressions import resolve_expression
 from .model import NodeType, WorkflowInstance, WorkflowNode
-from .snapshots import thaw
+from .snapshots import require_finite, thaw
 from .spi import NodeResult, NodeResultStatus
 
 log = logging.getLogger(__name__)
@@ -44,12 +44,14 @@ def resolve_inputs(node: WorkflowNode, context: Mapping[str, object]) -> dict[st
     Blank expressions resolve to ``None``. Other node types resolve to an empty mapping.
 
     Raises:
-        WorkflowError: phase ``INPUT_RESOLUTION`` with the failing ``field`` and ``expression``.
+        WorkflowError: phase ``INPUT_RESOLUTION`` with the failing ``field`` and ``expression``; a non-finite
+            number at any depth is a failure.
     """
     resolved: dict[str, object] = {}
     for key, value in _authored_inputs(node).items():
         try:
             resolved[key] = resolve_expression(value, context) if isinstance(value, str) else value
+            require_finite(resolved[key], key)
         except Exception as error:
             raise WorkflowError(
                 WorkflowErrorPhase.INPUT_RESOLUTION,
@@ -100,7 +102,11 @@ def _render_output(output: Mapping[Any, Any]) -> str:
 
 
 def validate_result(node: WorkflowNode, result: NodeResult | None) -> WorkflowError | None:
-    """Diagnose a malformed or FAILED result; return ``None`` when the result is acceptable."""
+    """Diagnose a malformed or FAILED result; return ``None`` when the result is acceptable.
+
+    Event data may hold non-finite numbers, because only its mapped values are stored: :func:`merge_output`
+    checks those.
+    """
     if result is None or not isinstance(result.status, NodeResultStatus):
         return WorkflowError(
             WorkflowErrorPhase.RESULT_VALIDATION,
@@ -123,6 +129,11 @@ def validate_result(node: WorkflowNode, result: NodeResult | None) -> WorkflowEr
     if result.status is NodeResultStatus.FAILED:
         detail = "" if output is None else ": " + _render_output(output)
         return WorkflowError(WorkflowErrorPhase.EXECUTION, node.id, None, None, None, "Node returned FAILED" + detail)
+    if node.type is not NodeType.RECEIVE_EVENT:
+        try:
+            require_finite(output, "output")
+        except ValueError as error:
+            return WorkflowError(WorkflowErrorPhase.RESULT_VALIDATION, node.id, None, None, "output", str(error))
     return None
 
 
@@ -147,7 +158,8 @@ def merge_output(
     rename declared outputs to their effective context keys, preserving undeclared outputs and ``None``.
 
     Raises:
-        WorkflowError: phase ``OUTPUT_MAPPING`` with the failing ``field`` (context key) and ``expression``.
+        WorkflowError: phase ``OUTPUT_MAPPING`` with the failing ``field`` (context key) and ``expression``;
+            a non-finite number at any depth is a failure.
     """
     if node.type == NodeType.RECEIVE_EVENT:
         config = node.typed_config()
@@ -162,6 +174,7 @@ def merge_output(
                 continue
             try:
                 mapped[key] = resolve_expression(expression, context, event)
+                require_finite(mapped[key], key)
             except Exception as error:
                 raise WorkflowError(
                     WorkflowErrorPhase.OUTPUT_MAPPING, node.id, None, expression, key, str(error), error

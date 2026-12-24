@@ -22,7 +22,7 @@ from .model import (
     WorkflowInstance,
     WorkflowNode,
 )
-from .snapshots import JsonValue, thaw
+from .snapshots import JsonValue, require_finite, thaw
 from .temporal import Instant
 
 
@@ -207,7 +207,7 @@ def _text_list(data: Mapping[str, Any], key: str) -> Sequence[str] | None:
 
 def _history_from_dict(data: object) -> HistoryEntry:
     entry = _object(data, "history entry")
-    return HistoryEntry(
+    result = HistoryEntry(
         _text(entry, "nodeId"),
         _text(entry, "nodeName"),
         _text(entry, "edgeId"),
@@ -221,6 +221,9 @@ def _history_from_dict(data: object) -> HistoryEntry:
         _text(entry, "body"),
         _text_list(entry, "assignees"),
     )
+    require_finite(result.output, "output")
+    require_finite(result.input, "input")
+    return result
 
 
 def _history_to_dict(entry: HistoryEntry) -> dict[str, JsonValue]:
@@ -262,7 +265,7 @@ def instance_from_dict(data: Mapping[str, object]) -> WorkflowInstance:
     """Decode a workflow instance from wire data.
 
     Raises:
-        ValueError: on wrong field types, malformed instants, or unknown enum values.
+        ValueError: on wrong field types, malformed instants, unknown enum values, or non-finite numbers.
     """
     instance = _object(data, "instance")
     history = _optional_list(instance, "history")
@@ -273,7 +276,7 @@ def instance_from_dict(data: Mapping[str, object]) -> WorkflowInstance:
         for branch in branches:
             branchData = _object(branch, "activeBranches entry")
             activeBranches.append(ActiveBranch(_text(branchData, "branchId"), _text(branchData, "nodeId")))
-    return WorkflowInstance(
+    result = WorkflowInstance(
         _text(instance, "id"),
         _text(instance, "workflowId"),
         _text(instance, "currentNodeId"),
@@ -286,6 +289,8 @@ def instance_from_dict(data: Mapping[str, object]) -> WorkflowInstance:
         _instant(instance, "createdOn"),
         _instant(instance, "updatedOn"),
     )
+    require_finite(result.context, "context")
+    return result
 
 
 def instance_to_dict(instance: WorkflowInstance) -> dict[str, JsonValue]:

@@ -178,11 +178,24 @@ its existing failure policy: routing and input failures enter recovery, event ma
 **Numeric boundary.** Evaluation follows the browser's JavaScript semantics, not Python's: booleans are not
 numbers (comparing one with a number, as in `context.flag == 1`, raises an `ExpressionError` rather than
 returning `false`), arithmetic is binary64, `%` takes the sign of the dividend, and division by zero produces
-a non-finite value. Persisted context must contain finite JSON numbers. The engine does not check this when
-values enter; `dump_instance` raises `TypeError` for a non-finite number, so keep division by zero out of
-output mappings and executor results. Integers beyond 2^53 and opaque host objects are outside the
-cross-engine guarantee. Float-valued numbers render as `7` and `100000000000000000000` where Java renders
-`7.0` and `1.0E20`; do not rely on float-valued correlation keys or assignees when mixing engines.
+a non-finite value. A condition may use such a value (`1 / 0 > 5` is `true`), but an instance stores only finite
+numbers, so the engine rejects NaN and infinity, at any depth, where they would enter it:
+
+| Source | Failure |
+|---|---|
+| Action and human-task inputs | `INPUT_RESOLUTION`, before the action runs or the task parks |
+| Values mapped from an event | `OUTPUT_MAPPING`; unmapped event fields are not checked |
+| Executor results, and results passed to `complete_node` for other nodes | `RESULT_VALIDATION` |
+| `start_workflow` context, `instance_from_dict`, `load_instance` | `ValueError` |
+
+The first three go to the [error handler](#error-and-listener-policies). `get_action_info` and
+`get_human_task_info` raise the `INPUT_RESOLUTION` error if an input has become non-finite. `json.loads` accepts
+`NaN` and reads `1e400` as infinity, so host data can contain these values. The Java engine does not check:
+it accepts them and Jackson writes them as the strings `"NaN"` and `"Infinity"`.
+
+Integers beyond 2^53 and opaque host objects are outside the cross-engine guarantee. Float-valued numbers render
+as `7` and `100000000000000000000` where Java renders `7.0` and `1.0E20`; do not rely on float-valued correlation keys or
+assignees when mixing engines.
 
 **Differences from the browser simulator.** Python shares the browser's expression semantics and renders
 template containers as compact JSON (Java uses map/list text). It differs where the browser is a simulator:

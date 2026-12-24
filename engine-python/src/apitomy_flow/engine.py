@@ -30,6 +30,7 @@ from .info import (
 )
 from .model import ActiveBranch, HistoryEntry, InstanceStatus, NodeType, Workflow, WorkflowInstance, WorkflowNode
 from .recovery import Recovery, RecoveryPolicy, contextual_error
+from .snapshots import require_finite
 from .spi import (
     ErrorAction,
     ExecutorProvider,
@@ -88,7 +89,7 @@ class WorkflowEngine:
 
         Raises:
             WorkflowValidationError: if validation reports error-severity problems.
-            ValueError: if a required start input is missing or null.
+            ValueError: if a required start input is missing or null, or the context holds a non-finite number.
         """
         context: Mapping[str, object] = initial_context if initial_context is not None else {}
         problems = validate_workflow(workflow)
@@ -114,12 +115,13 @@ class WorkflowEngine:
             now,
             now,
         )
+        require_finite(instance.context, "context")
         started = instance
         driver.fire(lambda listener: listener.on_workflow_started(started))
         driver.fire(lambda listener: listener.on_node_entered(started, startNode))
-        entry = HistoryEntry(
-            startNode.id, startNode.name, None, None, now, now, {}, "root", recorded_inputs(startNode, context)
-        )
+        # From the checked snapshot: a listener may have changed the caller's mapping.
+        inputs = recorded_inputs(startNode, instance.context or {})
+        entry = HistoryEntry(startNode.id, startNode.name, None, None, now, now, {}, "root", inputs)
         instance = updated(instance, history=(entry,))
         return driver.advance(workflow, instance)
 

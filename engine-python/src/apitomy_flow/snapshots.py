@@ -8,6 +8,7 @@ serialized. Cyclic structures are rejected.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterator, Mapping, Sequence
 from typing import Any, overload
 
@@ -18,8 +19,9 @@ type JsonValue = None | bool | int | float | str | list[JsonValue] | dict[str, J
 class OwnedMap(Mapping[Any, Any]):
     """Read-only, insertion-ordered mapping whose nested containers are also owned snapshots."""
 
-    __slots__ = ("_values",)
+    __slots__ = ("_finite", "_values")
 
+    _finite: bool  # set once require_finite has checked the whole subtree
     _values: dict[Any, Any]
 
     def __init__(self) -> None:
@@ -28,6 +30,7 @@ class OwnedMap(Mapping[Any, Any]):
     @classmethod
     def _wrap(cls, values: dict[Any, Any]) -> OwnedMap:
         instance = object.__new__(cls)
+        object.__setattr__(instance, "_finite", False)
         object.__setattr__(instance, "_values", values)
         return instance
 
@@ -59,8 +62,9 @@ class OwnedMap(Mapping[Any, Any]):
 class OwnedList(Sequence[Any]):
     """Read-only list snapshot whose nested containers are also owned snapshots."""
 
-    __slots__ = ("_values",)
+    __slots__ = ("_finite", "_values")
 
+    _finite: bool  # set once require_finite has checked the whole subtree
     _values: tuple[Any, ...]
 
     def __init__(self) -> None:
@@ -69,6 +73,7 @@ class OwnedList(Sequence[Any]):
     @classmethod
     def _wrap(cls, values: tuple[Any, ...]) -> OwnedList:
         instance = object.__new__(cls)
+        object.__setattr__(instance, "_finite", False)
         object.__setattr__(instance, "_values", values)
         return instance
 
@@ -158,6 +163,45 @@ def merge(source: Mapping[Any, Any] | None, additions: Mapping[Any, Any] | None)
     values = dict(base._values)
     values.update(extra._values)
     return OwnedMap._wrap(values)
+
+
+def require_finite(value: object, name: str) -> None:
+    """Reject a NaN or infinite float at any depth of ``value``, because it has no JSON form.
+
+    Each owned container is walked only once, so checking a large shared value again is free.
+
+    Raises:
+        ValueError: naming the offending location, starting with ``name``.
+    """
+    path = _non_finite_path(value)
+    if path is not None:
+        raise ValueError(f"{name}{path} is not a finite number")
+
+
+_FINITE_TYPES = frozenset({str, int, bool, type(None)})
+"""Common leaf types that :func:`_non_finite_path` skips without a call."""
+
+
+def _non_finite_path(value: object) -> str | None:
+    """Path of the first non-finite float below ``value`` (empty for ``value`` itself), or ``None``."""
+    if isinstance(value, float):
+        return None if math.isfinite(value) else ""
+    container = value
+    if isinstance(value, OwnedMap | OwnedList):
+        if value._finite:
+            return None
+        container = value._values
+    if isinstance(container, Mapping):
+        for key, element in container.items():
+            if type(element) not in _FINITE_TYPES and (path := _non_finite_path(element)) is not None:
+                return f".{key}{path}"
+    elif isinstance(container, list | tuple):
+        for index, element in enumerate(container):
+            if type(element) not in _FINITE_TYPES and (path := _non_finite_path(element)) is not None:
+                return f"[{index}]{path}"
+    if container is not value:
+        object.__setattr__(value, "_finite", True)
+    return None
 
 
 def thaw(value: object) -> JsonValue:
