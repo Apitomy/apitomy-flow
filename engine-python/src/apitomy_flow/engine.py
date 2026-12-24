@@ -30,6 +30,7 @@ from .info import (
 )
 from .model import ActiveBranch, HistoryEntry, InstanceStatus, NodeType, Workflow, WorkflowInstance, WorkflowNode
 from .recovery import Recovery, RecoveryPolicy, contextual_error
+from .snapshots import require_finite
 from .spi import (
     ErrorAction,
     ExecutorProvider,
@@ -88,7 +89,7 @@ class WorkflowEngine:
 
         Raises:
             WorkflowValidationError: if validation reports error-severity problems.
-            ValueError: if a required start input is missing or null.
+            ValueError: if a required start input is missing or null, or the context holds a non-finite number.
         """
         context: Mapping[str, object] = initial_context if initial_context is not None else {}
         problems = validate_workflow(workflow)
@@ -114,6 +115,7 @@ class WorkflowEngine:
             now,
             now,
         )
+        require_finite(instance.context, "context")
         started = instance
         driver.fire(lambda listener: listener.on_workflow_started(started))
         driver.fire(lambda listener: listener.on_node_entered(started, startNode))

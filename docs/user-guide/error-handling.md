@@ -43,6 +43,9 @@ Python's `WorkflowErrorPhase` members have the same names; their values are the 
 | `EDGE_CONDITION`, `EDGE_SELECTION` | Condition exception or no matching edge |
 | `ERROR_HANDLER` | Handler threw or returned an invalid resolution |
 
+The Python engine also reports NaN and infinite numbers in inputs, results and mapped event values. See
+"Numeric boundary" in its [expression dialect](python-engine.md#expression-dialect).
+
 ## Recovery decisions
 
 | Decision | Behavior |
