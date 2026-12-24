@@ -356,6 +356,28 @@ class ConditionEvaluatorTest {
     }
 
     @Test
+    void bigNumberArithmeticIsLimited() {
+        Map<String, Object> context = Map.of("price", new BigDecimal("19.90"), "big", BigInteger.TEN.pow(30),
+            "large", "1e3000", "small", "1e-3000", "decimal", new BigDecimal("1E+3000"),
+            "digits", "9".repeat(3000), "integer", BigInteger.TEN.pow(3000), "tiny", Double.MIN_VALUE,
+            "max", Double.MAX_VALUE, "list", List.of(1));
+        for (String expression : List.of("context.price + context.large", "context.small * context.price",
+                "context.big / context.large", "context.decimal - 1", "context.price % context.decimal",
+                "context.big + context.digits", "context.integer * 2", "context.integer % 7",
+                "context.price > context.digits", "('0x' += context.digits) > 1")) {
+            ConditionEvaluationException error = assertThrows(ConditionEvaluationException.class,
+                () -> evaluator.resolve(expression, context), expression);
+            assertTrue(error.getCause().getMessage().contains("out of range"), expression);
+        }
+        for (String condition : List.of("context.price < context.large", "context.big < context.large",
+                "context.decimal > 1", "context.integer > context.big", "context.large > 1", "-context.decimal < 0",
+                "context.big + context.tiny > context.big", "context.big + context.max > context.max",
+                "context.list[context.price] == null")) {
+            assertEquals(true, evaluator.resolve(condition, context), condition);
+        }
+    }
+
+    @Test
     void onlyNeededOperandsAreEvaluated() {
         for (String condition : List.of("true || customer", "!(false && customer)", "null[customer] == null",
                 "true or 9223372036854775808 > 0", "not empty 'a' and 1 le 2")) {
