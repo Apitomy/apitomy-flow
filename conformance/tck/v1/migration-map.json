@@ -15635,6 +15635,16 @@
                 "expression.common.numeric-text"
             ],
             "disposition": "shared"
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.bigNumberArithmeticIsLimited",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.bigNumberArithmeticIsLimited",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Limits Java BigDecimal and BigInteger operands; Python and the browser use binary64."
         }
     ]
 }

@@ -24,6 +24,13 @@ final class Operators {
         Pattern.compile("[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?");
     private static final Pattern RADIX = Pattern.compile("0(?:[xX]([0-9a-fA-F]+)|[oO]([0-7]+)|[bB]([01]+))");
 
+    /**
+     * Arithmetic on big numbers accepts this many digits before and after the decimal point. It covers every
+     * {@code double} and keeps the cost of an operation small.
+     */
+    static final int MAX_DIGITS = 2000;
+    private static final int MAX_BITS = (int) Math.ceil(MAX_DIGITS * Math.log(10) / Math.log(2));
+
     /** The type an operation on numbers is performed in. */
     private enum Kind { LONG, BIG_INTEGER, DOUBLE, BIG_DECIMAL }
 
@@ -162,8 +169,8 @@ final class Operators {
 
     private static Number arithmetic(String operator, Object left, Object right) {
         Kind kind = arithmeticKind(left, right);
-        Number a = convert(left, kind);
-        Number b = convert(right, kind);
+        Number a = operand(left, kind);
+        Number b = operand(right, kind);
         return switch (kind) {
             case BIG_DECIMAL -> {
                 BigDecimal x = (BigDecimal) a;
@@ -210,8 +217,8 @@ final class Operators {
         }
         Kind kind = arithmeticKind(left, right);
         if (kind == Kind.BIG_DECIMAL || kind == Kind.BIG_INTEGER) {
-            BigDecimal dividend = (BigDecimal) convert(left, Kind.BIG_DECIMAL);
-            return dividend.divide((BigDecimal) convert(right, Kind.BIG_DECIMAL), RoundingMode.HALF_UP);
+            BigDecimal dividend = (BigDecimal) operand(left, Kind.BIG_DECIMAL);
+            return dividend.divide((BigDecimal) operand(right, Kind.BIG_DECIMAL), RoundingMode.HALF_UP);
         }
         return (Double) convert(left, Kind.DOUBLE) / (Double) convert(right, Kind.DOUBLE);
     }
@@ -221,8 +228,8 @@ final class Operators {
             return 0L;
         }
         Kind kind = commonKind(left, right);
-        Number a = convert(left, kind);
-        Number b = convert(right, kind);
+        Number a = operand(left, kind);
+        Number b = operand(right, kind);
         return switch (kind) {
             case BIG_DECIMAL, DOUBLE -> a.doubleValue() % b.doubleValue();
             case BIG_INTEGER -> ((BigInteger) a).mod((BigInteger) b);
@@ -277,6 +284,21 @@ final class Operators {
         return mixed ? Kind.BIG_DECIMAL : a.compareTo(b) >= 0 ? a : b;
     }
 
+    /** Converts an operand of an arithmetic operator, rejecting a big number that is out of range. */
+    private static Number operand(Object value, Kind kind) {
+        Number number = convert(value, kind);
+        boolean accepted = switch (number) {
+            case BigDecimal decimal -> Math.abs((long) decimal.scale()) <= MAX_DIGITS
+                && decimal.unscaledValue().bitLength() <= MAX_BITS;
+            case BigInteger integer -> integer.bitLength() <= MAX_BITS;
+            default -> true;
+        };
+        if (!accepted) {
+            throw outOfRange();
+        }
+        return number;
+    }
+
     /** Converts an operand to a kind at least as wide as its own; {@code null} is 0. */
     private static Number convert(Object value, Kind kind) {
         Number number = switch (value) {
@@ -284,8 +306,8 @@ final class Operators {
             case Number plain -> plain;
             case Character character -> (long) character;
             case String text -> switch (kind) {
-                case BIG_DECIMAL -> DECIMAL.matcher(strip(text)).matches() ? new BigDecimal(strip(text)) : parse(text);
-                case BIG_INTEGER -> isInteger(text) ? new BigInteger(strip(text)) : parse(text);
+                case BIG_DECIMAL -> DECIMAL.matcher(strip(text)).matches() ? new BigDecimal(digits(text)) : parse(text);
+                case BIG_INTEGER -> isInteger(text) ? new BigInteger(digits(text)) : parse(text);
                 default -> parse(text);
             };
             default -> throw cannotRead(value, "number");
@@ -323,6 +345,7 @@ final class Operators {
         }
         Matcher radix = RADIX.matcher(trimmed);
         if (radix.matches()) {
+            digits(trimmed);
             BigInteger value = radix.group(1) != null ? new BigInteger(radix.group(1), 16)
                 : radix.group(2) != null ? new BigInteger(radix.group(2), 8) : new BigInteger(radix.group(3), 2);
             return value.bitLength() < Long.SIZE ? (Number) value.longValue() : (Number) value.doubleValue();
@@ -332,6 +355,19 @@ final class Operators {
             case "-Infinity" -> Double.NEGATIVE_INFINITY;
             default -> throw new IllegalArgumentException("Cannot read \"" + text + "\" as a number");
         };
+    }
+
+    /** Strips text that is read digit by digit, rejecting it if it is too long. */
+    private static String digits(String text) {
+        String digits = strip(text);
+        if (digits.length() > MAX_DIGITS) {
+            throw outOfRange();
+        }
+        return digits;
+    }
+
+    private static IllegalArgumentException outOfRange() {
+        return new IllegalArgumentException("Number is out of range: more than " + MAX_DIGITS + " digits");
     }
 
     private static boolean isInteger(String text) {
