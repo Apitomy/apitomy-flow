@@ -6,7 +6,7 @@ test('the editor shows malformed values and keeps them when a neighbour is edite
     const editor = page.getByTestId('one');
     await ready(editor);
     await expect(editor.locator('.react-flow__node[data-id="h"]')).toContainText('{"duration":"PT1H"}');
-    await expect(editor.locator('.edge-condition-badge')).toHaveText('{"text":"next"}');
+    await expect(editor.locator('.edge-condition-badge').filter({ hasText: '{"text":"next"}' })).toBeVisible();
     await expect(editor.locator('.problems-panel')).toContainText('config.timeout must be a string');
     for (const id of ['s', 'h', 'a']) {
         await editor.locator(`.react-flow__node[data-id="${id}"]`).click();

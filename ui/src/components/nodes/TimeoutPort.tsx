@@ -23,7 +23,7 @@ export function TimeoutPort({ nodeId, timeout: authoredTimeout, classPrefix }: T
   if (!timeout && !connected) return null;
   return (
     <>
-      {timeout && <span className={`${classPrefix}__timeout`} title="Timeout"><OutlinedClockIcon /> {timeout}</span>}
+      {timeout && <span className={`${classPrefix}__timeout`} title={`Timeout: ${timeout}`}><OutlinedClockIcon /> {timeout}</span>}
       <Handle
         type="source"
         id={TIMEOUT_HANDLE}

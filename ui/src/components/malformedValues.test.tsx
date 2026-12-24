@@ -113,7 +113,7 @@ describe('malformed values on the canvas and in the viewers', () => {
         expect(data.definition).toBe(authored);
         const markup = renderToStaticMarkup(<ReactFlowProvider>
             <HumanTaskNode {...{ id: 'n', data, selected: false } as unknown as NodeProps} /></ReactFlowProvider>);
-        expect(markup.split(BAD_TEXT)).toHaveLength(3);
+        expect(markup.split(BAD_TEXT)).toHaveLength(4); // the name, the timeout and its tooltip
     });
 
     it('describes malformed definitions with text only', () => {
