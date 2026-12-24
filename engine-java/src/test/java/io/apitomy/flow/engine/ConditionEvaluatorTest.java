@@ -13,6 +13,7 @@ import java.time.DayOfWeek;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.DoubleAdder;
 
@@ -281,6 +282,36 @@ class ConditionEvaluatorTest {
         assertEquals("v", evaluator.resolve("context.list[1].k", context));
         assertEquals(5, evaluator.resolve("context.array[1]", context));
         assertNull(evaluator.resolve("context.list[9]", context));
+    }
+
+    @Test
+    void objectKeysAreReadAsText() throws Exception {
+        String json = """
+            {"approvals": {"42": true, "1.5": "half", "true": "yes"}, "id": 42, "real": 42.0, "half": 1.5, "flag": true}
+            """;
+        Map<String, Object> tree = new HashMap<>();
+        new JsonMapper().readTree(json).properties().forEach(entry -> tree.put(entry.getKey(), entry.getValue()));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> plain = new JsonMapper().readValue(json, Map.class);
+        Map<String, Object> sorted = new HashMap<>(plain);
+        sorted.put("approvals", new TreeMap<>(Map.of("42", true, "1.5", "half", "true", "yes")));
+        for (Map<String, Object> context : List.of(plain, tree, sorted)) {
+            assertEquals(true, evaluator.resolve("context.approvals[context.id]", context));
+            assertEquals(true, evaluator.resolve("context.approvals[42]", context));
+            assertEquals(true, evaluator.resolve("context.approvals[context.real]", context));
+            assertEquals("half", evaluator.resolve("context.approvals[context.half]", context));
+            assertEquals("yes", evaluator.resolve("context.approvals[context.flag]", context));
+            assertNull(evaluator.resolve("context.approvals[7]", context));
+        }
+    }
+
+    @Test
+    void hostMapsMayUseOtherKeys() {
+        Map<String, Object> context = Map.of("byId", Map.of(42, "int"), "id", 42);
+        assertEquals("int", evaluator.resolve("context.byId[context.id]", context));
+        assertNull(evaluator.resolve("context.byId[context.id + 1]", context));
+        assertNull(evaluator.resolve("context.byId[7]", Map.of("byId", new TreeMap<>(Map.of(42, "int")))));
+        assertNull(evaluator.resolve("context[context.big]", Map.of("big", new BigDecimal("1E+50000000"))));
     }
 
     @Test
