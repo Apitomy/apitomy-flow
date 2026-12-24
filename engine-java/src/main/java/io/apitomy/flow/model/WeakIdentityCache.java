@@ -5,6 +5,7 @@ import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Weak, identity-keyed memoization for immutable owners. Values must never retain their owner.
@@ -12,19 +13,32 @@ import java.util.function.Function;
  */
 public final class WeakIdentityCache<K, V> {
     private final ReferenceQueue<K> collected = new ReferenceQueue<>();
-    private final Map<Key<K>, V> values = new HashMap<>();
+    private final Map<Key<K>, Entry<V>> entries = new HashMap<>();
 
-    /** Returns the owner's value, computing and publishing it once under the cache lock. */
-    public synchronized V get(K owner, Function<K, V> factory) {
+    /**
+     * Returns the owner's value, computing and publishing it once. Only callers asking for the same owner wait for
+     * the computation.
+     */
+    public V get(K owner, Function<K, V> factory) {
+        return entry(owner).get(() -> factory.apply(owner));
+    }
+
+    private synchronized Entry<V> entry(K owner) {
         Object expired;
-        while ((expired = collected.poll()) != null) values.remove(expired);
-        Key<K> lookup = new Key<>(owner, collected);
-        V value = values.get(lookup);
-        if (value == null) {
-            value = factory.apply(owner);
-            values.put(lookup, value);
+        while ((expired = collected.poll()) != null) entries.remove(expired);
+        return entries.computeIfAbsent(new Key<>(owner, collected), ignored -> new Entry<>());
+    }
+
+    /** One owner's value; a failed computation leaves it empty, so the next caller tries again. */
+    private static final class Entry<V> {
+        private V value;
+
+        private synchronized V get(Supplier<V> computation) {
+            if (value == null) {
+                value = computation.get();
+            }
+            return value;
         }
-        return value;
     }
 
     private static final class Key<K> extends WeakReference<K> {

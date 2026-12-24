@@ -10,6 +10,7 @@ are never fork branches. Pure and side-effect free; shared by validation and (la
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Iterable
 from dataclasses import dataclass
 from types import MappingProxyType
 
@@ -29,8 +30,8 @@ class ParallelProblem:
 class ParallelRegion:
     """A paired fork and join with the interior nodes of each fork branch.
 
-    For a well-formed workflow the arms are disjoint, exclude the fork and join, and contain any nested region
-    completely.
+    The arms are disjoint and exclude the fork and join. In a well-formed workflow they contain any nested region
+    completely; otherwise a node that several branches reach belongs to the first.
     """
 
     fork: str
@@ -155,8 +156,8 @@ def _validate_region(
         unbalanced |= len(branchArrivals) != 1 or not branchArrivals.isdisjoint(arrivalEdges)
         crossing |= not branchNodes.isdisjoint(regionNodes)
         arrivalEdges |= branchArrivals
+        arms.append(frozenset(branchNodes - regionNodes))
         regionNodes |= branchNodes
-        arms.append(frozenset(branchNodes))
     for candidate in workflow.edges:
         if candidate is None:
             continue
@@ -182,49 +183,35 @@ def _is_end(index: WorkflowGraphIndex, nodeId: str | None) -> bool:
 
 
 def _find_join(index: WorkflowGraphIndex, forkId: str, problems: list[ParallelProblem]) -> str | None:
-    branches = _branches(index, forkId)
-    reachablePerBranch: list[dict[str, None]] = []
-    anyBranchReachesEnd = False
-    for branch in branches:
-        reachable: dict[str, None] = {}
-        queue: deque[str | None] = deque([branch.target])
-        while queue:
-            current = queue.popleft()
-            # A later activation of this fork is outside the region; traversing it would fake a join.
-            if current is None or current == forkId or current in reachable:
-                continue
-            reachable[current] = None
-            if _is_end(index, current):
-                anyBranchReachesEnd = True
-            queue.extend(e.target for e in index.outgoing(current))
-        reachablePerBranch.append(reachable)
-
-    common = set(reachablePerBranch[0])
-    for reachable in reachablePerBranch[1:]:
-        common &= reachable.keys()
+    # Branches with the same target reach the same nodes.
+    starts = list(dict.fromkeys(branch.target for branch in _branches(index, forkId)))
+    # A later activation of this fork is outside the region; traversing it would fake a join.
+    first = _reachable(index, starts[:1], forkId)
+    common = set(first)
+    for start in starts[1:]:
+        if not common:
+            break
+        common &= _reachable(index, [start], forkId).keys()
     if not common:
-        problems.append(
-            ParallelProblem("PARALLEL_BRANCH_REACHES_END" if anyBranchReachesEnd else "FORK_WITHOUT_JOIN", forkId)
-        )
+        reachesEnd = any(_is_end(index, nodeId) for nodeId in _reachable(index, starts, forkId))
+        problems.append(ParallelProblem("PARALLEL_BRANCH_REACHES_END" if reachesEnd else "FORK_WITHOUT_JOIN", forkId))
         return None
     # The earliest common node in the first branch's BFS order is the join.
-    join = next(candidate for candidate in reachablePerBranch[0] if candidate in common)
-    for branch in branches:
-        if _reaches_end_before_join(index, branch.target, join):
-            problems.append(ParallelProblem("PARALLEL_BRANCH_REACHES_END", forkId))
-            return None
+    join = next(candidate for candidate in first if candidate in common)
+    if any(_is_end(index, nodeId) for nodeId in _reachable(index, starts, join)):
+        problems.append(ParallelProblem("PARALLEL_BRANCH_REACHES_END", forkId))
+        return None
     return join
 
 
-def _reaches_end_before_join(index: WorkflowGraphIndex, start: str | None, join: str) -> bool:
-    visited: set[str | None] = set()
-    queue: deque[str | None] = deque([start])
+def _reachable(index: WorkflowGraphIndex, starts: Iterable[str | None], barrier: str) -> dict[str, None]:
+    """Nodes on a path from ``starts``, including them, that does not pass ``barrier``, in BFS order."""
+    reached: dict[str, None] = {}
+    queue: deque[str | None] = deque(starts)
     while queue:
         current = queue.popleft()
-        if current == join or current in visited:
+        if current is None or current == barrier or current in reached:
             continue
-        visited.add(current)
-        if _is_end(index, current):
-            return True
+        reached[current] = None
         queue.extend(e.target for e in index.outgoing(current))
-    return False
+    return reached

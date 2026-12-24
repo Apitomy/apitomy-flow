@@ -15257,6 +15257,26 @@
             "caseIds": [],
             "disposition": "native",
             "reason": "UI component boundary for nodes without a name or config; the shared adapters normalize definitions before running them."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/model/WeakIdentityCacheTest.java#WeakIdentityCacheTest.computingOneOwnerDoesNotBlockAnother",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/model/WeakIdentityCacheTest.java",
+            "sourceSymbol": "WeakIdentityCacheTest.computingOneOwnerDoesNotBlockAnother",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Tests locking inside a Java cache; there is no JSON-observable behavior."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/model/WeakIdentityCacheTest.java#WeakIdentityCacheTest.failedComputationIsRetried",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/model/WeakIdentityCacheTest.java",
+            "sourceSymbol": "WeakIdentityCacheTest.failedComputationIsRetried",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Tests a Java cache after a failed computation; there is no JSON-observable behavior."
         }
     ]
 }
