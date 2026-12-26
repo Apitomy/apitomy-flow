@@ -169,7 +169,9 @@ def test_loop_visits_keep_entry_values_while_info_follows_current_context() -> N
     assert current is not None and (current.title, current.body, dict(current.inputs)) == ("Pass 9", "Pass 9", {"p": 9})
 
 
-@pytest.mark.parametrize(("value", "expected"), [(42, "42"), (1.5, "1.5"), (2.0, "2"), (True, "true")])
+@pytest.mark.parametrize(
+    ("value", "expected"), [(42, "42"), (2**60 + 1, "1152921504606846977"), (1.5, "1.5"), (2.0, "2"), (True, "true")]
+)
 def test_scalar_titles_use_agreed_formatting(value: object, expected: str) -> None:
     flow = linear(node("task", "human-task", {"title": "context.v", "body": "${context.v}"}))
     engine = WorkflowEngine()

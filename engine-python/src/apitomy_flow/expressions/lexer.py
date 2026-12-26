@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from apitomy_flow.expressions.coercion import number_literal
+
 type ExpressionSyntax = Literal["supported", "invalid", "unsupported"]
 """Parse-only classification; ``unsupported`` is not a claim that the expression is valid Jakarta EL."""
 
@@ -174,5 +176,5 @@ def _read_number(source: str, start: int, tokens: list[Token]) -> int:
         while j < n and _is_digit(source[j]):
             j += 1
     raw = source[start:j]
-    tokens.append(Token("number", raw, start, float(raw)))
+    tokens.append(Token("number", raw, start, number_literal(raw)))
     return j

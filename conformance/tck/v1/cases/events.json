@@ -256,6 +256,48 @@
             ]
         },
         {
+            "id": "events.key.large-integer-keys-are-exact",
+            "description": "Integers above 2^53 keep every digit in a key, so two IDs that round to the same binary64 number do not match.",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineCorrelationKeyTest.java#WorkflowEngineCorrelationKeyTest.matchesEventRequiresEqualKeys"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order-shipped", "match": [], "correlationKey": {"subscriptionKey": "context.orderId", "eventKey": "event.data.orderId"}}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"orderId": 1234567890123456789}},
+                {"id": "info", "op": "info", "kind": "receive-event"},
+                {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": {"type": "order-shipped", "data": {"orderId": 1234567890123456790, "region": "eu"}}},
+                {"id": "above64Bits", "op": "eventKey", "nodeId": "wait", "event": {"type": "order-shipped", "data": {"orderId": 18446744073709551617, "region": "eu"}}},
+                {"id": "same", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": 1234567890123456789, "region": "eu"}}},
+                {"id": "text", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": "1234567890123456789", "region": "eu"}}},
+                {"id": "other", "op": "matchesEvent", "event": {"type": "order-shipped", "data": {"orderId": 1234567890123456790, "region": "eu"}}}
+            ],
+            "assertions": [
+                {"at": "info", "path": "/info/subscriptionKey", "op": "equals", "value": "1234567890123456789"},
+                {"at": "eventKey", "path": "/key", "op": "equals", "value": "1234567890123456790"},
+                {"at": "above64Bits", "path": "/key", "op": "equals", "value": "18446744073709551617"},
+                {"at": "same", "path": "/matched", "op": "equals", "value": true},
+                {"at": "text", "path": "/matched", "op": "equals", "value": true},
+                {"at": "other", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
+            "id": "events.match.large-integers-compare-exactly",
+            "description": "Integers above 2^53 compare exactly with each other, with whole-number text and with literals.",
+            "requires": ["runtime-events-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/WorkflowEngineEventCorrelationTest.java#WorkflowEngineEventCorrelationTest.matchesEventWithELExpressions"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "order", "match": ["event.id == context.id", "!(event.id < context.id)", "event.id >= context.id", "event.id == 1234567890123456789"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {"id": 1234567890123456789}},
+                {"id": "same", "op": "matchesEvent", "event": {"type": "order", "id": 1234567890123456789}},
+                {"id": "text", "op": "matchesEvent", "event": {"type": "order", "id": "1234567890123456789"}},
+                {"id": "other", "op": "matchesEvent", "event": {"type": "order", "id": 1234567890123456790}},
+                {"id": "otherText", "op": "matchesEvent", "event": {"type": "order", "id": "1234567890123456790"}}
+            ],
+            "assertions": [
+                {"at": "same", "path": "/matched", "op": "equals", "value": true},
+                {"at": "text", "path": "/matched", "op": "equals", "value": true},
+                {"at": "other", "path": "/matched", "op": "equals", "value": false},
+                {"at": "otherText", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
             "id": "events.key.event-key-cannot-read-context",
             "description": "The event key is evaluated with an empty context: only the event is in scope.",
             "requires": ["runtime-events-v1"],

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from apitomy_flow.expressions.coercion import normalize_number
 from apitomy_flow.expressions.lexer import SyntaxFailure, Token, tokenize, unsupported
 
 
@@ -197,10 +196,7 @@ class _Parser:
 
     def _primary(self) -> Node:
         token = self._next()
-        if token.type == "number":
-            assert isinstance(token.literal, float)
-            return Literal(normalize_number(token.literal))
-        if token.type == "string":
+        if token.type in ("number", "string"):
             return Literal(token.literal)
         if token.type == "identifier":
             if token.value in _KEYWORD_LITERALS:

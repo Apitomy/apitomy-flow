@@ -830,6 +830,8 @@
                 "events.key.null-keys-never-match",
                 "events.key.failing-key-expression-yields-null-and-no-match",
                 "events.key.integer-keys-normalize-to-text",
+                "events.key.large-integer-keys-are-exact",
+                "events.match.large-integers-compare-exactly",
                 "events.key.event-key-cannot-read-context",
                 "events.match.non-string-event-type-never-matches",
                 "events.match.numeric-text",

@@ -155,6 +155,9 @@ Both expressions are required when `correlationKey` is present, and both must be
 single expression; build composite keys with EL string concatenation, for example
 `context.orderId += ':' += context.region`. Evaluated keys are compared as strings.
 
+The Java and Python engines compare integer IDs exactly. JavaScript rounds integers above 2^53 when it reads JSON,
+so send large IDs as strings if a browser or a JavaScript host handles the definition, context or event.
+
 When a key is configured, `matchesEvent` requires the subscription key to be non-null and equal to the
 event key. `match` expressions still apply as an additional filter. Nodes without a `correlationKey`
 behave exactly as before, and `subscriptionKey()` / `evaluateEventKey(...)` return `null` (Python: `None`)

@@ -177,7 +177,7 @@ its existing failure policy: routing and input failures enter recovery, event ma
 
 **Numeric boundary.** Evaluation follows the browser's JavaScript semantics, not Python's: booleans are not
 numbers (comparing one with a number, as in `context.flag == 1`, raises an `ExpressionError` rather than
-returning `false`), arithmetic is binary64, `%` takes the sign of the dividend, and division by zero produces
+returning `false`), arithmetic is binary64 (so it rounds integers above 2^53), `%` takes the sign of the dividend, and division by zero produces
 a non-finite value. A condition may use such a value (`1 / 0 > 5` is `true`), but an instance stores only finite
 numbers, so the engine rejects NaN and infinity, at any depth, where they would enter it:
 
@@ -193,7 +193,12 @@ The first three go to the [error handler](#error-and-listener-policies). `get_ac
 `NaN` and reads `1e400` as infinity, so host data can contain these values. The Java engine does not check:
 it accepts them and Jackson writes them as the strings `"NaN"` and `"Infinity"`.
 
-Integers beyond 2^53 and opaque host objects are outside the cross-engine guarantee. Float-valued numbers render
+Integers above 2^53 keep every digit when they are compared with another integer or with whole-number text, and when
+they are converted to text, as in the Java engine. A comparison with a floating-point number is binary64.
+Converting an integer of more than 640 digits to text, or comparing it with whole-number text that is also longer than
+640 digits, is an `ExpressionError`. The browser simulator rounds integers above 2^53 when it reads the JSON.
+
+Arithmetic on integers above 2^53 and opaque host objects are outside the cross-engine guarantee. Float-valued numbers render
 as `7` and `100000000000000000000` where Java renders `7.0` and `1.0E20`; do not rely on float-valued correlation keys or
 assignees when mixing engines.
 

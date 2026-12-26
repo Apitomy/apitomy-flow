@@ -2086,11 +2086,13 @@
             "category": "test",
             "behaviorIds": [
                 "events.key.matching-requires-equal-keys",
-                "events.key.integer-keys-normalize-to-text"
+                "events.key.integer-keys-normalize-to-text",
+                "events.key.large-integer-keys-are-exact"
             ],
             "caseIds": [
                 "events.key.matching-requires-equal-keys",
-                "events.key.integer-keys-normalize-to-text"
+                "events.key.integer-keys-normalize-to-text",
+                "events.key.large-integer-keys-are-exact"
             ],
             "disposition": "shared"
         },
@@ -2683,12 +2685,14 @@
             "category": "test",
             "behaviorIds": [
                 "events.match.expressions-compare-event-and-context",
+                "events.match.large-integers-compare-exactly",
                 "events.match.numeric-text",
                 "events.match.absent-object-reads-as-null",
                 "events.match.failing-match-expression-is-no-match"
             ],
             "caseIds": [
                 "events.match.expressions-compare-event-and-context",
+                "events.match.large-integers-compare-exactly",
                 "events.match.numeric-text",
                 "events.match.absent-object-reads-as-null",
                 "events.match.failing-match-expression-is-no-match"
