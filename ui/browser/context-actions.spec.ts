@@ -51,6 +51,20 @@ test('right-clicking inside a multi-selection targets the whole selection', asyn
     expect((await log(editor))[0].target).toEqual({ kind: 'selection', nodeIds: ['a', 'h'], edgeIds: [] });
 });
 
+test('a node removed from a multi-selection is not part of the menu target', async ({ page }) => {
+    await page.goto('/?context');
+    const editor = page.getByTestId('one');
+    await ready(editor);
+    await node(editor, 'a').click();
+    await node(editor, 'h').click({ modifiers: ['Control'] });
+    await node(editor, 's').click({ modifiers: ['Control'] });
+    await node(editor, 's').click({ modifiers: ['Control'] });
+    await expect(node(editor, 's')).not.toHaveClass(/selected/);
+    await node(editor, 'h').click({ button: 'right' });
+    await items(editor).filter({ hasText: 'Ask AI about selection' }).click();
+    expect((await log(editor))[0].target).toEqual({ kind: 'selection', nodeIds: ['a', 'h'], edgeIds: [] });
+});
+
 test('the menu opens from the keyboard, wraps, skips disabled items and restores focus', async ({ page }) => {
     await page.goto('/?context');
     const editor = page.getByTestId('one');
@@ -142,4 +156,16 @@ test('the problem actions button is absent without contextActions and disabled w
     editor = page.getByTestId('one');
     await ready(editor);
     await expect(editor.getByRole('button', { name: 'Actions for MISSING_START_INPUTS' })).toBeDisabled();
+});
+
+test('clicking nodes on a locked canvas moves the highlight', async ({ page }) => {
+    await page.goto('/');
+    const editor = page.getByTestId('one');
+    await ready(editor);
+    await node(editor, 'a').click();
+    await expect(node(editor, 'a')).toHaveClass(/\bselected\b/);
+    await editor.getByRole('button', { name: 'Toggle Interactivity' }).click();
+    await node(editor, 'h').click();
+    await expect(node(editor, 'h')).toHaveClass(/\bselected\b/);
+    await expect(node(editor, 'a')).not.toHaveClass(/\bselected\b/);
 });

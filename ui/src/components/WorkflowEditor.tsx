@@ -219,6 +219,8 @@ function WorkflowEditorInner({
   // Canvas interactivity (drag/connect/select). Locked automatically while simulating so the graph
   // can't be edited mid-run; otherwise controlled by the lower-left lock button.
   const interactivityEnabled = interactive && !simActive && !readOnly;
+  // Whether React Flow highlights a clicked element itself; otherwise the click handlers do.
+  const canvasSelectable = readOnly || interactivityEnabled;
   const isResizing = useRef(false);
 
   const selectedNode = nodes.find(n => n.id === selectedNodeId);
@@ -358,13 +360,43 @@ function WorkflowEditorInner({
     event.dataTransfer.dropEffect = 'move';
   }, []);
 
+  // Makes one element the visible (highlighted) canvas selection and optionally centers it. Shared by the
+  // Problems panel, the handle's `select` and everything else that selects without React Flow; reads the latest canvas so handle calls never see a stale copy.
+  const revealOnCanvas = useCallback((target: { nodeId: string } | { edgeId: string } | null, center: boolean) => {
+    const { nodes: canvasNodes, edges: canvasEdges } = stateRef.current;
+    const { nodeChanges, edgeChanges } = selectOnlyChanges(canvasNodes, canvasEdges, target ?? { nodeId: '' });
+    const commands: EditorCommand[] = [];
+    if (nodeChanges.length) commands.push({ type: 'nodesChange', changes: nodeChanges });
+    if (edgeChanges.length) commands.push({ type: 'edgesChange', changes: edgeChanges });
+    for (const command of commands) {
+      // As for the handle's own commands, so `getSnapshot` right after `select` reports the new selection.
+      stateRef.current = editorReducer(stateRef.current, command);
+      dispatch(command);
+    }
+    if (!target || !center) return;
+    if ('nodeId' in target) {
+      const node = canvasNodes.find(n => n.id === target.nodeId);
+      if (node) fitView({ nodes: [node], duration: 300 });
+    } else {
+      // Center on the edge by fitting both of its endpoints into view.
+      const edge = canvasEdges.find(e => e.id === target.edgeId);
+      const ends = edge ? canvasNodes.filter(n => n.id === edge.source || n.id === edge.target) : [];
+      if (ends.length) fitView({ nodes: ends, duration: 300 });
+    }
+  }, [fitView, dispatch]);
+  useLayoutEffect(() => {
+    revealRef.current = revealOnCanvas;
+  }, [revealOnCanvas]);
+
   const onNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
     dispatch({ type: 'select', nodeId: node.id });
-  }, [dispatch]);
+    if (!canvasSelectable) revealOnCanvas({ nodeId: node.id }, false);
+  }, [dispatch, canvasSelectable, revealOnCanvas]);
 
   const onEdgeClick = useCallback((_: React.MouseEvent, edge: Edge) => {
     dispatch({ type: 'select', edgeId: edge.id });
-  }, [dispatch]);
+    if (!canvasSelectable) revealOnCanvas({ edgeId: edge.id }, false);
+  }, [dispatch, canvasSelectable, revealOnCanvas]);
 
   const onPaneClick = useCallback(() => {
     dispatch({ type: 'select' });
@@ -388,12 +420,14 @@ function WorkflowEditorInner({
       const key = current.nodeKeys[target.nodeId];
       if (!key) return;
       dispatch({ type: 'select', nodeId: target.nodeId });
+      revealOnCanvas({ nodeId: target.nodeId }, false);
       setDialogTarget({ kind: 'node', key });
     } else if (current.edges.some(edge => edge.id === target.edgeId)) {
       dispatch({ type: 'select', edgeId: target.edgeId });
+      revealOnCanvas({ edgeId: target.edgeId }, false);
       setDialogTarget({ kind: 'edge', edgeId: target.edgeId });
     }
-  }, [dispatch]);
+  }, [dispatch, revealOnCanvas]);
 
   const builtInHandlers = useMemo<BuiltInHandlers>(() => ({
     clone: nodeId => {
@@ -652,28 +686,6 @@ function WorkflowEditorInner({
     document.addEventListener('mouseup', onMouseUp);
   }, [panelWidth]);
 
-  // Makes one element the visible (highlighted) canvas selection and optionally centers it. Shared by the
-  // Problems panel and the handle's `select`; reads the latest canvas so handle calls never see a stale copy.
-  const revealOnCanvas = useCallback((target: { nodeId: string } | { edgeId: string } | null, center: boolean) => {
-    const { nodes: canvasNodes, edges: canvasEdges } = stateRef.current;
-    const { nodeChanges, edgeChanges } = selectOnlyChanges(canvasNodes, canvasEdges, target ?? { nodeId: '' });
-    if (nodeChanges.length) dispatch({ type: 'nodesChange', changes: nodeChanges });
-    if (edgeChanges.length) dispatch({ type: 'edgesChange', changes: edgeChanges });
-    if (!target || !center) return;
-    if ('nodeId' in target) {
-      const node = canvasNodes.find(n => n.id === target.nodeId);
-      if (node) fitView({ nodes: [node], duration: 300 });
-    } else {
-      // Center on the edge by fitting both of its endpoints into view.
-      const edge = canvasEdges.find(e => e.id === target.edgeId);
-      const ends = edge ? canvasNodes.filter(n => n.id === edge.source || n.id === edge.target) : [];
-      if (ends.length) fitView({ nodes: ends, duration: 300 });
-    }
-  }, [fitView, dispatch]);
-  useLayoutEffect(() => {
-    revealRef.current = revealOnCanvas;
-  }, [revealOnCanvas]);
-
   const onProblemClick = useCallback((problem: ValidationProblem) => {
     if (!problem.nodeId && !problem.edgeId) return;
     const target = problem.nodeId ? { nodeId: problem.nodeId } : { edgeId: problem.edgeId! };
@@ -709,13 +721,13 @@ function WorkflowEditorInner({
 
   const focusNode = useCallback((nodeId: string) => {
     dispatch({ type: 'select', nodeId });
-    const node = nodes.find(n => n.id === nodeId);
-    if (node) fitView({ nodes: [node], duration: 300 });
-  }, [nodes, fitView, dispatch]);
+    revealOnCanvas({ nodeId }, true);
+  }, [dispatch, revealOnCanvas]);
 
   const focusEdge = useCallback((edgeId: string) => {
     dispatch({ type: 'select', edgeId });
-  }, [dispatch]);
+    revealOnCanvas({ edgeId }, false);
+  }, [dispatch, revealOnCanvas]);
 
   const beginSim = useCallback((context: Record<string, unknown>) => {
     setSimState(startSimulation(currentWorkflow, context));
@@ -856,7 +868,7 @@ function WorkflowEditorInner({
             deleteKeyCode={null}
             nodesDraggable={interactivityEnabled}
             nodesConnectable={interactivityEnabled}
-            elementsSelectable={readOnly || interactivityEnabled}
+            elementsSelectable={canvasSelectable}
             edgesReconnectable={interactivityEnabled}
             forceColorMode={theme}
             // React Flow 13 raises selected edges above the label layer by default, which lets an edge's
