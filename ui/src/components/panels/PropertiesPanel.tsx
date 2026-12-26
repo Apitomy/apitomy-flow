@@ -12,6 +12,7 @@ import { type ValidationProblem } from '../../types/validation.ts';
 import { inputValueText } from '../../utils/mapInputs.ts';
 import { lookbackMode, withLookback, type LookbackMode } from '../../utils/lookback.ts';
 import { withCorrelationKeyField } from '../../utils/correlationKey.ts';
+import { parseFiniteJson } from '../../utils/finiteJson.ts';
 import { fieldText, listOf } from '../../utils/malformed.ts';
 import { isObject } from '../../validation/workflowShape.ts';
 import { AssigneesEditor } from './AssigneesEditor.tsx';
@@ -782,7 +783,10 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
           <input
             type="number"
             value={fieldText(selectedEdge.data?.priority ?? 0)}
-            onChange={(e) => onEdgeChange(selectedEdge.id, { priority: parseInt(e.target.value) || 0 })}
+            onChange={(e) => {
+              const priority = parseInt(e.target.value) || 0;
+              if (Number.isFinite(priority)) onEdgeChange(selectedEdge.id, { priority });
+            }}
           />
         </div>
         <div className="properties-panel__field">
@@ -822,7 +826,7 @@ function ConditionTester({ condition, sampleContext }: {
   const evaluate = () => {
     let context: unknown;
     try {
-      context = contextText.trim() === '' ? {} : JSON.parse(contextText);
+      context = contextText.trim() === '' ? {} : parseFiniteJson(contextText);
     } catch (e) {
       setResult({ error: `Invalid JSON: ${(e as Error).message}` });
       return;

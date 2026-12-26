@@ -4,6 +4,7 @@ import { type Workflow, type WorkflowNode } from '../../types/workflow.ts';
 import { type SimState, type SimMock, type SimStatus } from '../../simulation/simulate.ts';
 import { JsonCodeEditor } from '../common/JsonCodeEditor.tsx';
 import { activeNodeIds, parkedNodes, branchPaths, type ParkedNode } from '../../utils/parallelView.ts';
+import { parseFiniteJson } from '../../utils/finiteJson.ts';
 import { fieldText } from '../../utils/malformed.ts';
 import './SimulationPanel.css';
 
@@ -141,7 +142,7 @@ export function SimulationPanel({
   const parseObject = (text: string): ParseResult => {
     let parsed: unknown;
     try {
-      parsed = text.trim() === '' ? {} : JSON.parse(text);
+      parsed = text.trim() === '' ? {} : parseFiniteJson(text);
     } catch (e) {
       return { ok: false, error: `Invalid JSON: ${(e as Error).message}` };
     }

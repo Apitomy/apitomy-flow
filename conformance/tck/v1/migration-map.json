@@ -15486,13 +15486,14 @@
             "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4).",
             "family": {
                 "fixtureSource": "inline",
-                "selection": "[{ nodes: [null] }, { nodes: BAD }, { edges: [null] }, { edges: 'x' }, { name: BAD }]",
+                "selection": "[{ nodes: [null] }, { nodes: BAD }, { edges: [null] }, { edges: 'x' }, { name: BAD }, { version: Infinity }]",
                 "fixtureIds": [
                     "{ nodes: [null] }",
                     "{ nodes: BAD }",
                     "{ edges: [null] }",
                     "{ edges: 'x' }",
-                    "{ name: BAD }"
+                    "{ name: BAD }",
+                    "{ version: Infinity }"
                 ]
             }
         },
@@ -15555,6 +15556,199 @@
                     "0"
                 ]
             }
+        },
+        {
+            "sourceId": "ui/src/components/malformedValues.test.tsx#malformed values in the properties panel > keeps a number that is too large for JSON out of the document",
+            "sourceFile": "ui/src/components/malformedValues.test.tsx",
+            "sourceSymbol": "malformed values in the properties panel > keeps a number that is too large for JSON out of the document",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorNonFinite.test.ts#content revision of a document with a non-finite number > equals the public one for valid documents and tells non-finite values apart",
+            "sourceFile": "ui/src/hooks/editorNonFinite.test.ts",
+            "sourceSymbol": "content revision of a document with a non-finite number > equals the public one for valid documents and tells non-finite values apart",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorNonFinite.test.ts#validation of non-finite numbers > reports each one with its element and path",
+            "sourceFile": "ui/src/hooks/editorNonFinite.test.ts",
+            "sourceSymbol": "validation of non-finite numbers > reports each one with its element and path",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorNonFinite.test.ts#validation of non-finite numbers > does not repeat a number that is already reported",
+            "sourceFile": "ui/src/hooks/editorNonFinite.test.ts",
+            "sourceSymbol": "validation of non-finite numbers > does not repeat a number that is already reported",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorNonFinite.test.ts#validation of non-finite numbers > rejects an import",
+            "sourceFile": "ui/src/hooks/editorNonFinite.test.ts",
+            "sourceSymbol": "validation of non-finite numbers > rejects an import",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorNonFinite.test.ts#editing a document with a non-finite number > opens, edits, undoes and replaces it",
+            "sourceFile": "ui/src/hooks/editorNonFinite.test.ts",
+            "sourceSymbol": "editing a document with a non-finite number > opens, edits, undoes and replaces it",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorNonFinite.test.ts#editing a document with a non-finite number > sees a change between null and a non-finite number",
+            "sourceFile": "ui/src/hooks/editorNonFinite.test.ts",
+            "sourceSymbol": "editing a document with a non-finite number > sees a change between null and a non-finite number",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorNonFinite.test.ts#editing a document with a non-finite number > does not take a layout change or a no-op for an edit when a value is NaN",
+            "sourceFile": "ui/src/hooks/editorNonFinite.test.ts",
+            "sourceSymbol": "editing a document with a non-finite number > does not take a layout change or a no-op for an edit when a value is NaN",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorNonFinite.test.ts#change sets and non-finite numbers > rejects one introduced by %s",
+            "sourceFile": "ui/src/hooks/editorNonFinite.test.ts",
+            "sourceSymbol": "change sets and non-finite numbers > rejects one introduced by %s",
+            "category": "parameterized-family",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4).",
+            "family": {
+                "fixtureSource": "inline",
+                "selection": "INTRODUCED (updateNode, addNode, updateEdge, edge priority, metadata)",
+                "fixtureIds": [
+                    "updateNode",
+                    "addNode",
+                    "updateEdge",
+                    "edge priority",
+                    "metadata"
+                ]
+            }
+        },
+        {
+            "sourceId": "ui/src/hooks/editorNonFinite.test.ts#change sets and non-finite numbers > can edit and repair a document that already has one",
+            "sourceFile": "ui/src/hooks/editorNonFinite.test.ts",
+            "sourceSymbol": "change sets and non-finite numbers > can edit and repair a document that already has one",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/utils/finiteJson.test.ts#non-finite numbers in JSON > finds them at any depth",
+            "sourceFile": "ui/src/utils/finiteJson.test.ts",
+            "sourceSymbol": "non-finite numbers in JSON > finds them at any depth",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/utils/finiteJson.test.ts#non-finite numbers in JSON > refuses text whose numbers are out of range",
+            "sourceFile": "ui/src/utils/finiteJson.test.ts",
+            "sourceSymbol": "non-finite numbers in JSON > refuses text whose numbers are out of range",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/utils/finiteJson.test.ts#non-finite numbers in JSON > keeps unusable text as a draft",
+            "sourceFile": "ui/src/utils/finiteJson.test.ts",
+            "sourceSymbol": "non-finite numbers in JSON > keeps unusable text as a draft",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/utils/finiteJson.test.ts#non-finite numbers in JSON > previews such a draft as typed",
+            "sourceFile": "ui/src/utils/finiteJson.test.ts",
+            "sourceSymbol": "non-finite numbers in JSON > previews such a draft as typed",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/validation/hostValidation.test.ts#createDebouncedValidator > with invalid results > ignores %j with a warning",
+            "sourceFile": "ui/src/validation/hostValidation.test.ts",
+            "sourceSymbol": "createDebouncedValidator > with invalid results > ignores %j with a warning",
+            "category": "parameterized-family",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4).",
+            "family": {
+                "fixtureSource": "inline",
+                "selection": "[undefined, null, 'x', 4, {}, { length: 1, 0: problem('A') }]",
+                "fixtureIds": [
+                    "undefined",
+                    "null",
+                    "x",
+                    "4",
+                    "{}",
+                    "{ length: 1, 0: problem('A') }"
+                ]
+            }
+        },
+        {
+            "sourceId": "ui/src/validation/hostValidation.test.ts#createDebouncedValidator > with invalid results > drops entries that are not problems with a warning and keeps the others",
+            "sourceFile": "ui/src/validation/hostValidation.test.ts",
+            "sourceSymbol": "createDebouncedValidator > with invalid results > drops entries that are not problems with a warning and keeps the others",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/validation/hostValidation.test.ts#createDebouncedValidator > with invalid results > passes a valid result on as it is, without a warning",
+            "sourceFile": "ui/src/validation/hostValidation.test.ts",
+            "sourceSymbol": "createDebouncedValidator > with invalid results > passes a valid result on as it is, without a warning",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
         },
         {
             "sourceId": "ui/src/diff/workflowDiff.test.ts#diffWorkflows with malformed values > compares node types and edge endpoints by content",

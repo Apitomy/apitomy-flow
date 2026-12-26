@@ -4,7 +4,7 @@ import { TIMEOUT_HANDLE, toReactFlowEdges, toReactFlowNodes, type FlowNodeData }
 import { layoutForImport, layoutWorkflow } from '../layout/layoutWorkflow.ts';
 import { jsonEqual } from '../utils/jsonEqual.ts';
 import { drawableWorkflow, fieldText } from '../utils/malformed.ts';
-import { computeContentRevision, stripLayout } from '../changeset/contentRevision.ts';
+import { documentRevision, stripLayout } from '../changeset/contentRevision.ts';
 import { applyWellShapedChangeSet } from '../changeset/applyWellShaped.ts';
 import { layoutAppliedChange, type AppliedChangeLayout } from '../changeset/appliedLayout.ts';
 import { appliedChangesOf, changeStatus } from '../changeset/changeStatus.ts';
@@ -94,7 +94,7 @@ export function createEditorState(workflow: Workflow): EditorState {
         nodeKeys: Object.fromEntries(graph.nodes.map(node => [node.id, `initial:${node.id}`])),
         selectedNodeId: null, selectedEdgeId: null, past: [], future: [], revision: fallback ? 1 : 0,
         simulating: false, interactive: true, draftReset: 0,
-        contentRevision: computeContentRevision(document), origin: 'user',
+        contentRevision: documentRevision(document), origin: 'user',
         proposal: null, proposalEvents: [], proposalSeq: 0,
     };
 }
@@ -134,7 +134,8 @@ function present(state: EditorState, document: Workflow, nodeKeys = state.nodeKe
 function commit(state: EditorState, document: Workflow, group?: string, selection: Selection = state,
     keys = state.nodeKeys, layoutOnly = false,
     canvasSelection?: Pick<Snapshot, 'selectedNodeIds' | 'selectedEdgeIds'>): EditorState {
-    if (JSON.stringify(document) === JSON.stringify(state.document)) return state;
+    // JSON text writes non-finite numbers as null, so equal text alone does not mean nothing changed.
+    if (JSON.stringify(document) === JSON.stringify(state.document) && jsonEqual(document, state.document)) return state;
     const owned = structuredClone(document);
     const semanticDocument = layoutOnly || sameSemantics(state.semanticDocument, owned)
         ? state.semanticDocument : owned;
@@ -142,7 +143,7 @@ function commit(state: EditorState, document: Workflow, group?: string, selectio
     return {
         ...state, document: owned, semanticDocument,
         contentRevision: semanticDocument === state.semanticDocument
-            ? state.contentRevision : computeContentRevision(semanticDocument),
+            ? state.contentRevision : documentRevision(semanticDocument),
         nodeKeys, ...present(state, owned, nodeKeys, canvasSelection), ...validSelection(owned, selection),
         past: group && state.group === group ? state.past : [...state.past, snapshot(state)].slice(-50),
         future: [], group, revision: state.revision + 1,

@@ -16,7 +16,9 @@ export interface EditorListeners {
 export function useEditorState(workflow: Workflow, onChange: (workflow: Workflow, meta: ChangeMeta) => void,
     listeners: EditorListeners = {}) {
     const [state, dispatch] = useReducer(editorReducer, workflow, createEditorState);
-    const metadata = JSON.stringify([workflow.id, workflow.name, workflow.description, workflow.version]);
+    // JSON writes a non-finite version as null, which would hide its removal by the host.
+    const metadata = JSON.stringify([workflow.id, workflow.name, workflow.description, workflow.version],
+        (_, value: unknown) => (typeof value === 'number' && !Number.isFinite(value) ? { nonFinite: String(value) } : value));
     const [previousMetadata, setPreviousMetadata] = useState(metadata);
     // Preserve the existing mount-initialized graph API and live host metadata. Adjust before commit
     // so children and onChange never observe a graph paired with half-updated metadata.

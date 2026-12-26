@@ -41,6 +41,10 @@ import { computeContentRevision } from '@apitomy/flow-ui';
 const revision = computeContentRevision(workflow); // "sha256:3f1c..."
 ```
 
+JSON has no infinite or NaN numbers, so `computeContentRevision` throws a `TypeError` for a workflow that contains
+one (`JSON.parse` reads `1e999` as `Infinity`). The editor still opens such a workflow, reports the number as a
+problem and gives it a `contentRevision` of its own, which a change set that repairs it can be based on.
+
 In Java, use `io.apitomy.flow.changeset.ContentRevision.of(workflow)`, which accepts either a `Workflow`
 model or a Jackson `JsonNode`. The two overloads can disagree: the `Workflow` overload omits null properties,
 while a tree from `valueToTree(workflow)` keeps them as `null` and hashes differently. Hash the same JSON
@@ -103,10 +107,11 @@ const dropFoo: ChangeSet = {
 
 ### Errors
 
-Failures are returned, never thrown, as `{ code, opIndex?, reason }`. The one exception: the pure
+Failures are returned, never thrown, as `{ code, opIndex?, reason }`. The exceptions: the pure
 `applyChangeSet` functions throw if a change set contains a value that cannot be structured-cloned, such as
-a function; the editor handle catches this and returns `malformed`. `reason` is human-readable; `code`
-is stable and suitable for mapping to agent prompt hints.
+a function; the editor handle catches this and returns `malformed`. Without a known revision,
+`applyChangeSetChecked` also throws for a workflow that has no [content revision](#content-revisions).
+`reason` is human-readable; `code` is stable and suitable for mapping to agent prompt hints.
 
 | Code | Meaning |
 | --- | --- |

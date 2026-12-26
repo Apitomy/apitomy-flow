@@ -30,7 +30,23 @@ export function stripLayout(workflow: Workflow): Workflow {
  *
  * @param workflow the workflow document
  * @returns the opaque revision string
+ * @throws TypeError when the workflow contains a non-finite number, which JSON cannot represent
  */
 export function computeContentRevision(workflow: Workflow): string {
-    return `sha256:${bytesToHex(sha256(utf8ToBytes(canonicalJson(stripLayout(workflow)))))}`;
+    return revisionOf(canonicalJson(stripLayout(workflow)));
+}
+
+/**
+ * Like {@link computeContentRevision}, but also gives a document with non-finite numbers a revision, so the
+ * editor can show it and it can be repaired. No valid document has the same revision.
+ *
+ * @param workflow the workflow document
+ * @returns the opaque revision string
+ */
+export function documentRevision(workflow: Workflow): string {
+    return revisionOf(canonicalJson(stripLayout(workflow), true));
+}
+
+function revisionOf(canonical: string): string {
+    return `sha256:${bytesToHex(sha256(utf8ToBytes(canonical)))}`;
 }

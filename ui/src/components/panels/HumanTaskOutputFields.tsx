@@ -1,4 +1,5 @@
 import type { HumanTaskOutput, JsonValue, OutputOption } from '../../types/workflow.ts';
+import { parseJsonDraft } from '../../utils/finiteJson.ts';
 import { fieldText, objectsOf } from '../../utils/malformed.ts';
 import { isObject } from '../../validation/workflowShape.ts';
 import { MalformedValue } from './MalformedValue.tsx';
@@ -37,7 +38,7 @@ export type DefaultValueDeclaration = Pick<HumanTaskOutput, 'type' | 'defaultVal
     widget?: string | null;
 };
 
-/** Type-aware default value form; invalid object text stays editable as a string draft. */
+/** Type-aware default value form; invalid object text, including a number too large for JSON, stays editable as a string draft. */
 export function DefaultValueEditor({ output, onChange }: {
     output: DefaultValueDeclaration;
     onChange: (value: JsonValue | undefined) => void;
@@ -52,7 +53,11 @@ export function DefaultValueEditor({ output, onChange }: {
     }
     if (type === 'number') {
         return <input type="number" value={typeof output.defaultValue === 'number' ? output.defaultValue : ''}
-            onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))} />;
+            onChange={(e) => {
+                const number = Number(e.target.value);
+                // Too large a number would become Infinity: keep the previous value instead.
+                if (Number.isFinite(number)) onChange(e.target.value === '' ? undefined : number);
+            }} />;
     }
     if (type === 'string' && output.widget === 'select') {
         return <select value={typeof output.defaultValue === 'string' ? output.defaultValue : ''}
@@ -69,7 +74,7 @@ export function DefaultValueEditor({ output, onChange }: {
         return <textarea rows={2} value={text} placeholder='{ "key": "value" }' onChange={(e) => {
             const raw = e.target.value;
             if (raw === '') { onChange(undefined); return; }
-            try { onChange(JSON.parse(raw)); } catch { onChange(raw); }
+            onChange(parseJsonDraft(raw));
         }} />;
     }
     return <input type="text" value={typeof output.defaultValue === 'string' ? output.defaultValue : ''}

@@ -55,6 +55,14 @@ export function malformedWorkflow(): Workflow {
     return result;
 }
 
+/** Numbers JSON cannot represent; `JSON.parse` reads `1e999` as `Infinity`. */
+export function nonFiniteWorkflow(): Workflow {
+    const result = workflow();
+    Object.assign(result.nodes[0].config, { inputs: [{ name: 'payload', type: 'object' }] });
+    Object.assign(result.nodes[1].config, { 'x-limit': Infinity });
+    return result;
+}
+
 /** Positionless import deliberately reuses IDs and carries new metadata and extensions. */
 export function importedWorkflow(): Workflow {
     return { ...workflow(false), id: 'imported', name: 'Imported', description: 'Imported description', version: 7 };

@@ -1,5 +1,6 @@
 import { type Workflow } from '../types/workflow.ts';
 import { type ValidationProblem } from '../types/validation.ts';
+import { nonFinitePaths } from '../utils/finiteJson.ts';
 
 const nodeTypes = new Set(['start', 'end', 'action', 'human-task', 'receive-event', 'wait']);
 
@@ -19,8 +20,19 @@ export function normalizeWorkflow(raw: unknown): {
     needsLayout?: boolean;
 } {
     const problems: ValidationProblem[] = [];
+    const reported: string[] = [];
     const check = (valid: boolean, code: string, path: string, expected: string, nodeId?: string, edgeId?: string) => {
-        if (!valid) problems.push({ severity: 'error', code, message: `${path} must be ${expected}`, nodeId, edgeId });
+        if (valid) return;
+        problems.push({ severity: 'error', code, message: `${path} must be ${expected}`, nodeId, edgeId });
+        reported.push(path);
+    };
+    // Finds numbers JSON cannot represent anywhere in a value, host fields included, unless reported by another check.
+    const checkFinite = (value: unknown, path: string, nodeId?: string, edgeId?: string) => {
+        for (const found of nonFinitePaths(value, path)) {
+            if (reported.some(other => found === other || found.startsWith(`${other}.`) || found.startsWith(`${other}[`))) continue;
+            problems.push({ severity: 'error', code: 'NON_FINITE_NUMBER', message: `${found} must be a finite number`,
+                nodeId, edgeId });
+        }
     };
     if (!isObject(raw)) {
         check(false, 'INVALID_WORKFLOW', 'Workflow', 'an object');
@@ -31,6 +43,9 @@ export function normalizeWorkflow(raw: unknown): {
     check(raw.description == null || typeof raw.description === 'string', 'INVALID_WORKFLOW_DESCRIPTION', 'description', 'a string');
     check(raw.version == null || (Number.isInteger(raw.version) && Number(raw.version) >= -2147483648
         && Number(raw.version) <= 2147483647), 'INVALID_WORKFLOW_VERSION', 'version', 'a 32-bit integer');
+    for (const [key, value] of Object.entries(raw)) {
+        if (key !== 'nodes' && key !== 'edges') checkFinite(value, key);
+    }
     check(Array.isArray(raw.nodes), 'INVALID_NODES', 'nodes', 'an array');
     check(Array.isArray(raw.edges), 'INVALID_EDGES', 'edges', 'an array');
     if (!Array.isArray(raw.nodes) || !Array.isArray(raw.edges)) return { problems };
@@ -120,6 +135,7 @@ export function normalizeWorkflow(raw: unknown): {
         if (node.type === 'action' || node.type === 'human-task' || node.type === 'receive-event') {
             definitions('outputs', 'INVALID_OUTPUT_DEFINITION', node.type === 'receive-event');
         }
+        checkFinite(node, path, nodeId);
     }
 
     for (const [index, edge] of raw.edges.entries()) {
@@ -140,6 +156,7 @@ export function normalizeWorkflow(raw: unknown): {
             && Number(edge.priority) <= 2147483647), 'INVALID_EDGE_PRIORITY', 'priority', 'a 32-bit integer');
         field(edge.isDefault == null || typeof edge.isDefault === 'boolean', 'INVALID_EDGE_DEFAULT', 'isDefault', 'a boolean');
         field(edge.isTimeout == null || typeof edge.isTimeout === 'boolean', 'INVALID_EDGE_TIMEOUT', 'isTimeout', 'a boolean');
+        checkFinite(edge, path, undefined, edgeId);
     }
     if (problems.length > 0) return { problems };
 

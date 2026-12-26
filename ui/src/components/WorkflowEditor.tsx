@@ -24,6 +24,7 @@ import { parseWorkflow, downloadWorkflowJson, workflowFileName } from '../utils/
 import { exportCanvasImage } from '../utils/exportImage.ts';
 import { simNodeClass, activeNodeIds, parallelRole } from '../utils/parallelView.ts';
 import { withWorkflowDefaults } from '../utils/nodeDefaults.ts';
+import { parseFiniteJson } from '../utils/finiteJson.ts';
 import { drawableWorkflow, fieldText } from '../utils/malformed.ts';
 import { validateWorkflow } from '../validation/validateWorkflow.ts';
 import { analyzeParallelRegions } from '../simulation/parallelRegions.ts';
@@ -768,7 +769,7 @@ function WorkflowEditorInner({
       // supplied one. Invalid JSON is left untouched so an in-progress edit is not discarded.
       setSimContextText(current => {
         try {
-          const parsed = JSON.parse(current || '{}');
+          const parsed = parseFiniteJson(current || '{}');
           const hasKeys = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
             && Object.keys(parsed).length > 0;
           return hasKeys ? current : generateSampleContext(currentWorkflow);
@@ -782,7 +783,7 @@ function WorkflowEditorInner({
   // A best-effort parse of the sample context, shared with the inline condition tester.
   const sampleContext = useMemo<Record<string, unknown>>(() => {
     try {
-      const parsed = JSON.parse(simContextText || '{}');
+      const parsed = parseFiniteJson(simContextText || '{}');
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
     } catch {
       return {};

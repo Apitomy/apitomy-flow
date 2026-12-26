@@ -242,6 +242,9 @@ document until you edit that field or remove the value; editing other list entri
 or `edges` is not a list of objects, the editor shows what it can and allows no edits except Undo and Redo until
 the document is replaced.
 
+A number that JSON cannot represent is listed as `NON_FINITE_NUMBER`: for example, `JSON.parse` reads `1e999` as
+`Infinity`. It would be exported as `null`. Typed into a JSON field, such text is kept as a draft and not converted.
+
 ### Fork/Join Hint
 
 The editor tags nodes with a small corner badge showing their role in a parallel region: **Fork** on a
@@ -307,7 +310,7 @@ evaluate. Simulation is an authoring aid; verify host execution with the engine 
 **Running a simulation:**
 
 1. Turn on **Simulate** to open the simulation panel on the right.
-2. Enter a **sample start context** as JSON.
+2. Enter a **sample start context** as JSON. Numbers too large for JavaScript, such as `1e999`, are refused.
 3. Click **Start**, then **Step** (advance one runnable branch, dispatching all children at a fork) or
    **Run** (repeat advancement until blocked or terminal). A Step can consume several budget units at a
    fork; it is not necessarily one transition-budget unit. **Reset** clears the run.
@@ -469,7 +472,9 @@ Selection-only changes do not alter that document and do not emit `onChange`.
 The validator may run synchronously or return a `Promise`, so it can perform server-backed
 checks. The editor debounces calls while the user types and ignores stale (out-of-order)
 results, so only the most recent run is ever shown. If the validator throws or rejects, its
-problems are cleared and a warning is logged; built-in validation is never affected.
+problems are cleared and a warning is logged; built-in validation is never affected. A result that is not an
+array, and array entries that are not problems, are likewise ignored with a warning. An entry needs a text
+`message`, a `code` that is text or a number if it has one, and only data that can be copied (no functions).
 
 ```ts
 import { type EditorSpi, type ValidationProblem } from '@apitomy/flow-ui';
