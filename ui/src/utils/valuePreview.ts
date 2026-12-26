@@ -1,3 +1,5 @@
+import { parseFiniteJson } from './finiteJson.ts';
+
 /** Default maximum number of characters shown inline before a value is cut off. */
 export const PREVIEW_MAX_LENGTH = 80;
 
@@ -18,7 +20,7 @@ function parseJsonContainer(text: string): object | undefined {
   const trimmed = text.trim();
   if (!(trimmed.startsWith('{') || trimmed.startsWith('['))) return undefined;
   try {
-    const parsed: unknown = JSON.parse(trimmed);
+    const parsed: unknown = parseFiniteJson(trimmed);
     return parsed !== null && typeof parsed === 'object' ? parsed : undefined;
   } catch {
     return undefined;

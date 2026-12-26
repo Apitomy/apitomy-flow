@@ -89,7 +89,8 @@ Examples include `INVALID_WORKFLOW`, `INVALID_NODE`, `INVALID_EDGE`, `INVALID_NO
 `INVALID_TASK_ASSIGNEES`, `INVALID_MATCH_TYPE`, and
 `INVALID_LOOKBACK`. Browser outer-field
 checks additionally include `INVALID_NODES`, `INVALID_EDGES`, `INVALID_NODE_CONFIG`, `INVALID_NODE_NAME`,
-`INVALID_WORKFLOW_DESCRIPTION`, `INVALID_WORKFLOW_VERSION`, and edge field-type diagnostics.
+`INVALID_WORKFLOW_DESCRIPTION`, `INVALID_WORKFLOW_VERSION`, `NON_FINITE_NUMBER` (an infinite or NaN number
+anywhere in the definition, including host fields), and edge field-type diagnostics.
 Some codes in later tables can therefore be errors for malformed types and warnings for missing values.
 
 ### Structural (ERROR)

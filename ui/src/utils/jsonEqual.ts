@@ -1,6 +1,6 @@
-/** Compare JSON values recursively, ignoring object key order and undefined object properties, preserving array order. */
+/** Compare JSON values recursively, ignoring object key order and undefined object properties, preserving array order. NaN equals itself. */
 export function jsonEqual(before: unknown, after: unknown): boolean {
-    if (before === after) {
+    if (before === after || Object.is(before, after)) {
         return true;
     }
     if (before === null || after === null || typeof before !== 'object' || typeof after !== 'object') {

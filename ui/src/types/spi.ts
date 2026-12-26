@@ -63,7 +63,8 @@ export type AssigneeSuggestionProvider =
  * position-sensitive work, rather than this semantic validation hook.
  *
  * @param workflow the owned workflow snapshot from the current semantic revision
- * @returns host validation problems, or a Promise resolving to them
+ * @returns host validation problems, or a Promise resolving to them; a result that is not an array and
+ *     entries that are not problems are ignored with a console warning
  */
 export type WorkflowValidator =
   (workflow: Workflow) => ValidationProblem[] | Promise<ValidationProblem[]>;

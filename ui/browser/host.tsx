@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { WorkflowEditor, WorkflowViewer, WorkflowDiffViewer,
     type Workflow, type EditorSpi, type ActionTypeDescriptor, type ValidationProblem,
     type WorkflowEditorHandle, type ChangeSet, type FlowContext, type ContextAction } from '../src/index.ts';
-import { workflow, bareWorkflow, configuredWorkflow, importedWorkflow, malformedWorkflow, instance } from './fixtures.ts';
+import { workflow, bareWorkflow, configuredWorkflow, importedWorkflow, malformedWorkflow, nonFiniteWorkflow, instance } from './fixtures.ts';
 import '@patternfly/patternfly/patternfly.css';
 import '@xyflow/react/dist/style.css';
 import './host.css';
@@ -14,7 +14,8 @@ const bare = params.get('bare') as 'missing' | 'null' | null;
 
 function EditorHost({ id }: { id: string }) {
     const [document, setDocument] = useState(() => bare ? bareWorkflow(bare, !params.has('positionless'))
-        : params.has('malformed') ? malformedWorkflow() : params.has('configured') ? configuredWorkflow() : workflow(!params.has('positionless')));
+        : params.has('malformed') ? malformedWorkflow() : params.has('nonfinite') ? nonFiniteWorkflow()
+        : params.has('configured') ? configuredWorkflow() : workflow(!params.has('positionless')));
     // `?features=import,simulate` lists features to switch off.
     const [disabledFeatures, setDisabledFeatures] = useState(() => (params.get('features') ?? '').split(',').filter(Boolean));
     const [changes, setChanges] = useState<Workflow[]>([]);
@@ -52,10 +53,11 @@ function EditorHost({ id }: { id: string }) {
             { id: 'later', label: 'Not available', disabled: true, onSelect: record('later') },
         ];
     } : undefined), []);
-    const spi = useMemo<EditorSpi | undefined>(() => (asyncSpi || contextActions || params.has('catalog')
+    const spi = useMemo<EditorSpi | undefined>(() => (asyncSpi || contextActions || params.has('catalog') || params.has('badValidator')
         ? {
             ...asyncSpi,
             ...(contextActions ? { contextActions } : {}),
+            ...(params.has('badValidator') ? { validate: () => null as never } : {}),
             ...(params.has('catalog') ? {
                 actionTypes: catalog,
                 assigneeSuggestions: ASSIGNEES,
@@ -145,6 +147,7 @@ function Viewers() {
     const base = useMemo(() => {
         if (bare) return bareWorkflow(bare, false);
         if (params.has('malformed')) return malformedWorkflow();
+        if (params.has('nonfinite')) return nonFiniteWorkflow();
         const definition = workflow(false);
         definition.edges.push({ id: 'loop', source: 'h', target: 'a', condition: 'context.retry',
             priority: 1, isDefault: false });

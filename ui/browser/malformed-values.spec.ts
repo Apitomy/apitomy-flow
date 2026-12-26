@@ -56,3 +56,25 @@ test('the viewers show malformed values', async ({ page }) => {
     await viewer.getByRole('button', { name: 'Definition', exact: true }).click();
     await expect(viewer.locator('.workflow-viewer__context')).toContainText('kept');
 });
+
+test('non-finite numbers and an invalid validator result leave the editor usable', async ({ page }) => {
+    const ignored = page.waitForEvent('console', message => message.text().includes('must return an array of problems'));
+    await page.goto('/?nonfinite&badValidator');
+    const editor = page.getByTestId('one');
+    await ready(editor);
+    await ignored;
+    await expect(editor.locator('.problems-panel')).toContainText('config.x-limit must be a finite number');
+    await editor.locator('.react-flow__node[data-id="s"]').click();
+    const defaultValue = editor.locator('.properties-panel').getByPlaceholder('{ "key": "value" }', { exact: true });
+    await defaultValue.fill('{"a":1e999}');
+    await expect(defaultValue).toHaveValue('{"a":1e999}');
+    await expect.poll(async () => (await changes(editor)).at(-1)?.nodes[0].config)
+        .toEqual({ inputs: [{ name: 'payload', type: 'object', defaultValue: '{"a":1e999}' }] });
+});
+
+test('the viewers show a workflow with a non-finite number', async ({ page }) => {
+    await page.goto('/?viewers&nonfinite');
+    for (const id of ['viewer', 'diff']) {
+        await expect(page.getByTestId(id).locator('.react-flow__node')).toHaveCount(4);
+    }
+});

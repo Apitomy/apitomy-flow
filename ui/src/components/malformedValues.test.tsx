@@ -13,7 +13,7 @@ import { HumanTaskNode } from './nodes/HumanTaskNode.tsx';
 import { ReceiveEventNode } from './nodes/ReceiveEventNode.tsx';
 import { PropertiesPanel } from './panels/PropertiesPanel.tsx';
 import { AssigneesEditor } from './panels/AssigneesEditor.tsx';
-import { OptionsEditor } from './panels/HumanTaskOutputFields.tsx';
+import { DefaultValueEditor, OptionsEditor } from './panels/HumanTaskOutputFields.tsx';
 import { WorkflowDiffViewer } from './WorkflowDiffViewer.tsx';
 
 // PatternFly's CommonJS CSS requires cannot run in the project's Node-only Vitest environment.
@@ -91,6 +91,31 @@ describe('malformed values in the properties panel', () => {
         expect(outputs()).toEqual([null, good, 'odd', { contextKey: '', expression: '' }]);
     });
 
+    it('keeps a number that is too large for JSON out of the document', () => {
+        const onChange = vi.fn();
+        const field = (declared: 'object' | 'number') => elements(DefaultValueEditor({ output: { type: declared }, onChange }))[0];
+        type(field('object'), '{"a":1e999}');
+        expect(onChange).toHaveBeenLastCalledWith('{"a":1e999}');
+        type(field('object'), '{"a":1e99}');
+        expect(onChange).toHaveBeenLastCalledWith({ a: 1e99 });
+        type(field('number'), '7');
+        type(field('number'), '1e999');
+        expect(onChange).toHaveBeenLastCalledWith(7);
+        type(field('number'), '');
+        expect(onChange).toHaveBeenLastCalledWith(undefined);
+
+        const onEdgeChange = vi.fn();
+        const [edge] = toReactFlowEdges([{ id: 'e', source: 'a', target: 'b', priority: 3, isDefault: false }]);
+        const priority = elements(PropertiesPanel({ selectedEdge: edge, onNodeChange: ignore, onNodeIdChange: ignore,
+            onEdgeChange })).find(element => element.props.type === 'number')!;
+        type(priority, '9'.repeat(400));
+        expect(onEdgeChange).not.toHaveBeenCalled();
+        type(priority, '4');
+        expect(onEdgeChange).toHaveBeenLastCalledWith('e', { priority: 4 });
+        type(priority, '');
+        expect(onEdgeChange).toHaveBeenLastCalledWith('e', { priority: 0 });
+    });
+
     it('offers the assignees editor malformed entries, so they are not dropped by an edit', () => {
         const entries = [null, "'alice'", 4];
         const tree = PropertiesPanel(panelProps(node('human-task', { assignees: entries })));
@@ -151,7 +176,7 @@ describe('malformed values on the canvas and in the viewers', () => {
         expect(resolveWorkflowLabel(workflow({ name: BAD, version: BAD }))).toBe('{"bad":1} (v{"bad":1})');
     });
 
-    it.each([{ nodes: [null] }, { nodes: BAD }, { edges: [null] }, { edges: 'x' }, { name: BAD }])(
+    it.each([{ nodes: [null] }, { nodes: BAD }, { edges: [null] }, { edges: 'x' }, { name: BAD }, { version: Infinity }])(
         'renders the diff viewer for %j', extra => {
             const markup = renderToStaticMarkup(<WorkflowDiffViewer baseWorkflow={workflow()} compareWorkflow={workflow(extra)} />);
             expect(markup).toContain('workflow-diff-viewer__canvas');
