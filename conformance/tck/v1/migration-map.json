@@ -6334,6 +6334,186 @@
             "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
         },
         {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'place' proposal > shows a drag while it happens and after it ends",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'place' proposal > shows a drag while it happens and after it ends",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'place' proposal > keeps moves when accepting, and the added node at its proposed place",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'place' proposal > keeps moves when accepting, and the added node at its proposed place",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'place' proposal > shows and keeps a Tidy up",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'place' proposal > shows and keeps a Tidy up",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'place' proposal > keeps moves when the proposal is rejected or goes stale",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'place' proposal > keeps moves when the proposal is rejected or goes stale",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'place' proposal > follows undo and redo during the review, and around the accepted change",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'place' proposal > follows undo and redo during the review, and around the accepted change",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'place' proposal > carries the move of a node whose id the proposal changes",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'place' proposal > carries the move of a node whose id the proposal changes",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'place' proposal > does not move a new node that takes over the id of a renamed one",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'place' proposal > does not move a new node that takes over the id of a renamed one",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'place' proposal > lets a node that is removed be moved, and drops it on accept",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'place' proposal > lets a node that is removed be moved, and drops it on accept",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'place' proposal > shows a node that is removed and added again at its proposed place until it is moved",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'place' proposal > shows a node that is removed and added again at its proposed place until it is moved",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'tidy' proposal > keeps the tidied layout except for the nodes that were moved",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'tidy' proposal > keeps the tidied layout except for the nodes that were moved",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'tidy' proposal > returns to the tidied layout on Tidy up, and to the moves when that is undone",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'tidy' proposal > returns to the tidied layout on Tidy up, and to the moves when that is undone",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'tidy' proposal > shows a Tidy up when the proposal does not change the structure",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'tidy' proposal > shows a Tidy up when the proposal does not change the structure",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'tidy' proposal > shows the layout of the document once stale, because it can no longer be accepted",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'tidy' proposal > shows the layout of the document once stale, because it can no longer be accepted",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'place' proposal > lets the pointer through the ghost of a renamed node, and shows both versions of the node",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'place' proposal > lets the pointer through the ghost of a renamed node, and shows both versions of the node",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'tidy' proposal > commits the reviewed layout when the host applies the staged change set",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'tidy' proposal > commits the reviewed layout when the host applies the staged change set",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'tidy' proposal > forgets the moves of an earlier proposal, also in the undo history",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'tidy' proposal > forgets the moves of an earlier proposal, also in the undo history",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'tidy' proposal > keeps a node that is moved to, or past, the place it had before the proposal",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'tidy' proposal > keeps a node that is moved to, or past, the place it had before the proposal",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/changeset/reviewLayout.test.ts#moves during the review of a 'tidy' proposal > shows nodes that swap ids where accepting puts them",
+            "sourceFile": "ui/src/changeset/reviewLayout.test.ts",
+            "sourceSymbol": "moves during the review of a 'tidy' proposal > shows nodes that swap ids where accepting puts them",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
             "sourceId": "ui/src/changeset/validationDelta.test.ts#validationDelta > reports problems introduced and fixed, ignoring message text",
             "sourceFile": "ui/src/changeset/validationDelta.test.ts",
             "sourceSymbol": "validationDelta > reports problems introduced and fixed, ignoring message text",

@@ -134,8 +134,9 @@ export function createEditorHandle(access: HandleAccess): WorkflowEditorHandle {
         propose(changeSet) {
             const checked = cloneAndCheck(access.state(), changeSet);
             if (!checked.ok) return { status: 'rejected', error: checked.error };
-            access.dispatch({ type: 'propose', changeSet: checked.changeSet,
-                preview: layoutAppliedChange(checked.workflow, checked.changeSet, access.layout?.() ?? 'place') });
+            const layout = access.layout?.() ?? 'place';
+            access.dispatch({ type: 'propose', changeSet: checked.changeSet, layout,
+                preview: layoutAppliedChange(checked.workflow, checked.changeSet, layout) });
             return { status: 'staged' };
         },
         apply(changeSet) {

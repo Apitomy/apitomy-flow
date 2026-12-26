@@ -49,12 +49,17 @@ export type ChangeSetResult = { ok: true; workflow: Workflow } | { ok: false; er
 /** How a staged proposal was resolved. */
 export type ProposalOutcome = 'accepted' | 'rejected' | 'stale' | 'withdrawn';
 
+/** Node positions by node id. */
+export type NodePositions = ReadonlyMap<string, { x: number; y: number }>;
+
 /** The single proposal currently under review. */
 export interface StagedProposal {
     changeSet: ChangeSet;
-    /** The workflow as it would be after accepting. */
+    /** The workflow as it would be after accepting, unless the user moves nodes during the review. */
     preview: Workflow;
     stale: boolean;
+    /** Layouts of the current document that the preview's layout replaces; see `reviewedPreview`. */
+    replacedLayouts: NodePositions[];
 }
 
 /** A proposal resolution waiting to be published to the host. */

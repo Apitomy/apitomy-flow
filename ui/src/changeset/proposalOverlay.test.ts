@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
     buildProposalOverlay, formatCounts, proposalCounts, proposalDetails, splitGhostChanges, validationText,
 } from './proposalOverlay.ts';
+import { positionsOf } from './reviewLayout.ts';
 import { changeStatus } from './changeStatus.ts';
 import { toReactFlowEdges, toReactFlowNodes } from '../utils/conversion.ts';
 import type { StagedProposal } from './types.ts';
@@ -17,7 +18,7 @@ const preview: Workflow = { ...current, nodes: [
     current.nodes[0], { ...current.nodes[1], name: 'A2' },
     { id: 'n', type: 'end', name: 'N', config: {}, position: { x: 400, y: 100 } },
 ], edges: [current.edges[0], { id: 'an', source: 'a', target: 'n', priority: 0, isDefault: false }] };
-const proposal = (stale = false): StagedProposal => ({ preview, stale,
+const proposal = (stale = false): StagedProposal => ({ preview, stale, replacedLayouts: [positionsOf(current.nodes)],
     changeSet: { id: 'c', baseRevision: 'r', author: 'agent:t', summary: 'S', ops: [] } });
 const rfNodes = () => toReactFlowNodes(current.nodes);
 const rfEdges = () => toReactFlowEdges(current.edges);

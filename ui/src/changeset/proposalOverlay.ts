@@ -3,8 +3,9 @@ import type { Workflow, WorkflowNode } from '../types/workflow.ts';
 import { toReactFlowEdges, toReactFlowNodes, type FlowNodeData } from '../utils/conversion.ts';
 import { jsonEqual } from '../utils/jsonEqual.ts';
 import { changeStatus, type ChangeKind, type ChangeStatusMap } from './changeStatus.ts';
+import { currentIds, positionsOf, reviewedPreview } from './reviewLayout.ts';
 import type { ValidationDelta } from './validationDelta.ts';
-import type { StagedProposal } from './types.ts';
+import type { ChangeSet, StagedProposal } from './types.ts';
 
 /** Canvas elements to render plus the classification used to build them (null without a proposal). */
 export interface ProposalOverlay {
@@ -39,30 +40,42 @@ const withClass = (existing: string | undefined, extra: string) => [existing, ex
  * @param edges the editor's display edges
  * @param document the current workflow
  * @param proposal the staged proposal, if any
+ * @param moved ids of the nodes moved during the review
  * @returns the elements to hand to React Flow
  */
 export function buildProposalOverlay(nodes: Node<FlowNodeData>[], edges: Edge[], document: Workflow,
-    proposal: StagedProposal | null): ProposalOverlay {
+    proposal: StagedProposal | null, moved: ReadonlySet<string> = new Set()): ProposalOverlay {
     if (!proposal) return { nodes, edges, status: null };
     const status = changeStatus(document, proposal.preview);
     const stale = proposal.stale ? ' flow-proposal--stale' : '';
     const marker = (kind: ChangeKind | undefined) =>
         kind === 'modified' || kind === 'removed' ? `flow-proposal flow-proposal--${kind}${stale}` : undefined;
-    const previewPositions = new Map(proposal.preview.nodes.flatMap(node => (node.position ? [[node.id, node.position] as const] : [])));
+    // The canvas positions include a drag in progress, which the document does not have yet.
+    const preview = reviewedPreview(proposal, positionsOf(nodes),
+        new Set([...moved, ...nodes.filter(node => node.dragging).map(node => node.id)]));
+    const currentId = currentIds(proposal.changeSet);
+    const previewPositions = positionsOf(preview.nodes.flatMap(node => {
+        const id = currentId(node.id);
+        return id === undefined ? [] : [{ id, position: node.position }];
+    }));
+    const inDocument = new Set(nodes.map(node => node.id));
+    // The ghost of a renamed node covers the node itself, which is the one that can be dragged and clicked.
+    const covers = (id: string) => inDocument.has(currentId(id) ?? '');
     const ghost = { draggable: false, deletable: false, connectable: false, selectable: false, focusable: false };
     return {
         nodes: [
             ...nodes.map(node => {
                 const cls = marker(status.nodes[node.id]);
-                // Draw kept nodes where the preview puts them, so a tidied proposal previews its final layout.
+                // Draw kept nodes where accepting leaves them, so a tidied proposal previews its final layout.
                 const target = previewPositions.get(node.id);
-                const moved = target && (target.x !== node.position.x || target.y !== node.position.y);
-                if (!cls && !moved) return node;
+                const placed = target && (target.x !== node.position.x || target.y !== node.position.y);
+                if (!cls && !placed) return node;
                 return { ...node, ...(cls ? { className: withClass(node.className, cls) } : {}),
-                    ...(moved ? { position: { ...target } } : {}) };
+                    ...(placed ? { position: { ...target } } : {}) };
             }),
-            ...toReactFlowNodes(proposal.preview.nodes.filter(node => status.nodes[node.id] === 'added'))
-                .map(node => ({ ...node, ...ghost, className: `flow-proposal flow-proposal--added${stale}` })),
+            ...toReactFlowNodes(preview.nodes.filter(node => status.nodes[node.id] === 'added'))
+                .map(node => ({ ...node, ...ghost, className: `flow-proposal flow-proposal--added${stale}`,
+                    ...(covers(node.id) ? { style: { pointerEvents: 'none' as const } } : {}) })),
         ],
         edges: [
             ...edges.map(edge => {
@@ -139,11 +152,14 @@ function withoutPosition(node: WorkflowNode | undefined): unknown {
  * @param document the current workflow
  * @param preview the proposed workflow
  * @param id a node or edge id
+ * @param changeSet the proposed change set, to find the new version of a node it renames
  * @returns the details, or null when the element is unknown or only moved
  */
-export function proposalDetails(document: Workflow, preview: Workflow, id: string): ProposalDetails | null {
+export function proposalDetails(document: Workflow, preview: Workflow, id: string,
+    changeSet?: ChangeSet): ProposalDetails | null {
     const beforeNode = document.nodes.find(node => node.id === id);
-    const afterNode = preview.nodes.find(node => node.id === id);
+    const currentId = changeSet && beforeNode ? currentIds(changeSet) : (nodeId: string) => nodeId;
+    const afterNode = preview.nodes.find(node => currentId(node.id) === id);
     if (beforeNode || afterNode) {
         const before = withoutPosition(beforeNode);
         const after = withoutPosition(afterNode);
