@@ -8,7 +8,7 @@ constructs (lambdas, collection/map literals, assignment, sequences, non-ASCII i
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 from apitomy_flow.expressions.coercion import number_literal
 
@@ -32,6 +32,10 @@ class ExpressionError(Exception):
         self.expression = expression
         self.category = category
         self.detail = message
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        """Support pickling and copying, which by default pass only the message to the constructor."""
+        return type(self), (self.expression, self.category, self.detail), self.__dict__
 
 
 UNSUPPORTED_MESSAGE = (

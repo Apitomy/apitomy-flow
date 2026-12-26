@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from .validation import ValidationProblem
@@ -28,6 +28,10 @@ class WorkflowValidationError(Exception):
             if p.severity.value == "error"
         )
         super().__init__(f"Workflow validation failed: {summary}")
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        """Support pickling and copying, which by default pass only the message to the constructor."""
+        return type(self), (self.problems,), self.__dict__
 
 
 class WorkflowStateError(Exception):
@@ -110,6 +114,20 @@ class WorkflowError(Exception):
             # (shown by traceback via the note, since an explicit __cause__ suppresses context display).
             self.__context__ = original
             self.add_note("original: " + original.diagnostic())
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        """Support pickling and copying, which by default pass only the message to the constructor."""
+        arguments = (
+            self.phase,
+            self.nodeId,
+            self.edgeId,
+            self.expression,
+            self.field,
+            self.message,
+            self.cause,
+            self.original,
+        )
+        return type(self), arguments, self.__dict__
 
     def diagnostic(self) -> str:
         """Return a one-line diagnostic with identity fields and the full cause chain."""
