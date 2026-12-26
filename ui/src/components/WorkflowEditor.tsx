@@ -817,15 +817,15 @@ function WorkflowEditorInner({
   // A proposal stays staged (and becomes stale) when the document is replaced, even with a malformed one.
   const proposalBase = useMemo(() => drawableWorkflow(currentWorkflow), [currentWorkflow]);
   const overlay = useMemo(() => {
-    const built = buildProposalOverlay(displayNodes, displayEdges, proposalBase, proposal);
+    const built = buildProposalOverlay(displayNodes, displayEdges, proposalBase, proposal, state.moved);
     const sizes = proposal && ghostSizes?.proposalId === proposal.changeSet.id ? ghostSizes.sizes : {};
     return { ...built, nodes: built.nodes.map(node => built.status?.nodes[node.id] === 'added' && sizes[node.id]
       ? { ...node, measured: sizes[node.id] } : node) };
-  }, [displayNodes, displayEdges, proposalBase, proposal, ghostSizes]);
+  }, [displayNodes, displayEdges, proposalBase, proposal, state.moved, ghostSizes]);
   // Focus is tied to a proposal id so it resets automatically when the proposal changes.
   const [proposalFocus, setProposalFocus] = useState<{ proposalId: string; elementId: string } | null>(null);
   const focusedDetails = proposal && proposalFocus?.proposalId === proposal.changeSet.id
-    ? proposalDetails(proposalBase, proposal.preview, proposalFocus.elementId) : null;
+    ? proposalDetails(proposalBase, proposal.preview, proposalFocus.elementId, proposal.changeSet) : null;
   const focusProposalElement = useCallback((id: string, kind: 'nodes' | 'edges') => {
     const changed = overlay.status && overlay.status[kind][id] && overlay.status[kind][id] !== 'unchanged';
     setProposalFocus(changed && proposal ? { proposalId: proposal.changeSet.id, elementId: id } : null);

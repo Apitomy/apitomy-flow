@@ -110,6 +110,8 @@ function EditorHost({ id }: { id: string }) {
                 bareWorkflow(params.get('replace') as 'missing' | 'null'))}>Replace through handle</button>}
             {params.has('ai') && <>
                 <button onClick={() => record(editorRef.current!.propose(insertWait('cs-1')))}>Propose change</button>
+                <button onClick={() => record(editorRef.current!.propose({ ...insertWait('cs-5'),
+                    ops: [{ op: 'renameNode', id: 'a', newId: 'renamed' }] }))}>Propose rename</button>
                 <button onClick={() => record(editorRef.current!.apply(insertWait('cs-2')))}>Apply change</button>
                 <button onClick={() => record(editorRef.current!.propose({ ...insertWait('cs-3'), baseRevision: 'sha256:old' }))}>
                     Propose stale change</button>

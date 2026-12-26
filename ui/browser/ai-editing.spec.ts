@@ -1,4 +1,4 @@
-import { test, expect, ready } from './test.ts';
+import { test, expect, changes, ready } from './test.ts';
 
 const node = (editor: import('@playwright/test').Locator, id: string) => editor.locator(`.react-flow__node[data-id="${id}"]`);
 
@@ -35,6 +35,53 @@ test('a user edit makes a staged proposal stale and it can only be dismissed', a
     await expect(editor.getByTestId('proposal-resolutions')).toHaveText('["cs-1:stale"]');
     await bar.getByRole('button', { name: 'Dismiss' }).click();
     await expect(bar).toBeHidden();
+});
+
+test('a node dragged while a proposal is staged moves on the canvas and stays there after Accept', async ({ page }) => {
+    await page.goto('/?ai');
+    const editor = page.getByTestId('one');
+    await ready(editor);
+    await editor.getByRole('button', { name: 'Propose change' }).click();
+    const bar = editor.getByRole('region', { name: 'Proposed changes' });
+    await expect(bar).toBeVisible();
+    const action = node(editor, 'a');
+    const before = (await action.boundingBox())!;
+    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(before.x + before.width / 2 + 40, before.y + before.height / 2 + 60, { steps: 10 });
+    // The canvas follows the pointer while the drag is still in progress.
+    await expect.poll(async () => (await action.boundingBox())!.y - before.y).toBeGreaterThan(40);
+    await page.mouse.up();
+    await expect.poll(async () => (await changes(editor)).length).toBe(1);
+    const moved = (await changes(editor))[0].nodes.find(item => item.id === 'a')!.position;
+    await expect(bar).not.toContainText('Out of date');
+    await bar.getByRole('button', { name: 'Accept' }).click();
+    await expect.poll(async () => (await changes(editor)).length).toBe(2);
+    const accepted = (await changes(editor))[1];
+    expect(accepted.nodes.map(item => item.id)).toContain('w');
+    expect(accepted.nodes.find(item => item.id === 'a')!.position).toEqual(moved);
+});
+
+test('a node that a staged proposal renames can be dragged and clicked', async ({ page }) => {
+    await page.goto('/?ai');
+    const editor = page.getByTestId('one');
+    await ready(editor);
+    await editor.getByRole('button', { name: 'Propose rename' }).click();
+    const bar = editor.getByRole('region', { name: 'Proposed changes' });
+    await expect(node(editor, 'renamed')).toHaveClass(/flow-proposal--added/);
+    const box = (await node(editor, 'a').boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 40, y + 60, { steps: 10 });
+    await page.mouse.up();
+    await expect.poll(async () => (await changes(editor)).length).toBe(1);
+    const moved = (await changes(editor))[0].nodes.find(item => item.id === 'a')!.position;
+    await page.mouse.click(x + 40, y + 60);
+    await expect(bar.getByRole('group', { name: 'Proposed change to a' })).toContainText('renamed');
+    await bar.getByRole('button', { name: 'Accept' }).click();
+    await expect.poll(async () => (await changes(editor)).length).toBe(2);
+    expect((await changes(editor))[1].nodes.find(item => item.id === 'renamed')!.position).toEqual(moved);
 });
 
 test('rejecting removes the ghosts and stale change sets are refused with a code', async ({ page }) => {

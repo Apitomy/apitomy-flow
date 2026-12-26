@@ -186,9 +186,13 @@ if (result.status === 'rejected' && result.error.code === 'stale') askAgentToRet
 - **Preview.** The canvas shows the proposal on top of the current document: added elements as dashed
   ghosts, modified and removed elements marked. The canvas stays editable, but proposal elements cannot
   be edited. Clicking a changed element shows a read-only before/after view in the review bar.
+- **Moving nodes during review.** Dragging, arrow keys and **Tidy up** work as usual, and Accept, Reject and
+  staleness keep the result. Accept commits the layout shown on the canvas: existing nodes where the user left
+  them, also when the proposal renames them, and added nodes at their proposed place. An added node cannot be
+  moved until it is accepted.
 - **Review bar.** A floating "Proposed changes" panel at the bottom of the canvas shows the summary, author,
   change counts and a validation delta ("introduces N / fixes M", using built-in validation plus
-  `spi.validate`). **Accept** runs the same path as `apply`; **Reject** discards the proposal.
+  `spi.validate`). **Accept** does the same as calling `apply` with the staged change set; **Reject** discards the proposal.
 - **Staleness.** Any content edit makes the staged proposal stale, including undo and redo. Layout-only
   edits do not. A stale proposal shows "Out of date" and can only be **Dismiss**ed.
 - **Applied changes are selected.** After a change set is applied (via `apply` or Accept), the elements it
@@ -204,7 +208,9 @@ if (result.status === 'rejected' && result.error.code === 'stale') askAgentToRet
   - `'tidy'`: whenever a change set adds, removes or re-points nodes or edges, the whole graph is
     auto-laid-out, like the toolbar's **Tidy up**. The tidied layout is what the proposal preview shows, and
     Accept or `apply` commits the change and the tidy as one undo step. Renames and config changes never move
-    nodes.
+    nodes. Nodes the user moves during the review stay where they were put, and the rest get the tidied layout;
+    **Tidy up** during the review returns every node to the tidied layout. If the proposal becomes stale, the
+    canvas shows the document's own layout again.
 
   Layout is not content, so either setting leaves `contentRevision` unchanged. Expose it as a user preference
   if your users differ in how much they want an agent to rearrange their graph.

@@ -8,6 +8,7 @@ import { documentRevision, stripLayout } from '../changeset/contentRevision.ts';
 import { applyWellShapedChangeSet } from '../changeset/applyWellShaped.ts';
 import { layoutAppliedChange, type AppliedChangeLayout } from '../changeset/appliedLayout.ts';
 import { appliedChangesOf, changeStatus } from '../changeset/changeStatus.ts';
+import { positionsOf, replacedLayouts, reviewedPreview } from '../changeset/reviewLayout.ts';
 import type { ChangeSet, Origin, ProposalEvent, ProposalOutcome, StagedProposal } from '../changeset/types.ts';
 
 interface Selection {
@@ -26,7 +27,12 @@ interface Snapshot extends Selection {
     contentRevision: string;
     /** Origin of the change that produced this state. */
     origin: Origin;
+    /** Nodes moved since the staged proposal was made; Tidy up clears it. Coordinates alone cannot tell a node
+     * that was never moved from one that was moved back. */
+    moved: ReadonlySet<string>;
 }
+
+const NONE_MOVED: ReadonlySet<string> = new Set();
 
 export interface EditorState extends Omit<Snapshot, 'selectedNodeIds' | 'selectedEdgeIds'> {
     nodes: Node<FlowNodeData>[];
@@ -48,7 +54,8 @@ export interface EditorState extends Omit<Snapshot, 'selectedNodeIds' | 'selecte
 }
 
 export type EditorCommand =
-    | { type: 'propose'; changeSet: ChangeSet; preview: Workflow }
+    /** `layout` (default `'place'`) is the policy `preview` was laid out with. */
+    | { type: 'propose'; changeSet: ChangeSet; preview: Workflow; layout?: AppliedChangeLayout }
     | { type: 'withdraw'; id: string }
     /** `selectApplied` (default true) selects the added and modified elements on the canvas. */
     | { type: 'applyChangeSet'; changeSet: ChangeSet; layout?: AppliedChangeLayout; selectApplied?: boolean }
@@ -94,7 +101,7 @@ export function createEditorState(workflow: Workflow): EditorState {
         nodeKeys: Object.fromEntries(graph.nodes.map(node => [node.id, `initial:${node.id}`])),
         selectedNodeId: null, selectedEdgeId: null, past: [], future: [], revision: fallback ? 1 : 0,
         simulating: false, interactive: true, draftReset: 0,
-        contentRevision: documentRevision(document), origin: 'user',
+        contentRevision: documentRevision(document), origin: 'user', moved: NONE_MOVED,
         proposal: null, proposalEvents: [], proposalSeq: 0,
     };
 }
@@ -104,7 +111,7 @@ function snapshot(state: EditorState): Snapshot {
         selectedNodeIds: state.nodes.filter(node => node.selected).map(node => node.id),
         selectedEdgeIds: state.edges.filter(edge => edge.selected).map(edge => edge.id),
         selectedNodeId: state.selectedNodeId, selectedEdgeId: state.selectedEdgeId,
-        contentRevision: state.contentRevision, origin: state.origin };
+        contentRevision: state.contentRevision, origin: state.origin, moved: state.moved };
 }
 
 function validSelection(document: Workflow, selection: Selection): Selection {
@@ -184,6 +191,10 @@ function reduceCommand(state: EditorState, command: Exclude<EditorCommand, { typ
             // Keyboard movement has no drag-stop callback; pointer movement commits only on release.
             if (changes.some(change => change.type === 'position' && change.dragging !== true)) {
                 next = reduceCommand(next, { type: 'commitPositions' });
+                const moved = changes.flatMap(change => change.type === 'position' && change.position ? [change.id] : []);
+                if (state.proposal && moved.some(id => !next.moved.has(id))) {
+                    next = { ...next, moved: new Set([...next.moved, ...moved]) };
+                }
             }
         }
         return next;
@@ -277,8 +288,8 @@ function reduceCommand(state: EditorState, command: Exclude<EditorCommand, { typ
             return commit(state, { ...document, id: command.metadata.id, name: command.metadata.name,
                 description: command.metadata.description, version: command.metadata.version });
         case 'tidy':
-            return commit(state, { ...document, nodes: layoutWorkflow(document.nodes, document.edges) },
-                undefined, state, state.nodeKeys, true);
+            return { ...commit(state, { ...document, nodes: layoutWorkflow(document.nodes, document.edges) },
+                undefined, state, state.nodeKeys, true), moved: NONE_MOVED };
         case 'positions':
             return commit(state, { ...document, nodes: document.nodes.map(node => command.positions[node.id]
                 ? { ...node, position: command.positions[node.id] } : node) }, undefined, state, state.nodeKeys, true);
@@ -311,8 +322,8 @@ function leaveSimulation(state: EditorState): EditorState {
 }
 
 /**
- * Commits a change set as one undo step. `staged` is the proposal preview to commit as-is (so the accepted
- * layout is exactly the reviewed one); otherwise the change set is applied and laid out per `layout`.
+ * Commits a change set as one undo step. `staged` is the reviewed proposal to commit as-is (so the accepted
+ * layout is exactly the one on the canvas); otherwise the change set is applied and laid out per `layout`.
  */
 function applyChangeSetCommand(state: EditorState, changeSet: ChangeSet, layout: AppliedChangeLayout = 'place',
     staged?: Workflow, selectApplied = true): EditorState {
@@ -364,7 +375,11 @@ export function editorReducer(state: EditorState, command: EditorCommand): Edito
             const current = leaveSimulation(state);
             const next = current.proposal && !current.proposal.stale
                 ? emit(current, current.proposal.changeSet.id, 'withdrawn') : current;
-            return { ...next, proposal: { changeSet: command.changeSet, preview: command.preview, stale: false } };
+            const unmoved = (entries: Snapshot[]) => (entries.some(entry => entry.moved.size)
+                ? entries.map(entry => ({ ...entry, moved: NONE_MOVED })) : entries);
+            return { ...next, moved: NONE_MOVED, past: unmoved(next.past), future: unmoved(next.future),
+                proposal: { changeSet: command.changeSet, preview: command.preview, stale: false,
+                replacedLayouts: replacedLayouts(current.document, command.changeSet, command.layout ?? 'place') } };
         }
         case 'withdraw': {
             const proposal = state.proposal;
@@ -378,9 +393,14 @@ export function editorReducer(state: EditorState, command: EditorCommand): Edito
         }
         case 'acceptProposal':
             return state.proposal && !state.proposal.stale
-                ? applyChangeSetCommand(state, state.proposal.changeSet, 'place', state.proposal.preview,
+                ? applyChangeSetCommand(state, state.proposal.changeSet, 'place',
+                    reviewedPreview(state.proposal, positionsOf(state.document.nodes), state.moved),
                     command.selectApplied ?? true) : state;
         case 'applyChangeSet':
+            // A host may accept the staged proposal this way: commit the layout that was reviewed.
+            if (state.proposal && !state.proposal.stale && jsonEqual(state.proposal.changeSet, command.changeSet)) {
+                return editorReducer(state, { type: 'acceptProposal', selectApplied: command.selectApplied });
+            }
             return applyChangeSetCommand(state, command.changeSet, command.layout, undefined,
                 command.selectApplied ?? true);
         case 'clearHighlights':
