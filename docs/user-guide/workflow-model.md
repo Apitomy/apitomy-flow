@@ -167,8 +167,11 @@ for the details. In every engine, reading a property or index of `null` or of a 
 as does reading with a `null` index: with no `context.review`, `context.review.approved == true` is `false` and `context.review.approved != true`
 is `true`. A number used to index an object finds the entry with the same text: `context.approvals[42]` reads
 `{"approvals": {"42": true}}`. Text next to a number is read as a number, so `context.total > 100` works when
-`total` is `"149.95"`; blank text is 0, and other text that is not a number is an error. In Java, arithmetic on a
-`BigDecimal` or `BigInteger` fails if a number has more than 2,000 digits before or after the decimal point.
+`total` is `"149.95"`; blank text is 0, and other text that is not a number is an error. `context.items.length` is the
+number of elements of an array; write it with a dot, because `context.items['length']` is `null` in Python and the
+simulator. In Java, a `BigDecimal` is compared by its value, so `100.00` equals `100` and `19.99` equals the literal
+`19.99`, and arithmetic on a `BigDecimal` or `BigInteger` fails if a number has more than 2,000 digits before or after
+the decimal point.
 Examples:
 
 ```

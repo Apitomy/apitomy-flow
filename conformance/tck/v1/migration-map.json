@@ -15666,6 +15666,69 @@
             "caseIds": [],
             "disposition": "native",
             "reason": "Uses Java maps with keys that are not text; JSON adapters cannot construct them."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.lengthOfAList",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.lengthOfAList",
+            "category": "test",
+            "behaviorIds": [
+                "expression.common.array-length"
+            ],
+            "caseIds": [
+                "expression.common.array-length"
+            ],
+            "disposition": "shared"
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.decimalsCompareByValue",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.decimalsCompareByValue",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Compares Java BigDecimal and BigInteger values; Python and the browser use binary64."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.decimalsCompareWithInfinityAndHugeExponents",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java",
+            "sourceSymbol": "ConditionEvaluatorTest.decimalsCompareWithInfinityAndHugeExponents",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Compares Java BigDecimal values with infinities and exponents outside the binary64 range."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/JacksonScalarExpressionTest.java#JacksonScalarExpressionTest.emptyAndLengthReadContainerNodes",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/JacksonScalarExpressionTest.java",
+            "sourceSymbol": "JacksonScalarExpressionTest.emptyAndLengthReadContainerNodes",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Puts Jackson arrays and objects directly in Java maps; JSON adapters cannot construct them."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/JacksonScalarExpressionTest.java#JacksonScalarExpressionTest.emptyAndLengthReadContainerNodesInEventMatch",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/JacksonScalarExpressionTest.java",
+            "sourceSymbol": "JacksonScalarExpressionTest.emptyAndLengthReadContainerNodesInEventMatch",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Puts Jackson arrays and objects directly in Java maps; JSON adapters cannot construct them."
+        },
+        {
+            "sourceId": "engine-java/src/test/java/io/apitomy/flow/engine/JacksonScalarExpressionTest.java#JacksonScalarExpressionTest.decimalComparisonsAreTheSameAfterReload",
+            "sourceFile": "engine-java/src/test/java/io/apitomy/flow/engine/JacksonScalarExpressionTest.java",
+            "sourceSymbol": "JacksonScalarExpressionTest.decimalComparisonsAreTheSameAfterReload",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Compares Java BigDecimal values with Jackson nodes; JSON adapters cannot construct either."
         }
     ]
 }

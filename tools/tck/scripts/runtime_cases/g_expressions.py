@@ -115,6 +115,14 @@ def cases():
                  ("context.approvals[context.half]", "half"), ("context.approvals[context.flag]", "yes"),
                  ("context.approvals[7]", None))],
                description="A number or boolean used to index an object finds the entry with the same text."),
+        values("expression.common.array-length", COMMON,
+               [(source, value, {"items": ["a", "b"], "none": [], "nested": {"rows": [[1, 2, 3]]},
+                                 "own": {"length": "long"}, "plain": {"a": 1}}) for source, value in
+                (("context.items.length", 2), ("context.items.length > 0", True), ("context.none.length == 0", True),
+                 ("context.nested.rows[0].length", 3), ("context.items[context.items.length - 1]", "b"),
+                 ("context.own.length", "long"), ("context.plain.length", None), ("context.missing.length", None))],
+               description="length is the number of elements of an array; on an object it is an ordinary key.",
+               provenance=[J + "lengthOfAList"]),
         values("expression.common.null-index", COMMON,
                [(source, value, {"items": [1], "keys": {"null": "n"}, "name": "Alice"}) for source, value in
                 (("context.items[null]", None), ("context.items[context.missing.at]", None),
@@ -148,8 +156,8 @@ def cases():
              provenance=[J + "onlyContextAndEventAreRootNames"]),
         case("expression.common.scalar-members-are-an-error", COMMON,
              [expr("text", "context.name.first", {"name": "Ann"}), expr("index", "context.name[0]", {"name": "Ann"}),
-              expr("number", "context.n.value", {"n": 1})],
-             failure("text") + failure("index") + failure("number"),
+              expr("number", "context.n.value", {"n": 1}), expr("length", "context.name.length", {"name": "Ann"})],
+             failure("text") + failure("index") + failure("number") + failure("length"),
              description="Only objects and arrays can be navigated."),
         # ---- browser/Python subset semantics that Java does not share --------------------------------------
         values("expression.subset.numeric-string-forms", SUBSET_CAP,
@@ -169,11 +177,10 @@ def cases():
                description="Numbers concatenate in JavaScript String(number) form (Java: 1.0E21, 2.0)."),
         values("expression.subset.index-coercion", SUBSET_CAP,
                [("context.l[true]", 20, {"l": [10, 20]}), ("context.l['1']", 20, {"l": [10, 20]}),
-                ("context.l[1.5]", None, {"l": [10, 20]}), ("context.l.length", 2, {"l": [10, 20]}),
+                ("context.l[1.5]", None, {"l": [10, 20]}),
                 ("context.o[1]", "one", {"o": {"1": "one"}})],
-               description="Array indexes use Number(index) (non-integers miss); object keys use String(index); "
-                           "arrays expose length. Java truncates 1.5, rejects boolean indexes and length, and "
-                           "does not convert numeric object keys."),
+               description="Array indexes use Number(index) (non-integers miss); object keys use String(index). "
+                           "Java truncates 1.5 and rejects boolean indexes."),
         values("expression.subset.container-string-equality", SUBSET_CAP,
                [("context.l == '1,2'", True, {"l": [1, 2]}), ("context.o == '[object Object]'", True, {"o": {"a": 1}})],
                description="Comparing a container with a string uses JavaScript String(container)."),

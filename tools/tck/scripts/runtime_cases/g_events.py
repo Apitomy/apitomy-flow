@@ -229,6 +229,14 @@ def cases():
         description="An output mapping reading a field of an absent event object writes null.",
         provenance=["engine-java/src/main/java/io/apitomy/flow/engine/NodeValueResolver.java:135 (output mappings)"]))
     cs.append(case(
+        "events.match.empty-and-length",
+        EV, [cmd_start(recv_wf("t", ["empty event.findings", "event.labels.length == 1"]), {}),
+             cmd_match("match", {"type": "t", "findings": [], "labels": ["a"]}),
+             cmd_match("findings", {"type": "t", "findings": [1], "labels": ["a"]}),
+             cmd_match("labels", {"type": "t", "findings": [], "labels": []})],
+        [eq("match", "/matched", True), eq("findings", "/matched", False), eq("labels", "/matched", False)],
+        description="Match expressions can test the size of event arrays."))
+    cs.append(case(
         "events.match.failing-match-expression-is-no-match",
         EV, [cmd_start(recv_wf("t", ["('a' += event.missing) == 'a'"]), {}), cmd_match("match", {"type": "t"})],
         [eq("match", "/matched", False)],

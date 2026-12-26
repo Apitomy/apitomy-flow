@@ -11,6 +11,7 @@ import jakarta.el.ListELResolver;
 import jakarta.el.MapELResolver;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -19,6 +20,7 @@ import java.util.Map;
  * to navigate a parsed JSON tree. Scalar nodes are read as plain Java values, whether they are held by a
  * tree or directly by a map, list or array, so this resolver must precede EL's own map, list and array resolvers.
  * A number or boolean used as an object key finds the entry with the same text, because JSON object keys are text.
+ * The {@code length} of a list or array node is its number of elements, as it is for a Java array.
  */
 public class JsonNodeELResolver extends ELResolver {
 
@@ -37,6 +39,10 @@ public class JsonNodeELResolver extends ELResolver {
 
     @Override
     public Object getValue(ELContext context, Object base, Object property) {
+        if ("length".equals(property) && (base instanceof List || base instanceof ArrayNode)) {
+            context.setPropertyResolved(true);
+            return base instanceof List<?> list ? list.size() : ((ArrayNode) base).size();
+        }
         if (base instanceof JsonNode node && property != null) {
             context.setPropertyResolved(true);
             if (node instanceof ArrayNode && property instanceof Number index) {
@@ -135,7 +141,7 @@ public class JsonNodeELResolver extends ELResolver {
         return node;
     }
 
-    /** EL compares BigDecimals including their scale, so 19.99 as a decimal would not equal the literal 19.99. */
+    /** The double a decimal is read as after a JSON round trip, unless that would lose digits. */
     private static Number unwrapDecimal(BigDecimal decimal) {
         double value = decimal.doubleValue();
         boolean exact = decimal.scale() != 0 && Double.isFinite(value)

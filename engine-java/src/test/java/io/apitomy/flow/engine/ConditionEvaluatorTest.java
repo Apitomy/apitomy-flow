@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -375,6 +376,64 @@ class ConditionEvaluatorTest {
             "price", new BigDecimal("10.5"));
         assertEquals(new BigDecimal("13.0"), evaluator.resolve("context.adder + context.price", context));
         assertEquals(new BigDecimal("9223372036854775817.5"), evaluator.resolve("context.count + context.price", context));
+    }
+
+    @Test
+    void lengthOfAList() {
+        Map<String, Object> context = Map.of("items", List.of("a", "b"), "none", List.of(), "array", new int[] {4, 5},
+            "object", Map.of("length", "own"), "plain", Map.of("a", 1), "name", "ann", "key", "length");
+        for (String condition : List.of("context.items.length == 2", "context.items.length > 0",
+                "context['items']['length'] == 2", "context.items[context.key] == 2", "context.none.length == 0",
+                "context.array.length == 2", "context.items[context.items.length - 1] == 'b'",
+                "context.object.length == 'own'", "context.plain.length == null")) {
+            assertEquals(true, evaluator.resolve(condition, context), condition);
+        }
+        for (String expression : List.of("context.items.size", "context.items.Length", "context.name.length",
+                "context.items.length.length")) {
+            assertThrows(ConditionEvaluationException.class, () -> evaluator.resolve(expression, context), expression);
+        }
+    }
+
+    @Test
+    void decimalsCompareByValue() {
+        Map<String, Object> context = new HashMap<>();
+        context.put("total", new BigDecimal("100.00"));
+        context.put("price", new BigDecimal("19.99"));
+        context.put("same", new BigDecimal("19.990"));
+        context.put("zero", new BigDecimal("0.00"));
+        context.put("whole", BigInteger.valueOf(100));
+        context.put("big", new BigDecimal("1E+23"));
+        context.put("id", new BigDecimal(1L << 60));
+        context.put("binary", new BigDecimal(0.1));
+        context.put("tenth", new BigDecimal("0.1"));
+        for (String condition : List.of("context.total == 100", "100 == context.total", "context.total == 100.0",
+                "!(context.total != 100)", "context.total <= 100", "context.total == '100'", "context.total == '1e2'",
+                "context.total == context.whole", "context.whole == context.total", "context.price == 19.99",
+                "19.99 == context.price", "context.price <= 19.99", "context.price >= 19.99", "19.99 <= context.price",
+                "!(context.price < 19.99)", "!(context.price > 19.99)", "context.price == '19.990'",
+                "context.price == context.same", "context.price < 19.990000000000002", "context.price > 19.989999999999995",
+                "context.zero == 0", "context.zero == -0.0", "context.zero >= 0", "context.big == 1e23",
+                "context.id == 1152921504606846976", "context.id == 1152921504606846976.0", "context.binary == 0.1",
+                "context.zero + 0.1 == 0.1", "context.binary > context.tenth")) {
+            assertEquals(true, evaluator.resolve(condition, context), condition);
+        }
+    }
+
+    @Test
+    void decimalsCompareWithInfinityAndHugeExponents() {
+        Map<String, Object> context = Map.of("price", new BigDecimal("19.99"), "text", "Infinity",
+            "huge", new BigDecimal("1E+999999999"), "sameHuge", new BigDecimal("10E+999999998"),
+            "tiny", new BigDecimal("1E-999999999"));
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+            for (String condition : List.of("context.price < 1 / 0", "context.price > -1 / 0", "1 / 0 > context.price",
+                    "context.price != 1 / 0", "context.price < context.text", "context.huge < 1 / 0",
+                    "context.price != 0 / 0", "context.price < 0 / 0", "context.huge == context.sameHuge",
+                    "context.huge == '1e999999999'", "context.huge > 1.7976931348623157e308", "context.huge != 1",
+                    "context.tiny > 0", "context.tiny < 4.9e-324", "context.tiny != 0.0",
+                    "context.price < '1e999999999'", "context.price > '1e-999999999'")) {
+                assertEquals(true, evaluator.resolve(condition, context), condition);
+            }
+        });
     }
 
     @Test

@@ -65,8 +65,9 @@ The Unicode fixtures exercise classification, condition/mapping validation and b
 ## Verified guarantees and limits
 
 - The corpus pins results for the listed examples, not universal equivalence with Jakarta EL. Java
-  numeric types and JavaScript IEEE-754 numbers differ; large integers, overflow, `BigDecimal` scale,
-  object identity/equality, Java beans, and host functions are outside the verified contract.
+  numeric types and JavaScript IEEE-754 numbers differ; large integers, overflow, digits
+  beyond a double's precision, object identity/equality, Java beans, and host functions are outside the
+  verified contract.
 - Duration fixtures cover common nonnegative days/time strings. Java accepts additional signed and
   case-insensitive duration forms that the existing browser duration validator does not accept.
 - Simulation never executes host actions, checks event correlation, waits for timers, or exercises

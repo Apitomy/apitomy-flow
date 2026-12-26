@@ -155,7 +155,7 @@ Conditions, inputs, titles and correlation keys use the EL subset shared with th
 simulator:
 
 - Root beans `context` and `event`; property access (`context.order.id`), indexes (`context.items[0]`,
-  `context['key with spaces']`) and array `length` (Python and the browser only; it fails on a Java list).
+  `context['key with spaces']`) and array `length` (`context.items.length`).
   Reading a property or index of `null`, or with a `null` index, yields `null`, so
   `context.review.approved == true` is `false` when `review` is missing.
 - Literals: strings in single or double quotes, numbers, `true`, `false`, `null`.
