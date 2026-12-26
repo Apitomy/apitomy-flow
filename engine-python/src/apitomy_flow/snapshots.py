@@ -37,6 +37,11 @@ class OwnedMap(Mapping[Any, Any]):
     def __setattr__(self, name: str, value: object) -> None:
         raise AttributeError("OwnedMap is immutable")
 
+    def __reduce__(self) -> tuple[Any, ...]:
+        # Rebuilt by freeze(), as an instance cannot be assigned to. The dict is new each time: if a host object
+        # below refers back to this map, a shared one would be frozen again before it is filled.
+        return freeze, (dict(self._values),)
+
     def __getitem__(self, key: Any) -> Any:
         return self._values[key]
 
@@ -79,6 +84,10 @@ class OwnedList(Sequence[Any]):
 
     def __setattr__(self, name: str, value: object) -> None:
         raise AttributeError("OwnedList is immutable")
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        # Rebuilt by freeze(), as an instance cannot be assigned to
+        return freeze, (self._values,)
 
     @overload
     def __getitem__(self, index: int) -> Any: ...

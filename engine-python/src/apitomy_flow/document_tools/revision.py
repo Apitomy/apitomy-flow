@@ -9,7 +9,7 @@ from collections.abc import Mapping
 
 import rfc8785
 
-from apitomy_flow.snapshots import JsonValue
+from apitomy_flow.snapshots import JsonValue, OwnedList
 
 _MAX_SAFE_INTEGER = 2**53 - 1
 
@@ -20,10 +20,11 @@ def strip_layout(document: Mapping[str, JsonValue]) -> dict[str, JsonValue]:
         raise TypeError("workflow must be a JSON object")
     stripped: dict[str, JsonValue] = copy.deepcopy(dict(document))
     nodes = stripped.get("nodes")
-    if isinstance(nodes, list):
-        for node in nodes:
-            if isinstance(node, dict):
-                node.pop("position", None)
+    if isinstance(nodes, list | OwnedList):
+        stripped["nodes"] = [
+            {key: value for key, value in node.items() if key != "position"} if isinstance(node, Mapping) else node
+            for node in nodes
+        ]
     return stripped
 
 
@@ -47,6 +48,6 @@ def _as_jcs_numbers(value: JsonValue) -> JsonValue:
             return float(value)
         except OverflowError as error:
             raise ValueError(f"integer {value} is outside the IEEE-754 double range") from error
-    if isinstance(value, list):
+    if isinstance(value, list | OwnedList):
         return [_as_jcs_numbers(item) for item in value]
     return {key: _as_jcs_numbers(item) for key, item in value.items()}

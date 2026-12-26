@@ -56,7 +56,8 @@ In Python, subclass `NodeExecutor` and override both methods; names follow Pytho
 
 `inputs` contains resolved input expressions and literal values. The executor receives only declared
 inputs, not the full workflow context. The Python context also carries the `workflow` and the `instance`
-snapshot; treat them as read-only.
+snapshot; treat them as read-only. In Python, `inputs` is immutable: call `thaw(context.inputs)` for
+plain `dict`s and `list`s that the executor can change.
 
 ## Result
 

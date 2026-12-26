@@ -89,6 +89,12 @@ constructor and is immutable. The optional `clock` returns an `Instant` and make
 3. When external input arrives, load the instance (`load_instance`), call `complete_node(...)`, and persist
    the result. Instances are immutable; every call returns a new instance (no-op calls may return the input).
 
+Definitions, instances and the values in them also support `pickle` and `copy`, for example to hand one to
+another process. The copies are immutable too; use `thaw` for data you can change. `copy.deepcopy` and `pickle`
+also copy opaque host objects held in a context, and an error's cause; they fail if such an object does not
+support them. Store instances as JSON rather than pickles: a pickle can only
+be read by Python and may not load in another version of the package.
+
 Hosts serialize deliveries per instance and deduplicate them; the engine has no locking, storage or
 background threads.
 
