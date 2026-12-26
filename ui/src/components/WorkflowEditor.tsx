@@ -205,6 +205,7 @@ function WorkflowEditorInner({
   const [importError, setImportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const editorRootRef = useRef<HTMLDivElement>(null);
+  const dialogBodyRef = useRef<HTMLDivElement>(null);
   const menuOpenRef = useRef(false);
   const [menu, setMenu] = useState<{
     entries: MenuEntry[];
@@ -604,9 +605,15 @@ function WorkflowEditorInner({
     const textControl = active instanceof HTMLTextAreaElement
       || (active instanceof HTMLInputElement && !['checkbox', 'radio', 'file', 'button'].includes(active.type))
       || (active instanceof HTMLElement && active.isContentEditable);
-    return textControl && editorRootRef.current?.contains(active)
+    // The properties dialog is rendered outside the editor's element.
+    return textControl && (editorRootRef.current?.contains(active) || dialogBodyRef.current?.contains(active))
       ? `${field}:${typingSession.current}` : undefined;
   }, []);
+
+  const endTypingSession = useCallback(() => {
+    typingSession.current += 1;
+    dispatch({ type: 'endGroup' });
+  }, [dispatch]);
 
   const onNodeDataChange = useCallback((id: string, dataUpdate: Partial<FlowNodeData>) => {
     dispatch({ type: 'nodeData', id, data: dataUpdate,
@@ -714,6 +721,9 @@ function WorkflowEditorInner({
   const dialogNode = dialogNodeId ? nodes.find(node => node.id === dialogNodeId) : undefined;
   const dialogEdge = dialogTarget?.kind === 'edge' ? edges.find(edge => edge.id === dialogTarget.edgeId) : undefined;
   if (dialogTarget && (!dialogMode || simActive || (!dialogNode && !dialogEdge))) setDialogTarget(null);
+  // However the dialog closes, later typing is a new undo step: removing a focused field may not blur it.
+  const dialogOpen = !!(dialogNode || dialogEdge);
+  useEffect(() => (dialogOpen ? endTypingSession : undefined), [dialogOpen, endTypingSession]);
   const nodeName = (id: string) => nodes.find(node => node.id === id)?.data.name || id;
   const dialogTitle = dialogNode
     ? `${fieldText(dialogNode.data.nodeType).split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')}: ${dialogNode.data.name}`
@@ -839,7 +849,7 @@ function WorkflowEditorInner({
           event.currentTarget.focus({ preventScroll: true });
         }
       }}
-      onBlurCapture={() => { typingSession.current += 1; dispatch({ type: 'endGroup' }); }}
+      onBlurCapture={endTypingSession}
     >
       {!readOnly && <NodePalette />}
       <div className="workflow-editor__body">
@@ -996,8 +1006,8 @@ function WorkflowEditorInner({
           />
         )}
       </div>
-      {(dialogNode || dialogEdge) && (
-        <PropertiesDialog title={dialogTitle} theme={theme}
+      {dialogOpen && (
+        <PropertiesDialog title={dialogTitle} theme={theme} bodyRef={dialogBodyRef}
           onClose={() => { setDialogTarget(null); editorRootRef.current?.focus({ preventScroll: true }); }}>
           <PropertiesPanel
             embedded

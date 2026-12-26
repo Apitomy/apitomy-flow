@@ -155,3 +155,29 @@ test('clicking an edge problem centers the view on the edge', async ({ page }) =
     }
     await expect(editor.locator('.react-flow__edge[data-id="he"]')).toHaveClass(/selected/);
 });
+
+test('typing in the dialog is one undo step per field and visit', async ({ page }) => {
+    await page.goto('/?dialog');
+    const editor = page.getByTestId('one');
+    await ready(editor);
+    const dialog = page.getByRole('dialog');
+    const name = dialog.locator('.properties-panel__field').filter({ hasText: /^Name/ }).locator('input');
+    const savedName = async () => (await changes(editor)).at(-1)!.nodes.find(candidate => candidate.id === 'a')!.name;
+    await node(editor, 'a').dblclick();
+    await name.press('End');
+    await name.pressSequentially(' one');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await node(editor, 'a').dblclick();
+    await name.press('End');
+    await name.pressSequentially(' two');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    expect(await savedName()).toBe('Action one two');
+    const undo = editor.getByRole('button', { name: 'Undo' });
+    await undo.click();
+    expect(await savedName()).toBe('Action one');
+    await undo.click();
+    expect(await savedName()).toBe('Action');
+    await expect(undo).toBeDisabled();
+});
