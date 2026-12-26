@@ -1,5 +1,7 @@
 package io.apitomy.flow.engine;
 
+import tools.jackson.databind.JsonNode;
+
 import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -86,6 +88,7 @@ final class Operators {
             case String text -> text.isEmpty();
             case Collection<?> items -> items.isEmpty();
             case Map<?, ?> entries -> entries.isEmpty();
+            case JsonNode node -> node.isContainer() && node.isEmpty();
             default -> value.getClass().isArray() && Array.getLength(value) == 0;
         };
     }
@@ -100,8 +103,7 @@ final class Operators {
             return false;
         }
         if (isNumber(left) || isNumber(right)) {
-            Kind kind = commonKind(left, right);
-            return comparable(left, kind).equals(comparable(right, kind));
+            return compareNumbers(left, right) == 0;
         }
         if (left instanceof Boolean || right instanceof Boolean) {
             return toBoolean(left) == toBoolean(right);
@@ -121,8 +123,7 @@ final class Operators {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static int compare(Object left, Object right) {
         if (isNumber(left) || isNumber(right)) {
-            Kind kind = commonKind(left, right);
-            return ((Comparable) comparable(left, kind)).compareTo(comparable(right, kind));
+            return compareNumbers(left, right);
         }
         if (left instanceof String || right instanceof String) {
             return text(left).compareTo(text(right));
@@ -137,10 +138,38 @@ final class Operators {
             + right.getClass().getName());
     }
 
-    /** Converts an operand to a kind for a comparison, where Java orders -0.0 before 0.0. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static int compareNumbers(Object left, Object right) {
+        Kind kind = commonKind(left, right);
+        Number a = comparable(left, kind);
+        Number b = comparable(right, kind);
+        if (a instanceof BigDecimal decimal && b instanceof Double real) {
+            return compareDecimal(decimal, real);
+        }
+        if (a instanceof Double real && b instanceof BigDecimal decimal) {
+            return -compareDecimal(decimal, real);
+        }
+        return ((Comparable) a).compareTo(b);
+    }
+
+    /**
+     * Compares by value, ignoring the scale. A double stands for the decimal it prints as, so that 19.99 equals the
+     * literal {@code 19.99}, and also for its exact binary value, which arithmetic on big numbers uses. Decimals from
+     * one to the other equal it.
+     */
+    private static int compareDecimal(BigDecimal decimal, double real) {
+        if (!Double.isFinite(real)) {
+            return Double.compare(0, real);
+        }
+        int printed = decimal.compareTo(BigDecimal.valueOf(real));
+        return printed == decimal.compareTo(new BigDecimal(real)) ? printed : 0;
+    }
+
+    /** Converts an operand to a kind for a comparison. A double stays one, without the -0.0 Java orders before 0.0. */
     private static Number comparable(Object value, Kind kind) {
-        Number number = convert(value, kind);
-        return number instanceof Double real ? (Number) (real + 0.0) : number;
+        Number number = read(value, kind);
+        return number instanceof Double || number instanceof Float || kind == Kind.DOUBLE
+            ? (Number) (number.doubleValue() + 0.0) : convert(number, kind);
     }
 
     /** The other side of a comparison with an enum constant: text is a constant's name. */
@@ -301,17 +330,7 @@ final class Operators {
 
     /** Converts an operand to a kind at least as wide as its own; {@code null} is 0. */
     private static Number convert(Object value, Kind kind) {
-        Number number = switch (value) {
-            case null -> 0L;
-            case Number plain -> plain;
-            case Character character -> (long) character;
-            case String text -> switch (kind) {
-                case BIG_DECIMAL -> DECIMAL.matcher(strip(text)).matches() ? new BigDecimal(digits(text)) : parse(text);
-                case BIG_INTEGER -> isInteger(text) ? new BigInteger(digits(text)) : parse(text);
-                default -> parse(text);
-            };
-            default -> throw cannotRead(value, "number");
-        };
+        Number number = read(value, kind);
         return switch (kind) {
             case LONG -> number.longValue();
             case DOUBLE -> number.doubleValue();
@@ -324,6 +343,21 @@ final class Operators {
                 default -> number.longValue() == number.doubleValue()
                     ? BigDecimal.valueOf(number.longValue()) : new BigDecimal(number.doubleValue());
             };
+        };
+    }
+
+    /** Reads an operand as a number, keeping every digit of text next to a big number; {@code null} is 0. */
+    private static Number read(Object value, Kind kind) {
+        return switch (value) {
+            case null -> 0L;
+            case Number plain -> plain;
+            case Character character -> (long) character;
+            case String text -> switch (kind) {
+                case BIG_DECIMAL -> DECIMAL.matcher(strip(text)).matches() ? new BigDecimal(digits(text)) : parse(text);
+                case BIG_INTEGER -> isInteger(text) ? new BigInteger(digits(text)) : parse(text);
+                default -> parse(text);
+            };
+            default -> throw cannotRead(value, "number");
         };
     }
 

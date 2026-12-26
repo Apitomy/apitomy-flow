@@ -1383,6 +1383,56 @@
             ]
         },
         {
+            "id": "expression.common.array-length",
+            "description": "length is the number of elements of an array; on an object it is an ordinary key.",
+            "requires": ["expression-common-v1"],
+            "provenance": ["engine-java/src/test/java/io/apitomy/flow/engine/ConditionEvaluatorTest.java#ConditionEvaluatorTest.lengthOfAList"],
+            "program": [
+                {"id": "e0", "op": "expression", "source": "context.items.length", "context": {"items": ["a", "b"], "none": [], "nested": {"rows": [[1, 2, 3]]}, "own": {"length": "long"}, "plain": {"a": 1}}},
+                {"id": "e1", "op": "expression", "source": "context.items.length > 0", "context": {"items": ["a", "b"], "none": [], "nested": {"rows": [[1, 2, 3]]}, "own": {"length": "long"}, "plain": {"a": 1}}},
+                {"id": "e2", "op": "expression", "source": "context.none.length == 0", "context": {"items": ["a", "b"], "none": [], "nested": {"rows": [[1, 2, 3]]}, "own": {"length": "long"}, "plain": {"a": 1}}},
+                {"id": "e3", "op": "expression", "source": "context.nested.rows[0].length", "context": {"items": ["a", "b"], "none": [], "nested": {"rows": [[1, 2, 3]]}, "own": {"length": "long"}, "plain": {"a": 1}}},
+                {"id": "e4", "op": "expression", "source": "context.items[context.items.length - 1]", "context": {"items": ["a", "b"], "none": [], "nested": {"rows": [[1, 2, 3]]}, "own": {"length": "long"}, "plain": {"a": 1}}},
+                {"id": "e5", "op": "expression", "source": "context.own.length", "context": {"items": ["a", "b"], "none": [], "nested": {"rows": [[1, 2, 3]]}, "own": {"length": "long"}, "plain": {"a": 1}}},
+                {"id": "e6", "op": "expression", "source": "context.plain.length", "context": {"items": ["a", "b"], "none": [], "nested": {"rows": [[1, 2, 3]]}, "own": {"length": "long"}, "plain": {"a": 1}}},
+                {"id": "e7", "op": "expression", "source": "context.missing.length", "context": {"items": ["a", "b"], "none": [], "nested": {"rows": [[1, 2, 3]]}, "own": {"length": "long"}, "plain": {"a": 1}}}
+            ],
+            "assertions": [
+                {"at": "e0", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e0", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 2}},
+                {"at": "e0", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e0", "path": "/error", "op": "absent"},
+                {"at": "e1", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e1", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "e1", "path": "/condition", "op": "equals", "value": true},
+                {"at": "e1", "path": "/error", "op": "absent"},
+                {"at": "e2", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e2", "path": "/value", "op": "equals", "value": {"kind": "json", "value": true}},
+                {"at": "e2", "path": "/condition", "op": "equals", "value": true},
+                {"at": "e2", "path": "/error", "op": "absent"},
+                {"at": "e3", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e3", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 3}},
+                {"at": "e3", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e3", "path": "/error", "op": "absent"},
+                {"at": "e4", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e4", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "b"}},
+                {"at": "e4", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e4", "path": "/error", "op": "absent"},
+                {"at": "e5", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e5", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "long"}},
+                {"at": "e5", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e5", "path": "/error", "op": "absent"},
+                {"at": "e6", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e6", "path": "/value", "op": "equals", "value": {"kind": "json", "value": null}},
+                {"at": "e6", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e6", "path": "/error", "op": "absent"},
+                {"at": "e7", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "e7", "path": "/value", "op": "equals", "value": {"kind": "json", "value": null}},
+                {"at": "e7", "path": "/condition", "op": "equals", "value": false},
+                {"at": "e7", "path": "/error", "op": "absent"}
+            ]
+        },
+        {
             "id": "expression.common.null-index",
             "description": "A null index or key reads as null, not as element 0 or the key 'null'.",
             "requires": ["expression-common-v1"],
@@ -1586,7 +1636,8 @@
             "program": [
                 {"id": "text", "op": "expression", "source": "context.name.first", "context": {"name": "Ann"}},
                 {"id": "index", "op": "expression", "source": "context.name[0]", "context": {"name": "Ann"}},
-                {"id": "number", "op": "expression", "source": "context.n.value", "context": {"n": 1}}
+                {"id": "number", "op": "expression", "source": "context.n.value", "context": {"n": 1}},
+                {"id": "length", "op": "expression", "source": "context.name.length", "context": {"name": "Ann"}}
             ],
             "assertions": [
                 {"at": "text", "path": "/classification", "op": "equals", "value": "supported"},
@@ -1600,7 +1651,11 @@
                 {"at": "number", "path": "/classification", "op": "equals", "value": "supported"},
                 {"at": "number", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
                 {"at": "number", "path": "/value", "op": "absent"},
-                {"at": "number", "path": "/condition", "op": "absent"}
+                {"at": "number", "path": "/condition", "op": "absent"},
+                {"at": "length", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "length", "path": "/error", "op": "containsFields", "value": {"category": "expression"}},
+                {"at": "length", "path": "/value", "op": "absent"},
+                {"at": "length", "path": "/condition", "op": "absent"}
             ]
         },
         {
@@ -1719,14 +1774,13 @@
         },
         {
             "id": "expression.subset.index-coercion",
-            "description": "Array indexes use Number(index) (non-integers miss); object keys use String(index); arrays expose length. Java truncates 1.5, rejects boolean indexes and length, and does not convert numeric object keys.",
+            "description": "Array indexes use Number(index) (non-integers miss); object keys use String(index). Java truncates 1.5 and rejects boolean indexes.",
             "requires": ["expression-subset-v1"],
             "program": [
                 {"id": "e0", "op": "expression", "source": "context.l[true]", "context": {"l": [10, 20]}},
                 {"id": "e1", "op": "expression", "source": "context.l['1']", "context": {"l": [10, 20]}},
                 {"id": "e2", "op": "expression", "source": "context.l[1.5]", "context": {"l": [10, 20]}},
-                {"id": "e3", "op": "expression", "source": "context.l.length", "context": {"l": [10, 20]}},
-                {"id": "e4", "op": "expression", "source": "context.o[1]", "context": {"o": {"1": "one"}}}
+                {"id": "e3", "op": "expression", "source": "context.o[1]", "context": {"o": {"1": "one"}}}
             ],
             "assertions": [
                 {"at": "e0", "path": "/classification", "op": "equals", "value": "supported"},
@@ -1742,13 +1796,9 @@
                 {"at": "e2", "path": "/condition", "op": "equals", "value": false},
                 {"at": "e2", "path": "/error", "op": "absent"},
                 {"at": "e3", "path": "/classification", "op": "equals", "value": "supported"},
-                {"at": "e3", "path": "/value", "op": "equals", "value": {"kind": "json", "value": 2}},
+                {"at": "e3", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "one"}},
                 {"at": "e3", "path": "/condition", "op": "equals", "value": false},
-                {"at": "e3", "path": "/error", "op": "absent"},
-                {"at": "e4", "path": "/classification", "op": "equals", "value": "supported"},
-                {"at": "e4", "path": "/value", "op": "equals", "value": {"kind": "json", "value": "one"}},
-                {"at": "e4", "path": "/condition", "op": "equals", "value": false},
-                {"at": "e4", "path": "/error", "op": "absent"}
+                {"at": "e3", "path": "/error", "op": "absent"}
             ]
         },
         {
@@ -2177,7 +2227,10 @@
                 {"id": "emptyList", "op": "expression", "source": "empty context.list", "context": {"list": []}},
                 {"id": "list", "op": "expression", "source": "empty context.list", "context": {"list": [1]}},
                 {"id": "emptyStr", "op": "expression", "source": "empty context.str", "context": {"str": ""}},
-                {"id": "str", "op": "expression", "source": "empty context.str", "context": {"str": "x"}}
+                {"id": "str", "op": "expression", "source": "empty context.str", "context": {"str": "x"}},
+                {"id": "emptyObject", "op": "expression", "source": "empty context.o", "context": {"o": {}}},
+                {"id": "object", "op": "expression", "source": "empty context.o", "context": {"o": {"a": null}}},
+                {"id": "nested", "op": "expression", "source": "empty context.o.list", "context": {"o": {"list": []}}}
             ],
             "assertions": [
                 {"at": "missing", "path": "/classification", "op": "equals", "value": "supported"},
@@ -2194,7 +2247,16 @@
                 {"at": "emptyStr", "path": "/error", "op": "absent"},
                 {"at": "str", "path": "/classification", "op": "equals", "value": "supported"},
                 {"at": "str", "path": "/condition", "op": "equals", "value": false},
-                {"at": "str", "path": "/error", "op": "absent"}
+                {"at": "str", "path": "/error", "op": "absent"},
+                {"at": "emptyObject", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "emptyObject", "path": "/condition", "op": "equals", "value": true},
+                {"at": "emptyObject", "path": "/error", "op": "absent"},
+                {"at": "object", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "object", "path": "/condition", "op": "equals", "value": false},
+                {"at": "object", "path": "/error", "op": "absent"},
+                {"at": "nested", "path": "/classification", "op": "equals", "value": "supported"},
+                {"at": "nested", "path": "/condition", "op": "equals", "value": true},
+                {"at": "nested", "path": "/error", "op": "absent"}
             ]
         },
         {

@@ -124,6 +124,47 @@ class JacksonScalarExpressionTest {
     }
 
     @Test
+    void emptyAndLengthReadContainerNodes() {
+        Map<String, Object> context = Map.of("none", JSON.arrayNode(), "blank", JSON.objectNode(),
+            "items", JSON.arrayNode().add(0).add("b"), "object", JSON.objectNode().put("length", "own"),
+            "tree", JSON.objectNode().set("none", JSON.arrayNode()), "zero", JSON.numberNode(0));
+        for (String condition : List.of("empty context.none", "empty context.blank", "empty context.tree.none",
+                "!empty context.items", "!empty context.object", "!empty context.zero", "context.items.length == 2",
+                "context['items']['length'] == 2", "context.none.length == 0", "context.tree.none.length == 0",
+                "context.object.length == 'own'", "context.blank.length == null", "context.items.size == null")) {
+            assertTrue(evaluator.evaluate(condition, context), condition);
+        }
+    }
+
+    @Test
+    void emptyAndLengthReadContainerNodesInEventMatch() {
+        Workflow workflow = single(receiveEventNode("wait", "t",
+            List.of("empty event.findings", "event.labels.length == 1"), List.of()));
+        WorkflowInstance instance = engine.startWorkflow(workflow, Map.of());
+
+        assertTrue(engine.matchesEvent(workflow, instance,
+            Map.of("type", "t", "findings", JSON.arrayNode(), "labels", JSON.arrayNode().add("a"))));
+        assertFalse(engine.matchesEvent(workflow, instance,
+            Map.of("type", "t", "findings", JSON.arrayNode().add(1), "labels", JSON.arrayNode().add("a"))));
+    }
+
+    @Test
+    void decimalComparisonsAreTheSameAfterReload() {
+        Map<String, Object> plain = Map.of("total", new BigDecimal("100.00"), "price", new BigDecimal("19.99"));
+        Map<String, Object> nodes = Map.of("total", JSON.numberNode(new BigDecimal("100.00")),
+            "price", JSON.numberNode(new BigDecimal("19.99")));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> reloaded = MAPPER.readValue(MAPPER.writeValueAsString(plain), Map.class);
+        for (Map<String, Object> context : List.of(plain, nodes, reloaded)) {
+            for (String operator : List.of("==", "!=", "<", ">", "<=", ">=")) {
+                boolean expected = operator.contains("=") && !operator.equals("!=");
+                assertEquals(expected, evaluator.evaluate("context.total " + operator + " 100", context), operator);
+                assertEquals(expected, evaluator.evaluate("context.price " + operator + " 19.99", context), operator);
+            }
+        }
+    }
+
+    @Test
     void edgeConditionReadsScalarNodeFromExecutorOutput() {
         NodeExecutor review = new NodeExecutor() {
             @Override

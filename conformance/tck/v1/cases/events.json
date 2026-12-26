@@ -336,6 +336,22 @@
             ]
         },
         {
+            "id": "events.match.empty-and-length",
+            "description": "Match expressions can test the size of event arrays.",
+            "requires": ["runtime-events-v1"],
+            "program": [
+                {"id": "start", "op": "start", "workflow": {"id": "w", "name": "W", "nodes": [{"id": "start", "name": "Start", "type": "start", "config": {}, "position": {"x": 0, "y": 0}}, {"id": "wait", "name": "wait", "type": "receive-event", "config": {"eventType": "t", "match": ["empty event.findings", "event.labels.length == 1"]}, "position": {"x": 0, "y": 0}}, {"id": "end", "name": "End", "type": "end", "config": {}, "position": {"x": 0, "y": 0}}], "edges": [{"id": "e1", "source": "start", "target": "wait", "priority": 0}, {"id": "e2", "source": "wait", "target": "end", "priority": 0}]}, "context": {}},
+                {"id": "match", "op": "matchesEvent", "event": {"type": "t", "findings": [], "labels": ["a"]}},
+                {"id": "findings", "op": "matchesEvent", "event": {"type": "t", "findings": [1], "labels": ["a"]}},
+                {"id": "labels", "op": "matchesEvent", "event": {"type": "t", "findings": [], "labels": []}}
+            ],
+            "assertions": [
+                {"at": "match", "path": "/matched", "op": "equals", "value": true},
+                {"at": "findings", "path": "/matched", "op": "equals", "value": false},
+                {"at": "labels", "path": "/matched", "op": "equals", "value": false}
+            ]
+        },
+        {
             "id": "events.match.failing-match-expression-is-no-match",
             "description": "A match expression that fails at evaluation makes the event a non-match.",
             "requires": ["runtime-events-v1"],
