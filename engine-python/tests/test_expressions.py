@@ -243,11 +243,97 @@ def test_concatenation_rejects_null_and_containers() -> None:
         res("'a' += context.l", {"l": [1]})
 
 
-def test_large_context_integers_use_binary64() -> None:
+def test_arithmetic_on_large_integers_uses_binary64() -> None:
     big = 2**53 + 1
     assert res("context.n", {"n": big}) == big
-    assert res("context.n == 9007199254740992", {"n": big}) is True
     assert res("context.n + 0", {"n": big}) == 2**53
+    assert res("-context.n", {"n": big}) == -(2**53)
+
+
+# --- large integers -----------------------------------------------------------------------------------------
+
+ID = 1234567890123456789
+
+
+@pytest.mark.parametrize(
+    ("left", "right", "order"),
+    [
+        (ID, ID, 0),
+        (ID, ID + 1, -1),
+        (-ID, -ID - 1, 1),
+        (2**53, 2**53 + 1, -1),
+        pytest.param(10**400, 10**400 + 1, -1, id="400-digits"),
+        pytest.param(10**5000, 10**5000 + 1, -1, id="5000-digits"),
+        # Text of a whole number is compared exactly too, on either side
+        (ID, str(ID), 0),
+        (ID, str(ID + 1), -1),
+        (2**63 - 1, str(2**63), -1),
+        (2**64, f" +00{2**64} ", 0),
+        (-ID, str(-ID - 1), 1),
+        (ID, hex(ID), 0),
+        (ID, hex(ID + 1), -1),
+        pytest.param(1, "1" * 20_000, -1, id="long-text"),
+        pytest.param(-1, "-" + "1" * 20_000, 1, id="long-negative-text"),
+        pytest.param(ID, "0" * 20_000 + str(ID), 0, id="leading-zeros"),
+        # Other numbers are binary64, as in Java
+        (ID, float(ID), 0),
+        (ID + 1, float(ID), 0),
+        (ID + 1, f"{ID}.0", 0),
+        pytest.param(10**400, 1e308, 1, id="above-binary64"),
+    ],
+)
+def test_large_integers_compare_exactly(left: object, right: object, order: int) -> None:
+    for a, b, expected in [(left, right, order), (right, left, -order)]:
+        ctx = {"a": a, "b": b}
+        assert res("context.a == context.b", ctx) is (expected == 0)
+        assert res("context.a != context.b", ctx) is (expected != 0)
+        assert res("context.a < context.b", ctx) is (expected < 0)
+        assert res("context.a > context.b", ctx) is (expected > 0)
+        assert res("context.a <= context.b", ctx) is (expected <= 0)
+        assert res("context.a >= context.b", ctx) is (expected >= 0)
+
+
+def test_large_integer_literals_are_exact() -> None:
+    ctx = {"n": ID, "m": -ID}
+    assert res(f"context.n == {ID}", ctx) is True
+    assert res(f"context.n == {ID + 1}", ctx) is False
+    assert res(f"context.m == -{ID}", ctx) is True
+    assert res(f"context.m == -{ID + 1}", ctx) is False
+    assert res("context.n == 9007199254740992", {"n": 2**53 + 1}) is False
+    assert res("context.n == -9007199254740992", {"n": str(-(2**53) - 1)}) is False
+    # A rounded number is not compared exactly
+    assert res("context.n + 0 == context.n", {"n": 2**53 + 1}) is True
+    assert res("context.n == 9007199254740993.0", {"n": 2**53 + 1}) is True
+    assert res(f"{ID} += ''") == str(ID)
+    assert res("1" * 5000 + " > 1") is True
+    assert res("1.0 += ''") == "1"
+    with pytest.raises(ExpressionError):
+        res("-true")
+
+
+def test_large_integers_render_exactly() -> None:
+    ctx = {"n": ID, "m": -ID, "u": 2**64, "o": {str(ID): "x"}}
+    assert res("'#' += context.n += context.m += context.u", ctx) == f"#{ID}-{ID}{2**64}"
+    assert res("context.o[context.n]", ctx) == "x"
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "context.n += ''",
+        "context.o[context.n]",
+        "context.n == context.s",
+        "context.n < context.s",
+        "context.s > context.n",
+    ],
+)
+def test_enormous_integers_fail_as_expression_errors(source: str) -> None:
+    ctx = {"n": 10**100_000, "s": "1" * 100_000, "o": {}}
+    started = time.perf_counter()
+    with pytest.raises(ExpressionError, match="out of range") as caught:
+        res(source, ctx)
+    assert caught.value.category == "evaluation"
+    assert time.perf_counter() - started < 1
 
 
 # --- equality, comparison, empty ----------------------------------------------------------------------------

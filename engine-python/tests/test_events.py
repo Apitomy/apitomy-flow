@@ -160,7 +160,10 @@ def test_human_task_timeout_without_timeout_edge_raises_state_error() -> None:
         engine.on_human_task_timeout(flow, parked, "task")
 
 
-@pytest.mark.parametrize(("value", "text"), [(7, "7"), ("o-1", "o-1"), (True, "true"), (None, None)])
+@pytest.mark.parametrize(
+    ("value", "text"),
+    [(7, "7"), (2**64 + 1, "18446744073709551617"), ("o-1", "o-1"), (True, "true"), (None, None)],
+)
 def test_key_text_scalar_forms(value: object, text: str | None) -> None:
     assert key_text(value) == text
 

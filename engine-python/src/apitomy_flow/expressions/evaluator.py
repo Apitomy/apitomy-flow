@@ -66,6 +66,8 @@ def evaluate(node: Node, scope: Scope) -> object:
             target = evaluate(base, scope)
             # As in Jakarta EL, the index of a null base is not evaluated
             return None if target is None else _index(target, evaluate(index, scope))
+        case Unary("-", Literal(int() as number)) if number >= c.MAX_SAFE_INTEGER:
+            return -number  # a large negative literal is exact, unlike arithmetic
         case Unary(op, operand):
             value = evaluate(operand, scope)
             if op == "empty":

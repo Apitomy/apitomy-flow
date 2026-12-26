@@ -187,6 +187,32 @@ def cases():
          eq("text", "/matched", True), eq("other", "/matched", False)],
         description="Scalar keys compare by their text form, so an integer key equals the same digits as a string.",
         provenance=[src(CK, "matchesEventRequiresEqualKeys")]))
+    big = 1234567890123456789
+    cs.append(case(
+        "events.key.large-integer-keys-are-exact",
+        EV, [cmd_start(keyed(key("context.orderId", "event.data.orderId")), {"orderId": big}),
+             cmd_info("info", "receive-event"),
+             {"id": "eventKey", "op": "eventKey", "nodeId": "wait", "event": shipped(big + 1, "eu")},
+             {"id": "above64Bits", "op": "eventKey", "nodeId": "wait", "event": shipped(2**64 + 1, "eu")},
+             cmd_match("same", shipped(big, "eu")), cmd_match("text", shipped(str(big), "eu")),
+             cmd_match("other", shipped(big + 1, "eu"))],
+        [eq("info", "/info/subscriptionKey", str(big)), eq("eventKey", "/key", str(big + 1)),
+         eq("above64Bits", "/key", str(2**64 + 1)), eq("same", "/matched", True),
+         eq("text", "/matched", True), eq("other", "/matched", False)],
+        description="Integers above 2^53 keep every digit in a key, so two IDs that round to the same binary64 "
+                    "number do not match.",
+        provenance=[src(CK, "matchesEventRequiresEqualKeys")]))
+    cs.append(case(
+        "events.match.large-integers-compare-exactly",
+        EV, [cmd_start(recv_wf("order", ["event.id == context.id", "!(event.id < context.id)",
+                                         "event.id >= context.id", f"event.id == {big}"]), {"id": big}),
+             cmd_match("same", {"type": "order", "id": big}), cmd_match("text", {"type": "order", "id": str(big)}),
+             cmd_match("other", {"type": "order", "id": big + 1}),
+             cmd_match("otherText", {"type": "order", "id": str(big + 1)})],
+        [eq("same", "/matched", True), eq("text", "/matched", True), eq("other", "/matched", False),
+         eq("otherText", "/matched", False)],
+        description="Integers above 2^53 compare exactly with each other, with whole-number text and with literals.",
+        provenance=[src(EC, "matchesEventWithELExpressions")]))
     cs.append(case(
         "events.key.event-key-cannot-read-context",
         EV, [cmd_start(keyed(key("context.orderId", "context.orderId")), {"orderId": "o-1"}),

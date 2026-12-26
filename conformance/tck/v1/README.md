@@ -234,7 +234,8 @@ with a trailing zero) into each runtime and continue a partially joined fork in 
 ## Scalar text across engines
 
 Values converted to text, such as human-task titles and correlation keys, use each engine's scalar text.
-Integer-valued JSON numbers written without a fraction and strings agree. Float-valued numbers do not: Java
+Integer-valued JSON numbers written without a fraction and strings agree; above 2^53 this holds for Java and
+Python only, as the browser rounds such integers when it parses the JSON. Float-valued numbers do not: Java
 renders `7.0` and `1.0E20`, while Python and the browser render `7` and `100000000000000000000` (deviation
 `java-float-scalar-text`, cases `history.title.float-valued-text` and `events.key.float-valued-keys`).
 Correlation keys are compared as text. **Hosts that mix Java and Python engines must not rely on
