@@ -19,7 +19,9 @@ export interface EditorSelection {
 }
 
 /**
- * Derives the selection from React Flow selection flags plus the focused node/edge.
+ * Derives the selection from the elements highlighted on the canvas plus the focused node/edge. A focused
+ * element is left out once other elements are highlighted instead, for example by a box selection, so that
+ * acting on the selection never touches an element the user cannot see is selected.
  *
  * @param state the editor state
  * @returns sorted, de-duplicated ids
@@ -27,8 +29,13 @@ export interface EditorSelection {
 export function selectionOf(state: EditorState): EditorSelection {
     const nodeIds = new Set(state.nodes.filter(node => node.selected).map(node => node.id));
     const edgeIds = new Set(state.edges.filter(edge => edge.selected).map(edge => edge.id));
-    if (state.selectedNodeId) nodeIds.add(state.selectedNodeId);
-    if (state.selectedEdgeId) edgeIds.add(state.selectedEdgeId);
+    const { selectedNodeId, selectedEdgeId } = state;
+    // A host can focus a node and an edge together; only the node is highlighted then, but both are selected.
+    const highlighted = nodeIds.size + edgeIds.size;
+    const focused = highlighted === 0 || (highlighted === 1 && ((selectedNodeId !== null && nodeIds.has(selectedNodeId))
+        || (selectedEdgeId !== null && edgeIds.has(selectedEdgeId))));
+    if (focused && selectedNodeId) nodeIds.add(selectedNodeId);
+    if (focused && selectedEdgeId) edgeIds.add(selectedEdgeId);
     return { nodeIds: [...nodeIds].sort(), edgeIds: [...edgeIds].sort() };
 }
 

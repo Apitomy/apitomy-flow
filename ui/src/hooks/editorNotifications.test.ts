@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createDocumentPublisher, createProposalPublisher, createSelectionPublisher } from './editorNotifications.ts';
-import { createEditorState, editorReducer } from './editorState.ts';
+import { createDocumentPublisher, createProposalPublisher, createSelectionPublisher, selectionOf } from './editorNotifications.ts';
+import { createEditorState, editorReducer, type EditorState } from './editorState.ts';
 import type { Workflow } from '../types/workflow.ts';
 
 const workflow: Workflow = {
@@ -79,5 +79,43 @@ describe('committed document notifications', () => {
         publish(selected, selection => seen.push(selection));
         publish(selected, selection => seen.push(selection));
         expect(seen).toEqual([{ nodeIds: [nodeId], edgeIds: [] }]);
+    });
+});
+
+describe('selectionOf', () => {
+    const three: Workflow = { ...workflow, nodes: [...workflow.nodes,
+        { id: 'c', type: 'end', name: 'C', config: {}, position: { x: 400, y: 0 } }] };
+    const highlight = (state: EditorState, flags: Record<string, boolean>) => editorReducer(state, {
+        type: 'nodesChange',
+        changes: Object.entries(flags).map(([id, selected]) => ({ type: 'select', id, selected })),
+    });
+
+    it('leaves out the focused node once a box selection highlights others', () => {
+        let state = editorReducer(createEditorState(three), { type: 'select', nodeId: 'a' });
+        state = highlight(state, { a: true });
+        expect(selectionOf(state)).toEqual({ nodeIds: ['a'], edgeIds: [] });
+        state = highlight(state, { a: false, b: true, c: true });
+        expect(selectionOf(state)).toEqual({ nodeIds: ['b', 'c'], edgeIds: [] });
+    });
+
+    it('leaves out a node that Ctrl-click focused while removing it from the selection', () => {
+        let state = highlight(createEditorState(three), { a: true, b: true, c: true });
+        state = highlight(state, { c: false });
+        state = editorReducer(state, { type: 'select', nodeId: 'c' });
+        expect(selectionOf(state)).toEqual({ nodeIds: ['a', 'b'], edgeIds: [] });
+    });
+
+    it('leaves out a focused edge once only nodes are highlighted', () => {
+        let state = editorReducer(createEditorState(three), { type: 'select', edgeId: 'ab' });
+        state = highlight(state, { b: true, c: true });
+        expect(selectionOf(state)).toEqual({ nodeIds: ['b', 'c'], edgeIds: [] });
+    });
+
+    it('keeps a node and an edge that a host selected together', () => {
+        let state = editorReducer(createEditorState(three), { type: 'select', nodeId: 'a', edgeId: 'ab' });
+        state = highlight(state, { a: true });
+        expect(selectionOf(state)).toEqual({ nodeIds: ['a'], edgeIds: ['ab'] });
+        state = highlight(state, { c: true });
+        expect(selectionOf(state)).toEqual({ nodeIds: ['a', 'c'], edgeIds: [] });
     });
 });

@@ -8072,6 +8072,46 @@
             "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
         },
         {
+            "sourceId": "ui/src/hooks/editorNotifications.test.ts#selectionOf > leaves out the focused node once a box selection highlights others",
+            "sourceFile": "ui/src/hooks/editorNotifications.test.ts",
+            "sourceSymbol": "selectionOf > leaves out the focused node once a box selection highlights others",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorNotifications.test.ts#selectionOf > leaves out a node that Ctrl-click focused while removing it from the selection",
+            "sourceFile": "ui/src/hooks/editorNotifications.test.ts",
+            "sourceSymbol": "selectionOf > leaves out a node that Ctrl-click focused while removing it from the selection",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorNotifications.test.ts#selectionOf > leaves out a focused edge once only nodes are highlighted",
+            "sourceFile": "ui/src/hooks/editorNotifications.test.ts",
+            "sourceSymbol": "selectionOf > leaves out a focused edge once only nodes are highlighted",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
+            "sourceId": "ui/src/hooks/editorNotifications.test.ts#selectionOf > keeps a node and an edge that a host selected together",
+            "sourceFile": "ui/src/hooks/editorNotifications.test.ts",
+            "sourceSymbol": "selectionOf > keeps a node and an edge that a host selected together",
+            "category": "test",
+            "behaviorIds": [],
+            "caseIds": [],
+            "disposition": "native",
+            "reason": "Native UI/editor test (hooks, components, editor state, diff, layout, rendering or other browser-only behavior) outside the migration matrix engine families; retained natively (migration matrix section 4)."
+        },
+        {
             "sourceId": "ui/src/hooks/editorProposals.test.ts#applyChangeSet > applies as one undo step tagged with the author",
             "sourceFile": "ui/src/hooks/editorProposals.test.ts",
             "sourceSymbol": "applyChangeSet > applies as one undo step tagged with the author",
