@@ -24,8 +24,10 @@ jobs:
           git pull
 
       - name: Fetch required Details
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          RELEASE_VERSION=$(curl -sf https://api.github.com/repos/Apitomy/apitomy-flow/releases/latest | jq -r '.name')
+          RELEASE_VERSION=$(curl -sSf --retry 3 -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/Apitomy/apitomy-flow/releases/latest | jq -r '.name')
           if [ -z "$RELEASE_VERSION" ] || [ "$RELEASE_VERSION" = "null" ]; then
             echo "ERROR: Failed to fetch latest release version"
             exit 1
@@ -33,12 +35,14 @@ jobs:
           echo "RELEASE_VERSION=$RELEASE_VERSION" >> $GITHUB_ENV
 
       - name: Updating Project Website for Release ${{ env.RELEASE_VERSION }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           cd website
           echo "********** Replacing Existing Latest Release JSON File **********"
           cd _data/flow
           rm -f latestRelease.json
-          curl -sf https://api.github.com/repos/Apitomy/apitomy-flow/releases/latest > latestRelease.json
+          curl -sSf --retry 3 -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/Apitomy/apitomy-flow/releases/latest > latestRelease.json
           if [ ! -s latestRelease.json ]; then
             echo "ERROR: Failed to fetch latest release data"
             exit 1
